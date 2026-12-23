@@ -10,18 +10,18 @@ export function SupportCard() {
     <Card size="sm" className="overflow-hidden shadow-none group-data-[collapsible=icon]:hidden">
       <CardHeader className="min-w-0 px-4">
         <CardTitle className="truncate text-sm">Tem uma ideia?</CardTitle>
-        <CardDescription className="line-clamp-3">
-          Sugira um recurso ou converse sobre um projeto sob medida pelo&nbsp;
+        <CardDescription>
+          Sugira um recurso ou converse sobre um projeto sob medida pelo{" "}
           <Link
             href="https://wa.me/5521974699723"
             target="_blank"
             rel="noreferrer"
-            aria-label="Falar pelo WhatsApp"
-            className="text-foreground inline-flex items-center"
+            className="text-foreground inline-flex items-center gap-1 hover:underline"
           >
             <SimpleIcon icon={siWhatsapp} aria-hidden className="fill-foreground size-3" />
-          </Link>
-          &nbsp;ou pelo{" "}
+            WhatsApp
+          </Link>{" "}
+          ou pelo{" "}
           <Link
             href="https://matheus-moraes-chi.vercel.app"
             target="_blank"
