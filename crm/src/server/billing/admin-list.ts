@@ -6,6 +6,8 @@ export interface CompanyBilling {
   name: string;
   /** null quando a empresa não assinou. */
   value: number | null;
+  /** Valor combinado (plano Empresarial), quando houver. */
+  agreed: number | null;
   phone: string;
   open: { value: number; due: string } | null;
   lastPaid: string | null;
@@ -15,12 +17,13 @@ export async function listCompanyBilling(): Promise<CompanyBilling[] | null> {
   const admin = createAdminClient();
   if (!admin) return null;
 
-  const [companies, subscriptions, invoices] = await Promise.all([
+  const [companies, subscriptions, invoices, agreedPrices] = await Promise.all([
     admin.from("companies").select("id, name").order("created_at", { ascending: false }),
     admin.from("subscriptions").select("company_id, value, contact_phone, asaas_subscription_id"),
     admin.from("invoices").select("company_id, value, due_date, status, paid_at").order("due_date"),
+    admin.from("agreed_prices").select("company_id, value"),
   ]);
-  const failed = companies.error ?? subscriptions.error ?? invoices.error;
+  const failed = companies.error ?? subscriptions.error ?? invoices.error ?? agreedPrices.error;
   if (failed) throw new Error(failed.message);
 
   return (companies.data ?? []).map((company) => {
@@ -29,11 +32,14 @@ export async function listCompanyBilling(): Promise<CompanyBilling[] | null> {
     );
     const own = invoices.data?.filter((invoice) => invoice.company_id === company.id) ?? [];
     const open = own.find((invoice) => invoice.status === "pendente");
+    // O valor da fatura mais nova é o que o Asaas está cobrando hoje.
+    const billed = own.findLast((invoice) => invoice.status !== "cancelada")?.value ?? subscription?.value;
 
     return {
       id: company.id,
       name: company.name,
-      value: subscription?.value ?? null,
+      value: subscription ? (billed ?? null) : null,
+      agreed: agreedPrices.data?.find((item) => item.company_id === company.id)?.value ?? null,
       phone: subscription?.contact_phone ?? "",
       open: open ? { value: open.value, due: open.due_date } : null,
       lastPaid: own.findLast((invoice) => invoice.status === "paga")?.paid_at ?? null,
