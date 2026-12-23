@@ -89,6 +89,33 @@ type RecordRow = Owned & {
   due_date: string | null;
 };
 
+type SubscriptionRow = {
+  company_id: string;
+  asaas_customer_id: string | null;
+  asaas_subscription_id: string | null;
+  value: number;
+  contact_phone: string;
+  created_at: string;
+};
+
+type InvoiceRow = {
+  asaas_payment_id: string;
+  company_id: string;
+  value: number;
+  due_date: string;
+  status: "pendente" | "paga" | "cancelada";
+  paid_at: string | null;
+  invoice_url: string;
+  boleto_url: string;
+  updated_at: string;
+};
+
+type AdminAttemptRow = {
+  id: number;
+  ip: string;
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -100,6 +127,9 @@ export type Database = {
       tickets: Table<TicketRow, "company_id" | "kind" | "person">;
       events: Table<EventRow, "company_id" | "kind" | "subject" | "person" | "starts_at">;
       records: Table<RecordRow, "company_id" | "kind" | "name" | "status">;
+      subscriptions: Table<SubscriptionRow, "company_id" | "value">;
+      invoices: Table<InvoiceRow, "asaas_payment_id" | "company_id" | "value" | "due_date" | "status">;
+      admin_attempts: Table<AdminAttemptRow, "ip", false>;
     };
     Views: { [name: string]: never };
     Functions: { [name: string]: never };

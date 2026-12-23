@@ -1,0 +1,60 @@
+"use client";
+
+import type { ReactNode } from "react";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { TriangleAlert } from "lucide-react";
+
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { accessFor, BILLING_PATH, READ_ONLY_AFTER_DAYS } from "@/lib/billing";
+
+/** Avisa do atraso da mensalidade e, depois do prazo, deixa só a tela de pagamento. */
+export function BillingGate({ overdueDays, children }: { overdueDays: number; children: ReactNode }) {
+  const pathname = usePathname();
+  const access = accessFor(overdueDays);
+  if (access === "em-dia" || pathname === BILLING_PATH) return children;
+
+  const days = overdueDays === 1 ? "1 dia" : `${overdueDays} dias`;
+
+  if (access === "bloqueada") {
+    return (
+      <Card className="mx-auto w-full max-w-md">
+        <CardHeader>
+          <CardTitle>Acesso pausado</CardTitle>
+          <CardDescription>
+            A mensalidade está atrasada há {days}. Os seus dados estão guardados e voltam quando o pagamento chegar.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild>
+            <Link href={BILLING_PATH} prefetch={false}>
+              Ver e pagar
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <>
+      <Alert className="mb-4">
+        <TriangleAlert aria-hidden />
+        <AlertTitle>Mensalidade atrasada há {days}</AlertTitle>
+        <AlertDescription>
+          {access === "so-leitura"
+            ? "Você pode ver tudo, mas não criar nem mudar até pagar."
+            : `Com ${READ_ONLY_AFTER_DAYS} dias de atraso, o painel fica só para leitura.`}{" "}
+          <Link href={BILLING_PATH} prefetch={false}>
+            Ver e pagar
+          </Link>
+        </AlertDescription>
+      </Alert>
+      {children}
+    </>
+  );
+}

@@ -5,6 +5,7 @@ import {
   ChartBar,
   CheckSquare,
   ContactRound,
+  CreditCard,
   Fingerprint,
   FolderOpen,
   Forklift,
@@ -29,6 +30,7 @@ import {
   UserRound,
   Users,
   UtensilsCrossed,
+  Wallet,
 } from "lucide-react";
 
 export type NavBadge = "new" | "updated" | "soon";
@@ -236,6 +238,18 @@ export const sidebarItems: NavGroup[] = [
         title: "Perfil",
         url: "/dashboard/profile",
         icon: UserRound,
+      },
+      {
+        id: "subscription",
+        title: "Assinatura",
+        url: "/dashboard/assinatura",
+        icon: CreditCard,
+      },
+      {
+        id: "billing-admin",
+        title: "Quem pagou",
+        url: "/admin/assinaturas",
+        icon: Wallet,
       },
       {
         id: "users",

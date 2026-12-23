@@ -1,0 +1,151 @@
+import Link from "next/link";
+
+import { format, parseISO } from "date-fns";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { APP_CONFIG } from "@/config/app-config";
+import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
+import { formatCurrency } from "@/lib/utils";
+import type { BillingPage, InvoiceItem } from "@/server/billing/page-data";
+
+import { ModuleHeader } from "../../_components/module-header";
+import { PaymentMethods } from "./payment-methods";
+import { RefreshButton } from "./refresh-button";
+import { SubscribeForm } from "./subscribe-form";
+
+const day = (date: string) => format(parseISO(date), "dd/MM/yyyy");
+
+function statusLabel(invoice: InvoiceItem) {
+  if (invoice.status === "paga") return "Paga";
+  if (invoice.status === "cancelada") return "Cancelada";
+  return daysBetween(todayInBrazil(), invoice.due) < 0 ? "Atrasada" : "A pagar";
+}
+
+function StatusBadge({ invoice }: { invoice: InvoiceItem }) {
+  const label = statusLabel(invoice);
+  return <Badge variant={label === "Atrasada" ? "destructive" : "secondary"}>{label}</Badge>;
+}
+
+export function Subscription({ data }: { data: BillingPage }) {
+  return (
+    <div className="flex flex-col gap-4 md:gap-6">
+      <ModuleHeader
+        title="Assinatura"
+        description="A mensalidade do SIGRA, por Pix, boleto, crédito ou débito."
+        chooseSegment={false}
+      />
+      <Content data={data} />
+    </div>
+  );
+}
+
+function Content({ data }: { data: BillingPage }) {
+  if (data.state === "demo") {
+    return (
+      <Card className="w-full max-w-xl">
+        <CardHeader>
+          <CardDescription>Demonstração: nada é cobrado.</CardDescription>
+          <CardTitle className="text-2xl">
+            {data.price === null ? "Valor a definir" : `${formatCurrency(data.price)} por mês`}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <PaymentMethods invoice={null} />
+          <Button asChild className="self-start">
+            <Link href="/auth/v2/login" prefetch={false}>
+              Entrar para assinar
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (data.state === "closed") {
+    return (
+      <Card className="w-full max-w-xl">
+        <CardHeader>
+          <CardTitle>A assinatura ainda não está aberta</CardTitle>
+          <CardDescription>Nada é cobrado. Se tiver alguma dúvida, fale pelo WhatsApp.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild variant="outline">
+            <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer">
+              Falar pelo WhatsApp
+            </a>
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const testNotice = data.test && (
+    <p className="bg-muted/50 max-w-xl rounded-lg border p-3 text-sm">
+      Ambiente de testes: nenhum dinheiro de verdade é cobrado.
+    </p>
+  );
+
+  if (data.state === "new") {
+    return (
+      <>
+        {testNotice}
+        <Card className="w-full max-w-xl">
+          <CardHeader>
+            <CardDescription>Mensalidade</CardDescription>
+            <CardTitle className="text-2xl">{formatCurrency(data.price)} por mês</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {data.isOwner ? (
+              <SubscribeForm company={data.company} />
+            ) : (
+              <p className="text-muted-foreground text-sm">Só o dono da conta pode assinar.</p>
+            )}
+          </CardContent>
+        </Card>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {testNotice}
+      <Card className="w-full max-w-xl">
+        <CardHeader>
+          <CardDescription>{data.open ? "Fatura em aberto" : "Faturas"}</CardDescription>
+          <CardTitle className="text-2xl">{data.open ? formatCurrency(data.open.value) : "Nada em aberto"}</CardTitle>
+          {data.open && (
+            <div className="flex items-center gap-2">
+              <StatusBadge invoice={data.open} />
+              <span className="text-muted-foreground text-sm">Vence em {day(data.open.due)}</span>
+            </div>
+          )}
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {data.open && <PaymentMethods invoice={data.open} />}
+          <RefreshButton />
+          <p className="text-muted-foreground text-xs">
+            Para cancelar ou mudar os dados,{" "}
+            <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+              fale pelo WhatsApp
+            </a>
+            .
+          </p>
+        </CardContent>
+      </Card>
+
+      {data.history.length > 0 && (
+        <ul className="bg-card max-w-xl divide-y rounded-lg border">
+          {data.history.map((invoice) => (
+            <li key={invoice.id} className="flex items-center justify-between gap-3 p-3 text-sm">
+              <span className="tabular-nums">{day(invoice.due)}</span>
+              <StatusBadge invoice={invoice} />
+              <span className="tabular-nums">{formatCurrency(invoice.value)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

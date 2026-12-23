@@ -1,0 +1,93 @@
+import { cookies } from "next/headers";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import { format, parseISO } from "date-fns";
+import type { Metadata } from "next";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { APP_CONFIG } from "@/config/app-config";
+import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
+import { BILLING_PATH } from "@/lib/billing";
+import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
+import { formatCurrency } from "@/lib/utils";
+import { type CompanyBilling, listCompanyBilling } from "@/server/billing/admin-list";
+
+export const metadata: Metadata = {
+  title: "Quem pagou",
+  robots: { index: false, follow: false },
+};
+
+const day = (date: string) => format(parseISO(date), "dd/MM");
+
+function situation(company: CompanyBilling) {
+  if (company.value === null) return { label: "Sem assinatura", late: false };
+  if (!company.open) return { label: "Em dia", late: false };
+  const late = daysBetween(company.open.due, todayInBrazil());
+  if (late > 0) return { label: late === 1 ? "Atrasada há 1 dia" : `Atrasada há ${late} dias`, late: true };
+  return { label: `Vence em ${day(company.open.due)}`, late: false };
+}
+
+/** Abre o WhatsApp com o texto pronto. Nada é enviado sem o administrador tocar em enviar. */
+function reminderLink({ name, phone, open }: CompanyBilling) {
+  if (!phone || !open) return null;
+  const verb = daysBetween(todayInBrazil(), open.due) < 0 ? "venceu" : "vence";
+  const text =
+    `Olá! A mensalidade do SIGRA de ${name}, de ${formatCurrency(open.value)}, ${verb} em ${day(open.due)}. ` +
+    `Dá para pagar por Pix, boleto ou cartão em ${APP_CONFIG.url}${BILLING_PATH}`;
+  return `https://wa.me/55${phone}?text=${encodeURIComponent(text)}`;
+}
+
+function Companies({ companies }: { companies: CompanyBilling[] | null }) {
+  if (!companies) return <p className="text-sm">Falta a chave secreta do Supabase neste site.</p>;
+  if (companies.length === 0) return <p className="text-sm">Nenhuma empresa criou conta ainda.</p>;
+
+  return (
+    <ul className="bg-card divide-y rounded-lg border">
+      {companies.map((company) => {
+        const { label, late } = situation(company);
+        const link = reminderLink(company);
+        return (
+          <li key={company.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">{company.name}</p>
+              <p className="text-muted-foreground text-xs">
+                {company.value === null ? "Ainda não paga nada" : `${formatCurrency(company.value)} por mês`}
+                {company.lastPaid ? ` · último pagamento em ${day(company.lastPaid)}` : ""}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant={late ? "destructive" : "secondary"}>{label}</Badge>
+              {link && (
+                <Button asChild size="sm" variant="outline">
+                  <a href={link} target="_blank" rel="noreferrer">
+                    Lembrar no WhatsApp
+                  </a>
+                </Button>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export default async function Page() {
+  const cookieStore = await cookies();
+  if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) redirect("/admin");
+
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-10">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-2xl font-medium tracking-tight">Quem pagou e quem deve</h1>
+        <p className="text-muted-foreground text-sm">As mensalidades das empresas que usam o SIGRA.</p>
+      </div>
+      <Companies companies={await listCompanyBilling()} />
+      <Link href="/dashboard/crm" prefetch={false} className="text-sm underline underline-offset-4">
+        Voltar ao painel
+      </Link>
+    </main>
+  );
+}

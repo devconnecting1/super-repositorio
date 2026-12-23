@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { UserRound } from "lucide-react";
+import { CreditCard, UserRound } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 
 import { AppLogo } from "@/components/app-logo";
@@ -18,6 +18,7 @@ import {
 import { APP_CONFIG } from "@/config/app-config";
 import { MODULES } from "@/data/modules";
 import { clientMenu } from "@/lib/access";
+import { BILLING_PATH } from "@/lib/billing";
 import { useMe } from "@/lib/profile-choice.client";
 import { useSegment, useTeamSize } from "@/lib/segment-choice.client";
 import { type NavGroup, sidebarItems } from "@/navigation/sidebar/sidebar-items";
@@ -70,7 +71,10 @@ export function AppSidebar({
         {
           id: 2,
           label: "Conta",
-          items: [{ id: "profile", title: "Perfil", icon: UserRound, url: "/dashboard/profile" }],
+          items: [
+            { id: "profile", title: "Perfil", icon: UserRound, url: "/dashboard/profile" },
+            { id: "subscription", title: "Assinatura", icon: CreditCard, url: BILLING_PATH },
+          ],
         },
       ];
 

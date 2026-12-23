@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
 import { useAccount } from "@/lib/account-context.client";
+import { BILLING_PATH } from "@/lib/billing";
 import { getInitials } from "@/lib/utils";
 import { signOut } from "@/server/auth-actions";
 
@@ -95,9 +96,11 @@ export function NavUser({
                   Conta
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                <CreditCard />
-                Cobrança
+              <DropdownMenuItem asChild>
+                <Link href={BILLING_PATH} prefetch={false} onClick={() => setOpenMobile(false)}>
+                  <CreditCard />
+                  Assinatura
+                </Link>
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <MessageSquareDot />

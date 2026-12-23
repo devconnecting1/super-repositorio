@@ -9,7 +9,7 @@ function adminCode() {
 }
 
 /** Compara sem entregar, pelo tempo de resposta, quanto do valor estava certo. */
-function same(a: string, b: string) {
+export function sameSecret(a: string, b: string) {
   const digest = (value: string) => createHash("sha256").update(value).digest();
   return timingSafeEqual(digest(a), digest(b));
 }
@@ -20,7 +20,7 @@ export function isAdminConfigured() {
 
 export function isAdminCode(input: string) {
   const code = adminCode();
-  return code !== null && same(input.trim(), code);
+  return code !== null && sameSecret(input.trim(), code);
 }
 
 /** O que vai no cookie: assinado com o código, então trocar o código derruba quem entrou. */
@@ -31,5 +31,5 @@ export function adminToken() {
 
 export function isAdminToken(value: string | undefined) {
   const token = adminToken();
-  return token !== null && value !== undefined && same(value, token);
+  return token !== null && value !== undefined && sameSecret(value, token);
 }

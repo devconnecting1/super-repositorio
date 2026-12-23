@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { rootUser } from "@/data/users";
 import { useAccount } from "@/lib/account-context.client";
+import { BILLING_PATH } from "@/lib/billing";
 import { useMe } from "@/lib/profile-choice.client";
 import { getInitials } from "@/lib/utils";
 import { signOut } from "@/server/auth-actions";
@@ -100,9 +101,11 @@ export function AccountSwitcher({
               Conta
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem>
-            <CreditCard />
-            Cobrança
+          <DropdownMenuItem asChild>
+            <Link href={BILLING_PATH} prefetch={false}>
+              <CreditCard />
+              Assinatura
+            </Link>
           </DropdownMenuItem>
           <DropdownMenuItem>
             <Bell />

@@ -2,6 +2,7 @@
 // Vale no menu, na busca e no servidor (src/proxy.ts).
 import { MODULES } from "@/data/modules";
 import { findSegment, type Segment, type SegmentId, teamModules } from "@/data/segments";
+import { BILLING_PATH } from "@/lib/billing";
 
 export const SEGMENT_COOKIE = "sigra-ramo";
 export const TEAM_COOKIE = "sigra-equipe";
@@ -29,7 +30,7 @@ export function clientMenu(segment: Segment, teamSize: string | null) {
 export function isClientPath(pathname: string, segmentId: string | undefined, teamSize: string | undefined) {
   const menu = clientMenu(findSegment((segmentId ?? null) as SegmentId | null), teamSize ?? null);
   const urls = [...menu.core, ...menu.extras].map((name) => MODULES[name]?.url);
-  urls.push("/dashboard/profile");
+  urls.push("/dashboard/profile", BILLING_PATH);
 
   // /mail e /chat são as mesmas telas, abertas fora do painel.
   const path = pathname.replace(/^\/(mail|chat)(?=\/|$)/, "/dashboard/$1");

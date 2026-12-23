@@ -5,7 +5,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { SEGMENTS, type SegmentId, TEAM_SIZES } from "@/data/segments";
+import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 
+import { getOverdueDays } from "./billing/state";
 import { setCompanyCookies } from "./company-cookies";
 import { getSession, type Session } from "./session";
 
@@ -14,6 +16,7 @@ export type SaveResult = { ok: true } | { ok: false; error: string };
 const NO_SESSION = "Sua sessão terminou. Entre de novo para salvar.";
 const INVALID = "Confira os campos e tente de novo.";
 const FAILED = "Não consegui salvar. Tente de novo.";
+const READ_ONLY = "A mensalidade está atrasada e a conta está só para leitura. Pague em Assinatura.";
 
 const id = z.uuid();
 const name = z.string().trim().min(1).max(120);
@@ -36,12 +39,17 @@ async function save<T>(
   input: unknown,
   path: string,
   write: (data: T, session: Session) => Write,
+  { evenWhenOverdue = false } = {},
 ) {
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: INVALID } satisfies SaveResult;
 
   const session = await getSession();
   if (!session) return { ok: false, error: NO_SESSION } satisfies SaveResult;
+  // O banco também barra; aqui é para explicar o motivo em vez de parecer que salvou.
+  if (!evenWhenOverdue && (await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) {
+    return { ok: false, error: READ_ONLY } satisfies SaveResult;
+  }
 
   const { error } = await write(parsed.data, session);
   if (error) return { ok: false, error: FAILED } satisfies SaveResult;
@@ -167,10 +175,11 @@ const companySchema = z.object({
 
 /** Ramo e tamanho da equipe da empresa, escolhidos nas boas-vindas ou nas telas de módulo. */
 export async function saveCompany(input: z.input<typeof companySchema>): Promise<SaveResult> {
-  const result = await save(companySchema, input, "/dashboard", (data, { supabase, account }) => {
+  const write = (data: z.infer<typeof companySchema>, { supabase, account }: Session) => {
     const values = { segment: data.segment, team_size: data.teamSize };
     return supabase.from("companies").update(values).eq("id", account.companyId);
-  });
+  };
+  const result = await save(companySchema, input, "/dashboard", write, { evenWhenOverdue: true });
   if (result.ok) await setCompanyCookies(input.segment, input.teamSize);
   return result;
 }
@@ -178,8 +187,9 @@ export async function saveCompany(input: z.input<typeof companySchema>): Promise
 const profileSchema = z.string().trim().min(1).max(60);
 
 export async function saveDisplayName(value: string): Promise<SaveResult> {
-  return save(profileSchema, value, "/dashboard/profile", async (data, { supabase }) => {
+  const write = async (data: string, { supabase }: Session) => {
     const { error } = await supabase.auth.updateUser({ data: { name: data } });
     return { error };
-  });
+  };
+  return save(profileSchema, value, "/dashboard/profile", write, { evenWhenOverdue: true });
 }
