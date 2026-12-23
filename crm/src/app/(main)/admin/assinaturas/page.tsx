@@ -1,6 +1,4 @@
-import { cookies } from "next/headers";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 
 import { format, parseISO } from "date-fns";
 import type { Metadata } from "next";
@@ -8,7 +6,6 @@ import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { APP_CONFIG } from "@/config/app-config";
-import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { BILLING_PATH } from "@/lib/billing";
 import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
 import { formatCurrency } from "@/lib/utils";
@@ -75,9 +72,6 @@ function Companies({ companies }: { companies: CompanyBilling[] | null }) {
 }
 
 export default async function Page() {
-  const cookieStore = await cookies();
-  if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) redirect("/admin");
-
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-10">
       <div className="flex flex-col gap-2">

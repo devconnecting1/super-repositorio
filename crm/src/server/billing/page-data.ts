@@ -1,10 +1,5 @@
 // O que a tela Assinatura mostra.
-import { createAdminClient } from "@/lib/supabase/admin";
-
-import { getSession, type Session } from "../session";
-import { getBoletoLine, getPixQrCode } from "./asaas";
-import { type BillingConfig, billingConfig, monthlyPrice } from "./config";
-import { syncInvoices } from "./invoices";
+import type { Session } from "../session";
 
 export interface InvoiceItem {
   id: string;
@@ -31,62 +26,28 @@ export async function isOwner({ supabase, account }: Session) {
   return data?.role === "owner";
 }
 
-async function paymentDetails(config: BillingConfig, paymentId: string, boletoUrl: string) {
-  // Cada meio falha sozinho: sem chave Pix no Asaas, por exemplo, o boleto continua aparecendo.
-  const [pix, boleto] = await Promise.all([
-    getPixQrCode(config, paymentId).catch(() => null),
-    getBoletoLine(config, paymentId).catch(() => null),
-  ]);
+// PRÉVIA: dados de exemplo. Nunca juntar esta branch.
+const EXEMPLO_QR = "iVBORw0KGgoAAAANSUhEUgAAAMYAAADGAQAAAACh4MLwAAABqUlEQVR4nO2YQYpcMQxEn9sfsvSHPkAfRf8GOdLQR8oN/CEXyQEC8rJBprJw9yKQIZBFRosxXthoU5RcJclF/HnNyzsB+IwAcoDqVt3kgAFg8fHYLmCSaPe5A1T1Kskz8HYBSjkYR9UdbJaDUbb/jOCvkXGU2736ByJ4L2KP3RjH49bTYENukqpE69Utmqokz6CF33S6NpBDpxttuW/fIMapwbon8F7k0LTokhuty6kpcroBceVx9e3nvs5zZ948CW9VfVmH1CUF0JSAN+REk9SrFFjA85ABm/SizgCpB0gZeLvAWW79sfPYAZs7X6QcNQtJq75H65KiKSBLTt2iaW0wqQORRgu0Xh25VelZtlL4G1KnPRNKW8lVjpqF3AKAqk5TdQLLoVOk9cwUrbNeGmm8Vyuby377akuy6HQtZ7Vtz4kmCW8OUKVldIFVT+IhrzmLc5bCeKtOQPUMdWEDyppJm8/rNzgLtkUGbK/IeNs4gbkTrTOOBNi21+HU+Po9KM0nZ4wMvG2AnhDPKFZ/HGdL0vde4CylgM2bqvr6ecjRI5XPP65/ivwC8pU7me5tYDQAAAAASUVORK5CYII=";
+
+export async function getBillingPage(tela?: string): Promise<BillingPage> {
+  if (tela === "assinar") return { state: "new", price: 99.9, company: "Estúdio Ipê", isOwner: true, test: true };
+
   return {
-    pix: pix && { image: pix.encodedImage, code: pix.payload },
-    boleto: boleto && { line: boleto.identificationField, url: boletoUrl },
+    state: "active",
+    test: true,
+    open: {
+      id: "exemplo-3",
+      value: 99.9,
+      due: "2026-12-26",
+      status: "pendente",
+      pix: { image: EXEMPLO_QR, code: "EXEMPLO-DE-PIX-COPIA-E-COLA-NAO-PAGAR" },
+      boleto: { line: "00000.00000 00000.000000 00000.000000 0 00000000000000", url: "#" },
+      cardUrl: "#",
+    },
+    history: [
+      { id: "exemplo-3", value: 99.9, due: "2026-12-26", status: "pendente" },
+      { id: "exemplo-2", value: 99.9, due: "2026-11-26", status: "paga" },
+      { id: "exemplo-1", value: 99.9, due: "2026-10-26", status: "paga" },
+    ],
   };
-}
-
-export async function getBillingPage(): Promise<BillingPage> {
-  const session = await getSession();
-  if (!session) return { state: "demo", price: monthlyPrice() };
-
-  const config = billingConfig();
-  const admin = createAdminClient();
-  if (!config || !admin) return { state: "closed" };
-
-  const subscription = await session.supabase.from("subscriptions").select("asaas_subscription_id").maybeSingle();
-  if (subscription.error) throw new Error(subscription.error.message);
-  const subscriptionId = subscription.data?.asaas_subscription_id;
-  const { companyId, company } = session.account;
-  if (!subscriptionId) {
-    return { state: "new", price: config.price, company, isOwner: await isOwner(session), test: config.test };
-  }
-
-  try {
-    await syncInvoices(admin, config, companyId, subscriptionId);
-  } catch (error) {
-    // Com o Asaas fora do ar, a tela mostra o que o banco já tem.
-    console.error("assinatura: não consegui atualizar as faturas", error);
-  }
-
-  const result = await session.supabase.from("invoices").select("*").order("due_date", { ascending: false });
-  if (result.error) throw new Error(result.error.message);
-
-  const history = result.data.map((row) => ({
-    id: row.asaas_payment_id,
-    value: row.value,
-    due: row.due_date,
-    status: row.status,
-  }));
-  // A mais antiga em aberto é a que precisa ser paga primeiro.
-  const oldest = result.data.findLast((row) => row.status === "pendente");
-  const open = oldest
-    ? {
-        id: oldest.asaas_payment_id,
-        value: oldest.value,
-        due: oldest.due_date,
-        status: oldest.status,
-        cardUrl: oldest.invoice_url,
-        ...(await paymentDetails(config, oldest.asaas_payment_id, oldest.boleto_url)),
-      }
-    : null;
-
-  return { state: "active", test: config.test, open, history };
 }

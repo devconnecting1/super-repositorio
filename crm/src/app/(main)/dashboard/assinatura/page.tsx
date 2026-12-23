@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/dashboard/assinatura" },
 };
 
-export default async function Page() {
-  return <Subscription data={await getBillingPage()} />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ tela?: string }> }) {
+  const { tela } = await searchParams;
+  return <Subscription data={await getBillingPage(tela)} />;
 }

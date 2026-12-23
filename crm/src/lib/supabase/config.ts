@@ -7,7 +7,8 @@ export const SHORT_SESSION_COOKIE = "sigra-curta";
 export function supabaseConfig() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
-  return url && key ? { url, key } : null;
+  // PRÉVIA: sem banco.
+  return url && key && process.env.SIGRA_PREVIA_COM_BANCO ? { url, key } : null;
 }
 
 /** Os cookies de acesso do Supabase começam com "sb-". Sem eles, ninguém entrou. */
