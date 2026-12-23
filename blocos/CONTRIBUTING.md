@@ -9,8 +9,8 @@ Para um bloco novo ou um redesenho grande, abra antes uma issue com o caso de us
 Faça um fork do repositório, clone o seu fork e crie uma branch:
 
 ```bash
-git clone https://github.com/SEU_USUARIO/Blocos.git
-cd Blocos
+git clone https://github.com/SEU_USUARIO/super-repositorio.git
+cd super-repositorio/blocos
 git switch -c feat/seu-bloco
 pnpm install
 pnpm dev
@@ -207,4 +207,4 @@ O site usa a fonte Geist, sob a SIL Open Font License, carregada na hora do buil
 
 ## Dúvidas
 
-Abra uma [issue](https://github.com/devconnecting1/Blocos/issues) com contexto suficiente para reproduzir o problema ou discutir o bloco proposto.
+Abra uma [issue](https://github.com/devconnecting1/super-repositorio/issues) com contexto suficiente para reproduzir o problema ou discutir o bloco proposto.

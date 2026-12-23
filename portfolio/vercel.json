@@ -1,5 +1,6 @@
 {
   "installCommand": "npm ci",
+  "ignoreCommand": "git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- . || exit 1",
   "headers": [
     {
       "source": "/opengraph-image",

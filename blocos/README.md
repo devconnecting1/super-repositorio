@@ -6,7 +6,7 @@
     <a href="https://blocos-five.vercel.app">Ver os blocos</a> ·
     <a href="#instalação">Instalação</a> ·
     <a href="CONTRIBUTING.md">Contribuir</a> ·
-    <a href="https://github.com/devconnecting1/Blocos/issues">Relatar um problema</a>
+    <a href="https://github.com/devconnecting1/super-repositorio/issues">Relatar um problema</a>
   </p>
 </div>
 
@@ -71,7 +71,7 @@ Veja o [CONTRIBUTING.md](CONTRIBUTING.md) para a estrutura do projeto, como adic
 
 ## Contribuições
 
-Correções de erros, melhorias de acessibilidade, documentação e blocos novos são bem-vindos. Para um bloco novo, comece com uma [issue](https://github.com/devconnecting1/Blocos/issues) descrevendo o caso de uso e uma referência, para combinarmos o escopo.
+Correções de erros, melhorias de acessibilidade, documentação e blocos novos são bem-vindos. Para um bloco novo, comece com uma [issue](https://github.com/devconnecting1/super-repositorio/issues) descrevendo o caso de uso e uma referência, para combinarmos o escopo.
 
 ## Licença
 

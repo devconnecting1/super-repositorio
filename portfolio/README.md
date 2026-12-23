@@ -22,5 +22,6 @@ npm run dev
 
 ## Publicação
 
-O site está na Vercel, no projeto `matheus-moraes`. Para cada mudança ir ao ar sozinha, o projeto precisa
-estar ligado a este repositório em **Settings > Git**; depois disso, cada envio para a `main` publica o site.
+O site está na Vercel, no projeto `matheus-moraes`, ligado ao [super-repositorio](https://github.com/devconnecting1/super-repositorio) em
+**Settings > Git**, com `portfolio` como **Root Directory**. Um envio para a `main` publica o site quando algo
+dentro desta pasta muda.

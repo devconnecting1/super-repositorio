@@ -19,7 +19,7 @@ A rota `/readme-image.png` gera a mesma composição em 2400 × 1260 para o READ
 
 ## Vercel
 
-O site em produção é publicado pela Vercel a partir da branch `main`. O `vercel.json` na raiz define tudo o que é preciso:
+O site em produção é publicado pela Vercel a partir da branch `main`. O Blocos fica na pasta `blocos/` do [super-repositorio](https://github.com/devconnecting1/super-repositorio), então o projeto na Vercel usa `blocos` como **Root Directory**. O `vercel.json` dessa pasta define o resto, e só publica de novo quando algo dentro dela muda:
 
 | Ajuste              | Valor            |
 | ------------------- | ---------------- |
@@ -37,7 +37,7 @@ Também dá para publicar na Cloudflare:
 
 | Ajuste             | Valor                                                  |
 | ------------------ | ------------------------------------------------------ |
-| Pasta raiz         | Raiz do repositório                                    |
+| Pasta raiz         | `blocos`                                               |
 | Comando de build   | `pnpm run build`                                       |
 | Comando de publicar | `npx wrangler deploy --config apps/www/wrangler.jsonc` |
 
