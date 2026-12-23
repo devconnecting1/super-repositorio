@@ -31,7 +31,12 @@ const recordKind = z.enum(["matriculas", "turmas", "processos", "prazos", "imove
 type Write = PromiseLike<{ error: { message: string } | null }>;
 
 /** Confere a sessão e os campos, grava e atualiza a tela. O banco só deixa mexer na própria empresa. */
-async function save<T>(schema: z.ZodType<T>, input: unknown, path: string, write: (data: T, session: Session) => Write) {
+async function save<T>(
+  schema: z.ZodType<T>,
+  input: unknown,
+  path: string,
+  write: (data: T, session: Session) => Write,
+) {
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: INVALID } satisfies SaveResult;
 

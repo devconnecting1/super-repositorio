@@ -22,7 +22,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { useSave } from "@/lib/use-save.client";
-import { formatCurrency, parseAmount } from "@/lib/utils";
+import { formatCurrency, parseAmount, searchable } from "@/lib/utils";
 import { addRecord, setRecordStatus } from "@/server/data-actions";
 
 import { ModuleHeader } from "../module-header";
@@ -44,10 +44,9 @@ export function Records({ kind, saved }: { kind: RecordKind; saved: RecordItem[]
     setSamples((list) => list.map((other) => (other.id === item.id ? { ...other, status: next } : other)));
   }
 
+  const term = searchable(query);
   const visible = items.filter(
-    (item) =>
-      (!status || item.status === status) &&
-      `${item.name} ${item.detail}`.toLowerCase().includes(query.trim().toLowerCase()),
+    (item) => (!status || item.status === status) && searchable(`${item.name} ${item.detail}`).includes(term),
   );
 
   return (

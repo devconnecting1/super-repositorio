@@ -24,7 +24,7 @@ import type { Segment } from "@/data/segments";
 import { useSegment } from "@/lib/segment-choice.client";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { useSave } from "@/lib/use-save.client";
-import { getInitials } from "@/lib/utils";
+import { getInitials, searchable } from "@/lib/utils";
 import { addClient } from "@/server/data-actions";
 
 import { ModuleHeader } from "../../_components/module-header";
@@ -55,10 +55,11 @@ function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | nu
   const [stage, setStage] = useState<string | null>(null);
   const detailLabel = DETAILS[segment.id].label;
 
+  const term = searchable(query);
   const visible = clients.filter(
     (client) =>
       (!stage || client.stage === stage) &&
-      `${client.name} ${client.detail} ${client.origin}`.toLowerCase().includes(query.trim().toLowerCase()),
+      searchable(`${client.name} ${client.detail} ${client.origin}`).includes(term),
   );
 
   return (

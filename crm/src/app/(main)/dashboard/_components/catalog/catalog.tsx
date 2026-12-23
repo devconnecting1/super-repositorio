@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { useSave } from "@/lib/use-save.client";
-import { formatCurrency, parseAmount } from "@/lib/utils";
+import { formatCurrency, parseAmount, searchable } from "@/lib/utils";
 import { saveCatalogItem, setCatalogItemActive } from "@/server/data-actions";
 
 import { ModuleHeader } from "../module-header";
@@ -38,8 +38,9 @@ export function Catalog({ kind, saved }: { kind: CatalogKind; saved: CatalogItem
 
   useQuickCreate(() => setEditing("new"));
 
+  const term = searchable(query);
   const visible = items.filter(
-    (item) => (!category || item.category === category) && item.name.toLowerCase().includes(query.trim().toLowerCase()),
+    (item) => (!category || item.category === category) && searchable(item.name).includes(term),
   );
 
   function save(changed: CatalogItem) {

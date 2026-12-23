@@ -12,6 +12,15 @@ export const getInitials = (str: string): string => {
   );
 };
 
+/** Sem acento e em minúsculas, para a busca achar "joao" em "João". */
+export function searchable(text: string) {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
 export function formatCurrency(
   amount: number,
   opts?: {
