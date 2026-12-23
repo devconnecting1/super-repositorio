@@ -1,14 +1,11 @@
-import Link from "next/link";
-
 import type { Metadata } from "next";
 
-import { AppLogo } from "@/components/app-logo";
 import { Separator } from "@/components/ui/separator";
 import { APP_CONFIG } from "@/config/app-config";
 
 import { Footer } from "./_components/footer";
 import { Intro } from "./_components/intro";
-import { LandingThemeSwitcher } from "./_components/landing-theme-switcher";
+import { LandingHeader } from "./_components/landing-header";
 import { Overview } from "./_components/overview";
 import { PhonePanel } from "./_components/phone-panel";
 import { Showcase } from "./_components/showcase";
@@ -71,18 +68,7 @@ export default function Home() {
         }}
       />
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 sm:gap-8 sm:p-6 md:p-8">
-        <header className="flex items-start justify-between gap-4 sm:items-center sm:gap-6">
-          <Link
-            className="inline-flex items-center gap-2 text-base font-medium tracking-tight"
-            href="/"
-            aria-label={`Início do ${APP_CONFIG.name}`}
-            prefetch={false}
-          >
-            <AppLogo className="size-4 shrink-0" />
-            <span>{APP_CONFIG.name}</span>
-          </Link>
-          <LandingThemeSwitcher />
-        </header>
+        <LandingHeader />
         <Intro />
         <Showcase phonePanel={<PhonePanel />} />
         <Separator />

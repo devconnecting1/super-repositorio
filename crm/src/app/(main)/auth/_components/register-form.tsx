@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -118,6 +119,23 @@ export function RegisterForm() {
       <Button className="w-full" type="submit" disabled={pending}>
         {pending ? "Criando a conta..." : "Cadastrar"}
       </Button>
+      {/* Abrem em outra aba para não perder o que já foi digitado. */}
+      <p className="text-muted-foreground text-center text-xs leading-5">
+        Ao criar a conta, você concorda com os{" "}
+        <Link href="/termos" target="_blank" prefetch={false} className="text-foreground underline underline-offset-4">
+          Termos de Uso
+        </Link>{" "}
+        e confirma que leu a{" "}
+        <Link
+          href="/privacidade"
+          target="_blank"
+          prefetch={false}
+          className="text-foreground underline underline-offset-4"
+        >
+          Política de Privacidade
+        </Link>
+        .
+      </p>
     </form>
   );
 }

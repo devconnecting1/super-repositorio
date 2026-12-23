@@ -1,13 +1,35 @@
+import Link from "next/link";
+
 import { siWhatsapp } from "simple-icons";
 
 import { SimpleIcon } from "@/components/simple-icon";
 import { Button } from "@/components/ui/button";
 import { APP_CONFIG } from "@/config/app-config";
 
+const DOCUMENTS = [
+  { href: "/privacidade", label: "Política de Privacidade" },
+  { href: "/termos", label: "Termos de Uso" },
+];
+
 export function Footer() {
   return (
-    <footer>
-      <div className="text-muted-foreground flex flex-row items-center justify-between gap-6 text-sm">
+    <footer className="text-muted-foreground flex flex-col gap-3 text-sm">
+      <nav aria-label="Documentos">
+        <ul className="flex flex-wrap gap-x-5 gap-y-2">
+          {DOCUMENTS.map((document) => (
+            <li key={document.href}>
+              <Link
+                className="decoration-border hover:decoration-foreground inline-block py-1 underline underline-offset-4 transition-colors"
+                href={document.href}
+                prefetch={false}
+              >
+                {document.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="flex flex-row items-center justify-between gap-6">
         <p>
           Feito por{" "}
           <a

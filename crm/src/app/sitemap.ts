@@ -5,6 +5,8 @@ import { isClientPath } from "@/lib/access";
 
 const PUBLIC_ROUTES = [
   "/",
+  "/privacidade",
+  "/termos",
   "/dashboard/crm",
   "/dashboard/clientes",
   "/dashboard/cobrancas",

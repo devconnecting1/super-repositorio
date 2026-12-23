@@ -1,0 +1,166 @@
+import Link from "next/link";
+
+import type { Metadata } from "next";
+
+import { LegalList, LegalPage, LegalSection, Term, WhatsAppLink } from "../_components/legal-page";
+
+export const metadata: Metadata = {
+  title: "Política de Privacidade",
+  description: "Quais dados o SIGRA usa, para quê, com quem eles passam e o que você pode pedir, segundo a LGPD.",
+  alternates: { canonical: "/privacidade" },
+};
+
+export default function Page() {
+  return (
+    <LegalPage
+      title="Política de Privacidade"
+      intro="Aqui está quais dados o SIGRA usa, para quê, com quem eles passam e o que você pode pedir. Vale a Lei Geral de Proteção de Dados (Lei 13.709/2018, a LGPD)."
+    >
+      <LegalSection title="Quem é responsável">
+        <p>
+          O SIGRA é oferecido por Matheus Moraes. Para falar sobre os seus dados, chame no <WhatsAppLink />.
+        </p>
+        <p>Há dois casos diferentes:</p>
+        <LegalList>
+          <li>
+            <Term>Dados da sua conta e da sua assinatura:</Term> quem decide como são usados é o SIGRA (controlador).
+          </li>
+          <li>
+            <Term>Dados que a sua empresa cadastra sobre os clientes dela:</Term> quem decide é a sua empresa
+            (controladora). O SIGRA guarda e mostra esses dados para ela (operador).
+          </li>
+        </LegalList>
+        <p>
+          Por exemplo: se o Estúdio Ipê cadastra Marina Duarte como cliente, é ao Estúdio Ipê que Marina pede para ver,
+          corrigir ou apagar os dados. O SIGRA ajuda a empresa a atender.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Quais dados e para quê">
+        <LegalList>
+          <li>
+            <Term>Cadastro:</Term> seu nome, nome da empresa, e-mail e senha, para criar a conta e você entrar. A senha é
+            guardada embaralhada e ninguém consegue lê-la.
+          </li>
+          <li>
+            <Term>Empresa:</Term> ramo e tamanho da equipe, para mostrar os módulos certos.
+          </li>
+          <li>
+            <Term>O que você registra:</Term> clientes (nome, telefone e anotações), cobranças, cardápio, serviços,
+            planos, pedidos, agenda e os outros registros do seu ramo, para o sistema funcionar.
+          </li>
+          <li>
+            <Term>Assinatura:</Term> nome ou razão social, CPF ou CNPJ, e-mail e WhatsApp (opcional). O CPF ou CNPJ vai
+            para o Asaas e o SIGRA não guarda. No SIGRA ficam o valor, os vencimentos, a situação das faturas e o
+            WhatsApp.
+          </li>
+          <li>
+            <Term>Registros técnicos:</Term> endereço IP, data, hora e navegador, para o site funcionar e se proteger.
+            Quem erra o código da área de administração tem o IP anotado.
+          </li>
+        </LegalList>
+        <p>
+          Usamos esses dados para cumprir o contrato com você, para cumprir obrigações legais e para a segurança do site
+          (legítimo interesse). Não vendemos dados nem usamos os seus para publicidade.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Com quem os dados passam">
+        <LegalList>
+          <li>
+            <Term>Supabase:</Term> banco de dados e login. O banco fica em São Paulo.
+          </li>
+          <li>
+            <Term>Vercel:</Term> hospedagem do site.
+          </li>
+          <li>
+            <Term>Asaas:</Term> cobrança da mensalidade. Os dados do cartão são digitados na página do Asaas, e o SIGRA
+            não os recebe.
+          </li>
+          <li>
+            <Term>WhatsApp:</Term> quando você abre uma conversa por um link ou recebe um lembrete de vencimento no
+            número informado.
+          </li>
+          <li>
+            <Term>Autoridades:</Term> quando a lei ou uma ordem judicial obrigar.
+          </li>
+        </LegalList>
+        <p>
+          Supabase, Vercel e WhatsApp são de empresas de fora do Brasil, então parte do tratamento pode acontecer em
+          outros países.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Quem consegue ver">
+        <p>
+          Cada empresa vê apenas os próprios dados: o banco bloqueia o acesso de uma à outra. Quem administra o SIGRA vê
+          o nome das empresas, a situação das mensalidades e o WhatsApp informado na assinatura. Por cuidar do banco,
+          também tem acesso técnico aos dados, e só o usa para manter o serviço, atender um pedido seu ou cumprir a lei.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Cookies e o que fica no seu navegador">
+        <p>
+          O SIGRA usa cookies para funcionar: manter você conectado e lembrar o ramo escolhido e o visual. Não usa
+          cookies de publicidade nem ferramentas que acompanham visitantes.
+        </p>
+        <p>
+          A foto de perfil fica só no seu navegador. Sem conta, o nome e as escolhas também, e somem se você limpar os
+          dados do navegador. Os dados de exemplo que você cria na demonstração não vão para o banco.
+        </p>
+        <p>As telas de Chat e E-mail ainda são demonstração: o que você escreve nelas não é enviado nem salvo.</p>
+      </LegalSection>
+
+      <LegalSection title="Por quanto tempo">
+        <p>
+          Enquanto a conta existir. Mensalidade atrasada não apaga nada. Para apagar a conta e os dados da empresa, peça
+          pelo <WhatsAppLink />. O que a lei exigir, como registros de pagamento, pode ser guardado pelo prazo legal, no
+          SIGRA ou no Asaas.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Segurança">
+        <p>
+          A conexão é cifrada (HTTPS), a senha é guardada embaralhada e o banco separa os dados de cada empresa. Mesmo
+          assim, nenhum sistema é totalmente seguro. Se houver um incidente que possa causar risco ou dano, avisamos as
+          empresas afetadas e, quando a lei exigir, a Autoridade Nacional de Proteção de Dados (ANPD).
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Dados sensíveis e de menores">
+        <p>
+          O SIGRA não foi feito para guardar prontuários, laudos ou outros dados sensíveis, como saúde, religião ou
+          biometria. Não use os campos de anotação para isso. A empresa que cadastrar dados de crianças ou adolescentes,
+          como alunos, precisa seguir o que a LGPD pede para menores.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Seus direitos">
+        <p>Pela LGPD, você pode pedir:</p>
+        <LegalList>
+          <li>confirmação de que usamos os seus dados e uma cópia deles;</li>
+          <li>correção do que estiver errado ou incompleto;</li>
+          <li>bloqueio ou exclusão do que for excessivo ou irregular;</li>
+          <li>levar os dados para outro serviço (portabilidade);</li>
+          <li>saber com quem eles foram compartilhados;</li>
+          <li>retirar um consentimento que tenha dado.</li>
+        </LegalList>
+        <p>
+          Peça pelo <WhatsAppLink />. Respondemos em até 15 dias e podemos pedir que você confirme quem é. Você também
+          pode reclamar à ANPD.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Mudanças">
+        <p>
+          Se esta política mudar, a data no topo muda, e quem tem conta é avisado antes de uma mudança importante. Veja
+          também os{" "}
+          <Link href="/termos" prefetch={false} className="text-foreground underline underline-offset-4">
+            Termos de Uso
+          </Link>
+          .
+        </p>
+      </LegalSection>
+    </LegalPage>
+  );
+}
