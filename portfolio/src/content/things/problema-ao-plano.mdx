@@ -1,0 +1,30 @@
+---
+title: Do Problema ao Plano
+description: Escolha o que você precisa e siga o fio até a conversa no WhatsApp.
+---
+
+<ComponentPreview />
+
+<Installation />
+
+<Usage>
+
+Passe o seu número em `whatsappNumber`, com DDI e DDD, para o botão abrir a conversa com a mensagem pronta.
+Sem o número, o botão não aparece. Troque os caminhos em `caminhos` pelos serviços que você faz.
+
+</Usage>
+
+<Section>
+
+## Propriedades
+
+Cada caminho tem um `id`, um `atalho` para o botão, o `problema` e a `solucao`.
+
+| Propriedade    | Tipo      | Padrão               |
+| -------------- | --------- | -------------------- |
+| caminhos       | Caminho[] | Quatro caminhos      |
+| whatsappNumber | string    | —                    |
+| pergunta       | string    | Do que você precisa? |
+| className      | string    | —                    |
+
+</Section>

@@ -34,5 +34,12 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/things/:antigo(radial-intro|playful-todolist|radial-menu|compass-nav)",
+      "destination": "/",
+      "permanent": false
+    }
   ]
 }

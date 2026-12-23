@@ -1,51 +1,52 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 
-import { PlayfulTodolist } from "@/components/ui/playful-todolist";
-import { Example as CompassNavExample } from "@/content/things/examples/compass-nav";
-
-import { RadialIntroDemo } from "./radial-intro-demo";
-import { RadialMenuDemo } from "./radial-menu-demo";
-import { RadialMenuInstructions } from "./radial-menu-instructions";
+import { AcendaALampada } from "@/components/ui/acenda-a-lampada";
+import { EnsineAMaquina } from "@/components/ui/ensine-a-maquina";
+import { Orbitas } from "@/components/ui/orbitas";
+import { ProblemaAoPlano } from "@/components/ui/problema-ao-plano";
+import { whatsappNumber } from "@/config/contact";
 
 export type ComponentDemo = {
   slug: string;
   Demo: ComponentType;
-  Instructions?: ComponentType;
 };
 
-function PlayfulTodolistDemo() {
-  // The list already includes the same padding as the preview frame.
-  return (
-    <div className="-m-6">
-      <PlayfulTodolist />
-    </div>
-  );
-}
-
-function CompassNavDemo() {
-  return (
-    <div className="max-w-[calc(100cqw-4rem)]">
-      <CompassNavExample />
-    </div>
-  );
+// Cada demo ocupa o maior quadrado que cabe na moldura.
+function Quadro({ children }: { children: ReactNode }) {
+  return <div className="size-[min(20rem,100cqmin)]">{children}</div>;
 }
 
 export const componentDemos: ComponentDemo[] = [
   {
-    slug: "radial-intro",
-    Demo: RadialIntroDemo,
+    slug: "ensine-a-maquina",
+    Demo: () => (
+      <Quadro>
+        <EnsineAMaquina />
+      </Quadro>
+    ),
   },
   {
-    slug: "playful-todolist",
-    Demo: PlayfulTodolistDemo,
+    slug: "orbitas",
+    Demo: () => (
+      <Quadro>
+        <Orbitas />
+      </Quadro>
+    ),
   },
   {
-    slug: "radial-menu",
-    Demo: RadialMenuDemo,
-    Instructions: RadialMenuInstructions,
+    slug: "acenda-a-lampada",
+    Demo: () => (
+      <Quadro>
+        <AcendaALampada />
+      </Quadro>
+    ),
   },
   {
-    slug: "compass-nav",
-    Demo: CompassNavDemo,
+    slug: "problema-ao-plano",
+    Demo: () => (
+      <Quadro>
+        <ProblemaAoPlano whatsappNumber={whatsappNumber} />
+      </Quadro>
+    ),
   },
 ];

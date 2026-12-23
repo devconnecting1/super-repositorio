@@ -1,0 +1,29 @@
+---
+title: Acenda a Lâmpada
+description: Um jogo de lógica. Ligue as chaves certas até a corrente chegar na lâmpada.
+---
+
+<ComponentPreview />
+
+<Installation />
+
+<Usage>
+
+Toque nas chaves para ligar e desligar. Os fios acesos mostram por onde o sinal passa. São cinco circuitos, do mais
+simples ao que mistura três chaves.
+
+</Usage>
+
+<Section>
+
+## Propriedades
+
+Cada circuito tem `chaves` e `portas` (`E`, `OU`, `XOU` ou `NÃO`), posicionadas em um quadro de 300 por 240.
+A última porta acende a lâmpada.
+
+| Propriedade | Tipo       | Padrão      |
+| ----------- | ---------- | ----------- |
+| circuitos   | Circuito[] | Cinco fases |
+| className   | string     | —           |
+
+</Section>

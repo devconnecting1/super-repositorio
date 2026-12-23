@@ -4,36 +4,53 @@
   "homepage": "https://matheus-moraes-chi.vercel.app",
   "items": [
     {
-      "name": "radial-menu",
+      "name": "ensine-a-maquina",
       "type": "registry:ui",
-      "title": "Radial Menu",
-      "description": "Um menu de contexto circular, com suporte a teclado e toque.",
-      "dependencies": ["@base-ui/react", "cn", "lucide-react", "motion"],
-      "files": [{ "path": "src/components/ui/radial-menu.tsx", "type": "registry:ui" }]
+      "title": "Ensine a Máquina",
+      "description": "Uma rede neural pequena que aprende ao vivo com os exemplos que você toca.",
+      "files": [
+        {
+          "path": "src/components/ui/ensine-a-maquina.tsx",
+          "type": "registry:ui"
+        }
+      ]
     },
     {
-      "name": "playful-todolist",
+      "name": "orbitas",
       "type": "registry:ui",
-      "title": "Playful Todo List",
-      "description": "Uma lista de tarefas que desenha uma linha ondulada sobre o que foi feito.",
-      "dependencies": ["@base-ui/react", "motion"],
-      "files": [{ "path": "src/components/ui/playful-todolist.tsx", "type": "registry:ui" }]
+      "title": "Órbitas",
+      "description": "Planetas que você lança com um toque e que giram pela gravidade.",
+      "files": [
+        {
+          "path": "src/components/ui/orbitas.tsx",
+          "type": "registry:ui"
+        }
+      ]
     },
     {
-      "name": "radial-intro",
+      "name": "acenda-a-lampada",
       "type": "registry:ui",
-      "title": "Radial Intro",
-      "description": "Imagens que se abrem em círculo e continuam em pé enquanto giram.",
+      "title": "Acenda a Lâmpada",
+      "description": "Um jogo de portas lógicas com chaves, fios e uma lâmpada.",
+      "files": [
+        {
+          "path": "src/components/ui/acenda-a-lampada.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "problema-ao-plano",
+      "type": "registry:ui",
+      "title": "Do Problema ao Plano",
+      "description": "Da necessidade do cliente até a conversa no WhatsApp.",
       "dependencies": ["motion"],
-      "files": [{ "path": "src/components/ui/radial-intro.tsx", "type": "registry:ui" }]
-    },
-    {
-      "name": "compass-nav",
-      "type": "registry:ui",
-      "title": "Compass Nav",
-      "description": "Um menu circular com um ponteiro que vira para o item escolhido.",
-      "dependencies": ["lucide-react", "motion"],
-      "files": [{ "path": "src/components/ui/compass-nav.tsx", "type": "registry:ui" }]
+      "files": [
+        {
+          "path": "src/components/ui/problema-ao-plano.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

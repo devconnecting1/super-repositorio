@@ -76,9 +76,15 @@ export function Installation({ name, dependencies, file }: InstallationProps) {
       </div>
       <Tabs.Panel value="cli">{commandBlock(command)}</Tabs.Panel>
       <Tabs.Panel value="manual" className="flex min-w-0 flex-col gap-3 text-sm">
-        <p className="text-pretty text-neutral-600">Instale as dependências em um projeto React com Tailwind CSS.</p>
-        {commandBlock(install)}
-        <p className="text-neutral-600">Copie o componente para o seu projeto.</p>
+        {dependencies.length > 0 && (
+          <>
+            <p className="text-pretty text-neutral-600">
+              Instale as dependências em um projeto React com Tailwind CSS.
+            </p>
+            {commandBlock(install)}
+          </>
+        )}
+        <p className="text-neutral-600">Copie o componente para o seu projeto em React com Tailwind CSS.</p>
         <div className="relative rounded-lg border border-neutral-200 bg-neutral-100">
           <details className="group">
             <summary className="flex cursor-pointer items-center gap-1.5 py-3 pr-11 pl-3 font-mono text-xs wrap-anywhere">
