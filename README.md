@@ -15,10 +15,25 @@ Os comandos de cada projeto rodam dentro da pasta dele.
 Cada pasta é um projeto separado na Vercel, com o **Root Directory** igual ao nome da pasta. O `vercel.json`
 de cada uma tem um `ignoreCommand`, então um envio para a `main` só publica o projeto que mudou.
 
+## Conferências automáticas
+
+Ficam em [`.github/`](.github) e rodam no GitHub Actions:
+
+| Arquivo | O que faz |
+| --- | --- |
+| `workflows/portfolio.yml` | Lint (Oxlint), formatação (Oxfmt) e build, quando `portfolio/` muda |
+| `workflows/blocos.yml` | O mesmo, quando `blocos/` muda |
+| `workflows/seguranca.yml` | CodeQL a cada envio e toda segunda; revisão de bibliotecas novas nos pull requests |
+| `dependabot.yml` | Pull requests semanais com versões novas das bibliotecas e das Actions |
+
+Os projetos usam Oxlint e Oxfmt no lugar de ESLint e Prettier: fazem o mesmo trabalho e já vinham configurados.
+
 ## Projeto novo
 
 1. Crie uma pasta com o nome do projeto.
 2. Coloque nela um `vercel.json` com o mesmo `ignoreCommand` das outras pastas.
 3. Na Vercel, crie um projeto ligado a este repositório e escolha a pasta em **Root Directory**.
+4. Copie um dos arquivos de `.github/workflows/`, troque o nome da pasta e adicione a pasta em
+   `.github/dependabot.yml`.
 
 Este repositório é público. Não coloque senhas, chaves nem dados de clientes.

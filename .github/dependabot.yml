@@ -1,0 +1,49 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /portfolio
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    # Espera uma semana antes de sugerir uma versão recém-lançada.
+    cooldown:
+      default-days: 7
+    groups:
+      menores:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "build(portfolio)"
+
+  - package-ecosystem: npm
+    directory: /blocos
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    # Espera uma semana antes de sugerir uma versão recém-lançada.
+    cooldown:
+      default-days: 7
+    groups:
+      menores:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "build(blocos)"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    # Espera uma semana antes de sugerir uma versão recém-lançada.
+    cooldown:
+      default-days: 7
+    groups:
+      menores:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "ci"
