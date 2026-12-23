@@ -40,6 +40,14 @@ async function writeGenerated(path, content) {
   await writeFile(path, content);
 }
 
+// JSON.stringify leaves "<", ">" and U+2028/U+2029 as they are, which is not safe inside generated source code.
+function toCodeLiteral(value) {
+  return JSON.stringify(value).replace(
+    /[<>\u2028\u2029]/g,
+    (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
+}
+
 async function findBlocks(parent) {
   const directories = await readdir(join(appDirectory, parent), { withFileTypes: true });
   const found = [];
@@ -113,33 +121,33 @@ for (const directory of directories) {
   const index = items.length;
   const importPath = (hasExample ? examplePath : entryFile.path).replace(/^src\//, "@/").replace(/\.tsx$/, "");
   const binding = hasExample ? `Block${index}` : `{ ${component} as Block${index} }`;
-  imports.push(`import ${binding} from ${JSON.stringify(importPath)};`);
+  imports.push(`import ${binding} from ${toCodeLiteral(importPath)};`);
   if (!preview.lazy) {
-    homepageImports.push(`import ${binding} from ${JSON.stringify(importPath)};`);
+    homepageImports.push(`import ${binding} from ${toCodeLiteral(importPath)};`);
   } else if (!preview.iframe) {
     const load = hasExample
-      ? `import(${JSON.stringify(importPath)})`
-      : `import(${JSON.stringify(importPath)}).then((module) => ({ default: module.${component} }))`;
-    lazyPreviews.push(`  ${JSON.stringify(item.name)}: lazy(() => ${load}),`);
+      ? `import(${toCodeLiteral(importPath)})`
+      : `import(${toCodeLiteral(importPath)}).then((module) => ({ default: module.${component} }))`;
+    lazyPreviews.push(`  ${toCodeLiteral(item.name)}: lazy(() => ${load}),`);
   }
   homepageGallery.push(`  {
-    id: ${JSON.stringify(item.name)},
-    category: ${JSON.stringify(category)},
+    id: ${toCodeLiteral(item.name)},
+    category: ${toCodeLiteral(category)},
     colSpan: ${preview.colSpan},
     rowSpan: ${preview.rowSpan},
     preview: <${preview.lazy ? "DeferredBlockPreview" : "BlockPreview"}
-      id={${JSON.stringify(item.name)}}
-      title={${JSON.stringify(item.title ?? item.name)}}
+      id={${toCodeLiteral(item.name)}}
+      title={${toCodeLiteral(item.title ?? item.name)}}
       colSpan={${preview.colSpan}}
       iframe={${preview.iframe}}
       ${preview.lazy ? `rowSpan={${preview.rowSpan}}${preview.mobileHeight === undefined ? "" : ` mobileHeight={${preview.mobileHeight}}`}` : `component={Block${index}}`}
     />,
   },`);
   gallery.push(`  {
-    id: ${JSON.stringify(item.name)},
-    title: ${JSON.stringify(item.title ?? item.name)},
-    description: ${JSON.stringify(item.description ?? "")},
-    category: ${JSON.stringify(category)},
+    id: ${toCodeLiteral(item.name)},
+    title: ${toCodeLiteral(item.title ?? item.name)},
+    description: ${toCodeLiteral(item.description ?? "")},
+    category: ${toCodeLiteral(category)},
     component: Block${index},
     colSpan: ${preview.colSpan},
     rowSpan: ${preview.rowSpan},

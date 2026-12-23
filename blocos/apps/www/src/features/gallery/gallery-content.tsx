@@ -24,7 +24,8 @@ const filteredCategoryValues = blockCategories
   .filter((category) => category.value !== "all")
   .map((category) => category.value);
 // Run before the fallback's content is parsed so filtered URLs never paint the default gallery.
-const initializeGalleryFallback = `(()=>{const values=new URLSearchParams(window.location.search).getAll("category");if(values.length===1&&${JSON.stringify(filteredCategoryValues)}.includes(values[0]))document.currentScript.parentElement.setAttribute("data-filtered","")})()`;
+// The script is a fixed string: the categories reach it through the parent's data-categories attribute.
+const initializeGalleryFallback = `(()=>{const root=document.currentScript.parentElement;const values=new URLSearchParams(window.location.search).getAll("category");if(values.length===1&&root.dataset.categories.split(" ").includes(values[0]))root.setAttribute("data-filtered","")})()`;
 
 type GalleryContentProps = {
   blocks: (Pick<GalleryBlock, "id" | "category" | "colSpan" | "rowSpan"> & {
@@ -57,7 +58,7 @@ export function GalleryContent({ blocks }: GalleryContentProps) {
 
 function InitialGallery({ blocks }: GalleryContentProps) {
   return (
-    <div className="group/gallery-fallback">
+    <div className="group/gallery-fallback" data-categories={filteredCategoryValues.join(" ")}>
       <script dangerouslySetInnerHTML={{ __html: initializeGalleryFallback }} />
       <div className="group-data-filtered/gallery-fallback:hidden">
         <GalleryResults blocks={blocks} category="all" />
