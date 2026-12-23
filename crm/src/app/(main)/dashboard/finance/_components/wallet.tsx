@@ -1,4 +1,5 @@
-import { siBarclays, siBitcoin, siEthereum, siHsbc, siRevolut } from "simple-icons";
+import { Landmark } from "lucide-react";
+import { siBitcoin, siEthereum, siNubank } from "simple-icons";
 
 import { SimpleIcon } from "@/components/simple-icon";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,7 +11,7 @@ const walletCards = [
     bank: "Nubank Ultravioleta",
     last4: "4182",
     balance: "R$ 12.450,60",
-    icon: siRevolut,
+    icon: siNubank,
     iconColor: "fill-foreground",
   },
   {
@@ -18,7 +19,7 @@ const walletCards = [
     bank: "Banco Itaú",
     last4: "1004",
     balance: "R$ 3.200,11",
-    icon: siHsbc,
+    icon: null,
     iconColor: "fill-foreground",
   },
 
@@ -27,7 +28,7 @@ const walletCards = [
     bank: "Banco Inter",
     last4: "9912",
     balance: "R$ 1.450,00",
-    icon: siBarclays,
+    icon: null,
     iconColor: "fill-foreground",
   },
 ];
@@ -70,7 +71,7 @@ export function Wallet() {
                 <span className="text-muted-foreground text-xs font-normal">{card.balance}</span>
               </div>
               <div className="bg-background flex size-9 shrink-0 items-center justify-center rounded-md border">
-                <SimpleIcon icon={card.icon} />
+                {card.icon ? <SimpleIcon icon={card.icon} /> : <Landmark aria-hidden="true" className="size-4" />}
               </div>
             </div>
           ))}
