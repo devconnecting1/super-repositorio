@@ -22,7 +22,7 @@ export function Showcase() {
     return () => observer.disconnect();
   }, []);
 
-  // The panel is a separate document, so the theme chosen on this page is copied into it.
+  // The panel is a separate document, so the theme chosen on this page is copied into it, without its scrollbar.
   useEffect(() => {
     if (!loaded) return;
     const page = document.documentElement;
@@ -32,6 +32,7 @@ export function Showcase() {
       const dark = page.classList.contains("dark");
       panel.classList.toggle("dark", dark);
       panel.style.colorScheme = dark ? "dark" : "light";
+      panel.style.overflow = "hidden";
     };
     copyTheme();
     const observer = new MutationObserver(copyTheme);
