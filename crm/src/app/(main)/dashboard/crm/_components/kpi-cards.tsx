@@ -51,7 +51,10 @@ export function KpiCards() {
             <div className="flex items-center gap-3">
               <span className="text-3xl leading-none tracking-tight">28,4%</span>
 
-              <Badge variant="outline" className="border-destructive/20 bg-destructive/10 text-destructive">
+              <Badge
+                variant="outline"
+                className="border-red-200 bg-red-500/10 text-red-700 dark:border-red-900/40 dark:bg-red-500/15 dark:text-red-300"
+              >
                 <TrendingDown />
                 -2,5%
               </Badge>
