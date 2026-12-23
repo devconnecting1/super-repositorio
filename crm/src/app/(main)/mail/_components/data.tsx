@@ -85,14 +85,14 @@ export const mails: Mail[] = [
         icon: siFigma,
       },
       {
-        id: "features-docx",
-        name: "features.docx",
+        id: "funcionalidades-docx",
+        name: "funcionalidades.docx",
         size: "3,7 MB",
         icon: siGoogledocs,
       },
       {
-        id: "preview-png",
-        name: "preview.png",
+        id: "previa-png",
+        name: "previa.png",
         size: "2,3 MB",
         icon: siGooglephotos,
       },
@@ -116,8 +116,8 @@ export const mails: Mail[] = [
     labels: ["work", "important"],
     attachments: [
       {
-        id: "project-notes-docx",
-        name: "project-notes.docx",
+        id: "notas-do-projeto-docx",
+        name: "notas-do-projeto.docx",
         size: "1,8 MB",
         icon: siGoogledocs,
       },
@@ -159,8 +159,8 @@ export const mails: Mail[] = [
     labels: ["work", "budget"],
     attachments: [
       {
-        id: "budget-analysis-docx",
-        name: "budget-analysis.docx",
+        id: "analise-do-orcamento-docx",
+        name: "analise-do-orcamento.docx",
         size: "2,1 MB",
         icon: siGoogledocs,
       },
@@ -202,8 +202,8 @@ export const mails: Mail[] = [
     labels: ["work"],
     attachments: [
       {
-        id: "proposal-layout-fig",
-        name: "proposal-layout.fig",
+        id: "layout-da-proposta-fig",
+        name: "layout-da-proposta.fig",
         size: "14 MB",
         icon: siFigma,
       },
@@ -262,8 +262,8 @@ export const mails: Mail[] = [
     labels: ["work", "conference"],
     attachments: [
       {
-        id: "conference-schedule-png",
-        name: "conference-schedule.png",
+        id: "agenda-do-evento-png",
+        name: "agenda-do-evento.png",
         size: "860 KB",
         icon: siGooglephotos,
       },

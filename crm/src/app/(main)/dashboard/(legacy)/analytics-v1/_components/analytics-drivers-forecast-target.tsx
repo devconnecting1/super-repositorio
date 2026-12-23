@@ -94,7 +94,7 @@ export function DriversForecastTarget() {
             <ReferenceLine y={100} stroke="var(--color-target)" strokeWidth={2} strokeDasharray="6 5" />
             <Bar
               dataKey="closedWon"
-              name="Closed won"
+              name="Ganhos"
               fill="var(--color-closedWon)"
               fillOpacity={0.22}
               stroke="var(--color-closedWon)"
@@ -108,7 +108,7 @@ export function DriversForecastTarget() {
               type="monotone"
               yAxisId="pipeline"
               dataKey="weightedPipeline"
-              name="Pipeline vs target"
+              name="Funil vs. meta"
               strokeOpacity={0}
               strokeWidth={0}
               stroke="var(--color-weightedPipeline)"

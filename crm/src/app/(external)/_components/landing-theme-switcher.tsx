@@ -8,6 +8,8 @@ import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
 const THEME_CYCLE = ["light", "dark", "system"] as const;
 
+const THEME_LABELS = { light: "claro", dark: "escuro", system: "do sistema" } as const;
+
 export function LandingThemeSwitcher() {
   const { themeMode, setPreference } = usePreferencesStore(
     useShallow((state) => ({
@@ -34,7 +36,7 @@ export function LandingThemeSwitcher() {
       size="icon"
       variant="ghost"
       onClick={cycleTheme}
-      aria-label={`Tema atual: ${themeMode}. Clique para alternar os temas`}
+      aria-label={`Tema atual: ${THEME_LABELS[themeMode]}. Clique para alternar os temas`}
     >
       <Monitor className="hidden [html[data-theme-mode=system]_&]:block" />
       <Sun className="hidden dark:block [html[data-theme-mode=system]_&]:hidden" />

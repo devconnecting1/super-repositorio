@@ -271,7 +271,7 @@ export function KpiStrip() {
                     barSize={4}
                     dataKey="profit"
                     fill="var(--color-profit)"
-                    name="Profit"
+                    name="Lucro"
                     opacity={0.18}
                     radius={[6, 6, 0, 0]}
                   />
@@ -280,7 +280,7 @@ export function KpiStrip() {
                     dataKey="revenue"
                     fill="none"
                     filter="url(#sales-line-glow)"
-                    name="Revenue"
+                    name="Receita"
                     stroke="var(--color-revenue)"
                     strokeWidth={1.8}
                     type="linear"

@@ -206,7 +206,7 @@ export function TrafficSources() {
               dataKey="share"
               fill="var(--color-share)"
               fillOpacity={0.5}
-              name="Visits"
+              name="Visitas"
               radius={8}
               stroke="var(--color-share)"
               strokeOpacity={0.1}

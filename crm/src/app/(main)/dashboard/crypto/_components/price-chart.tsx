@@ -270,7 +270,7 @@ export function PriceChart() {
               cursor={{ stroke: "var(--border)", strokeDasharray: "3 3" }}
               content={({ active, payload }) => <MarketTooltip active={active} payload={payload} />}
             />
-            <Bar dataKey={candleBody} name="Price" maxBarSize={12} minPointSize={1} isAnimationActive={false}>
+            <Bar dataKey={candleBody} name="Preço" maxBarSize={12} minPointSize={1} isAnimationActive={false}>
               <ErrorBar
                 dataKey={candleWick}
                 width={0}
