@@ -206,8 +206,8 @@ export function EnsineAMaquina({ exemplos: iniciais = exemplosIniciais, classNam
       </button>
       <p role="status" className="text-center text-xs leading-4 text-neutral-500">
         {exemplos.length === 0 || acertos === null
-          ? "Toque no quadro e veja a máquina aprender"
-          : `A máquina acertou ${Math.min(acertos, exemplos.length)} de ${exemplos.length} exemplos`}
+          ? "Toque e veja a máquina aprender"
+          : `Acertou ${Math.min(acertos, exemplos.length)} de ${exemplos.length} exemplos`}
       </p>
       <div className="flex items-center justify-between gap-2 text-xs">
         <div

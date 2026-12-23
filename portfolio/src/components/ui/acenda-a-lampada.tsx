@@ -24,7 +24,7 @@ const circuitosIniciais: Circuito[] = [
       { id: "A", y: 70 },
       { id: "B", y: 170 },
     ],
-    portas: [{ id: "p1", porta: "E", de: ["A", "B"], x: 165, y: 120 }],
+    portas: [{ id: "p1", porta: "E", de: ["A", "B"], x: 150, y: 120 }],
   },
   {
     chaves: [
@@ -33,8 +33,8 @@ const circuitosIniciais: Circuito[] = [
       { id: "C", y: 195 },
     ],
     portas: [
-      { id: "p1", porta: "OU", de: ["A", "B"], x: 122, y: 80 },
-      { id: "p2", porta: "E", de: ["p1", "C"], x: 196, y: 140 },
+      { id: "p1", porta: "OU", de: ["A", "B"], x: 112, y: 80 },
+      { id: "p2", porta: "E", de: ["p1", "C"], x: 192, y: 140 },
     ],
   },
   {
@@ -44,9 +44,9 @@ const circuitosIniciais: Circuito[] = [
       { id: "C", y: 195 },
     ],
     portas: [
-      { id: "n", porta: "NÃO", de: ["B"], x: 96, y: 120 },
-      { id: "p1", porta: "E", de: ["A", "n"], x: 156, y: 82 },
-      { id: "p2", porta: "E", de: ["p1", "C"], x: 210, y: 145 },
+      { id: "n", porta: "NÃO", de: ["B"], x: 86, y: 120 },
+      { id: "p1", porta: "E", de: ["A", "n"], x: 150, y: 80 },
+      { id: "p2", porta: "E", de: ["p1", "C"], x: 212, y: 145 },
     ],
   },
   {
@@ -56,9 +56,9 @@ const circuitosIniciais: Circuito[] = [
       { id: "C", y: 195 },
     ],
     portas: [
-      { id: "x", porta: "XOU", de: ["A", "B"], x: 124, y: 80 },
-      { id: "n", porta: "NÃO", de: ["C"], x: 124, y: 195 },
-      { id: "p", porta: "E", de: ["x", "n"], x: 198, y: 138 },
+      { id: "x", porta: "XOU", de: ["A", "B"], x: 116, y: 80 },
+      { id: "n", porta: "NÃO", de: ["C"], x: 116, y: 195 },
+      { id: "p", porta: "E", de: ["x", "n"], x: 196, y: 138 },
     ],
   },
   {
@@ -68,9 +68,9 @@ const circuitosIniciais: Circuito[] = [
       { id: "C", y: 195 },
     ],
     portas: [
-      { id: "x1", porta: "XOU", de: ["A", "B"], x: 124, y: 82 },
-      { id: "x2", porta: "XOU", de: ["B", "C"], x: 124, y: 158 },
-      { id: "p", porta: "E", de: ["x1", "x2"], x: 198, y: 120 },
+      { id: "x1", porta: "XOU", de: ["A", "B"], x: 116, y: 80 },
+      { id: "x2", porta: "XOU", de: ["B", "C"], x: 116, y: 160 },
+      { id: "p", porta: "E", de: ["x1", "x2"], x: 196, y: 120 },
     ],
   },
 ];
@@ -108,8 +108,8 @@ export function AcendaALampada({ circuitos = circuitosIniciais, className = "" }
 
   const posicao = (id: string) => {
     const porta = circuito.portas.find((item) => item.id === id);
-    if (porta) return { x: porta.x + 21, y: porta.y };
-    return { x: 30, y: circuito.chaves.find((item) => item.id === id)?.y ?? 0 };
+    if (porta) return { x: porta.x + 25, y: porta.y };
+    return { x: 24, y: circuito.chaves.find((item) => item.id === id)?.y ?? 0 };
   };
 
   return (
@@ -123,8 +123,8 @@ export function AcendaALampada({ circuitos = circuitosIniciais, className = "" }
             {circuito.portas.flatMap((porta) =>
               porta.de.map((origem, i) => {
                 const de = posicao(origem);
-                const y = porta.de.length === 1 ? porta.y : porta.y + (i === 0 ? -8 : 8);
-                const x = porta.x - 21;
+                const y = porta.de.length === 1 ? porta.y : porta.y + (i === 0 ? -10 : 10);
+                const x = porta.x - 25;
                 const dobra = de.x + (x - de.x) * (i === 0 ? 0.6 : 0.75);
                 return (
                   <path
@@ -135,43 +135,43 @@ export function AcendaALampada({ circuitos = circuitosIniciais, className = "" }
                 );
               }),
             )}
-            <path d={`M${saida.x + 21} ${saida.y}H258`} {...fio(acesa)} />
+            <path d={`M${saida.x + 25} ${saida.y}H250`} {...fio(acesa)} />
             {circuito.portas.map(({ id, porta, x, y }) => (
               <g key={id}>
                 <rect
-                  x={x - 21}
-                  y={y - 17}
-                  width={42}
-                  height={34}
+                  x={x - 25}
+                  y={y - 20}
+                  width={50}
+                  height={40}
                   rx={8}
                   fill="#fff"
                   stroke={valores[id] ? "#4355ee" : "#d4d4d4"}
                   strokeWidth={2}
                 />
-                <text x={x} y={y + 5} textAnchor="middle" fontSize={porta.length > 2 ? 13 : 15} fill="#262626">
+                <text x={x} y={y + 6.5} textAnchor="middle" fontSize={porta.length > 2 ? 17 : 19} fill="#262626">
                   {porta}
                 </text>
               </g>
             ))}
-            <g transform={`translate(275 ${saida.y})`}>
+            <g transform={`translate(270 ${saida.y})`}>
               {acesa && (
                 <>
-                  <circle r={25} fill="#fde047" opacity={0.3} />
+                  <circle r={28} fill="#fde047" opacity={0.3} />
                   <path
-                    d="M0 -24V-31M17 -17L22 -22M-17 -17L-22 -22M17 17L22 22M-17 17L-22 22M0 24V31"
+                    d="M0 -25V-30M18 -18L21 -21M-18 -18L-21 -21M18 18L21 21M-18 18L-21 21M0 25V30"
                     stroke="#eab308"
-                    strokeWidth={2.5}
+                    strokeWidth={3}
                     strokeLinecap="round"
                   />
                 </>
               )}
-              <circle r={17} fill={acesa ? "#fde047" : "#fff"} stroke={acesa ? "#eab308" : "#d4d4d4"} strokeWidth={2} />
+              <circle r={20} fill={acesa ? "#fde047" : "#fff"} stroke={acesa ? "#eab308" : "#d4d4d4"} strokeWidth={2} />
               {/* Bulbo e rosca da lâmpada. */}
               <path
-                d="M-3.5 4C-3.5 1 -7 0 -7 -4A7 7 0 0 1 7 -4C7 0 3.5 1 3.5 4ZM-3 7.5H3M-1.5 10.5H1.5"
+                d="M-4.5 5C-4.5 1 -9 0 -9 -5A9 9 0 0 1 9 -5C9 0 4.5 1 4.5 5ZM-4 9.5H4M-2 13.5H2"
                 fill="none"
                 stroke={acesa ? "#854d0e" : "#a3a3a3"}
-                strokeWidth={1.8}
+                strokeWidth={2.2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -185,7 +185,7 @@ export function AcendaALampada({ circuitos = circuitosIniciais, className = "" }
               aria-checked={Boolean(ligadas[id])}
               aria-label={`Chave ${id}`}
               onClick={() => setLigadas((atual) => ({ ...atual, [id]: !atual[id] }))}
-              className="absolute left-[10%] grid size-9 -translate-1/2 cursor-pointer place-items-center rounded-lg border-2 border-neutral-300 bg-white text-sm font-medium text-neutral-600 after:absolute after:-inset-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 aria-checked:border-[#4355ee] aria-checked:bg-[#4355ee] aria-checked:text-white motion-safe:transition-colors"
+              className="absolute left-[8%] grid size-8 -translate-1/2 cursor-pointer place-items-center rounded-lg border-2 border-neutral-300 bg-white text-sm font-medium text-neutral-600 after:absolute after:-inset-2 focus-visible:outline-2 focus-visible:outline-offset-2 aria-checked:border-[#4355ee] aria-checked:bg-[#4355ee] aria-checked:text-white motion-safe:transition-colors"
               style={{ top: `${(y / 240) * 100}%` }}
             >
               {id}

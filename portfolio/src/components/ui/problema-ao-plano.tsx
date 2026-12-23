@@ -57,7 +57,7 @@ export function ProblemaAoPlano({
   const mensagem = encodeURIComponent(`Oi! ${caminho.problema}.`);
 
   return (
-    <div className={`flex size-full flex-col justify-center gap-2 ${className}`}>
+    <div className={`flex size-full flex-col justify-center gap-1.5 ${className}`}>
       <p className="text-center text-[13px] font-medium text-neutral-900">{pergunta}</p>
       <div role="group" aria-label={pergunta} className="grid grid-cols-2 gap-1.5">
         {caminhos.map(({ id, atalho }) => (
@@ -66,17 +66,17 @@ export function ProblemaAoPlano({
             type="button"
             aria-pressed={id === caminho.id}
             onClick={() => setEscolhido(id)}
-            className="cursor-pointer rounded-md border border-neutral-200 bg-white px-1.5 py-1.5 text-xs text-neutral-600 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white"
+            className="cursor-pointer rounded-md border border-neutral-200 bg-white px-1.5 py-1 text-xs text-neutral-600 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white"
           >
             {atalho}
           </button>
         ))}
       </div>
-      <div aria-live="polite" className="relative flex flex-col gap-3 py-1 pl-5 text-xs leading-4">
+      <div aria-live="polite" className="relative flex flex-col gap-2 py-0.5 pl-5 text-xs leading-4">
         <motion.span
           key={`fio-${caminho.id}`}
           aria-hidden="true"
-          className="absolute top-3 bottom-5 left-[5px] w-0.5 origin-top bg-[#4355ee]"
+          className="absolute top-2 bottom-4 left-[5px] w-0.5 origin-top bg-[#4355ee]"
           initial={calmo ? false : { scaleY: 0 }}
           animate={{ scaleY: 1 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
@@ -104,7 +104,7 @@ export function ProblemaAoPlano({
           href={`https://wa.me/${whatsappNumber}?text=${mensagem}`}
           target="_blank"
           rel="noopener"
-          className="grid h-8 shrink-0 place-items-center rounded-md bg-[#4355ee] text-xs font-medium text-white hover:bg-[#3544d4] focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:h-9"
+          className="grid h-8 shrink-0 place-items-center rounded-md bg-[#4355ee] text-xs font-medium text-white hover:bg-[#3544d4] focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           Mandar no WhatsApp
         </a>
