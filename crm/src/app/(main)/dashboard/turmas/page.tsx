@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+
+import { Records } from "../_components/records/records";
+
+export const metadata: Metadata = {
+  title: "Turmas",
+  description: "Turmas com horário, professor e vagas.",
+  alternates: { canonical: "/dashboard/turmas" },
+};
+
+export default function Page() {
+  return <Records kind="turmas" />;
+}

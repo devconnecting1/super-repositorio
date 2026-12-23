@@ -19,7 +19,7 @@ export function SegmentModules({ segment, teamSize }: { segment?: Segment; teamS
             ))}
           </ul>
           <p className="text-muted-foreground text-xs">
-            Demonstração: a lista mostra o que o seu negócio teria. Nem todas essas telas existem ainda.
+            Demonstração: são os módulos do seu ramo, com dados de exemplo.
           </p>
         </div>
       ) : (
