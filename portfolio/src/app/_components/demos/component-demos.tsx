@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 
 import { AcendaALampada } from "@/components/ui/acenda-a-lampada";
-import { EnsineAMaquina } from "@/components/ui/ensine-a-maquina";
+import { MatematicaDeMaquina } from "@/components/ui/matematica-de-maquina";
 import { OndaDePixels } from "@/components/ui/onda-de-pixels";
 import { ProblemaAoPlano } from "@/components/ui/problema-ao-plano";
 import { whatsappNumber } from "@/config/contact";
@@ -18,10 +18,10 @@ function Quadro({ children }: { children: ReactNode }) {
 
 export const componentDemos: ComponentDemo[] = [
   {
-    slug: "ensine-a-maquina",
+    slug: "matematica-de-maquina",
     Demo: () => (
       <Quadro>
-        <EnsineAMaquina />
+        <MatematicaDeMaquina />
       </Quadro>
     ),
   },

@@ -4,13 +4,13 @@
   "homepage": "https://matheus-moraes-chi.vercel.app",
   "items": [
     {
-      "name": "ensine-a-maquina",
+      "name": "matematica-de-maquina",
       "type": "registry:ui",
-      "title": "Ensine a Máquina",
-      "description": "Uma rede neural pequena que aprende ao vivo com os exemplos que você toca.",
+      "title": "Matemática de Máquina",
+      "description": "Três problemas que um modelo da OpenAI diz ter resolvido, em palavras simples.",
       "files": [
         {
-          "path": "src/components/ui/ensine-a-maquina.tsx",
+          "path": "src/components/ui/matematica-de-maquina.tsx",
           "type": "registry:ui"
         }
       ]
