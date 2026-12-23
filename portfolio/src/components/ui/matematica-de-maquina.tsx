@@ -86,14 +86,20 @@ function Cores({ passo }: { passo: number }) {
 
 // O desenho com o menor número de cruzamentos: metade dos pontos de cada lado do centro.
 function desenho(quantos: number) {
-  const fileira = (passo: number) =>
-    Array.from({ length: quantos }, (_, i) => {
-      const meio = Math.ceil(quantos / 2);
-      return (i < meio ? i - meio : i - meio + 1) * passo;
-    });
-  const fornos = fileira(30).map((x) => ({ x, y: 0 }));
-  const depositos = fileira(17).map((y) => ({ x: 0, y }));
-  const linhas = fornos.flatMap((de) => depositos.map((para) => ({ de, para })));
+  const fileira = (passo: number) => {
+    const meio = Math.ceil(quantos / 2);
+    const lugares = Array.from({ length: quantos }, (_, i) => (i < meio ? i - meio : i - meio + 1) * passo);
+    // Com quantidade ímpar sobra um lado: o desenho inteiro é deslocado para o meio do quadro.
+    const sobra = (lugares[0] + lugares[quantos - 1]) / 2;
+    return lugares.map((lugar) => ({ lugar: lugar - sobra, centro: -sobra }));
+  };
+  const fornos = fileira(32).map(({ lugar }) => lugar);
+  const depositos = fileira(20).map(({ lugar }) => lugar);
+  // O ponto onde as duas fileiras se cruzam.
+  const eixo = { x: fileira(32)[0].centro, y: fileira(20)[0].centro };
+  const base = fornos.map((x) => ({ x, y: eixo.y }));
+  const topo = depositos.map((y) => ({ x: eixo.x, y }));
+  const linhas = base.flatMap((de) => topo.map((para) => ({ de, para })));
   const cruzamentos: Ponto[] = [];
   linhas.forEach((a, i) => {
     for (const b of linhas.slice(i + 1)) {
@@ -106,7 +112,7 @@ function desenho(quantos: number) {
       }
     }
   });
-  return { fornos, depositos, linhas, cruzamentos };
+  return { fornos: base, depositos: topo, linhas, cruzamentos };
 }
 
 const FABRICAS = [3, 4, 5].map((quantos) => ({ quantos, ...desenho(quantos) }));
@@ -114,7 +120,7 @@ const FABRICAS = [3, 4, 5].map((quantos) => ({ quantos, ...desenho(quantos) }));
 function Tijolos({ passo }: { passo: number }) {
   const { fornos, depositos, linhas, cruzamentos } = FABRICAS[passo];
   return (
-    <svg viewBox="-100 -60 200 112" className="size-full">
+    <svg viewBox="-90 -56 180 112" className="size-full">
       {linhas.map(({ de, para }, i) => (
         <line key={i} x1={de.x} y1={de.y} x2={para.x} y2={para.y} stroke="#a3a3a3" strokeWidth={1} />
       ))}
@@ -160,8 +166,8 @@ function Fracoes({ passo }: { passo: number }) {
 }
 
 function legenda(problema: number, passo: number) {
-  if (problema === 0) return "Com 5 cores não dá: sempre há dois pontos iguais a 1 de distância.";
-  if (problema === 2) return "Toda fração vira uma soma de 1/n, e bastam pouquíssimas parcelas.";
+  if (problema === 0) return "Com 5 cores não dá: sempre há dois pontos da mesma cor a 1 de distância.";
+  if (problema === 2) return "Toda fração é uma soma de 1/n diferentes, com pouquíssimas parcelas.";
   const { quantos, cruzamentos } = FABRICAS[passo];
   return `${quantos} fornos e ${quantos} depósitos: não dá pra ter menos de ${cruzamentos.length} ${
     cruzamentos.length === 1 ? "cruzamento" : "cruzamentos"
