@@ -24,7 +24,7 @@ function OptionText({ option, compact }: { option: Option; compact?: boolean }) 
   return (
     <FieldContent>
       <FieldTitle>
-        {Icon && <Icon aria-hidden className="text-muted-foreground size-4" />}
+        {Icon && <Icon aria-hidden className="text-muted-foreground size-4 shrink-0" />}
         {option.name}
       </FieldTitle>
       {option.hint && (
