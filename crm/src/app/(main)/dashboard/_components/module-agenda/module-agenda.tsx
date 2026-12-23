@@ -31,10 +31,11 @@ import { AGENDAS, type AgendaEvent, type AgendaKind, agendaEvent, sampleEvents }
 
 const plugins = [dayGridPlugin, listPlugin];
 
-const never = () => () => {};
+// Nada muda depois de montado, então não há o que acompanhar.
+const never = () => () => undefined;
 
 /** Falso no servidor e na primeira pintura: os horários são os do aparelho de quem usa. */
-const useInBrowser = () =>
+const useInBrowser = (): boolean =>
   useSyncExternalStore(
     never,
     () => true,
