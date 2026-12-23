@@ -4,7 +4,7 @@ import { Table01, type Invoice } from "./table-01";
 
 const invoices = [
   {
-    id: "INV-1042",
+    id: "FAT-1042",
     customer: "Jenipapo Design",
     email: "financeiro@jenipapodesign.example",
     status: "paid",
@@ -12,7 +12,7 @@ const invoices = [
     dueDate: "2026-10-30",
   },
   {
-    id: "INV-1041",
+    id: "FAT-1041",
     customer: "Serra Alta Software",
     email: "financeiro@serraaltasoftware.example",
     status: "pending",
@@ -20,7 +20,7 @@ const invoices = [
     dueDate: "2026-10-28",
   },
   {
-    id: "INV-1040",
+    id: "FAT-1040",
     customer: "Aroeira & Sabiá",
     email: "contato@aroeiraesabia.example",
     status: "paid",
@@ -28,7 +28,7 @@ const invoices = [
     dueDate: "2026-10-25",
   },
   {
-    id: "INV-1039",
+    id: "FAT-1039",
     customer: "Café da Enseada",
     email: "contas@cafedaenseada.example",
     status: "overdue",
@@ -36,7 +36,7 @@ const invoices = [
     dueDate: "2026-10-20",
   },
   {
-    id: "INV-1038",
+    id: "FAT-1038",
     customer: "Peroba Consultoria",
     email: "financeiro@perobaconsultoria.example",
     status: "paid",
@@ -44,7 +44,7 @@ const invoices = [
     dueDate: "2026-10-18",
   },
   {
-    id: "INV-1037",
+    id: "FAT-1037",
     customer: "Estúdio Campo Aberto",
     email: "financeiro@estudiocampoaberto.example",
     status: "pending",
@@ -52,7 +52,7 @@ const invoices = [
     dueDate: "2026-10-16",
   },
   {
-    id: "INV-1036",
+    id: "FAT-1036",
     customer: "Manacá Criativo",
     email: "contas@manacacriativo.example",
     status: "paid",
@@ -60,7 +60,7 @@ const invoices = [
     dueDate: "2026-10-14",
   },
   {
-    id: "INV-1035",
+    id: "FAT-1035",
     customer: "Empório Domingo",
     email: "contato@emporiodomingo.example",
     status: "overdue",
