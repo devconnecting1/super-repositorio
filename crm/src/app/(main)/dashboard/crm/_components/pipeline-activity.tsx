@@ -44,7 +44,7 @@ export function PipelineActivity() {
           <CardTitle>Entrada de leads qualificados</CardTitle>
           <CardAction>
             <Select defaultValue="last-12-months">
-              <SelectTrigger size="sm" className="min-w-40">
+              <SelectTrigger size="sm" className="min-w-40" aria-label="Período">
                 <SelectValue placeholder="Escolha o período" />
               </SelectTrigger>
               <SelectContent>
@@ -133,6 +133,7 @@ export function PipelineActivity() {
 
                 <div className="flex flex-col gap-2 pt-0.5">
                   <Progress
+                    aria-label="Leads que marcaram a primeira ligação"
                     value={discoveryProgress}
                     className="bg-chart-2/12 *:data-[slot='progress-indicator']:bg-chart-2 h-2.5"
                   />

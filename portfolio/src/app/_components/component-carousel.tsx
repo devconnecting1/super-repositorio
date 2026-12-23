@@ -201,8 +201,11 @@ export default function ComponentCarousel({ items }: { items: CarouselItem[] }) 
         onPointerLeave={endDrag}
         onDragStart={(event) => event.preventDefault()}
         className={cn(
-          "@container mx-[calc((100%-100cqw)/2)] snap-x snap-mandatory overflow-x-auto overscroll-x-contain px-[calc((100cqw-100%)/2)] scrollbar-none motion-safe:scroll-smooth focus-visible:outline-2 focus-visible:outline-offset-4",
-          canScroll && "cursor-grab select-none data-dragging:cursor-grabbing data-dragging:snap-none",
+          "@container mx-[calc((100%-100cqw)/2)] overflow-x-auto overscroll-x-contain px-[calc((100cqw-100%)/2)] scrollbar-none motion-safe:scroll-smooth focus-visible:outline-2 focus-visible:outline-offset-4",
+          // Snapping starts only after measure() has set scroll-padding. Before that, the browser snaps the
+          // first card to the screen edge during the first layout, which also stops LCP from being recorded.
+          canScroll &&
+            "snap-x snap-mandatory cursor-grab select-none data-dragging:cursor-grabbing data-dragging:snap-none",
         )}
       >
         <div className="relative flex w-max gap-4 pb-2 lg:z-30 lg:bg-background/90 lg:backdrop-blur-xs">

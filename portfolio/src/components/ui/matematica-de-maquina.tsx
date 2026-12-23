@@ -225,7 +225,7 @@ export function MatematicaDeMaquina({ className = "" }: { className?: string }) 
         {legenda(problema, passo)}
       </p>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] leading-tight text-neutral-500">OpenAI, prova em Lean</span>
+        <span className="text-[10px] leading-tight text-neutral-600">OpenAI, prova em Lean</span>
         <div className="flex" role="group" aria-label="Escolher problema">
           {PROBLEMAS.map(({ titulo }, i) => (
             <button
@@ -234,7 +234,7 @@ export function MatematicaDeMaquina({ className = "" }: { className?: string }) 
               onClick={() => escolher(i)}
               aria-label={titulo}
               aria-pressed={i === problema}
-              className="grid size-5 cursor-pointer place-items-center"
+              className="grid size-6 cursor-pointer place-items-center"
             >
               <span className={`size-1.5 rounded-full ${i === problema ? "bg-neutral-800" : "bg-neutral-300"}`} />
             </button>

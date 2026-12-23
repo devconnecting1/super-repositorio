@@ -114,7 +114,7 @@ export function AcendaALampada({ circuitos = circuitosIniciais, className = "" }
 
   return (
     <div className={`flex size-full flex-col gap-2 ${className}`}>
-      <p className="text-center text-xs text-neutral-500">
+      <p className="text-center text-xs text-neutral-600">
         Circuito {fase + 1} de {circuitos.length}: acenda a lâmpada
       </p>
       <div className="@container-size grid min-h-0 flex-1 place-items-center">
@@ -195,7 +195,7 @@ export function AcendaALampada({ circuitos = circuitosIniciais, className = "" }
       </div>
       <div
         role="status"
-        className="flex min-h-8 items-center justify-center gap-2 text-center text-xs text-neutral-500"
+        className="flex min-h-8 items-center justify-center gap-2 text-center text-xs text-neutral-600"
       >
         {acesa ? (
           <>
