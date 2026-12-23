@@ -32,9 +32,9 @@ export class AsaasError extends Error {
   }
 }
 
-async function call<T>(config: BillingConfig, path: string, body?: object): Promise<T> {
+async function call<T>(config: BillingConfig, path: string, body?: object, method = body ? "POST" : "GET"): Promise<T> {
   const response = await fetch(`${config.baseUrl}${path}`, {
-    method: body ? "POST" : "GET",
+    method,
     headers: {
       access_token: config.apiKey,
       "User-Agent": "SIGRA",
@@ -69,15 +69,31 @@ export function createCustomer(
 
 export function createSubscription(
   config: BillingConfig,
-  subscription: { customer: string; value: number; nextDueDate: string; externalReference: string },
+  subscription: {
+    customer: string;
+    value: number;
+    nextDueDate: string;
+    externalReference: string;
+    description: string;
+  },
 ) {
   // UNDEFINED deixa a pessoa escolher Pix, boleto, crédito ou débito em cada fatura.
   return call<AsaasSubscription>(config, "/subscriptions", {
     ...subscription,
     billingType: "UNDEFINED",
     cycle: "MONTHLY",
-    description: "Mensalidade do SIGRA",
   });
+}
+
+/** Muda o valor de quem já assina. A fatura em aberto passa a sair no valor novo também. */
+export function updateSubscriptionValue(
+  config: BillingConfig,
+  subscriptionId: string,
+  value: number,
+  description: string,
+) {
+  const path = `/subscriptions/${encodeURIComponent(subscriptionId)}`;
+  return call<AsaasSubscription>(config, path, { value, description, updatePendingPayments: true }, "PUT");
 }
 
 export async function listPayments(config: BillingConfig, subscriptionId: string) {

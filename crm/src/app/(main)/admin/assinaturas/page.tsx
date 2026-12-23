@@ -11,8 +11,11 @@ import { APP_CONFIG } from "@/config/app-config";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { BILLING_PATH } from "@/lib/billing";
 import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
+import { CUSTOM_PLAN, planName } from "@/lib/plans";
 import { formatCurrency } from "@/lib/utils";
 import { type CompanyBilling, listCompanyBilling } from "@/server/billing/admin-list";
+
+import { AgreedPriceForm } from "./_components/agreed-price-form";
 
 export const metadata: Metadata = {
   title: "Quem pagou",
@@ -39,6 +42,14 @@ function reminderLink({ name, phone, open }: CompanyBilling) {
   return `https://wa.me/55${phone}?text=${encodeURIComponent(text)}`;
 }
 
+function payingLabel({ value, agreed }: CompanyBilling) {
+  if (value === null) {
+    return agreed === null ? "Ainda não paga nada" : `Combinado: ${formatCurrency(agreed)}, falta assinar`;
+  }
+  const plan = planName(value, agreed);
+  return `${plan ? `${plan} · ` : ""}${formatCurrency(value)} por mês`;
+}
+
 function Companies({ companies }: { companies: CompanyBilling[] | null }) {
   if (!companies) return <p className="text-sm">Falta a chave secreta do Supabase neste site.</p>;
   if (companies.length === 0) return <p className="text-sm">Nenhuma empresa criou conta ainda.</p>;
@@ -53,7 +64,7 @@ function Companies({ companies }: { companies: CompanyBilling[] | null }) {
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{company.name}</p>
               <p className="text-muted-foreground text-xs">
-                {company.value === null ? "Ainda não paga nada" : `${formatCurrency(company.value)} por mês`}
+                {payingLabel(company)}
                 {company.lastPaid ? ` · último pagamento em ${day(company.lastPaid)}` : ""}
               </p>
             </div>
@@ -67,6 +78,7 @@ function Companies({ companies }: { companies: CompanyBilling[] | null }) {
                 </Button>
               )}
             </div>
+            <AgreedPriceForm companyId={company.id} name={company.name} agreed={company.agreed} />
           </li>
         );
       })}
@@ -83,6 +95,10 @@ export default async function Page() {
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-medium tracking-tight">Quem pagou e quem deve</h1>
         <p className="text-muted-foreground text-sm">As mensalidades das empresas que usam o SIGRA.</p>
+        <p className="text-muted-foreground text-sm">
+          O valor combinado é o plano {CUSTOM_PLAN.name}. Em quem já assinou, vale para a fatura em aberto e as
+          próximas. Salvar o campo vazio só apaga o registro: o que a empresa já paga não muda.
+        </p>
       </div>
       <Companies companies={await listCompanyBilling()} />
       <Link href="/dashboard/crm" prefetch={false} className="text-sm underline underline-offset-4">

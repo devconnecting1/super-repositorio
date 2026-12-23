@@ -1,25 +1,69 @@
 "use client";
 
-import type { FormEvent } from "react";
+import { type FormEvent, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { PLANS, type PlanId, SAME_SCREENS_NOTE } from "@/lib/plans";
 import { useSave } from "@/lib/use-save.client";
+import { formatCurrency } from "@/lib/utils";
 import { subscribe } from "@/server/billing-actions";
 
-export function SubscribeForm({ company }: { company: string }) {
+import { CustomPlanCard } from "./plan-cards";
+
+function PlanChoice({ value, onChange }: { value: PlanId; onChange: (value: PlanId) => void }) {
+  return (
+    <FieldSet className="gap-2">
+      <FieldLegend variant="label">Plano</FieldLegend>
+      <RadioGroup value={value} onValueChange={(next) => onChange(next as PlanId)}>
+        {PLANS.map((plan) => (
+          <FieldLabel key={plan.id} htmlFor={`plan-${plan.id}`}>
+            <Field orientation="horizontal">
+              <FieldContent>
+                <FieldTitle>
+                  {plan.name}: {formatCurrency(plan.price)} por mês
+                </FieldTitle>
+                <FieldDescription>{plan.summary}</FieldDescription>
+              </FieldContent>
+              <RadioGroupItem value={plan.id} id={`plan-${plan.id}`} />
+            </Field>
+          </FieldLabel>
+        ))}
+      </RadioGroup>
+      <CustomPlanCard />
+      <FieldDescription>{SAME_SCREENS_NOTE}</FieldDescription>
+    </FieldSet>
+  );
+}
+
+/** agreed é o valor combinado com a empresa: com ele, não há plano para escolher. */
+export function SubscribeForm({ company, agreed }: { company: string; agreed: number | null }) {
   const { saving, run } = useSave();
+  const [plan, setPlan] = useState<PlanId>(PLANS[0].id);
+  const chosen = PLANS.find((item) => item.id === plan) ?? PLANS[0];
+  const label = agreed === null ? `Assinar o ${chosen.name}` : "Assinar";
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const text = (key: string) => String(data.get(key) ?? "").trim();
-    run(() => subscribe({ name: text("name"), document: text("document"), phone: text("phone") }));
+    run(() => subscribe({ name: text("name"), document: text("document"), phone: text("phone"), plan }));
   }
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
+      {agreed === null && <PlanChoice value={plan} onChange={setPlan} />}
       <FieldGroup className="gap-3">
         <Field className="gap-1.5">
           <FieldLabel htmlFor="billing-name">Nome completo ou razão social</FieldLabel>
@@ -40,7 +84,7 @@ export function SubscribeForm({ company }: { company: string }) {
         A primeira fatura vence em 3 dias. Depois, uma por mês, e você escolhe como pagar cada uma.
       </p>
       <Button type="submit" disabled={saving} className="self-start">
-        {saving ? "Criando..." : "Assinar"}
+        {saving ? "Criando..." : label}
       </Button>
     </form>
   );

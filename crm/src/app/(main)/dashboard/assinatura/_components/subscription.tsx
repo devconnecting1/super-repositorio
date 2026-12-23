@@ -7,11 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_CONFIG } from "@/config/app-config";
 import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
+import { CUSTOM_PLAN, SAME_SCREENS_NOTE } from "@/lib/plans";
 import { formatCurrency } from "@/lib/utils";
 import type { BillingPage, InvoiceItem } from "@/server/billing/page-data";
 
 import { ModuleHeader } from "../../_components/module-header";
 import { PaymentMethods } from "./payment-methods";
+import { PlanCards } from "./plan-cards";
 import { RefreshButton } from "./refresh-button";
 import { SubscribeForm } from "./subscribe-form";
 
@@ -47,11 +49,11 @@ function Content({ data }: { data: BillingPage }) {
       <Card className="w-full max-w-xl">
         <CardHeader>
           <CardDescription>Demonstração: nada é cobrado.</CardDescription>
-          <CardTitle className="text-2xl">
-            {data.price === null ? "Valor a definir" : `${formatCurrency(data.price)} por mês`}
-          </CardTitle>
+          <CardTitle className="text-2xl">Planos do SIGRA</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
+          <PlanCards />
+          <p className="text-muted-foreground text-sm">{SAME_SCREENS_NOTE}</p>
           <PaymentMethods invoice={null} />
           <Button asChild className="self-start">
             <Link href="/auth/v2/login" prefetch={false}>
@@ -68,14 +70,17 @@ function Content({ data }: { data: BillingPage }) {
       <Card className="w-full max-w-xl">
         <CardHeader>
           <CardTitle>A assinatura ainda não está aberta</CardTitle>
-          <CardDescription>Nada é cobrado. Se tiver alguma dúvida, fale pelo WhatsApp.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button asChild variant="outline">
-            <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer">
-              Falar pelo WhatsApp
+          <CardDescription>
+            Nada é cobrado por enquanto. Se tiver alguma dúvida,{" "}
+            <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+              fale pelo WhatsApp
             </a>
-          </Button>
+            .
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <PlanCards />
+          <p className="text-muted-foreground text-sm">{SAME_SCREENS_NOTE}</p>
         </CardContent>
       </Card>
     );
@@ -94,11 +99,13 @@ function Content({ data }: { data: BillingPage }) {
         <Card className="w-full max-w-xl">
           <CardHeader>
             <CardDescription>Mensalidade</CardDescription>
-            <CardTitle className="text-2xl">{formatCurrency(data.price)} por mês</CardTitle>
+            <CardTitle className="text-2xl">
+              {data.agreed === null ? "Escolha o plano" : `${CUSTOM_PLAN.name}: ${formatCurrency(data.agreed)} por mês`}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             {data.isOwner ? (
-              <SubscribeForm company={data.company} />
+              <SubscribeForm company={data.company} agreed={data.agreed} />
             ) : (
               <p className="text-muted-foreground text-sm">Só o dono da conta pode assinar.</p>
             )}
@@ -113,7 +120,10 @@ function Content({ data }: { data: BillingPage }) {
       {testNotice}
       <Card className="w-full max-w-xl">
         <CardHeader>
-          <CardDescription>{data.open ? "Fatura em aberto" : "Faturas"}</CardDescription>
+          <CardDescription>
+            {data.plan ? `Plano ${data.plan} · ` : ""}
+            {data.open ? "Fatura em aberto" : "Faturas"}
+          </CardDescription>
           <CardTitle className="text-2xl">{data.open ? formatCurrency(data.open.value) : "Nada em aberto"}</CardTitle>
           {data.open && (
             <div className="flex items-center gap-2">
@@ -126,7 +136,7 @@ function Content({ data }: { data: BillingPage }) {
           {data.open && <PaymentMethods invoice={data.open} />}
           <RefreshButton />
           <p className="text-muted-foreground text-xs">
-            Para cancelar ou mudar os dados,{" "}
+            Para mudar de plano, cancelar ou corrigir dados,{" "}
             <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer" className="underline underline-offset-4">
               fale pelo WhatsApp
             </a>

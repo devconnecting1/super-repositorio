@@ -1,9 +1,10 @@
 // O que a tela Assinatura mostra.
+import { planName } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { getSession, type Session } from "../session";
 import { getBoletoLine, getPixQrCode } from "./asaas";
-import { type BillingConfig, billingConfig, monthlyPrice } from "./config";
+import { type BillingConfig, billingConfig } from "./config";
 import { syncInvoices } from "./invoices";
 
 export interface InvoiceItem {
@@ -21,10 +22,11 @@ export interface OpenInvoice extends InvoiceItem {
 }
 
 export type BillingPage =
-  | { state: "demo"; price: number | null }
+  | { state: "demo" }
   | { state: "closed" }
-  | { state: "new"; price: number; company: string; isOwner: boolean; test: boolean }
-  | { state: "active"; test: boolean; open: OpenInvoice | null; history: InvoiceItem[] };
+  /** agreed: valor combinado com a empresa (plano Empresarial), quando houver. */
+  | { state: "new"; company: string; isOwner: boolean; agreed: number | null; test: boolean }
+  | { state: "active"; plan: string | null; test: boolean; open: OpenInvoice | null; history: InvoiceItem[] };
 
 export async function isOwner({ supabase, account }: Session) {
   const { data } = await supabase.from("company_members").select("role").eq("user_id", account.userId).maybeSingle();
@@ -45,18 +47,24 @@ async function paymentDetails(config: BillingConfig, paymentId: string, boletoUr
 
 export async function getBillingPage(): Promise<BillingPage> {
   const session = await getSession();
-  if (!session) return { state: "demo", price: monthlyPrice() };
+  if (!session) return { state: "demo" };
 
   const config = billingConfig();
   const admin = createAdminClient();
   if (!config || !admin) return { state: "closed" };
 
-  const subscription = await session.supabase.from("subscriptions").select("asaas_subscription_id").maybeSingle();
-  if (subscription.error) throw new Error(subscription.error.message);
+  const [subscription, agreedPrice] = await Promise.all([
+    session.supabase.from("subscriptions").select("asaas_subscription_id, value").maybeSingle(),
+    session.supabase.from("agreed_prices").select("value").maybeSingle(),
+  ]);
+  const failed = subscription.error ?? agreedPrice.error;
+  if (failed) throw new Error(failed.message);
+
+  const agreed = agreedPrice.data?.value ?? null;
   const subscriptionId = subscription.data?.asaas_subscription_id;
   const { companyId, company } = session.account;
   if (!subscriptionId) {
-    return { state: "new", price: config.price, company, isOwner: await isOwner(session), test: config.test };
+    return { state: "new", company, isOwner: await isOwner(session), agreed, test: config.test };
   }
 
   try {
@@ -88,5 +96,9 @@ export async function getBillingPage(): Promise<BillingPage> {
       }
     : null;
 
-  return { state: "active", test: config.test, open, history };
+  // O valor da fatura mais nova é o que o Asaas está cobrando hoje.
+  const billed = history.find((invoice) => invoice.status !== "cancelada")?.value ?? subscription.data?.value;
+  const plan = billed === undefined ? null : planName(billed, agreed);
+
+  return { state: "active", plan, test: config.test, open, history };
 }

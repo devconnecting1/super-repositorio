@@ -7,9 +7,16 @@ import { z } from "zod";
 
 import { BILLING_PATH } from "@/lib/billing";
 import { todayInBrazil } from "@/lib/brazil-date";
+import { CUSTOM_PLAN, PLANS } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-import { AsaasError, createCustomer, createSubscription, findSubscription } from "./billing/asaas";
+import {
+  AsaasError,
+  createCustomer,
+  createSubscription,
+  findSubscription,
+  updateSubscriptionValue,
+} from "./billing/asaas";
 import { billingConfig } from "./billing/config";
 import { syncInvoices } from "./billing/invoices";
 import { isOwner } from "./billing/page-data";
@@ -31,6 +38,7 @@ const subscribeSchema = z.object({
     .string()
     .transform((text) => text.replace(/\D/g, ""))
     .pipe(z.string().regex(/^(\d{10,11})?$/)),
+  plan: z.enum(PLANS.map((plan) => plan.id)),
 });
 
 /** A recusa do Asaas (CPF inválido, por exemplo) vem em português e ajuda; o resto é genérico. */
@@ -50,12 +58,17 @@ export async function subscribe(input: z.input<typeof subscribeSchema>): Promise
   if (!(await isOwner(session))) return { ok: false, error: "Só o dono da conta pode assinar." };
 
   const { companyId, email } = session.account;
-  const { name, document, phone } = parsed.data;
+  const { name, document, phone, plan } = parsed.data;
+
+  // O preço sai daqui, nunca do navegador. Com valor combinado, é ele que vale.
+  const agreed = await admin.from("agreed_prices").select("value").eq("company_id", companyId).maybeSingle();
+  if (agreed.error) return { ok: false, error: UNAVAILABLE };
+  const listed = PLANS.find((item) => item.id === plan) ?? PLANS[0];
+  const price = agreed.data?.value ?? listed.price;
+  const description = `Mensalidade do SIGRA, plano ${agreed.data ? CUSTOM_PLAN.name : listed.name}`;
 
   // Uma linha por empresa antes de falar com o Asaas: dois cliques não viram duas assinaturas.
-  const claim = await admin
-    .from("subscriptions")
-    .insert({ company_id: companyId, value: config.price, contact_phone: phone });
+  const claim = await admin.from("subscriptions").insert({ company_id: companyId, value: price, contact_phone: phone });
   if (claim.error) {
     if (claim.error.code !== "23505") return { ok: false, error: UNAVAILABLE };
     const current = await admin
@@ -83,8 +96,12 @@ export async function subscribe(input: z.input<typeof subscribeSchema>): Promise
       const { id } = await createCustomer(config, customer);
       // O primeiro vencimento fica para daqui a 3 dias, para dar tempo de pagar.
       const nextDueDate = format(addDays(parseISO(todayInBrazil()), 3), "yyyy-MM-dd");
-      const plan = { customer: id, value: config.price, nextDueDate, externalReference: companyId };
-      subscription = await createSubscription(config, plan);
+      const order = { customer: id, value: price, nextDueDate, externalReference: companyId, description };
+      subscription = await createSubscription(config, order);
+    } else if (subscription.value !== price) {
+      // A tentativa anterior era de outro plano: a assinatura passa para o que foi escolhido agora.
+      subscription = await updateSubscriptionValue(config, subscription.id, price, description);
+      if (subscription.value !== price) throw new Error("o Asaas não mudou o valor da assinatura");
     }
 
     const saved = await admin

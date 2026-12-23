@@ -110,6 +110,12 @@ type InvoiceRow = {
   updated_at: string;
 };
 
+type AgreedPriceRow = {
+  company_id: string;
+  value: number;
+  updated_at: string;
+};
+
 type AdminAttemptRow = {
   id: number;
   ip: string;
@@ -129,6 +135,7 @@ export type Database = {
       records: Table<RecordRow, "company_id" | "kind" | "name" | "status">;
       subscriptions: Table<SubscriptionRow, "company_id" | "value">;
       invoices: Table<InvoiceRow, "asaas_payment_id" | "company_id" | "value" | "due_date" | "status">;
+      agreed_prices: Table<AgreedPriceRow, "company_id" | "value">;
       admin_attempts: Table<AdminAttemptRow, "ip", false>;
     };
     Views: { [name: string]: never };
