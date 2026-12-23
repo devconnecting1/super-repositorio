@@ -1,0 +1,90 @@
+# Instala os 23 blocos num projeto novo e compila, para saber se o registro funciona de verdade.
+name: Blocos (instalação)
+
+on:
+  push:
+    branches: [main]
+    paths: ["blocos/**", ".github/workflows/blocos-instalacao.yml"]
+  pull_request:
+    paths: ["blocos/**", ".github/workflows/blocos-instalacao.yml"]
+  schedule:
+    - cron: "41 9 * * 1" # segunda, 06:41 em São Paulo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blocos-instalacao-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  TURBO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  deste-codigo:
+    name: Instalar os blocos deste código
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: blocos
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: blocos/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: blocos/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Instalar pelo registro gerado agora
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory apps/www/out > /dev/null 2>&1 &
+          sleep 3
+          node scripts/testar-instalacao.mjs http://127.0.0.1:4173
+
+  no-ar:
+    name: Instalar pelo endereço no ar
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      statuses: read
+    defaults:
+      run:
+        working-directory: blocos
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: blocos/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - name: Esperar a Vercel publicar este envio
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for tentativa in $(seq 40); do
+            estado=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" \
+              --jq '[.statuses[] | select(.context == "Vercel – blocos") | .state][0]')
+            if [ "$estado" = "success" ]; then exit 0; fi
+            if [ "$estado" = "failure" ]; then echo "::error::A publicação na Vercel falhou"; exit 1; fi
+            sleep 15
+          done
+          echo "::warning::A Vercel não respondeu a tempo; testando o que está no ar"
+      - name: Instalar pelo endereço no ar
+        run: node scripts/testar-instalacao.mjs https://blocos-five.vercel.app

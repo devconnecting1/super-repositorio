@@ -23,6 +23,7 @@ Ficam em [`.github/`](.github) e rodam no GitHub Actions:
 | --- | --- |
 | `workflows/portfolio.yml` | Lint (Oxlint), formatação (Oxfmt) e build, quando `portfolio/` muda |
 | `workflows/blocos.yml` | O mesmo, quando `blocos/` muda |
+| `workflows/blocos-instalacao.yml` | Instala os 23 blocos num projeto novo e compila, com o registro deste código e com o do site |
 | `workflows/seguranca.yml` | CodeQL a cada envio e toda segunda; revisão de bibliotecas novas nos pull requests |
 | `dependabot.yml` | Pull requests semanais com versões novas das bibliotecas e das Actions |
 
