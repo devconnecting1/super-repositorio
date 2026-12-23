@@ -18,12 +18,11 @@ import { PanelPreview } from "./panel-preview";
 import { SegmentModules } from "./segment-modules";
 import {
   type Answers,
-  CHANNELS,
   findSegment,
-  PRIORITIES,
   type PriorityId,
   SEGMENTS,
   type SegmentId,
+  segmentPriorities,
   TEAM_SIZES,
 } from "./segments";
 
@@ -62,6 +61,9 @@ export function OnboardingFlow() {
     next();
   };
 
+  const segment = findSegment(answers.segment);
+  // A pergunta sobre a origem usa o nome que o ramo dá a quem atende.
+  const title = step === 2 ? `De onde vêm os seus ${segment.contact}s?` : STEPS[step].title;
   const isQuestion = step < CLEARED.length;
   const isLast = step === STEPS.length - 1;
 
@@ -89,7 +91,7 @@ export function OnboardingFlow() {
       <section className="flex flex-1 flex-col gap-6">
         <div className="space-y-1">
           <h1 ref={heading} tabIndex={-1} className="text-2xl font-medium tracking-tight outline-none">
-            {STEPS[step].title}
+            {title}
           </h1>
           <p className="text-muted-foreground text-sm">{STEPS[step].description}</p>
         </div>
@@ -122,7 +124,7 @@ export function OnboardingFlow() {
           <SingleChoice
             name="priority"
             legend="Escolha um"
-            options={PRIORITIES}
+            options={segmentPriorities(segment)}
             value={answers.priority}
             onChange={(value) => update({ priority: value as PriorityId })}
           />
@@ -131,7 +133,7 @@ export function OnboardingFlow() {
           <MultiChoice
             name="channel"
             legend="Canais"
-            options={CHANNELS}
+            options={segment.channels}
             values={answers.channels}
             onChange={(channels) => update({ channels })}
           />
@@ -139,7 +141,7 @@ export function OnboardingFlow() {
         {step === 3 && <PanelPreview answers={answers} />}
         {step === 4 && (
           <FirstSteps
-            contactNoun={findSegment(answers.segment).contact}
+            contactNoun={segment.contact}
             contacts={contacts}
             invites={invites}
             teamSize={answers.teamSize}

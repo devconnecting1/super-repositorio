@@ -27,6 +27,36 @@ export type SegmentId =
   | "outro";
 export type PriorityId = "vender" | "atender" | "agendar" | "cobrar";
 
+export interface Priority {
+  id: PriorityId;
+  name: string;
+  hint: string;
+  firstView: string;
+}
+
+export interface Channel {
+  id: string;
+  name: string;
+}
+
+const PRIORITIES: Priority[] = [
+  { id: "vender", name: "Vender mais", hint: "Acompanhar cada oportunidade", firstView: "Funil de vendas" },
+  { id: "atender", name: "Atender melhor", hint: "Não deixar conversa sem resposta", firstView: "Conversas" },
+  { id: "agendar", name: "Organizar a agenda", hint: "Horários, visitas e retornos", firstView: "Agenda" },
+  { id: "cobrar", name: "Cobrar em dia", hint: "Ver o que vence e o que atrasou", firstView: "Cobranças" },
+];
+
+/** WhatsApp, Instagram, indicação e site valem para todo ramo; os do meio são de cada um. */
+function channels(...own: Channel[]): Channel[] {
+  return [
+    { id: "whatsapp", name: "WhatsApp" },
+    { id: "instagram", name: "Instagram" },
+    { id: "indicacao", name: "Indicação" },
+    ...own,
+    { id: "site", name: "Site ou Google" },
+  ];
+}
+
 export interface Segment {
   id: SegmentId;
   name: string;
@@ -35,6 +65,9 @@ export interface Segment {
   contact: string;
   menu: string[];
   stages: string[];
+  channels: Channel[];
+  /** Só o que muda em relação às prioridades comuns. */
+  priorities?: Partial<Record<PriorityId, Partial<Omit<Priority, "id">>>>;
 }
 
 export const SEGMENTS: Segment[] = [
@@ -46,6 +79,7 @@ export const SEGMENTS: Segment[] = [
     contact: "cliente",
     menu: ["Início", "Clientes", "Vendas", "Produtos", "Caixa"],
     stages: ["Interessado", "Orçamento", "Pedido", "Pago"],
+    channels: channels({ id: "balcao", name: "Balcão ou loja física" }, { id: "marketplaces", name: "Marketplaces" }),
   },
   {
     id: "escola",
@@ -55,6 +89,15 @@ export const SEGMENTS: Segment[] = [
     contact: "aluno",
     menu: ["Início", "Alunos", "Matrículas", "Turmas", "Mensalidades"],
     stages: ["Interessado", "Visita", "Matrícula", "Ativo"],
+    channels: channels({ id: "visita", name: "Visita à escola" }, { id: "eventos", name: "Eventos" }),
+    priorities: {
+      vender: {
+        name: "Matricular mais",
+        hint: "Acompanhar cada interessado até a matrícula",
+        firstView: "Funil de matrículas",
+      },
+      cobrar: { name: "Cobrar mensalidades", hint: "Ver quem está em dia e quem atrasou", firstView: "Mensalidades" },
+    },
   },
   {
     id: "advocacia",
@@ -64,6 +107,16 @@ export const SEGMENTS: Segment[] = [
     contact: "cliente",
     menu: ["Início", "Clientes", "Processos", "Prazos", "Honorários"],
     stages: ["Consulta", "Proposta", "Contrato", "Em andamento"],
+    channels: channels({ id: "escritorio", name: "Escritório" }),
+    priorities: {
+      vender: {
+        name: "Conseguir mais consultas",
+        hint: "Acompanhar cada contato até o contrato",
+        firstView: "Funil de consultas",
+      },
+      agendar: { name: "Não perder prazos", hint: "Prazos, audiências e retornos", firstView: "Prazos" },
+      cobrar: { name: "Cobrar honorários", firstView: "Honorários" },
+    },
   },
   {
     id: "imobiliaria",
@@ -73,6 +126,15 @@ export const SEGMENTS: Segment[] = [
     contact: "interessado",
     menu: ["Início", "Interessados", "Imóveis", "Visitas", "Contratos"],
     stages: ["Interesse", "Visita", "Proposta", "Contrato"],
+    channels: channels({ id: "portais", name: "Portais de imóveis" }),
+    priorities: {
+      vender: {
+        name: "Fechar mais negócios",
+        hint: "Acompanhar cada interessado até o contrato",
+        firstView: "Funil de negócios",
+      },
+      agendar: { name: "Organizar visitas", hint: "Horários, imóveis e retornos", firstView: "Visitas" },
+    },
   },
   {
     id: "clinica",
@@ -82,6 +144,10 @@ export const SEGMENTS: Segment[] = [
     contact: "paciente",
     menu: ["Início", "Pacientes", "Agenda", "Atendimentos", "Cobranças"],
     stages: ["Interessado", "Agendado", "Atendido", "Retorno"],
+    channels: channels({ id: "convenios", name: "Convênios" }),
+    priorities: {
+      agendar: { name: "Reduzir faltas", hint: "Confirmar horários e lembrar o paciente" },
+    },
   },
   {
     id: "salao",
@@ -91,6 +157,10 @@ export const SEGMENTS: Segment[] = [
     contact: "cliente",
     menu: ["Início", "Clientes", "Agenda", "Serviços", "Caixa"],
     stages: ["Novo", "Agendado", "Atendido", "Fidelizado"],
+    channels: channels({ id: "porta", name: "Passou na porta" }),
+    priorities: {
+      agendar: { name: "Preencher a agenda", hint: "Horários livres, retornos e lembretes" },
+    },
   },
   {
     id: "restaurante",
@@ -100,6 +170,10 @@ export const SEGMENTS: Segment[] = [
     contact: "cliente",
     menu: ["Início", "Clientes", "Pedidos", "Cardápio", "Caixa"],
     stages: ["Novo", "Pedido", "Atendido", "Voltou"],
+    channels: channels({ id: "delivery", name: "Apps de delivery" }, { id: "balcao", name: "Balcão ou salão" }),
+    priorities: {
+      cobrar: { name: "Controlar o fiado", hint: "Ver quem deve e quanto", firstView: "Fiado" },
+    },
   },
   {
     id: "academia",
@@ -109,6 +183,16 @@ export const SEGMENTS: Segment[] = [
     contact: "aluno",
     menu: ["Início", "Alunos", "Planos", "Aulas", "Mensalidades"],
     stages: ["Interessado", "Aula experimental", "Matrícula", "Ativo"],
+    channels: channels({ id: "wellhub", name: "Wellhub" }, { id: "totalpass", name: "TotalPass" }),
+    priorities: {
+      vender: {
+        name: "Matricular mais",
+        hint: "Acompanhar cada interessado até a matrícula",
+        firstView: "Funil de matrículas",
+      },
+      atender: { name: "Não perder alunos", hint: "Ver quem parou de vir", firstView: "Alunos ausentes" },
+      cobrar: { name: "Cobrar mensalidades", firstView: "Mensalidades" },
+    },
   },
   {
     id: "oficina",
@@ -118,6 +202,14 @@ export const SEGMENTS: Segment[] = [
     contact: "cliente",
     menu: ["Início", "Clientes", "Orçamentos", "Ordens de serviço", "Caixa"],
     stages: ["Orçamento", "Aprovado", "Em serviço", "Entregue"],
+    channels: channels({ id: "seguradora", name: "Seguradora" }, { id: "porta", name: "Passou na porta" }),
+    priorities: {
+      vender: {
+        name: "Fechar mais orçamentos",
+        hint: "Acompanhar cada orçamento até a resposta",
+        firstView: "Orçamentos",
+      },
+    },
   },
   {
     id: "assistencia",
@@ -127,6 +219,15 @@ export const SEGMENTS: Segment[] = [
     contact: "cliente",
     menu: ["Início", "Clientes", "Chamados", "Orçamentos", "Cobranças"],
     stages: ["Chamado", "Orçamento", "Em reparo", "Entregue"],
+    channels: channels({ id: "balcao", name: "Balcão" }, { id: "contrato", name: "Contrato de manutenção" }),
+    priorities: {
+      vender: {
+        name: "Fechar mais orçamentos",
+        hint: "Acompanhar cada orçamento até a resposta",
+        firstView: "Orçamentos",
+      },
+      agendar: { name: "Organizar chamados", hint: "Prazos de reparo e entregas", firstView: "Chamados" },
+    },
   },
   {
     id: "outro",
@@ -136,6 +237,7 @@ export const SEGMENTS: Segment[] = [
     contact: "cliente",
     menu: ["Início", "Clientes", "Vendas", "Tarefas", "Cobranças"],
     stages: ["Novo", "Em conversa", "Proposta", "Fechado"],
+    channels: channels({ id: "balcao", name: "Balcão ou loja física" }),
   },
 ];
 
@@ -144,21 +246,6 @@ export const TEAM_SIZES = [
   { id: "ate-5", name: "De 2 a 5" },
   { id: "ate-20", name: "De 6 a 20" },
   { id: "mais-de-20", name: "Mais de 20" },
-];
-
-export const PRIORITIES: { id: PriorityId; name: string; hint: string; firstView: string }[] = [
-  { id: "vender", name: "Vender mais", hint: "Acompanhar cada oportunidade", firstView: "Funil de vendas" },
-  { id: "atender", name: "Atender melhor", hint: "Não deixar conversa sem resposta", firstView: "Conversas" },
-  { id: "agendar", name: "Organizar a agenda", hint: "Horários, visitas e retornos", firstView: "Agenda" },
-  { id: "cobrar", name: "Cobrar em dia", hint: "Ver o que vence e o que atrasou", firstView: "Cobranças" },
-];
-
-export const CHANNELS = [
-  { id: "whatsapp", name: "WhatsApp" },
-  { id: "instagram", name: "Instagram" },
-  { id: "indicacao", name: "Indicação" },
-  { id: "balcao", name: "Balcão ou loja física" },
-  { id: "site", name: "Site ou Google" },
 ];
 
 export const CONTACT_STATUSES = ["Novo", "Contatado", "Qualificado", "Não qualificado"] as const;
@@ -177,6 +264,10 @@ export function teamModules(teamSize: string | null): string[] {
   if (teamSize === "ate-5") return ["Usuários"];
   if (teamSize === "ate-20" || teamSize === "mais-de-20") return ["Usuários", "Papéis"];
   return [];
+}
+
+export function segmentPriorities(segment: Segment): Priority[] {
+  return PRIORITIES.map((priority) => ({ ...priority, ...segment.priorities?.[priority.id] }));
 }
 
 export function findSegment(id: SegmentId | null): Segment {

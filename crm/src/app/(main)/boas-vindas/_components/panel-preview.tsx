@@ -3,12 +3,13 @@ import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
-import { type Answers, CHANNELS, findSegment, PRIORITIES, teamModules } from "./segments";
+import { type Answers, findSegment, segmentPriorities, teamModules } from "./segments";
 
 export function PanelPreview({ answers }: { answers: Answers }) {
   const segment = findSegment(answers.segment);
-  const priority = PRIORITIES.find((item) => item.id === answers.priority);
-  const channels = CHANNELS.filter((channel) => answers.channels.includes(channel.id));
+  const priority = segmentPriorities(segment).find((item) => item.id === answers.priority);
+  // Um canal marcado antes de trocar de ramo só aparece se o ramo novo também o tiver.
+  const channels = segment.channels.filter((channel) => answers.channels.includes(channel.id));
 
   return (
     <Card className="overflow-hidden py-0">
@@ -47,7 +48,7 @@ export function PanelPreview({ answers }: { answers: Answers }) {
 
           {channels.length > 0 && (
             <div className="space-y-2">
-              <p className="text-muted-foreground text-xs font-medium">De onde vêm os contatos</p>
+              <p className="text-muted-foreground text-xs font-medium">De onde vêm os {segment.contact}s</p>
               <ul className="flex flex-wrap gap-1.5">
                 {channels.map((channel) => (
                   <li key={channel.id}>
