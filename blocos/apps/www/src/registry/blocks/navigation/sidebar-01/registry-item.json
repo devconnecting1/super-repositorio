@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sidebar-01",
+  "type": "registry:block",
+  "title": "Barra lateral de trabalho",
+  "description": "Barra lateral compacta com navegação em grupos, link ativo, ícones Keyline e ajustes da organização.",
+  "categories": ["navigation"],
+  "dependencies": ["cn", "@keyline-icons/react@^2.2.0"],
+  "registryDependencies": ["sidebar"],
+  "files": [{ "path": "sidebar-01.tsx", "type": "registry:component" }],
+  "meta": {
+    "order": 130,
+    "component": "AppSidebar",
+    "preview": { "colSpan": 1, "rowSpan": 3, "lazy": true, "iframe": true }
+  }
+}

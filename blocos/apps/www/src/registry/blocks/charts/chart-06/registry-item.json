@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chart-06",
+  "type": "registry:block",
+  "title": "Pontuação de desempenho",
+  "description": "Pontuação de desempenho circular com cinco métricas avaliadas separadamente.",
+  "categories": ["charts"],
+  "files": [
+    {
+      "path": "chart-06.tsx",
+      "type": "registry:component"
+    }
+  ],
+  "meta": {
+    "order": 170,
+    "component": "Chart06",
+    "preview": {
+      "colSpan": 1,
+      "rowSpan": 2,
+      "lazy": true
+    }
+  },
+  "registryDependencies": ["chart"],
+  "dependencies": ["cn", "recharts@^3.8.0"]
+}

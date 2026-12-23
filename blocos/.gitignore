@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.turbo/
+.wrangler/
+out/
+dist/
+*.tsbuildinfo
+.env*
+!.env.example
+.DS_Store
+apps/www/public/r/*.json

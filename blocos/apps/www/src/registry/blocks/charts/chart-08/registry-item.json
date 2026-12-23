@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chart-08",
+  "type": "registry:block",
+  "title": "Divisão do armazenamento",
+  "description": "Cartão horizontal de armazenamento com barra segmentada, legenda das categorias e espaço livre indicado na barra.",
+  "categories": ["charts"],
+  "dependencies": ["recharts@^3.8.0"],
+  "registryDependencies": ["card", "chart", "empty"],
+  "files": [{ "path": "chart-08.tsx", "type": "registry:component" }],
+  "meta": {
+    "order": 195,
+    "component": "Chart08",
+    "preview": { "colSpan": 2, "rowSpan": 1, "lazy": true }
+  }
+}

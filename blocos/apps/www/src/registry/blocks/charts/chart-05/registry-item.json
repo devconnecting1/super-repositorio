@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chart-05",
+  "type": "registry:block",
+  "title": "Requisições na borda",
+  "description": "Cartão compacto de requisições na borda com tráfego de 24 horas, comparação de período e minigráfico de área.",
+  "categories": ["charts"],
+  "dependencies": ["cn", "lucide-react", "recharts@^3.8.0"],
+  "registryDependencies": ["card", "chart"],
+  "files": [{ "path": "chart-05.tsx", "type": "registry:component" }],
+  "meta": {
+    "order": 160,
+    "component": "Chart05",
+    "preview": { "colSpan": 1, "rowSpan": 1, "lazy": true }
+  }
+}

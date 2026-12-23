@@ -1,0 +1,6 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "blocos",
+  "homepage": "https://github.com/devconnecting1/Blocos",
+  "include": ["apps/www/registry.json"]
+}

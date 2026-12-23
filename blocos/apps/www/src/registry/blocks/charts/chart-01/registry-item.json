@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chart-01",
+  "type": "registry:block",
+  "title": "Fontes de renda",
+  "description": "Cartão com a divisão da renda entre salário, projetos freelance e dividendos.",
+  "categories": ["charts"],
+  "dependencies": ["cn"],
+  "registryDependencies": ["card"],
+  "files": [
+    {
+      "path": "chart-01.tsx",
+      "type": "registry:component"
+    }
+  ],
+  "meta": {
+    "order": 40,
+    "component": "Chart01",
+    "preview": {
+      "colSpan": 2,
+      "rowSpan": 1,
+      "lazy": false
+    }
+  }
+}
