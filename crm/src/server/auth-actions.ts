@@ -12,8 +12,7 @@ import { createClient, type SupabaseServer } from "@/lib/supabase/server";
 import { clearCompanyCookies, setCompanyCookies } from "./company-cookies";
 
 export type AuthResult =
-  | { ok: true; next: "painel" | "boas-vindas" | "confirmar-email" | "demonstracao" }
-  | { ok: false; error: string };
+  { ok: true; next: "painel" | "boas-vindas" | "confirmar-email" | "demonstracao" } | { ok: false; error: string };
 
 const signUpSchema = z.object({
   name: z.string().trim().min(1).max(60),

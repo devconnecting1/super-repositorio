@@ -28,17 +28,17 @@ const boardKind = z.enum(["pedidos", "orcamentos", "ordens", "chamados"]);
 const agendaKind = z.enum(["atendimentos", "visitas"]);
 const recordKind = z.enum(["matriculas", "turmas", "processos", "prazos", "imoveis", "contratos"]);
 
-type Write = (session: Session) => PromiseLike<{ error: { message: string } | null }>;
+type Write = PromiseLike<{ error: { message: string } | null }>;
 
 /** Confere a sessão e os campos, grava e atualiza a tela. O banco só deixa mexer na própria empresa. */
-async function save<T>(schema: z.ZodType<T>, input: unknown, path: string, write: (data: T) => Write) {
+async function save<T>(schema: z.ZodType<T>, input: unknown, path: string, write: (data: T, session: Session) => Write) {
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: INVALID } satisfies SaveResult;
 
   const session = await getSession();
   if (!session) return { ok: false, error: NO_SESSION } satisfies SaveResult;
 
-  const { error } = await write(parsed.data)(session);
+  const { error } = await write(parsed.data, session);
   if (error) return { ok: false, error: FAILED } satisfies SaveResult;
 
   revalidatePath(path);
@@ -54,7 +54,7 @@ const clientSchema = z.object({
 });
 
 export async function addClient(input: z.input<typeof clientSchema>): Promise<SaveResult> {
-  return save(clientSchema, input, "/dashboard/clientes", (data) => ({ supabase, account }) =>
+  return save(clientSchema, input, "/dashboard/clientes", (data, { supabase, account }) =>
     supabase.from("clients").insert({ ...data, company_id: account.companyId }),
   );
 }
@@ -62,15 +62,15 @@ export async function addClient(input: z.input<typeof clientSchema>): Promise<Sa
 const chargeSchema = z.object({ person: name, description: long, value: money, due: day });
 
 export async function addCharge(input: z.input<typeof chargeSchema>): Promise<SaveResult> {
-  return save(chargeSchema, input, "/dashboard/cobrancas", ({ due, description, ...data }) => ({ supabase, account }) =>
-    supabase
-      .from("charges")
-      .insert({ ...data, description: description || "Cobrança", due_date: due, company_id: account.companyId }),
-  );
+  return save(chargeSchema, input, "/dashboard/cobrancas", (data, { supabase, account }) => {
+    const { due, description, ...charge } = data;
+    const row = { ...charge, description: description || "Cobrança", due_date: due, company_id: account.companyId };
+    return supabase.from("charges").insert(row);
+  });
 }
 
 export async function payCharge(chargeId: string): Promise<SaveResult> {
-  return save(id, chargeId, "/dashboard/cobrancas", (data) => ({ supabase }) =>
+  return save(id, chargeId, "/dashboard/cobrancas", (data, { supabase }) =>
     supabase.from("charges").update({ paid_at: new Date().toISOString() }).eq("id", data),
   );
 }
@@ -85,17 +85,17 @@ const catalogSchema = z.object({
 });
 
 export async function saveCatalogItem(input: z.input<typeof catalogSchema>): Promise<SaveResult> {
-  const path = `/dashboard/${input.kind}`;
-  return save(catalogSchema, input, path, ({ id: itemId, ...data }) => ({ supabase, account }) => {
-    if (itemId) return supabase.from("catalog_items").update(data).eq("id", itemId);
-    return supabase.from("catalog_items").insert({ ...data, company_id: account.companyId });
+  return save(catalogSchema, input, `/dashboard/${input.kind}`, (data, { supabase, account }) => {
+    const { id: itemId, ...item } = data;
+    if (itemId) return supabase.from("catalog_items").update(item).eq("id", itemId);
+    return supabase.from("catalog_items").insert({ ...item, company_id: account.companyId });
   });
 }
 
 const activeSchema = z.object({ kind: catalogKind, id, active: z.boolean() });
 
 export async function setCatalogItemActive(input: z.input<typeof activeSchema>): Promise<SaveResult> {
-  return save(activeSchema, input, `/dashboard/${input.kind}`, (data) => ({ supabase }) =>
+  return save(activeSchema, input, `/dashboard/${input.kind}`, (data, { supabase }) =>
     supabase.from("catalog_items").update({ active: data.active }).eq("id", data.id),
   );
 }
@@ -103,17 +103,16 @@ export async function setCatalogItemActive(input: z.input<typeof activeSchema>):
 const ticketSchema = z.object({ kind: boardKind, person: name, description: long, value: amount });
 
 export async function addTicket(input: z.input<typeof ticketSchema>): Promise<SaveResult> {
-  return save(ticketSchema, input, `/dashboard/${input.kind}`, ({ description, ...data }) => ({ supabase, account }) =>
-    supabase
-      .from("tickets")
-      .insert({ ...data, description: description || "Sem descrição", company_id: account.companyId }),
-  );
+  return save(ticketSchema, input, `/dashboard/${input.kind}`, (data, { supabase, account }) => {
+    const description = data.description || "Sem descrição";
+    return supabase.from("tickets").insert({ ...data, description, company_id: account.companyId });
+  });
 }
 
 const stageSchema = z.object({ kind: boardKind, id, stage: z.number().int().min(0).max(3) });
 
 export async function moveTicket(input: z.input<typeof stageSchema>): Promise<SaveResult> {
-  return save(stageSchema, input, `/dashboard/${input.kind}`, (data) => ({ supabase }) =>
+  return save(stageSchema, input, `/dashboard/${input.kind}`, (data, { supabase }) =>
     supabase.from("tickets").update({ stage: data.stage }).eq("id", data.id),
   );
 }
@@ -126,9 +125,10 @@ const eventSchema = z.object({
 });
 
 export async function addEvent(input: z.input<typeof eventSchema>): Promise<SaveResult> {
-  return save(eventSchema, input, `/dashboard/${input.kind}`, ({ startsAt, ...data }) => ({ supabase, account }) =>
-    supabase.from("events").insert({ ...data, starts_at: startsAt, company_id: account.companyId }),
-  );
+  return save(eventSchema, input, `/dashboard/${input.kind}`, (data, { supabase, account }) => {
+    const { startsAt, ...event } = data;
+    return supabase.from("events").insert({ ...event, starts_at: startsAt, company_id: account.companyId });
+  });
 }
 
 const recordSchema = z.object({
@@ -141,15 +141,16 @@ const recordSchema = z.object({
 });
 
 export async function addRecord(input: z.input<typeof recordSchema>): Promise<SaveResult> {
-  return save(recordSchema, input, `/dashboard/${input.kind}`, ({ due, ...data }) => ({ supabase, account }) =>
-    supabase.from("records").insert({ ...data, due_date: due, company_id: account.companyId }),
-  );
+  return save(recordSchema, input, `/dashboard/${input.kind}`, (data, { supabase, account }) => {
+    const { due, ...record } = data;
+    return supabase.from("records").insert({ ...record, due_date: due, company_id: account.companyId });
+  });
 }
 
 const statusSchema = z.object({ kind: recordKind, id, status: z.string().trim().min(1).max(40) });
 
 export async function setRecordStatus(input: z.input<typeof statusSchema>): Promise<SaveResult> {
-  return save(statusSchema, input, `/dashboard/${input.kind}`, (data) => ({ supabase }) =>
+  return save(statusSchema, input, `/dashboard/${input.kind}`, (data, { supabase }) =>
     supabase.from("records").update({ status: data.status }).eq("id", data.id),
   );
 }
@@ -161,9 +162,10 @@ const companySchema = z.object({
 
 /** Ramo e tamanho da equipe da empresa, escolhidos nas boas-vindas ou nas telas de módulo. */
 export async function saveCompany(input: z.input<typeof companySchema>): Promise<SaveResult> {
-  const result = await save(companySchema, input, "/dashboard", (data) => ({ supabase, account }) =>
-    supabase.from("companies").update({ segment: data.segment, team_size: data.teamSize }).eq("id", account.companyId),
-  );
+  const result = await save(companySchema, input, "/dashboard", (data, { supabase, account }) => {
+    const values = { segment: data.segment, team_size: data.teamSize };
+    return supabase.from("companies").update(values).eq("id", account.companyId);
+  });
   if (result.ok) await setCompanyCookies(input.segment, input.teamSize);
   return result;
 }
@@ -171,7 +173,7 @@ export async function saveCompany(input: z.input<typeof companySchema>): Promise
 const profileSchema = z.string().trim().min(1).max(60);
 
 export async function saveDisplayName(value: string): Promise<SaveResult> {
-  return save(profileSchema, value, "/dashboard/profile", (data) => async ({ supabase }) => {
+  return save(profileSchema, value, "/dashboard/profile", async (data, { supabase }) => {
     const { error } = await supabase.auth.updateUser({ data: { name: data } });
     return { error };
   });

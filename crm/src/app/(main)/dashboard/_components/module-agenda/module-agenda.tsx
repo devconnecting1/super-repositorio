@@ -180,9 +180,7 @@ function NewEvent({
         <DialogHeader>
           <DialogTitle>{config.add}</DialogTitle>
           <DialogDescription>
-            {saved
-              ? "Fica salvo na conta da sua empresa."
-              : "Aparece na agenda até você sair da tela. Nada é salvo."}
+            {saved ? "Fica salvo na conta da sua empresa." : "Aparece na agenda até você sair da tela. Nada é salvo."}
           </DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">

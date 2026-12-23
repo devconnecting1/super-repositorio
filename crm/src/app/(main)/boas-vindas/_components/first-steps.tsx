@@ -108,11 +108,7 @@ export function FirstSteps({
             </div>
             <Field className="gap-1.5">
               <FieldLabel htmlFor="contact-status">Situação</FieldLabel>
-              <NativeSelect
-                id="contact-status"
-                value={status}
-                onChange={(event) => setStatus(event.target.value)}
-              >
+              <NativeSelect id="contact-status" value={status} onChange={(event) => setStatus(event.target.value)}>
                 {statuses.map((item) => (
                   <NativeSelectOption key={item} value={item}>
                     {item}
