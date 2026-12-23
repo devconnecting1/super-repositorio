@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { cn } from "cn";
+
 import { Card } from "@/components/ui/card";
 
 // Wide screens lay the panel out at a fixed desktop size and scale it down to fit.
@@ -18,7 +20,6 @@ export function Showcase() {
   const boxRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [frame, setFrame] = useState<Frame>();
-  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const box = boxRef.current;
@@ -35,11 +36,13 @@ export function Showcase() {
   }, []);
 
   // The panel is a separate document, so the theme chosen on this page is copied into it, without its scrollbar.
+  // It is in the server HTML and can finish loading before this code runs, so copy now and again on every load.
   useEffect(() => {
-    if (!loaded) return;
+    const panelFrame = frameRef.current;
+    if (!panelFrame) return;
     const page = document.documentElement;
     const copyTheme = () => {
-      const panel = frameRef.current?.contentDocument?.documentElement;
+      const panel = panelFrame.contentDocument?.documentElement;
       if (!panel) return;
       const dark = page.classList.contains("dark");
       panel.classList.toggle("dark", dark);
@@ -47,10 +50,14 @@ export function Showcase() {
       panel.style.overflow = "hidden";
     };
     copyTheme();
+    panelFrame.addEventListener("load", copyTheme);
     const observer = new MutationObserver(copyTheme);
     observer.observe(page, { attributes: true, attributeFilter: ["class"] });
-    return () => observer.disconnect();
-  }, [loaded]);
+    return () => {
+      panelFrame.removeEventListener("load", copyTheme);
+      observer.disconnect();
+    };
+  }, []);
 
   return (
     <section aria-label="Prévia do SIGRA">
@@ -58,23 +65,24 @@ export function Showcase() {
         {/* Visual only: inert and without pointer events, so clicks, keys and scrolling stay on this page. */}
         <div
           ref={boxRef}
-          className="pointer-events-none relative h-144 w-full overflow-hidden select-none sm:aspect-video sm:h-auto"
+          className="@container pointer-events-none relative h-144 w-full overflow-hidden select-none sm:aspect-video sm:h-auto"
           inert
         >
-          {frame && (
-            <iframe
-              className="absolute top-0 left-0 max-w-none origin-top-left border-0"
-              height={frame.height}
-              loading="lazy"
-              onLoad={() => setLoaded(true)}
-              ref={frameRef}
-              src="/dashboard/crm"
-              style={{ transform: `scale(${frame.scale})` }}
-              tabIndex={-1}
-              title="Painel de CRM do SIGRA"
-              width={frame.width}
-            />
-          )}
+          {/* In the server HTML so it loads together with the page. CSS sizes it until the box is measured. */}
+          <iframe
+            className={cn(
+              "absolute top-0 left-0 max-w-none origin-top-left border-0",
+              !frame &&
+                "h-full w-full min-w-[360px] sm:h-[810px] sm:w-[1440px] sm:[scale:tan(atan2(100cqw,1440px))]",
+            )}
+            height={frame?.height}
+            ref={frameRef}
+            src="/dashboard/crm"
+            style={frame && { transform: `scale(${frame.scale})` }}
+            tabIndex={-1}
+            title="Painel de CRM do SIGRA"
+            width={frame?.width}
+          />
           {/* The phone panel is taller than the box, so it fades out instead of ending on a hard cut. */}
           <div className="from-background absolute inset-x-0 bottom-0 h-20 bg-linear-to-t to-transparent sm:hidden" />
         </div>
