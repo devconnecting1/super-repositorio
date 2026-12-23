@@ -1,0 +1,64 @@
+import { cn } from "cn";
+
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+
+import { type Answers, CHANNELS, findSegment, PRIORITIES } from "./segments";
+
+export function PanelPreview({ answers }: { answers: Answers }) {
+  const segment = findSegment(answers.segment);
+  const priority = PRIORITIES.find((item) => item.id === answers.priority);
+  const channels = CHANNELS.filter((channel) => answers.channels.includes(channel.id));
+
+  return (
+    <Card className="overflow-hidden py-0">
+      <CardContent className="grid px-0 sm:grid-cols-[10rem_minmax(0,1fr)]">
+        <div className="bg-muted/50 border-b p-3 sm:border-r sm:border-b-0">
+          <p className="text-muted-foreground px-2 pb-2 text-xs font-medium">Menu</p>
+          <ul className="flex flex-wrap gap-1 sm:flex-col">
+            {segment.menu.map((item, index) => (
+              <li
+                key={item}
+                className={cn("rounded-md px-2 py-1 text-sm", index === 0 && "bg-background font-medium shadow-xs")}
+              >
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="space-y-4 p-4">
+          <div className="space-y-1">
+            <p className="text-muted-foreground text-xs font-medium">Primeiro na tela</p>
+            <p className="font-medium">{priority?.firstView ?? "Visão geral"}</p>
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-muted-foreground text-xs font-medium">Etapas de cada {segment.contact}</p>
+            <ol className="grid grid-cols-2 gap-2 md:grid-cols-4">
+              {segment.stages.map((stage, index) => (
+                <li key={stage} className="rounded-md border p-2">
+                  <span className="text-muted-foreground block text-xs tabular-nums">{index + 1}</span>
+                  <span className="text-sm">{stage}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          {channels.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-muted-foreground text-xs font-medium">De onde vêm os contatos</p>
+              <ul className="flex flex-wrap gap-1.5">
+                {channels.map((channel) => (
+                  <li key={channel.id}>
+                    <Badge variant="secondary">{channel.name}</Badge>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

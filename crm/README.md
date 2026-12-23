@@ -10,7 +10,7 @@ o que você muda numa tela se perde ao recarregar.
 - **Painéis:** CRM, visão geral, finanças, análises, produtividade, e-commerce, escola, logística, infraestrutura,
   arquivos, pacientes, cripto, caixa (PDV) e RH.
 - **Páginas:** produtos, e-mail, chat, calendário, kanban, tarefas, fatura, perfil, usuários e papéis.
-- **Entrada:** duas versões de login e de cadastro.
+- **Entrada:** duas versões de login e de cadastro, e um passo a passo depois do cadastro (dá para pular).
 - **Aparência:** tema claro e escuro, cores prontas e ajustes de layout.
 
 O endereço principal abre a apresentação do projeto, e o botão “Ver demonstração” leva ao painel de CRM.
