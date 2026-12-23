@@ -1,0 +1,45 @@
+name: Prévia temporária
+on:
+  push:
+    branches: [sigra/10-previa-temp]
+permissions:
+  contents: write
+jobs:
+  previa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Build do CRM
+        working-directory: crm
+        run: npm ci && npm run build
+      - name: Fotografar e medir
+        working-directory: crm
+        run: |
+          npm start > /tmp/start.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/privacidade > /dev/null && break; sleep 1; done
+          node ../.github/previa-temp.mjs
+          for pagina in privacidade termos inicio cadastro; do
+            caminho=$([ "$pagina" = inicio ] && echo / || ([ "$pagina" = cadastro ] && echo /auth/v2/register || echo /$pagina))
+            for modo in celular computador; do
+              extra=$([ "$modo" = computador ] && echo --preset=desktop || true)
+              npx --yes lighthouse@13 "http://localhost:3000$caminho" $extra --quiet --chrome-flags="--headless=new" --output=json --output-path=/tmp/lh.json
+              node -e 'const r=require("/tmp/lh.json"); console.log("NOTA", process.argv[1], process.argv[2], Object.values(r.categories).map(c=>c.id+"="+Math.round(c.score*100)).join(" "), "falhas:", Object.values(r.categories).flatMap(c=>c.auditRefs.filter(a=>a.weight>0 && r.audits[a.id].score!==null && r.audits[a.id].score<1).map(a=>a.id)).join(",")||"nenhuma")' "$pagina" "$modo"
+            done
+          done
+      - name: Guardar as imagens no ramo temporário
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name Claude
+          git config user.email noreply@anthropic.com
+          git add previa
+          git commit -m "prévia: imagens"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" HEAD:refs/heads/sigra/10-previa-temp
