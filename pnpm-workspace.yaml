@@ -42,3 +42,7 @@ minimumReleaseAgeExclude:
   - "@oxlint/binding-win32-x64-msvc@1.90.0"
   - oxfmt@0.75.0
   - oxlint@1.90.0
+overrides:
+  # Correções de segurança que as faixas dos pacotes pais ainda não alcançam.
+  "minimatch@>=7.0.0 <11.0.8": ^11.0.8
+  "semver@>=6.0.0 <6.3.2": ^6.3.2
