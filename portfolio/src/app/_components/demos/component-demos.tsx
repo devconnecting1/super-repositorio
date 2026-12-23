@@ -2,7 +2,7 @@ import type { ComponentType, ReactNode } from "react";
 
 import { AcendaALampada } from "@/components/ui/acenda-a-lampada";
 import { EnsineAMaquina } from "@/components/ui/ensine-a-maquina";
-import { Orbitas } from "@/components/ui/orbitas";
+import { OndaDePixels } from "@/components/ui/onda-de-pixels";
 import { ProblemaAoPlano } from "@/components/ui/problema-ao-plano";
 import { whatsappNumber } from "@/config/contact";
 
@@ -26,11 +26,12 @@ export const componentDemos: ComponentDemo[] = [
     ),
   },
   {
-    slug: "orbitas",
+    slug: "onda-de-pixels",
+    // A onda cobre a moldura inteira, por cima do respiro dela.
     Demo: () => (
-      <Quadro>
-        <Orbitas />
-      </Quadro>
+      <div className="flex">
+        <OndaDePixels className="-m-6 h-[calc(100cqh+3rem)] w-[calc(100cqw+3rem)] rounded-[7px]" />
+      </div>
     ),
   },
   {

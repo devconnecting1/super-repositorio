@@ -16,13 +16,13 @@
       ]
     },
     {
-      "name": "orbitas",
+      "name": "onda-de-pixels",
       "type": "registry:ui",
-      "title": "Órbitas",
-      "description": "Planetas que você lança com um toque e que giram pela gravidade.",
+      "title": "Onda de Pixels",
+      "description": "Uma onda animada em pixel art, em tons de cinza.",
       "files": [
         {
-          "path": "src/components/ui/orbitas.tsx",
+          "path": "src/components/ui/onda-de-pixels.tsx",
           "type": "registry:ui"
         }
       ]
