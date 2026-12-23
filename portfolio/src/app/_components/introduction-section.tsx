@@ -19,10 +19,22 @@ export default function IntroductionSection() {
       <div className="flex flex-col gap-4">
         <p>Faço implantação de software, com mensalidade e suporte.</p>
         <p>Também ensino a usar IA e dou suporte técnico de computador.</p>
+        <p>
+          Tenho 22 anos e moro em Nova Iguaçu. Mexo com tecnologia desde os 7 ou 8 anos e sou fascinado por computação,
+          inteligência artificial, projetos abertos e ciência.
+        </p>
+        <p>
+          Aprendi tudo sozinho, sem faculdade, curso ou diploma, porque vim de uma família sem condições de pagar por
+          isso. O que sei, construí por amor.
+        </p>
+        <p>
+          Crio projetos, do zero ou com código aberto, para resolver problemas reais de pessoas, equipes e empresas. Meu
+          sonho é ser cientista da computação e ajudar a humanidade a avançar.
+        </p>
         <ContactHighlight>
           {whatsappUrl ? (
             <p>
-              Quer falar comigo?{" "}
+              Tem um problema pra resolver?{" "}
               <a href={whatsappUrl} target="_blank" rel="noopener">
                 Me chama no WhatsApp
               </a>
