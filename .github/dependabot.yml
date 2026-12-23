@@ -14,6 +14,11 @@ updates:
     groups:
       menores:
         update-types: [minor, patch]
+    ignore:
+      # Os tipos acompanham a versão do Node que cada projeto aceita.
+      # Versão maior só muda junto com o "engines" do package.json.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "build"
 
