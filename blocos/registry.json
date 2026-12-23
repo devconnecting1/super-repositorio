@@ -1,6 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "blocos",
-  "homepage": "https://github.com/devconnecting1/super-repositorio/tree/main/blocos",
+  "homepage": "https://blocos-five.vercel.app",
   "include": ["apps/www/registry.json"]
 }

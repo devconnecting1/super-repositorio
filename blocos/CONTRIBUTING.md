@@ -2,7 +2,7 @@
 
 Contribuições podem melhorar um bloco existente, corrigir um problema de instalação, deixar o site mais acessível ou adicionar um bloco novo e útil. Mantenha cada pull request focado em uma mudança só.
 
-Para um bloco novo ou um redesenho grande, abra antes uma issue com o caso de uso, a categoria pretendida e uma referência ou um rascunho. Confira as issues e os blocos existentes para não repetir trabalho.
+Para um bloco novo ou um redesenho grande, me chame antes no [WhatsApp](https://wa.me/5521974699723) com o caso de uso, a categoria pretendida e uma referência ou um rascunho. Confira os blocos existentes para não repetir trabalho.
 
 ## Primeiros passos
 
@@ -207,4 +207,4 @@ O site usa a fonte Geist, sob a SIL Open Font License, carregada na hora do buil
 
 ## Dúvidas
 
-Abra uma [issue](https://github.com/devconnecting1/super-repositorio/issues) com contexto suficiente para reproduzir o problema ou discutir o bloco proposto.
+Me chame no [WhatsApp](https://wa.me/5521974699723) com contexto suficiente para reproduzir o problema ou discutir o bloco proposto.

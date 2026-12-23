@@ -1,8 +1,8 @@
 import { Button } from "@blocos/blocks-ui/components/button";
+import WhatsApp from "@thesvg/react/whatsapp";
 import Image from "next/image";
 import Link from "next/link";
 
-import { GitHubIcon } from "@/components/icons/github";
 import { site } from "@/lib/site";
 
 export function SiteHeader() {
@@ -21,10 +21,10 @@ export function SiteHeader() {
         className="-mr-2"
         nativeButton={false}
         role="link"
-        aria-label="Repositório no GitHub"
-        render={<a href={site.repository} target="_blank" rel="noopener noreferrer" />}
+        aria-label="Falar pelo WhatsApp"
+        render={<a href={site.whatsapp} target="_blank" rel="noopener noreferrer" />}
       >
-        <GitHubIcon aria-hidden="true" />
+        <WhatsApp variant="mono" aria-hidden="true" />
       </Button>
     </header>
   );

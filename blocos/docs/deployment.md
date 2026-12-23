@@ -19,7 +19,7 @@ A rota `/readme-image.png` gera a mesma composição em 2400 × 1260 para o READ
 
 ## Vercel
 
-O site em produção é publicado pela Vercel a partir da branch `main`. O Blocos fica na pasta `blocos/` do [super-repositorio](https://github.com/devconnecting1/super-repositorio), então o projeto na Vercel usa `blocos` como **Root Directory**. O `vercel.json` dessa pasta define o resto, e só publica de novo quando algo dentro dela muda:
+O site em produção é publicado pela Vercel a partir da branch `main`. O Blocos fica na pasta `blocos/` do `super-repositorio`, então o projeto na Vercel usa `blocos` como **Root Directory**. O `vercel.json` dessa pasta define o resto, e só publica de novo quando algo dentro dela muda:
 
 | Ajuste              | Valor            |
 | ------------------- | ---------------- |
