@@ -19,6 +19,9 @@ interface CatalogConfig {
   detailExample: string;
   on: string;
   off: string;
+  /** Texto do botão que tira ou devolve o item. */
+  turnOff: string;
+  turnOn: string;
   categories: string[];
   items: [name: string, category: string, detail: string, price: number][];
 }
@@ -32,6 +35,8 @@ export const CATALOGS: Record<CatalogKind, CatalogConfig> = {
     detailExample: "20 min",
     on: "Disponível",
     off: "Em falta",
+    turnOff: "Marcar em falta",
+    turnOn: "Marcar disponível",
     categories: ["Pratos", "Bebidas", "Sobremesas"],
     items: [
       ["Prato feito do dia", "Pratos", "15 min", 28],
@@ -52,6 +57,8 @@ export const CATALOGS: Record<CatalogKind, CatalogConfig> = {
     detailExample: "45 min",
     on: "Ativo",
     off: "Pausado",
+    turnOff: "Pausar",
+    turnOn: "Ativar",
     categories: ["Cabelo", "Barba", "Unhas"],
     items: [
       ["Corte feminino", "Cabelo", "45 min", 70],
@@ -72,6 +79,8 @@ export const CATALOGS: Record<CatalogKind, CatalogConfig> = {
     detailExample: "1 mês",
     on: "Ativo",
     off: "Pausado",
+    turnOff: "Pausar",
+    turnOn: "Ativar",
     categories: ["Musculação", "Aulas", "Completo"],
     items: [
       ["Mensal", "Musculação", "1 mês", 110],

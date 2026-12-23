@@ -105,7 +105,7 @@ export function Catalog({ kind }: { kind: CatalogKind }) {
                       )
                     }
                   >
-                    Marcar {(item.active ? config.off : config.on).toLowerCase()}
+                    {item.active ? config.turnOff : config.turnOn}
                   </Button>
                   <Button
                     size="icon-sm"
