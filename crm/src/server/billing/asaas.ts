@@ -101,12 +101,7 @@ export function createSubscription(
 }
 
 /** Muda o valor de quem já assina. A fatura em aberto passa a sair no valor novo também. */
-export function updateSubscriptionValue(
-  config: AsaasAuth,
-  subscriptionId: string,
-  value: number,
-  description: string,
-) {
+export function updateSubscriptionValue(config: AsaasAuth, subscriptionId: string, value: number, description: string) {
   const path = `/subscriptions/${encodeURIComponent(subscriptionId)}`;
   return callAsaas<AsaasSubscription>(config, path, { value, description, updatePendingPayments: true }, "PUT");
 }

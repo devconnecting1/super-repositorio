@@ -61,9 +61,9 @@ export default function Page() {
             o endereço do boleto e se ele foi pago.
           </li>
           <li>
-            <Term>Nota fiscal de serviço:</Term> se a sua empresa emitir, o nome e o CPF ou CNPJ de quem recebe a nota, a
-            descrição e o valor vão para o Asaas da sua empresa, que manda a nota à prefeitura ou ao sistema nacional. O
-            SIGRA não guarda o CPF ou CNPJ; guarda o nome, a descrição, o valor, a situação e os links da nota.
+            <Term>Nota fiscal de serviço:</Term> se a sua empresa emitir, o nome e o CPF ou CNPJ de quem recebe a nota,
+            a descrição e o valor vão para o Asaas da sua empresa, que manda a nota à prefeitura ou ao sistema nacional.
+            O SIGRA não guarda o CPF ou CNPJ; guarda o nome, a descrição, o valor, a situação e os links da nota.
           </li>
           <li>
             <Term>Registros técnicos:</Term> endereço IP, data, hora e navegador, para o site funcionar e se proteger.
