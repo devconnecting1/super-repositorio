@@ -13,6 +13,7 @@ const TONS = [
   [161, 161, 170],
   [212, 212, 216],
 ] as const;
+// Distância entre uma crista e a próxima, em quadradinhos.
 const COMPRIMENTO = 17;
 
 // Um número entre 0 e 1 que é sempre o mesmo para a mesma posição.
@@ -21,15 +22,15 @@ function sortear(x: number, y: number, z = 0) {
   return n - Math.floor(n);
 }
 
-// Coluna e linha viram posição na direção da onda, que sobe para a direita, e posição ao longo da crista.
-function tom(coluna: number, linha: number, tempo: number) {
+// As faixas vão do canto de baixo à esquerda para o de cima à direita, e as curvas correm nesse sentido.
+function tom(coluna: number, linha: number, tempo: number, centro: number) {
   const avanco = (coluna - linha) * Math.SQRT1_2;
   const lado = (coluna + linha) * Math.SQRT1_2;
-  const curva = 2.4 * Math.sin(lado * 0.2 + tempo * 0.9) + 1.2 * Math.sin(lado * 0.09 - tempo * 0.5);
-  const fase = (avanco + curva) / COMPRIMENTO - tempo * 0.28;
-  const crista = ((Math.cos(fase * Math.PI * 2) + 1) / 2) ** 3;
+  const curva = 2.6 * Math.sin(avanco * 0.28 - tempo * 2.2) + 1.1 * Math.sin(avanco * 0.11 - tempo * 1.1);
+  const crista = ((Math.cos(((lado - centro + curva) / COMPRIMENTO) * Math.PI * 2) + 1) / 2) ** 4;
+  const pulso = 0.8 + 0.2 * Math.sin(avanco * 0.2 - tempo * 2.6);
   const ruido = sortear(coluna, linha, Math.floor(tempo * 1.6 + sortear(coluna, linha) * 10));
-  const valor = crista * 0.66 + ruido * 0.4;
+  const valor = crista * pulso * 0.68 + ruido * 0.4;
   return TONS[Math.min(TONS.length - 1, Math.floor(valor * TONS.length))];
 }
 
@@ -58,10 +59,12 @@ export function OndaDePixels({ pixel = 8, velocidade = 1, className = "size-full
       const { width: colunas, height: linhas } = canvas;
       if (!colunas || !linhas) return;
       const imagem = contexto.createImageData(colunas, linhas);
+      // A faixa do meio passa pelo centro do quadro.
+      const centro = ((colunas + linhas - 2) / 2) * Math.SQRT1_2;
       for (let linha = 0; linha < linhas; linha++) {
         for (let coluna = 0; coluna < colunas; coluna++) {
           const o = (linha * colunas + coluna) * 4;
-          imagem.data.set(tom(coluna, linha, tempo), o);
+          imagem.data.set(tom(coluna, linha, tempo, centro), o);
           imagem.data[o + 3] = 255;
         }
       }
