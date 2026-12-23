@@ -33,3 +33,7 @@ export function formatCurrency(
 
   return new Intl.NumberFormat(locale, formatOptions).format(amount);
 }
+
+/** Lê um valor digitado à brasileira: aceita "1.250,50", "1250,5" e "90". Devolve NaN se não for número. */
+export const parseAmount = (text: string): number =>
+  Number(text.trim().replace(/\./g, "").replace(",", ".") || Number.NaN);

@@ -22,7 +22,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import type { Segment } from "@/data/segments";
 import { useSegment } from "@/lib/segment-choice.client";
-import { formatCurrency, getInitials } from "@/lib/utils";
+import { formatCurrency, getInitials, parseAmount } from "@/lib/utils";
 
 import { ModuleHeader } from "../../_components/module-header";
 import { type Charge, type ChargeStatus, chargeStatus, dueLabel, sampleCharges } from "./data";
@@ -142,8 +142,7 @@ function NewCharge({ segment, onAdd }: { segment: Segment; onAdd: (charge: Omit<
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const text = (key: string) => String(data.get(key) ?? "").trim();
-    // Aceita "1.250,50" e "1250,5".
-    const value = Number(text("value").replace(/\./g, "").replace(",", "."));
+    const value = parseAmount(text("value"));
     const invalid = { person: !text("person"), value: !(value > 0) };
     setErrors(invalid);
     if (invalid.person || invalid.value) return;
