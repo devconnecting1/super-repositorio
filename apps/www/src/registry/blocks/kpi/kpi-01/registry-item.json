@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kpi-01",
+  "type": "registry:block",
+  "title": "Receita total",
+  "description": "Cartão de KPI de receita com valor, tendência e descrição.",
+  "categories": ["kpi"],
+  "dependencies": ["lucide-react"],
+  "registryDependencies": ["card", "badge"],
+  "files": [
+    {
+      "path": "kpi-01.tsx",
+      "type": "registry:component"
+    }
+  ],
+  "meta": {
+    "order": 10,
+    "component": "Kpi01",
+    "preview": {
+      "colSpan": 1,
+      "rowSpan": 1,
+      "lazy": false
+    }
+  }
+}

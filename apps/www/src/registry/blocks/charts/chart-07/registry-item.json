@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chart-07",
+  "type": "registry:block",
+  "title": "Uso de tokens",
+  "description": "Gráfico em degraus do uso de tokens por hora nas últimas 24 horas, com linha verde, preenchimento em degradê e dicas com a contagem.",
+  "categories": ["charts"],
+  "dependencies": ["recharts@^3.8.0"],
+  "registryDependencies": ["card", "chart", "empty"],
+  "files": [{ "path": "chart-07.tsx", "type": "registry:component" }],
+  "meta": {
+    "order": 175,
+    "component": "Chart07",
+    "preview": { "colSpan": 2, "rowSpan": 2, "lazy": true }
+  }
+}

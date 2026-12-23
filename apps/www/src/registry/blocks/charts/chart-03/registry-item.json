@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chart-03",
+  "type": "registry:block",
+  "title": "Disponibilidade da API",
+  "description": "Cartão de disponibilidade da API com histórico diário, situação do serviço e detalhes por dia.",
+  "categories": ["charts"],
+  "dependencies": ["cn"],
+  "registryDependencies": ["card"],
+  "files": [{ "path": "chart-03.tsx", "type": "registry:component" }],
+  "meta": {
+    "order": 120,
+    "component": "Chart03",
+    "preview": { "colSpan": 1, "rowSpan": 2, "lazy": true }
+  }
+}

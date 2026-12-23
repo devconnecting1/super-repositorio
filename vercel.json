@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm run build",
+  "outputDirectory": "apps/www/out",
+  "cleanUrls": true,
+  "headers": [
+    { "source": "/icon", "headers": [{ "key": "Content-Type", "value": "image/svg+xml" }] },
+    { "source": "/apple-icon", "headers": [{ "key": "Content-Type", "value": "image/png" }] },
+    { "source": "/opengraph-image", "headers": [{ "key": "Content-Type", "value": "image/png" }] },
+    { "source": "/twitter-image", "headers": [{ "key": "Content-Type", "value": "image/png" }] }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "list-01",
+  "type": "registry:block",
+  "title": "Próximas renovações",
+  "description": "Cartão de renovações de assinaturas com seletor de sete dias, totais da semana e logotipo de cada serviço.",
+  "categories": ["lists"],
+  "dependencies": ["cn", "date-fns@^4.4.0", "@thesvg/react@^4.0.0", "lucide-react"],
+  "registryDependencies": ["card", "toggle-group", "separator", "empty"],
+  "files": [{ "path": "list-01.tsx", "type": "registry:component" }],
+  "meta": {
+    "order": 110,
+    "component": "List01",
+    "preview": { "colSpan": 2, "rowSpan": 2, "lazy": true }
+  }
+}

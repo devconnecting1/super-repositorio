@@ -1,0 +1,577 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "blocos",
+  "homepage": "https://blocos-five.vercel.app",
+  "items": [
+    {
+      "name": "kpi-01",
+      "type": "registry:block",
+      "title": "Receita total",
+      "description": "Cartão de KPI de receita com valor, tendência e descrição.",
+      "categories": ["kpi"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["card", "badge"],
+      "files": [
+        {
+          "path": "src/registry/blocks/kpi/kpi-01/kpi-01.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 10,
+        "component": "Kpi01",
+        "preview": {
+          "colSpan": 1,
+          "rowSpan": 1,
+          "lazy": false
+        }
+      }
+    },
+    {
+      "name": "kpi-02",
+      "type": "registry:block",
+      "title": "Valor do funil de leads",
+      "description": "Cartão de KPI do funil de leads com comparação mensal e indicador de crescimento.",
+      "categories": ["kpi"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["card", "badge"],
+      "files": [
+        {
+          "path": "src/registry/blocks/kpi/kpi-02/kpi-02.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 20,
+        "component": "Kpi02",
+        "preview": {
+          "colSpan": 1,
+          "rowSpan": 1,
+          "lazy": false
+        }
+      }
+    },
+    {
+      "name": "kpi-03",
+      "type": "registry:block",
+      "title": "Patrimônio líquido",
+      "description": "Cartão de KPI de patrimônio líquido com comparação mensal e selo de crescimento.",
+      "categories": ["kpi"],
+      "registryDependencies": ["card", "badge"],
+      "files": [
+        {
+          "path": "src/registry/blocks/kpi/kpi-03/kpi-03.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 30,
+        "component": "Kpi03",
+        "preview": {
+          "colSpan": 1,
+          "rowSpan": 1,
+          "lazy": false
+        }
+      }
+    },
+    {
+      "name": "chart-01",
+      "type": "registry:block",
+      "title": "Fontes de renda",
+      "description": "Cartão com a divisão da renda entre salário, projetos freelance e dividendos.",
+      "categories": ["charts"],
+      "dependencies": ["cn"],
+      "registryDependencies": ["card"],
+      "files": [
+        {
+          "path": "src/registry/blocks/charts/chart-01/chart-01.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 40,
+        "component": "Chart01",
+        "preview": {
+          "colSpan": 2,
+          "rowSpan": 1,
+          "lazy": false
+        }
+      }
+    },
+    {
+      "name": "kpi-04",
+      "type": "registry:block",
+      "title": "Total de pedidos",
+      "description": "Cartão de KPI de pedidos com ícone e comparação semanal.",
+      "categories": ["kpi"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["card"],
+      "files": [
+        {
+          "path": "src/registry/blocks/kpi/kpi-04/kpi-04.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 50,
+        "component": "Kpi04",
+        "preview": {
+          "colSpan": 1,
+          "rowSpan": 1,
+          "lazy": false
+        }
+      }
+    },
+    {
+      "name": "kpi-05",
+      "type": "registry:block",
+      "title": "Visitantes únicos",
+      "description": "Cartão de KPI de visitantes com comparação ao período anterior e selo de crescimento.",
+      "categories": ["kpi"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["card", "badge"],
+      "files": [
+        {
+          "path": "src/registry/blocks/kpi/kpi-05/kpi-05.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 60,
+        "component": "Kpi05",
+        "preview": {
+          "colSpan": 1,
+          "rowSpan": 1,
+          "lazy": false
+        }
+      }
+    },
+    {
+      "name": "chart-02",
+      "type": "registry:block",
+      "title": "Visitantes em tempo real",
+      "description": "Gráfico de atividade de visitantes com indicador ao vivo e divisão por país.",
+      "categories": ["charts"],
+      "dependencies": ["cn", "recharts@^3.8.0"],
+      "registryDependencies": ["card", "chart"],
+      "files": [
+        {
+          "path": "src/registry/blocks/charts/chart-02/chart-02.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/blocks/charts/chart-02/flags.css",
+          "type": "registry:file",
+          "target": "@components/blocos/flags.css"
+        }
+      ],
+      "meta": {
+        "order": 70,
+        "component": "Chart02",
+        "preview": {
+          "colSpan": 2,
+          "rowSpan": 2,
+          "lazy": true
+        }
+      }
+    },
+    {
+      "name": "kpi-06",
+      "type": "registry:block",
+      "title": "Uso da API",
+      "description": "Cartão de KPI de uso da API com contagem de requisições e progresso da cota.",
+      "categories": ["kpi"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["card", "progress"],
+      "files": [
+        {
+          "path": "src/registry/blocks/kpi/kpi-06/kpi-06.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 80,
+        "component": "Kpi06",
+        "preview": {
+          "colSpan": 1,
+          "rowSpan": 1,
+          "lazy": false
+        }
+      }
+    },
+    {
+      "name": "list-01",
+      "type": "registry:block",
+      "title": "Próximas renovações",
+      "description": "Cartão de renovações de assinaturas com seletor de sete dias, totais da semana e logotipo de cada serviço.",
+      "categories": ["lists"],
+      "dependencies": ["cn", "date-fns@^4.4.0", "@thesvg/react@^4.0.0", "lucide-react"],
+      "registryDependencies": ["card", "toggle-group", "separator", "empty"],
+      "files": [
+        {
+          "path": "src/registry/blocks/lists/list-01/list-01.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 110,
+        "component": "List01",
+        "preview": {
+          "colSpan": 2,
+          "rowSpan": 2,
+          "lazy": true
+        }
+      }
+    },
+    {
+      "name": "chart-03",
+      "type": "registry:block",
+      "title": "Disponibilidade da API",
+      "description": "Cartão de disponibilidade da API com histórico diário, situação do serviço e detalhes por dia.",
+      "categories": ["charts"],
+      "dependencies": ["cn"],
+      "registryDependencies": ["card"],
+      "files": [
+        {
+          "path": "src/registry/blocks/charts/chart-03/chart-03.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 120,
+        "component": "Chart03",
+        "preview": {
+          "colSpan": 1,
+          "rowSpan": 2,
+          "lazy": true
+        }
+      }
+    },
+    {
+      "name": "sidebar-01",
+      "type": "registry:block",
+      "title": "Barra lateral de trabalho",
+      "description": "Barra lateral compacta com navegação em grupos, link ativo, ícones Keyline e ajustes da organização.",
+      "categories": ["navigation"],
+      "dependencies": ["cn", "@keyline-icons/react@^2.2.0"],
+      "registryDependencies": ["sidebar"],
+      "files": [
+        {
+          "path": "src/registry/blocks/navigation/sidebar-01/sidebar-01.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 130,
+        "component": "AppSidebar",
+        "preview": {
+          "colSpan": 1,
+          "rowSpan": 3,
+          "lazy": true,
+          "iframe": true
+        }
+      }
+    },
+    {
+      "name": "chart-04",
+      "type": "registry:block",
+      "title": "Uso de recursos",
+      "description": "Cartão de uso de recursos com medidores em semicírculo para CPU, memória e disco.",
+      "categories": ["charts"],
+      "dependencies": ["cn", "recharts@^3.8.0"],
+      "registryDependencies": ["card", "chart", "toggle-group"],
+      "files": [
+        {
+          "path": "src/registry/blocks/charts/chart-04/chart-04.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 140,
+        "component": "Chart04",
+        "preview": {
+          "colSpan": 2,
+          "rowSpan": 2,
+          "lazy": true
+        }
+      }
+    },
+    {
+      "name": "kpi-07",
+      "type": "registry:block",
+      "title": "Meta mensal de propostas",
+      "description": "Cartão de KPI de progresso de meta com segmentos verdes e alvo configurável.",
+      "categories": ["kpi"],
+      "dependencies": ["cn"],
+      "registryDependencies": ["card"],
+      "files": [
+        {
+          "path": "src/registry/blocks/kpi/kpi-07/kpi-07.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 150,
+        "component": "Kpi07",
+        "preview": {
+          "colSpan": 1,
+          "rowSpan": 1,
+          "lazy": false
+        }
+      }
+    },
+    {
+      "name": "chart-05",
+      "type": "registry:block",
+      "title": "Requisições na borda",
+      "description": "Cartão compacto de requisições na borda com tráfego de 24 horas, comparação de período e minigráfico de área.",
+      "categories": ["charts"],
+      "dependencies": ["cn", "lucide-react", "recharts@^3.8.0"],
+      "registryDependencies": ["card", "chart"],
+      "files": [
+        {
+          "path": "src/registry/blocks/charts/chart-05/chart-05.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 160,
+        "component": "Chart05",
+        "preview": {
+          "colSpan": 1,
+          "rowSpan": 1,
+          "lazy": true
+        }
+      }
+    },
+    {
+      "name": "chart-06",
+      "type": "registry:block",
+      "title": "Pontuação de desempenho",
+      "description": "Pontuação de desempenho circular com cinco métricas avaliadas separadamente.",
+      "categories": ["charts"],
+      "files": [
+        {
+          "path": "src/registry/blocks/charts/chart-06/chart-06.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 170,
+        "component": "Chart06",
+        "preview": {
+          "colSpan": 1,
+          "rowSpan": 2,
+          "lazy": true
+        }
+      },
+      "registryDependencies": ["chart"],
+      "dependencies": ["cn", "recharts@^3.8.0"]
+    },
+    {
+      "name": "form-01",
+      "type": "registry:block",
+      "title": "Criar projeto",
+      "description": "Formulário compacto de projeto com detalhes opcionais e controle de visibilidade.",
+      "categories": ["forms"],
+      "dependencies": ["lucide-react", "react-hook-form@^7.91.0", "@hookform/resolvers@^6.0.0", "zod@^4.6.7"],
+      "registryDependencies": ["button", "card", "field", "input", "textarea", "toggle-group", "alert"],
+      "files": [
+        {
+          "path": "src/registry/blocks/forms/form-01/form-01.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 170,
+        "component": "Form01",
+        "preview": {
+          "colSpan": 2,
+          "rowSpan": 2,
+          "lazy": true,
+          "mobileHeight": 560
+        }
+      }
+    },
+    {
+      "name": "chart-07",
+      "type": "registry:block",
+      "title": "Uso de tokens",
+      "description": "Gráfico em degraus do uso de tokens por hora nas últimas 24 horas, com linha verde, preenchimento em degradê e dicas com a contagem.",
+      "categories": ["charts"],
+      "dependencies": ["recharts@^3.8.0"],
+      "registryDependencies": ["card", "chart", "empty"],
+      "files": [
+        {
+          "path": "src/registry/blocks/charts/chart-07/chart-07.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 175,
+        "component": "Chart07",
+        "preview": {
+          "colSpan": 2,
+          "rowSpan": 2,
+          "lazy": true
+        }
+      }
+    },
+    {
+      "name": "table-01",
+      "type": "registry:block",
+      "title": "Faturas recentes",
+      "description": "Tabela de faturas com filtro por status, busca, ordenação e paginação.",
+      "categories": ["tables"],
+      "dependencies": ["@tanstack/react-table@^9.3.1", "cn", "date-fns@^4.4.0", "lucide-react"],
+      "registryDependencies": ["badge", "button", "empty", "input", "pagination", "select", "table"],
+      "files": [
+        {
+          "path": "src/registry/blocks/tables/table-01/table-01.tsx",
+          "type": "registry:component",
+          "target": "@components/blocos/table-01/table-01.tsx"
+        },
+        {
+          "path": "src/registry/blocks/tables/table-01/columns.tsx",
+          "type": "registry:component",
+          "target": "@components/blocos/table-01/columns.tsx"
+        },
+        {
+          "path": "src/registry/blocks/tables/table-01/data-table-features.ts",
+          "type": "registry:component",
+          "target": "@components/blocos/table-01/data-table-features.ts"
+        }
+      ],
+      "meta": {
+        "order": 180,
+        "component": "Table01",
+        "preview": {
+          "colSpan": 2,
+          "rowSpan": 2,
+          "lazy": true
+        }
+      }
+    },
+    {
+      "name": "kpi-08",
+      "type": "registry:block",
+      "title": "Custo de API",
+      "description": "KPI compacto de custo de API com minigráfico de barras laranja e comparação diária.",
+      "categories": ["kpi"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["card"],
+      "files": [
+        {
+          "path": "src/registry/blocks/kpi/kpi-08/kpi-08.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 190,
+        "component": "Kpi08",
+        "preview": {
+          "colSpan": 1,
+          "rowSpan": 1,
+          "lazy": false
+        }
+      }
+    },
+    {
+      "name": "chart-08",
+      "type": "registry:block",
+      "title": "Divisão do armazenamento",
+      "description": "Cartão horizontal de armazenamento com barra segmentada, legenda das categorias e espaço livre indicado na barra.",
+      "categories": ["charts"],
+      "dependencies": ["recharts@^3.8.0"],
+      "registryDependencies": ["card", "chart", "empty"],
+      "files": [
+        {
+          "path": "src/registry/blocks/charts/chart-08/chart-08.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 195,
+        "component": "Chart08",
+        "preview": {
+          "colSpan": 2,
+          "rowSpan": 1,
+          "lazy": true
+        }
+      }
+    },
+    {
+      "name": "kpi-09",
+      "type": "registry:block",
+      "title": "Conversa iniciada",
+      "description": "Cartão compacto que mostra quando a primeira mensagem de hoje foi enviada a um agente, com horário em destaque e ícone de relógio.",
+      "categories": ["kpi"],
+      "dependencies": ["@keyline-icons/react@^2.2.0"],
+      "registryDependencies": ["card"],
+      "files": [
+        {
+          "path": "src/registry/blocks/kpi/kpi-09/kpi-09.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 200,
+        "component": "Kpi09",
+        "preview": {
+          "colSpan": 1,
+          "rowSpan": 1,
+          "lazy": false
+        }
+      }
+    },
+    {
+      "name": "kpi-10",
+      "type": "registry:block",
+      "title": "Contratos ativos",
+      "description": "Cartão de KPI compacto com ícone ao lado do rótulo e do valor, e link de detalhes no rodapé.",
+      "categories": ["kpi"],
+      "dependencies": ["@keyline-icons/react@^2.2.0"],
+      "registryDependencies": ["card"],
+      "files": [
+        {
+          "path": "src/registry/blocks/kpi/kpi-10/kpi-10.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 220,
+        "component": "Kpi10",
+        "preview": {
+          "colSpan": 1,
+          "rowSpan": 1,
+          "lazy": false
+        }
+      }
+    },
+    {
+      "name": "sidebar-02",
+      "type": "registry:block",
+      "title": "Barra lateral para desenvolvedores",
+      "description": "Barra lateral com troca de espaço de trabalho, busca no menu, links diretos e rodapé fixo da conta.",
+      "categories": ["navigation"],
+      "dependencies": ["cn", "@keyline-icons/react@^2.2.0"],
+      "registryDependencies": ["sidebar", "avatar", "badge", "button", "dropdown-menu", "empty", "tooltip"],
+      "files": [
+        {
+          "path": "src/registry/blocks/navigation/sidebar-02/sidebar-02.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "order": 240,
+        "component": "DeveloperSidebar",
+        "preview": {
+          "colSpan": 1,
+          "rowSpan": 3,
+          "lazy": true,
+          "iframe": true
+        }
+      }
+    }
+  ]
+}

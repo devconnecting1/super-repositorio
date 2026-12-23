@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kpi-05",
+  "type": "registry:block",
+  "title": "Visitantes únicos",
+  "description": "Cartão de KPI de visitantes com comparação ao período anterior e selo de crescimento.",
+  "categories": ["kpi"],
+  "dependencies": ["lucide-react"],
+  "registryDependencies": ["card", "badge"],
+  "files": [
+    {
+      "path": "kpi-05.tsx",
+      "type": "registry:component"
+    }
+  ],
+  "meta": {
+    "order": 60,
+    "component": "Kpi05",
+    "preview": {
+      "colSpan": 1,
+      "rowSpan": 1,
+      "lazy": false
+    }
+  }
+}

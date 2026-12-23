@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chart-02",
+  "type": "registry:block",
+  "title": "Visitantes em tempo real",
+  "description": "Gráfico de atividade de visitantes com indicador ao vivo e divisão por país.",
+  "categories": ["charts"],
+  "dependencies": ["cn", "recharts@^3.8.0"],
+  "registryDependencies": ["card", "chart"],
+  "files": [
+    {
+      "path": "chart-02.tsx",
+      "type": "registry:component"
+    },
+    {
+      "path": "flags.css",
+      "type": "registry:file",
+      "target": "@components/blocos/flags.css"
+    }
+  ],
+  "meta": {
+    "order": 70,
+    "component": "Chart02",
+    "preview": {
+      "colSpan": 2,
+      "rowSpan": 2,
+      "lazy": true
+    }
+  }
+}

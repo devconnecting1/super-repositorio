@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kpi-03",
+  "type": "registry:block",
+  "title": "Patrimônio líquido",
+  "description": "Cartão de KPI de patrimônio líquido com comparação mensal e selo de crescimento.",
+  "categories": ["kpi"],
+  "registryDependencies": ["card", "badge"],
+  "files": [
+    {
+      "path": "kpi-03.tsx",
+      "type": "registry:component"
+    }
+  ],
+  "meta": {
+    "order": 30,
+    "component": "Kpi03",
+    "preview": {
+      "colSpan": 1,
+      "rowSpan": 1,
+      "lazy": false
+    }
+  }
+}

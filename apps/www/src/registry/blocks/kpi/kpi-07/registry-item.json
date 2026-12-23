@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kpi-07",
+  "type": "registry:block",
+  "title": "Meta mensal de propostas",
+  "description": "Cartão de KPI de progresso de meta com segmentos verdes e alvo configurável.",
+  "categories": ["kpi"],
+  "dependencies": ["cn"],
+  "registryDependencies": ["card"],
+  "files": [{ "path": "kpi-07.tsx", "type": "registry:component" }],
+  "meta": {
+    "order": 150,
+    "component": "Kpi07",
+    "preview": { "colSpan": 1, "rowSpan": 1, "lazy": false }
+  }
+}

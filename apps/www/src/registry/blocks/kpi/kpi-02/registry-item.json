@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kpi-02",
+  "type": "registry:block",
+  "title": "Valor do funil de leads",
+  "description": "Cartão de KPI do funil de leads com comparação mensal e indicador de crescimento.",
+  "categories": ["kpi"],
+  "dependencies": ["lucide-react"],
+  "registryDependencies": ["card", "badge"],
+  "files": [
+    {
+      "path": "kpi-02.tsx",
+      "type": "registry:component"
+    }
+  ],
+  "meta": {
+    "order": 20,
+    "component": "Kpi02",
+    "preview": {
+      "colSpan": 1,
+      "rowSpan": 1,
+      "lazy": false
+    }
+  }
+}
