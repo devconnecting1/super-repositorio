@@ -1,6 +1,30 @@
-import { Briefcase, Building2, GraduationCap, type LucideIcon, Scale, Store } from "lucide-react";
+import {
+  Briefcase,
+  Building2,
+  Dumbbell,
+  GraduationCap,
+  Laptop,
+  type LucideIcon,
+  Scale,
+  Scissors,
+  Stethoscope,
+  Store,
+  UtensilsCrossed,
+  Wrench,
+} from "lucide-react";
 
-export type SegmentId = "loja" | "escola" | "advocacia" | "imobiliaria" | "outro";
+export type SegmentId =
+  | "loja"
+  | "escola"
+  | "advocacia"
+  | "imobiliaria"
+  | "clinica"
+  | "salao"
+  | "restaurante"
+  | "academia"
+  | "oficina"
+  | "assistencia"
+  | "outro";
 export type PriorityId = "vender" | "atender" | "agendar" | "cobrar";
 
 export interface Segment {
@@ -51,6 +75,60 @@ export const SEGMENTS: Segment[] = [
     stages: ["Interesse", "Visita", "Proposta", "Contrato"],
   },
   {
+    id: "clinica",
+    name: "Clínica",
+    hint: "Pacientes, agenda e atendimentos",
+    icon: Stethoscope,
+    contact: "paciente",
+    menu: ["Início", "Pacientes", "Agenda", "Atendimentos", "Cobranças"],
+    stages: ["Interessado", "Agendado", "Atendido", "Retorno"],
+  },
+  {
+    id: "salao",
+    name: "Salão e barbearia",
+    hint: "Horários, serviços e caixa",
+    icon: Scissors,
+    contact: "cliente",
+    menu: ["Início", "Clientes", "Agenda", "Serviços", "Caixa"],
+    stages: ["Novo", "Agendado", "Atendido", "Fidelizado"],
+  },
+  {
+    id: "restaurante",
+    name: "Restaurante",
+    hint: "Pedidos, cardápio e caixa",
+    icon: UtensilsCrossed,
+    contact: "cliente",
+    menu: ["Início", "Clientes", "Pedidos", "Cardápio", "Caixa"],
+    stages: ["Novo", "Pedido", "Atendido", "Voltou"],
+  },
+  {
+    id: "academia",
+    name: "Academia",
+    hint: "Alunos, planos e aulas",
+    icon: Dumbbell,
+    contact: "aluno",
+    menu: ["Início", "Alunos", "Planos", "Aulas", "Mensalidades"],
+    stages: ["Interessado", "Aula experimental", "Matrícula", "Ativo"],
+  },
+  {
+    id: "oficina",
+    name: "Oficina",
+    hint: "Orçamentos e ordens de serviço",
+    icon: Wrench,
+    contact: "cliente",
+    menu: ["Início", "Clientes", "Orçamentos", "Ordens de serviço", "Caixa"],
+    stages: ["Orçamento", "Aprovado", "Em serviço", "Entregue"],
+  },
+  {
+    id: "assistencia",
+    name: "Assistência técnica",
+    hint: "Chamados, orçamentos e reparos",
+    icon: Laptop,
+    contact: "cliente",
+    menu: ["Início", "Clientes", "Chamados", "Orçamentos", "Cobranças"],
+    stages: ["Chamado", "Orçamento", "Em reparo", "Entregue"],
+  },
+  {
     id: "outro",
     name: "Outro",
     hint: "Serviços e outros negócios",
@@ -92,6 +170,13 @@ export interface Answers {
   teamSize: string | null;
   priority: PriorityId | null;
   channels: string[];
+}
+
+/** Módulos que o tamanho da equipe acrescenta aos do ramo. */
+export function teamModules(teamSize: string | null): string[] {
+  if (teamSize === "ate-5") return ["Usuários"];
+  if (teamSize === "ate-20" || teamSize === "mais-de-20") return ["Usuários", "Papéis"];
+  return [];
 }
 
 export function findSegment(id: SegmentId | null): Segment {

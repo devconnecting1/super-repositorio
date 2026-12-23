@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { APP_CONFIG } from "@/config/app-config";
 
 import { CONTACT_STATUSES, type ContactStatus } from "./segments";
 
@@ -23,12 +24,14 @@ export function FirstSteps({
   contactNoun,
   contacts,
   invites,
+  teamSize,
   onAddContact,
   onAddInvite,
 }: {
   contactNoun: string;
   contacts: Contact[];
   invites: string[];
+  teamSize: string | null;
   onAddContact: (contact: Omit<Contact, "id">) => void;
   onAddInvite: (email: string) => void;
 }) {
@@ -38,6 +41,7 @@ export function FirstSteps({
   const [email, setEmail] = useState("");
   const [nameError, setNameError] = useState(false);
   const [emailError, setEmailError] = useState(false);
+  const showInvite = teamSize !== "so-eu";
 
   function addContact(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -129,40 +133,59 @@ export function FirstSteps({
         )}
       </form>
 
-      <form noValidate onSubmit={addInvite}>
-        <FieldSet>
-          <FieldLegend variant="label">Chame a equipe</FieldLegend>
-          <Field className="gap-1.5" data-invalid={emailError}>
-            <FieldLabel htmlFor="invite-email">E-mail de quem vai usar com você</FieldLabel>
-            <div className="flex gap-2">
-              <Input
-                id="invite-email"
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="colega@empresa.example"
-                autoComplete="off"
-                aria-invalid={emailError}
-              />
-              <Button type="submit" variant="outline">
-                Convidar
-              </Button>
-            </div>
-            {emailError && <FieldError>Digite um e-mail válido.</FieldError>}
-          </Field>
-        </FieldSet>
-        {invites.length > 0 && (
-          <ul aria-live="polite" className="mt-3 flex flex-wrap gap-1.5">
-            {invites.map((invite) => (
-              <li key={invite}>
-                <Badge variant="secondary">{invite}</Badge>
-              </li>
-            ))}
-          </ul>
-        )}
-      </form>
+      {showInvite && (
+        <form noValidate onSubmit={addInvite}>
+          <FieldSet>
+            <FieldLegend variant="label">Chame a equipe</FieldLegend>
+            <Field className="gap-1.5" data-invalid={emailError}>
+              <FieldLabel htmlFor="invite-email">E-mail de quem vai usar com você</FieldLabel>
+              <div className="flex gap-2">
+                <Input
+                  id="invite-email"
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="colega@empresa.example"
+                  autoComplete="off"
+                  aria-invalid={emailError}
+                />
+                <Button type="submit" variant="outline">
+                  Convidar
+                </Button>
+              </div>
+              {emailError && <FieldError>Digite um e-mail válido.</FieldError>}
+            </Field>
+          </FieldSet>
+          {invites.length > 0 && (
+            <ul aria-live="polite" className="mt-3 flex flex-wrap gap-1.5">
+              {invites.map((invite) => (
+                <li key={invite}>
+                  <Badge variant="secondary">{invite}</Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+        </form>
+      )}
 
-      <p className="text-muted-foreground text-xs">Isto é uma demonstração: nada é salvo e nenhum convite é enviado.</p>
+      {teamSize === "mais-de-20" && (
+        <p className="bg-muted/50 rounded-lg border p-3 text-sm">
+          Com mais de 20 pessoas, vale fazer uma implantação acompanhada.{" "}
+          <a
+            href={APP_CONFIG.whatsapp}
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium underline underline-offset-4"
+          >
+            Fale pelo WhatsApp
+          </a>
+          .
+        </p>
+      )}
+
+      <p className="text-muted-foreground text-xs">
+        Isto é uma demonstração: nada é salvo{showInvite && " e nenhum convite é enviado"}.
+      </p>
     </div>
   );
 }

@@ -19,7 +19,7 @@ interface Option {
   icon?: LucideIcon;
 }
 
-function OptionText({ option }: { option: Option }) {
+function OptionText({ option, compact }: { option: Option; compact?: boolean }) {
   const Icon = option.icon;
   return (
     <FieldContent>
@@ -27,7 +27,9 @@ function OptionText({ option }: { option: Option }) {
         {Icon && <Icon aria-hidden className="text-muted-foreground size-4" />}
         {option.name}
       </FieldTitle>
-      {option.hint && <FieldDescription>{option.hint}</FieldDescription>}
+      {option.hint && (
+        <FieldDescription className={compact ? "hidden sm:block" : undefined}>{option.hint}</FieldDescription>
+      )}
     </FieldContent>
   );
 }
@@ -35,24 +37,34 @@ function OptionText({ option }: { option: Option }) {
 export function SingleChoice({
   name,
   legend,
+  description,
   options,
   value,
   onChange,
+  compact,
 }: {
   name: string;
   legend: string;
+  description?: string;
   options: Option[];
   value: string | null;
   onChange: (value: string) => void;
+  /** Duas colunas também no celular, sem a linha de apoio. Para listas longas. */
+  compact?: boolean;
 }) {
   return (
     <FieldSet>
       <FieldLegend variant="label">{legend}</FieldLegend>
-      <RadioGroup value={value ?? ""} onValueChange={onChange} className="grid gap-2 sm:grid-cols-2">
+      {description && <FieldDescription>{description}</FieldDescription>}
+      <RadioGroup
+        value={value ?? ""}
+        onValueChange={onChange}
+        className={compact ? "grid grid-cols-2 gap-2" : "grid gap-2 sm:grid-cols-2"}
+      >
         {options.map((option) => (
           <FieldLabel key={option.id} htmlFor={`${name}-${option.id}`}>
             <Field orientation="horizontal">
-              <OptionText option={option} />
+              <OptionText option={option} compact={compact} />
               <RadioGroupItem value={option.id} id={`${name}-${option.id}`} />
             </Field>
           </FieldLabel>

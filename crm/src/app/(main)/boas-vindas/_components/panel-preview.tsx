@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
-import { type Answers, CHANNELS, findSegment, PRIORITIES } from "./segments";
+import { type Answers, CHANNELS, findSegment, PRIORITIES, teamModules } from "./segments";
 
 export function PanelPreview({ answers }: { answers: Answers }) {
   const segment = findSegment(answers.segment);
@@ -16,7 +16,7 @@ export function PanelPreview({ answers }: { answers: Answers }) {
         <div className="bg-muted/50 border-b p-3 sm:border-r sm:border-b-0">
           <p className="text-muted-foreground px-2 pb-2 text-xs font-medium">Menu</p>
           <ul className="flex flex-wrap gap-1 sm:flex-col">
-            {segment.menu.map((item, index) => (
+            {[...segment.menu, ...teamModules(answers.teamSize)].map((item, index) => (
               <li
                 key={item}
                 className={cn("rounded-md px-2 py-1 text-sm", index === 0 && "bg-background font-medium shadow-xs")}

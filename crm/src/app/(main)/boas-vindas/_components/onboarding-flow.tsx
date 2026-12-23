@@ -15,6 +15,7 @@ import { APP_CONFIG } from "@/config/app-config";
 import { MultiChoice, SingleChoice } from "./choice-cards";
 import { type Contact, FirstSteps } from "./first-steps";
 import { PanelPreview } from "./panel-preview";
+import { SegmentModules } from "./segment-modules";
 import {
   type Answers,
   CHANNELS,
@@ -27,7 +28,7 @@ import {
 } from "./segments";
 
 const STEPS = [
-  { title: "Conte sobre o seu negócio", description: "Assim o SIGRA usa os nomes do seu ramo." },
+  { title: "Conte sobre o seu negócio", description: "Assim o SIGRA mostra os módulos e os nomes do seu ramo." },
   { title: "O que você quer resolver primeiro?", description: "Isso decide o que aparece primeiro no painel." },
   { title: "De onde vêm os seus clientes?", description: "Pode marcar mais de um." },
   { title: "Seu painel está pronto", description: "Uma prévia. Nesta demonstração o painel de verdade não muda." },
@@ -101,13 +102,19 @@ export function OnboardingFlow() {
               options={SEGMENTS}
               value={answers.segment}
               onChange={(value) => update({ segment: value as SegmentId })}
+              compact
             />
             <SingleChoice
               name="team"
               legend="Quantas pessoas vão usar?"
+              description="Isso muda os módulos e o que aparece no último passo."
               options={TEAM_SIZES}
               value={answers.teamSize}
               onChange={(teamSize) => update({ teamSize })}
+            />
+            <SegmentModules
+              segment={SEGMENTS.find((segment) => segment.id === answers.segment)}
+              teamSize={answers.teamSize}
             />
           </div>
         )}
@@ -135,6 +142,7 @@ export function OnboardingFlow() {
             contactNoun={findSegment(answers.segment).contact}
             contacts={contacts}
             invites={invites}
+            teamSize={answers.teamSize}
             onAddContact={(contact) => setContacts((current) => [...current, { ...contact, id: current.length + 1 }])}
             onAddInvite={(email) => setInvites((current) => [...current, email])}
           />
