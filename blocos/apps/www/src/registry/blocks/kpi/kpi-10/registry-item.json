@@ -5,7 +5,7 @@
   "title": "Contratos ativos",
   "description": "Cartão de KPI compacto com ícone ao lado do rótulo e do valor, e link de detalhes no rodapé.",
   "categories": ["kpi"],
-  "dependencies": ["@keyline-icons/react@^2.2.0"],
+  "dependencies": ["@keyline-icons/react@^3.8.0"],
   "registryDependencies": ["card"],
   "files": [{ "path": "kpi-10.tsx", "type": "registry:component" }],
   "meta": {

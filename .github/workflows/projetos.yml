@@ -63,6 +63,13 @@ jobs:
           cache: ${{ matrix.projeto.cache }}
           cache-dependency-path: ${{ matrix.projeto.trava }}
           package-manager-cache: false
+      # O Next.js reaproveita o build anterior; sem isso ele avisa "No build cache found".
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ matrix.projeto.pasta }}/**/.next/cache
+          key: next-${{ matrix.projeto.pasta }}-${{ hashFiles(matrix.projeto.trava) }}-${{ github.sha }}
+          restore-keys: |
+            next-${{ matrix.projeto.pasta }}-${{ hashFiles(matrix.projeto.trava) }}-
       - name: Instalar as bibliotecas
         run: ${{ matrix.projeto.instalar }}
       - name: Lint

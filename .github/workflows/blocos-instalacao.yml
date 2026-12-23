@@ -15,7 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: blocos-instalacao-${{ github.event_name }}-${{ github.ref }}
+  # Cada envio para a main tem a própria rodada, para nenhum teste ser cancelado no meio.
+  group: blocos-instalacao-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 env:
@@ -43,6 +44,13 @@ jobs:
           node-version: 26
           cache: pnpm
           cache-dependency-path: blocos/pnpm-lock.yaml
+      # O Next.js reaproveita o build anterior; sem isso ele avisa "No build cache found".
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: blocos/apps/www/.next/cache
+          key: next-instalacao-${{ hashFiles('blocos/pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            next-instalacao-${{ hashFiles('blocos/pnpm-lock.yaml') }}-
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - name: Instalar pelo registro gerado agora

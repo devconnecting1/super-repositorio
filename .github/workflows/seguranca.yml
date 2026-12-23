@@ -12,7 +12,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: seguranca-${{ github.event_name }}-${{ github.ref }}
+  # Cada envio para a main tem a própria rodada, para nenhuma análise ser cancelada no meio.
+  group: seguranca-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:

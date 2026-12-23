@@ -253,7 +253,7 @@
       "title": "Barra lateral de trabalho",
       "description": "Barra lateral compacta com navegação em grupos, link ativo, ícones Keyline e ajustes da organização.",
       "categories": ["navigation"],
-      "dependencies": ["cn", "@keyline-icons/react@^2.2.0"],
+      "dependencies": ["cn", "@keyline-icons/react@^3.8.0"],
       "registryDependencies": ["sidebar"],
       "files": [
         {
@@ -374,7 +374,7 @@
       "title": "Criar projeto",
       "description": "Formulário compacto de projeto com detalhes opcionais e controle de visibilidade.",
       "categories": ["forms"],
-      "dependencies": ["lucide-react", "react-hook-form@^7.91.0", "@hookform/resolvers@^6.0.0", "zod@^4.6.7"],
+      "dependencies": ["lucide-react", "react-hook-form@^7.91.0", "@hookform/resolvers@^7.0.20", "zod@^4.6.7"],
       "registryDependencies": ["button", "card", "field", "input", "textarea", "toggle-group", "alert"],
       "files": [
         {
@@ -506,7 +506,7 @@
       "title": "Conversa iniciada",
       "description": "Cartão compacto que mostra quando a primeira mensagem de hoje foi enviada a um agente, com horário em destaque e ícone de relógio.",
       "categories": ["kpi"],
-      "dependencies": ["@keyline-icons/react@^2.2.0"],
+      "dependencies": ["@keyline-icons/react@^3.8.0"],
       "registryDependencies": ["card"],
       "files": [
         {
@@ -530,7 +530,7 @@
       "title": "Contratos ativos",
       "description": "Cartão de KPI compacto com ícone ao lado do rótulo e do valor, e link de detalhes no rodapé.",
       "categories": ["kpi"],
-      "dependencies": ["@keyline-icons/react@^2.2.0"],
+      "dependencies": ["@keyline-icons/react@^3.8.0"],
       "registryDependencies": ["card"],
       "files": [
         {
@@ -554,7 +554,7 @@
       "title": "Barra lateral para desenvolvedores",
       "description": "Barra lateral com troca de espaço de trabalho, busca no menu, links diretos e rodapé fixo da conta.",
       "categories": ["navigation"],
-      "dependencies": ["cn", "@keyline-icons/react@^2.2.0"],
+      "dependencies": ["cn", "@keyline-icons/react@^3.8.0"],
       "registryDependencies": ["sidebar", "avatar", "badge", "button", "dropdown-menu", "empty", "tooltip"],
       "files": [
         {
