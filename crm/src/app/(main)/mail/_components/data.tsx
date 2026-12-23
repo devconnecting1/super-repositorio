@@ -3,7 +3,7 @@ import { siFigma, siGoogledocs, siGooglephotos } from "simple-icons";
 
 const matheus = {
   name: "Matheus Moraes",
-  email: "matheus@crm.example",
+  email: "matheus@sigra.example",
 };
 
 const estudioIpe = {
@@ -471,7 +471,7 @@ export const accounts = [
   {
     id: 1,
     label: "Matheus Moraes",
-    email: "matheus@crm.example",
+    email: "matheus@sigra.example",
   },
   {
     id: 2,

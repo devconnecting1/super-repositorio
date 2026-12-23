@@ -33,7 +33,7 @@ export const infrastructureGroups: InfrastructureGroup[] = [
     organization: "Estúdio Ipê",
     rows: [
       {
-        domain: "crm.example/painel",
+        domain: "sigra.example/painel",
         platform: {
           name: "Next.js",
           icon: siNextdotjs,
@@ -54,7 +54,7 @@ export const infrastructureGroups: InfrastructureGroup[] = [
     organization: "Ipê Capital",
     rows: [
       {
-        domain: "crm.example/analises",
+        domain: "sigra.example/analises",
         platform: {
           name: "React",
           icon: siReact,
@@ -69,7 +69,7 @@ export const infrastructureGroups: InfrastructureGroup[] = [
         resources: { cpu: 49, ram: 42, disk: 44 },
       },
       {
-        domain: "crm.example/relatorios",
+        domain: "sigra.example/relatorios",
         platform: {
           name: "Remix",
           icon: siRemix,
@@ -90,7 +90,7 @@ export const infrastructureGroups: InfrastructureGroup[] = [
     organization: "Vitrine",
     rows: [
       {
-        domain: "crm.example/kanban",
+        domain: "sigra.example/kanban",
         platform: {
           name: "Node.js",
           icon: siNodedotjs,

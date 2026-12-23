@@ -76,11 +76,11 @@ export default function Home() {
           <Link
             className="inline-flex items-center gap-2 text-base font-medium tracking-tight"
             href="/sobre"
-            aria-label="Início do CRM"
+            aria-label={`Início do ${APP_CONFIG.name}`}
             prefetch={false}
           >
             <AppLogo className="size-4 shrink-0" />
-            <span>CRM</span>
+            <span>{APP_CONFIG.name}</span>
           </Link>
           <LandingThemeSwitcher />
         </header>

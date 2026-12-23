@@ -6,7 +6,7 @@ Os projetos de Matheus Moraes num lugar só, cada um na sua pasta.
 | --- | --- | --- |
 | [`portfolio/`](portfolio) | Portfólio pessoal | https://matheus-moraes-chi.vercel.app |
 | [`blocos/`](blocos) | Blocos de interface para shadcn/ui | https://blocos-five.vercel.app |
-| [`crm/`](crm) | CRM em português | publicando |
+| [`crm/`](crm) | SIGRA, CRM em português | https://crm-seven-sigma-36.vercel.app |
 
 Cada pasta é independente: tem as próprias bibliotecas, o próprio arquivo de versões e a própria licença.
 Os comandos de cada projeto rodam dentro da pasta dele.
@@ -27,7 +27,7 @@ Ficam em [`.github/`](.github) e rodam no GitHub Actions:
 | `workflows/seguranca.yml` | CodeQL a cada envio e toda segunda; revisão de bibliotecas novas nos pull requests |
 | `dependabot.yml` | Pull requests semanais com versões novas das bibliotecas e das Actions |
 
-O portfólio e o Blocos usam Oxlint e Oxfmt, e o CRM usa Biome, no lugar de ESLint e Prettier: fazem o mesmo trabalho e já vinham configurados.
+O portfólio e o Blocos usam Oxlint e Oxfmt, e o SIGRA usa Biome, no lugar de ESLint e Prettier: fazem o mesmo trabalho e já vinham configurados.
 
 ## Projeto novo
 

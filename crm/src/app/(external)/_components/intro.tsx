@@ -12,10 +12,10 @@ export function Intro() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3">
         <h1 className="text-2xl leading-snug font-medium tracking-tight text-balance sm:text-3xl" id="hero-title">
-          Um CRM bem acabado, em português e pronto para adaptar ao seu negócio.
+          SIGRA: um CRM em português, pronto para adaptar ao seu negócio.
         </h1>
         <p className="text-muted-foreground text-sm leading-6 sm:text-base">
-          Telas de vendas, finanças, operações e atendimento, todas com o mesmo cuidado visual.
+          Sistema Integrado de Gestão de Relacionamento e Atendimento, com telas de vendas, finanças e operações.
         </p>
       </div>
 

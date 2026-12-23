@@ -2,7 +2,7 @@
 
 ## Project overview
 
-This CRM is a responsive dashboard built with Next.js 16, React 19, TypeScript, Tailwind CSS v4, and shadcn/ui. All user-facing text is in Brazilian Portuguese, and sample data uses fictitious Brazilian names, companies and `.example` domains.
+SIGRA is a CRM, a responsive dashboard built with Next.js 16, React 19, TypeScript, Tailwind CSS v4, and shadcn/ui. All user-facing text is in Brazilian Portuguese, and sample data uses fictitious Brazilian names, companies and `.example` domains.
 
 This repository uses the shadcn `radix-nova` style. The shadcn CLI reports `base: "radix"`, which refers to Radix UI. Always inspect the local components in `src/components/ui/` because individual wrappers may use different primitives.
 

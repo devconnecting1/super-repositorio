@@ -3,15 +3,15 @@ import packageJson from "../../package.json";
 const currentYear = new Date().getFullYear();
 
 export const APP_CONFIG = {
-  name: "CRM",
+  name: "SIGRA",
   url: process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : "http://localhost:3000",
   repository: "https://github.com/devconnecting1/super-repositorio/tree/main/crm",
   version: packageJson.version,
-  copyright: `© ${currentYear}, CRM.`,
+  copyright: `© ${currentYear}, SIGRA.`,
   meta: {
-    title: "CRM: clientes e vendas",
-    description: "CRM de Matheus Moraes para acompanhar leads, oportunidades, tarefas e faturas.",
+    title: "SIGRA: clientes e vendas",
+    description: "SIGRA, Sistema Integrado de Gestão de Relacionamento e Atendimento, de Matheus Moraes.",
   },
 };

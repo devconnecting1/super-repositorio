@@ -1,1 +1,1 @@
-CRM em português: painel de clientes e vendas
+SIGRA: painel de clientes e vendas

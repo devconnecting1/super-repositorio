@@ -17,11 +17,11 @@ import {
 
 const repositories = [
   {
-    label: "Sobre este CRM",
+    label: "Sobre o SIGRA",
     href: "/sobre",
   },
   {
-    label: "Código deste CRM",
+    label: "Código do SIGRA",
     href: "https://github.com/devconnecting1/super-repositorio/tree/main/crm",
   },
   {
