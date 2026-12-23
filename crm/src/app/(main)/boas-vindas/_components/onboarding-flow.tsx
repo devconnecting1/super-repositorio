@@ -20,7 +20,7 @@ import {
   segmentPriorities,
   TEAM_SIZES,
 } from "@/data/segments";
-import { saveSegment } from "@/lib/segment-choice.client";
+import { saveSegment, saveTeamSize } from "@/lib/segment-choice.client";
 
 import { MultiChoice, SingleChoice } from "./choice-cards";
 import { type Contact, FirstSteps } from "./first-steps";
@@ -58,7 +58,10 @@ export function OnboardingFlow() {
   const next = () => setStep((current) => Math.min(current + 1, STEPS.length - 1));
   const back = () => setStep((current) => Math.max(current - 1, 0));
   const skip = () => {
-    if (step === 0) saveSegment(null);
+    if (step === 0) {
+      saveSegment(null);
+      saveTeamSize(null);
+    }
     update(CLEARED[step]);
     next();
   };
@@ -117,7 +120,10 @@ export function OnboardingFlow() {
               description="Isso muda os módulos e o que aparece no último passo."
               options={TEAM_SIZES}
               value={answers.teamSize}
-              onChange={(teamSize) => update({ teamSize })}
+              onChange={(teamSize) => {
+                update({ teamSize });
+                saveTeamSize(teamSize);
+              }}
             />
             <SegmentModules
               segment={SEGMENTS.find((segment) => segment.id === answers.segment)}

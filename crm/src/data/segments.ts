@@ -64,6 +64,10 @@ export interface Segment {
   icon: LucideIcon;
   contact: string;
   menu: string[];
+  /** Nome do funil de vendas neste ramo, quando não é "Funil de vendas". */
+  funnel?: string;
+  /** Módulos além dos principais e dos comuns a todo ramo. */
+  extras: string[];
   stages: string[];
   channels: Channel[];
   /** Só o que muda em relação às prioridades comuns. */
@@ -78,6 +82,7 @@ export const SEGMENTS: Segment[] = [
     icon: Store,
     contact: "cliente",
     menu: ["Início", "Clientes", "Vendas", "Produtos", "Caixa"],
+    extras: ["Loja virtual", "Análises", "Fatura", "E-mail"],
     stages: ["Interessado", "Orçamento", "Pedido", "Pago"],
     channels: channels({ id: "balcao", name: "Balcão ou loja física" }, { id: "marketplaces", name: "Marketplaces" }),
   },
@@ -88,6 +93,8 @@ export const SEGMENTS: Segment[] = [
     icon: GraduationCap,
     contact: "aluno",
     menu: ["Início", "Alunos", "Matrículas", "Turmas", "Mensalidades"],
+    funnel: "Funil de matrículas",
+    extras: ["Aulas", "Arquivos", "E-mail"],
     stages: ["Interessado", "Visita", "Matrícula", "Ativo"],
     channels: channels({ id: "visita", name: "Visita à escola" }, { id: "eventos", name: "Eventos" }),
     priorities: {
@@ -106,6 +113,8 @@ export const SEGMENTS: Segment[] = [
     icon: Scale,
     contact: "cliente",
     menu: ["Início", "Clientes", "Processos", "Prazos", "Honorários"],
+    funnel: "Funil de consultas",
+    extras: ["Kanban", "Arquivos", "Fatura", "E-mail"],
     stages: ["Consulta", "Proposta", "Contrato", "Em andamento"],
     channels: channels({ id: "escritorio", name: "Escritório" }),
     priorities: {
@@ -125,6 +134,8 @@ export const SEGMENTS: Segment[] = [
     icon: Building2,
     contact: "interessado",
     menu: ["Início", "Interessados", "Imóveis", "Visitas", "Contratos"],
+    funnel: "Funil de negócios",
+    extras: ["Arquivos", "Análises", "E-mail"],
     stages: ["Interesse", "Visita", "Proposta", "Contrato"],
     channels: channels({ id: "portais", name: "Portais de imóveis" }),
     priorities: {
@@ -143,6 +154,7 @@ export const SEGMENTS: Segment[] = [
     icon: Stethoscope,
     contact: "paciente",
     menu: ["Início", "Pacientes", "Agenda", "Atendimentos", "Cobranças"],
+    extras: ["Caixa", "Arquivos", "E-mail"],
     stages: ["Interessado", "Agendado", "Atendido", "Retorno"],
     channels: channels({ id: "convenios", name: "Convênios" }),
     priorities: {
@@ -156,6 +168,7 @@ export const SEGMENTS: Segment[] = [
     icon: Scissors,
     contact: "cliente",
     menu: ["Início", "Clientes", "Agenda", "Serviços", "Caixa"],
+    extras: ["Produtos"],
     stages: ["Novo", "Agendado", "Atendido", "Fidelizado"],
     channels: channels({ id: "porta", name: "Passou na porta" }),
     priorities: {
@@ -169,6 +182,7 @@ export const SEGMENTS: Segment[] = [
     icon: UtensilsCrossed,
     contact: "cliente",
     menu: ["Início", "Clientes", "Pedidos", "Cardápio", "Caixa"],
+    extras: ["Produtos"],
     stages: ["Novo", "Pedido", "Atendido", "Voltou"],
     channels: channels({ id: "delivery", name: "Apps de delivery" }, { id: "balcao", name: "Balcão ou salão" }),
     priorities: {
@@ -182,6 +196,8 @@ export const SEGMENTS: Segment[] = [
     icon: Dumbbell,
     contact: "aluno",
     menu: ["Início", "Alunos", "Planos", "Aulas", "Mensalidades"],
+    funnel: "Funil de matrículas",
+    extras: ["Caixa", "Produtos", "E-mail"],
     stages: ["Interessado", "Aula experimental", "Matrícula", "Ativo"],
     channels: channels({ id: "wellhub", name: "Wellhub" }, { id: "totalpass", name: "TotalPass" }),
     priorities: {
@@ -201,6 +217,7 @@ export const SEGMENTS: Segment[] = [
     icon: Wrench,
     contact: "cliente",
     menu: ["Início", "Clientes", "Orçamentos", "Ordens de serviço", "Caixa"],
+    extras: ["Produtos", "Kanban", "Fatura"],
     stages: ["Orçamento", "Aprovado", "Em serviço", "Entregue"],
     channels: channels({ id: "seguradora", name: "Seguradora" }, { id: "porta", name: "Passou na porta" }),
     priorities: {
@@ -218,6 +235,7 @@ export const SEGMENTS: Segment[] = [
     icon: Laptop,
     contact: "cliente",
     menu: ["Início", "Clientes", "Chamados", "Orçamentos", "Cobranças"],
+    extras: ["Produtos", "Kanban", "Fatura", "E-mail"],
     stages: ["Chamado", "Orçamento", "Em reparo", "Entregue"],
     channels: channels({ id: "balcao", name: "Balcão" }, { id: "contrato", name: "Contrato de manutenção" }),
     priorities: {
@@ -236,6 +254,7 @@ export const SEGMENTS: Segment[] = [
     icon: Briefcase,
     contact: "cliente",
     menu: ["Início", "Clientes", "Vendas", "Tarefas", "Cobranças"],
+    extras: ["Kanban", "Fatura", "Arquivos", "E-mail", "Produtividade"],
     stages: ["Novo", "Em conversa", "Proposta", "Fechado"],
     channels: channels({ id: "balcao", name: "Balcão ou loja física" }),
   },
@@ -262,7 +281,7 @@ export interface Answers {
 /** Módulos que o tamanho da equipe acrescenta aos do ramo. */
 export function teamModules(teamSize: string | null): string[] {
   if (teamSize === "ate-5") return ["Usuários"];
-  if (teamSize === "ate-20" || teamSize === "mais-de-20") return ["Usuários", "Papéis"];
+  if (teamSize === "ate-20" || teamSize === "mais-de-20") return ["Usuários", "Papéis", "RH"];
   return [];
 }
 

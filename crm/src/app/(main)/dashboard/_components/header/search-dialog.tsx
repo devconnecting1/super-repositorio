@@ -17,6 +17,10 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
+import { MODULES } from "@/data/modules";
+import type { Segment } from "@/data/segments";
+import { clientMenu } from "@/lib/access";
+import { useSegment, useTeamSize } from "@/lib/segment-choice.client";
 import type { NavMainItem } from "@/navigation/sidebar/sidebar-items";
 import { sidebarItems } from "@/navigation/sidebar/sidebar-items";
 
@@ -67,7 +71,18 @@ function getAvailableItems(items: SearchItem[]) {
   return items.filter((item) => !item.disabled && !item.url.includes("coming-soon"));
 }
 
-const recommendations = getAvailableItems(searchItems);
+/** Na visão de cliente, a busca lista só as telas do ramo. */
+function getClientItems(segment: Segment, teamSize: string | null): SearchItem[] {
+  const menu = clientMenu(segment, teamSize);
+  const toItems = (names: string[], group: string) =>
+    names.map((name) => ({ id: name, group, label: name, url: MODULES[name]?.url ?? "", icon: MODULES[name]?.icon }));
+
+  return [
+    ...toItems(menu.core, "Seu ramo"),
+    ...toItems(menu.extras, "Também inclui"),
+    { id: "profile", group: "Conta", label: "Perfil", url: "/dashboard/profile" },
+  ];
+}
 
 function groupBy(items: SearchItem[]) {
   const groups = [...new Set(items.map((item) => item.group))];
@@ -77,7 +92,10 @@ function groupBy(items: SearchItem[]) {
   }));
 }
 
-export function SearchDialog() {
+export function SearchDialog({ isAdmin }: { readonly isAdmin: boolean }) {
+  const segment = useSegment();
+  const teamSize = useTeamSize();
+  const items = isAdmin ? searchItems : getClientItems(segment, teamSize);
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const router = useRouter();
@@ -145,10 +163,10 @@ export function SearchDialog() {
       </Button>
       <CommandDialog open={open} onOpenChange={handleOpenChange}>
         <Command>
-          <CommandInput placeholder="Buscar telas, usuários e mais…" value={query} onValueChange={setQuery} />
+          <CommandInput placeholder="Buscar telas…" value={query} onValueChange={setQuery} />
           <CommandList>
             <CommandEmpty>Nenhum resultado.</CommandEmpty>
-            {query ? renderGroups(searchItems) : renderGroups(recommendations)}
+            {query ? renderGroups(items) : renderGroups(getAvailableItems(items))}
           </CommandList>
         </Command>
       </CommandDialog>

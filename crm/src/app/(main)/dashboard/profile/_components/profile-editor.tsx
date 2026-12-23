@@ -16,8 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { rootUser } from "@/data/users";
-import { type ProfileChoice, saveProfile, useProfileChoice } from "@/lib/profile-choice.client";
+import { type ProfileChoice, saveProfile, useMe, useProfileChoice } from "@/lib/profile-choice.client";
 import { getInitials } from "@/lib/utils";
 
 const PHOTO_SIDE = 256;
@@ -55,7 +54,9 @@ function ProfileForm({ saved, onDone }: { readonly saved: ProfileChoice; readonl
   const [draft, setDraft] = useState(saved);
   const [error, setError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
-  const shownName = draft.name.trim() || rootUser.name;
+  // Com o campo vazio, vale o nome que já aparece quando nada foi escolhido.
+  const me = useMe();
+  const shownName = draft.name.trim() || me.name;
 
   async function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget;
@@ -124,7 +125,7 @@ function ProfileForm({ saved, onDone }: { readonly saved: ProfileChoice; readonl
             id="profile-name"
             autoComplete="name"
             maxLength={60}
-            placeholder={rootUser.name}
+            placeholder={me.name}
             value={draft.name}
             onChange={(event) => {
               const name = event.target.value;

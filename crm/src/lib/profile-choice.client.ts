@@ -3,6 +3,8 @@
 import { useMemo, useSyncExternalStore } from "react";
 
 import { rootUser } from "@/data/users";
+import { ADMIN_VIEW_COOKIE } from "@/lib/access";
+import { getClientCookie } from "@/lib/cookie.client";
 import { getLocalStorageValue } from "@/lib/local-storage.client";
 
 // Nome e foto ficam só no navegador de quem usa: esta demonstração não tem banco de dados.
@@ -78,16 +80,29 @@ function emailName(firstName: string) {
   return plain || "voce";
 }
 
+/** Na visão de cliente, quem ainda não escolheu nome aparece como esta pessoa fictícia. */
+const CLIENT_NAME = "Júlia Andrade";
+
+function useDefaultName() {
+  const isAdminView = useSyncExternalStore(
+    subscribe,
+    () => getClientCookie(ADMIN_VIEW_COOKIE) === "admin",
+    () => false,
+  );
+  return isAdminView ? rootUser.name : CLIENT_NAME;
+}
+
 /** Quem está usando: o nome e a foto escolhidos aqui, ou o usuário de exemplo. */
 export function useMe(): Me {
   const { name, photo } = useProfileChoice();
-  const displayName = name || rootUser.name;
+  const defaultName = useDefaultName();
+  const displayName = name || defaultName;
   const [firstName = displayName] = displayName.split(/\s+/);
 
   return {
     name: displayName,
     firstName,
-    email: name ? `${emailName(firstName)}@sigra.example` : rootUser.email,
+    email: displayName === rootUser.name ? rootUser.email : `${emailName(firstName)}@sigra.example`,
     avatar: photo,
   };
 }

@@ -1,16 +1,19 @@
 import { Badge } from "@/components/ui/badge";
-import { type Segment, teamModules } from "@/data/segments";
+import type { Segment } from "@/data/segments";
+import { clientMenu } from "@/lib/access";
 
 export function SegmentModules({ segment, teamSize }: { segment?: Segment; teamSize: string | null }) {
+  const menu = segment ? clientMenu(segment, teamSize) : null;
+
   return (
     <div aria-live="polite">
-      {segment ? (
+      {segment && menu ? (
         <div className="bg-muted/50 space-y-2 rounded-lg border p-3">
           <p className="text-sm font-medium">
             Módulos disponíveis para {segment.id === "outro" ? "o seu negócio" : segment.name}
           </p>
           <ul className="flex flex-wrap gap-1.5">
-            {[...segment.menu.slice(1), ...teamModules(teamSize)].map((item) => (
+            {[...menu.core.slice(1), ...menu.extras].map((item) => (
               <li key={item}>
                 <Badge variant="outline" className="bg-background">
                   {item}

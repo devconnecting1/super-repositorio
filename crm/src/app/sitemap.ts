@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { APP_CONFIG } from "@/config/app-config";
+import { isClientPath } from "@/lib/access";
 
 const PUBLIC_ROUTES = [
   "/",
@@ -53,7 +54,12 @@ const PUBLIC_ROUTES = [
 ] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return PUBLIC_ROUTES.map((route) => ({
+  // Quem chega sem escolher ramo não abre os módulos dos outros ramos: eles ficam fora do mapa.
+  const open = PUBLIC_ROUTES.filter(
+    (route) => !/^\/(dashboard|mail|chat)/.test(route) || isClientPath(route, undefined, undefined),
+  );
+
+  return open.map((route) => ({
     url: new URL(route, APP_CONFIG.url).href,
   }));
 }

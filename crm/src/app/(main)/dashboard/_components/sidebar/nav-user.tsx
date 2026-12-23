@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { CircleUser, CreditCard, EllipsisVertical, LogOut, MessageSquareDot } from "lucide-react";
+import { CircleUser, CreditCard, EllipsisVertical, LogOut, MessageSquareDot, ShieldOff } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -17,14 +17,21 @@ import {
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
 import { getInitials } from "@/lib/utils";
 
+async function leaveAdminView() {
+  await fetch("/admin/sair", { method: "POST" });
+  window.location.assign("/dashboard/default");
+}
+
 export function NavUser({
   user,
+  isAdmin,
 }: {
   readonly user: {
     readonly name: string;
     readonly email: string;
     readonly avatar: string;
   };
+  readonly isAdmin: boolean;
 }) {
   const { isMobile, setOpenMobile } = useSidebar();
 
@@ -84,6 +91,12 @@ export function NavUser({
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            {isAdmin ? (
+              <DropdownMenuItem onSelect={leaveAdminView}>
+                <ShieldOff />
+                Sair da visão de administrador
+              </DropdownMenuItem>
+            ) : null}
             <DropdownMenuItem>
               <LogOut />
               Sair

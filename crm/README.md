@@ -26,6 +26,10 @@ npm run dev
 
 Abra http://localhost:3000.
 
+## Quem vê o quê
+
+O cliente vê só os módulos do ramo que escolheu no cadastro, e o servidor recusa os outros endereços (`src/proxy.ts`). A visão de administrador, com todos os módulos, fica em `/admin` e pede um código lido da variável de ambiente `SIGRA_ADMIN_CODE`. Sem a variável, essa visão fica fechada. Use um código longo e nunca o coloque no repositório.
+
 ## Conferências
 
 ```bash

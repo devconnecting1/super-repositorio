@@ -2,14 +2,15 @@ import Link from "next/link";
 
 import { APP_CONFIG } from "@/config/app-config";
 
+// Só telas que todo ramo tem: as outras dependem do ramo escolhido no cadastro.
 const includedScreens = [
-  { name: "Análises", href: "/dashboard/analytics" },
+  { name: "Início", href: "/dashboard/default" },
   { name: "CRM", href: "/dashboard/crm" },
   { name: "Finanças", href: "/dashboard/finance" },
-  { name: "E-commerce", href: "/dashboard/ecommerce" },
-  { name: "Produtividade", href: "/dashboard/productivity" },
-  { name: "Arquivos", href: "/dashboard/file-manager" },
   { name: "Calendário", href: "/dashboard/calendar" },
+  { name: "Tarefas", href: "/dashboard/tasks" },
+  { name: "Chat", href: "/dashboard/chat" },
+  { name: "Perfil", href: "/dashboard/profile" },
 ];
 
 const technologies = [

@@ -3,10 +3,14 @@
 import { useSyncExternalStore } from "react";
 
 import { findSegment, type Segment, type SegmentId } from "@/data/segments";
+import { SEGMENT_COOKIE, TEAM_COOKIE } from "@/lib/access";
+import { deleteClientCookie, setClientCookie } from "@/lib/cookie.client";
 import { getLocalStorageValue, setLocalStorageValue } from "@/lib/local-storage.client";
 
-// O ramo escolhido fica só no navegador de quem usa: esta demonstração não tem banco de dados.
+// O ramo e o tamanho da equipe ficam só no navegador de quem usa: esta demonstração não
+// tem banco de dados. A cópia em cookie é para o servidor saber quais módulos liberar.
 const KEY = "sigra-ramo";
+const TEAM_KEY = "sigra-equipe";
 const CHANGED = "sigra-ramo-changed";
 
 function subscribe(onChange: () => void) {
@@ -18,17 +22,45 @@ function subscribe(onChange: () => void) {
   };
 }
 
-export function saveSegment(id: SegmentId | null) {
-  setLocalStorageValue(KEY, id ?? "");
+function writeCookie(name: string, value: string) {
+  if (value) setClientCookie(name, value, 365);
+  else deleteClientCookie(name);
+}
+
+function save(key: string, cookie: string, value: string) {
+  setLocalStorageValue(key, value);
+  writeCookie(cookie, value);
   window.dispatchEvent(new Event(CHANGED));
+}
+
+export function saveSegment(id: SegmentId | null) {
+  save(KEY, SEGMENT_COOKIE, id ?? "");
+}
+
+export function saveTeamSize(teamSize: string | null) {
+  save(TEAM_KEY, TEAM_COOKIE, teamSize ?? "");
+}
+
+/** Quem escolheu o ramo antes de existir o cookie passa a ter os dois iguais. */
+export function syncChoiceCookies() {
+  writeCookie(SEGMENT_COOKIE, getLocalStorageValue(KEY) ?? "");
+  writeCookie(TEAM_COOKIE, getLocalStorageValue(TEAM_KEY) ?? "");
+}
+
+function useStored(key: string) {
+  return useSyncExternalStore(
+    subscribe,
+    () => getLocalStorageValue(key),
+    () => null,
+  );
 }
 
 /** O ramo guardado neste navegador. Sem escolha, e no servidor, vale "Outro". */
 export function useSegment(): Segment {
-  const id = useSyncExternalStore(
-    subscribe,
-    () => getLocalStorageValue(KEY),
-    () => null,
-  );
-  return findSegment(id as SegmentId | null);
+  return findSegment(useStored(KEY) as SegmentId | null);
+}
+
+export function useTeamSize(): string | null {
+  const teamSize = useStored(TEAM_KEY);
+  return teamSize === "" ? null : teamSize;
 }
