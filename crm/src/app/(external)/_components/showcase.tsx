@@ -72,16 +72,15 @@ export function Showcase() {
           <iframe
             className={cn(
               "absolute top-0 left-0 max-w-none origin-top-left border-0",
-              !frame &&
-                "h-full w-full min-w-[360px] sm:h-[810px] sm:w-[1440px] sm:[scale:tan(atan2(100cqw,1440px))]",
+              !frame && "h-full w-full min-w-[360px] sm:h-[810px] sm:w-[1440px] sm:[scale:tan(atan2(100cqw,1440px))]",
             )}
-            height={frame?.height}
+            height={frame ? frame.height : undefined}
             ref={frameRef}
             src="/dashboard/crm"
             style={frame && { transform: `scale(${frame.scale})` }}
             tabIndex={-1}
             title="Painel de CRM do SIGRA"
-            width={frame?.width}
+            width={frame ? frame.width : undefined}
           />
           {/* The phone panel is taller than the box, so it fades out instead of ending on a hard cut. */}
           <div className="from-background absolute inset-x-0 bottom-0 h-20 bg-linear-to-t to-transparent sm:hidden" />
