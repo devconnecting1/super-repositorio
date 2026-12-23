@@ -10,6 +10,7 @@ import { Footer } from "./_components/footer";
 import { Intro } from "./_components/intro";
 import { LandingThemeSwitcher } from "./_components/landing-theme-switcher";
 import { Overview } from "./_components/overview";
+import { PhonePanel } from "./_components/phone-panel";
 import { Showcase } from "./_components/showcase";
 import styles from "./landing.module.css";
 
@@ -83,7 +84,7 @@ export default function Home() {
           <LandingThemeSwitcher />
         </header>
         <Intro />
-        <Showcase />
+        <Showcase phonePanel={<PhonePanel />} />
         <Separator />
         <Overview />
         <Separator />

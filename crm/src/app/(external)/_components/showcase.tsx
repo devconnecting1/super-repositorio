@@ -1,62 +1,45 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-
-import { cn } from "cn";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { Card } from "@/components/ui/card";
 
-// Wide screens lay the panel out at a fixed desktop size and scale it down to fit.
-// Phones (below Tailwind's `sm`) lay it out at the width of the box, so its own mobile layout shows at full size.
-// Its top bar needs 360px, so a narrower box gets a 360px panel scaled down a little instead of a cut one.
+// Wide screens show the live panel, laid out at a fixed desktop size and scaled down to fit.
+// Phones (below Tailwind's `sm`) get a still copy of its top instead, so they don't load a second page inside this one.
 const PANEL_WIDTH = 1440;
 const PANEL_HEIGHT = 810;
-const PHONE_MIN_WIDTH = 360;
 const PHONE_QUERY = "(width < 40rem)";
 
-type Frame = { width: number; height: number; scale: number };
+// The panel is a separate document, so the theme chosen on this page is copied into it, without its scrollbar.
+function copyTheme(frame: HTMLIFrameElement | null) {
+  const panel = frame?.contentDocument?.documentElement;
+  if (!panel) return;
+  const dark = document.documentElement.classList.contains("dark");
+  panel.classList.toggle("dark", dark);
+  panel.style.colorScheme = dark ? "dark" : "light";
+  panel.style.overflow = "hidden";
+}
 
-export function Showcase() {
+export function Showcase({ phonePanel }: { readonly phonePanel: ReactNode }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const [frame, setFrame] = useState<Frame>();
+  const [scale, setScale] = useState<number>();
 
   useEffect(() => {
     const box = boxRef.current;
     if (!box) return;
     const phone = window.matchMedia(PHONE_QUERY);
     const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      const panelWidth = phone.matches ? Math.max(Math.round(width), PHONE_MIN_WIDTH) : PANEL_WIDTH;
-      const scale = width / panelWidth;
-      setFrame({ width: panelWidth, height: phone.matches ? Math.round(height / scale) : PANEL_HEIGHT, scale });
+      setScale(phone.matches ? undefined : entry.contentRect.width / PANEL_WIDTH);
     });
     observer.observe(box);
     return () => observer.disconnect();
   }, []);
 
-  // The panel is a separate document, so the theme chosen on this page is copied into it, without its scrollbar.
-  // It is in the server HTML and can finish loading before this code runs, so copy now and again on every load.
   useEffect(() => {
-    const panelFrame = frameRef.current;
-    if (!panelFrame) return;
-    const page = document.documentElement;
-    const copyTheme = () => {
-      const panel = panelFrame.contentDocument?.documentElement;
-      if (!panel) return;
-      const dark = page.classList.contains("dark");
-      panel.classList.toggle("dark", dark);
-      panel.style.colorScheme = dark ? "dark" : "light";
-      panel.style.overflow = "hidden";
-    };
-    copyTheme();
-    panelFrame.addEventListener("load", copyTheme);
-    const observer = new MutationObserver(copyTheme);
-    observer.observe(page, { attributes: true, attributeFilter: ["class"] });
-    return () => {
-      panelFrame.removeEventListener("load", copyTheme);
-      observer.disconnect();
-    };
+    const observer = new MutationObserver(() => copyTheme(frameRef.current));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -65,24 +48,25 @@ export function Showcase() {
         {/* Visual only: inert and without pointer events, so clicks, keys and scrolling stay on this page. */}
         <div
           ref={boxRef}
-          className="@container pointer-events-none relative h-144 w-full overflow-hidden select-none sm:aspect-video sm:h-auto"
+          className="pointer-events-none relative h-144 w-full overflow-hidden select-none sm:aspect-video sm:h-auto"
           inert
         >
-          {/* In the server HTML so it loads together with the page. CSS sizes it until the box is measured. */}
-          <iframe
-            className={cn(
-              "absolute top-0 left-0 max-w-none origin-top-left border-0",
-              !frame && "h-full w-full min-w-[360px] sm:h-[810px] sm:w-[1440px] sm:[scale:tan(atan2(100cqw,1440px))]",
-            )}
-            height={frame ? frame.height : undefined}
-            ref={frameRef}
-            src="/dashboard/crm"
-            style={frame && { transform: `scale(${frame.scale})` }}
-            tabIndex={-1}
-            title="Painel de CRM do SIGRA"
-            width={frame ? frame.width : undefined}
-          />
-          {/* The phone panel is taller than the box, so it fades out instead of ending on a hard cut. */}
+          {scale !== undefined && (
+            <iframe
+              className="absolute top-0 left-0 max-w-none origin-top-left border-0"
+              height={PANEL_HEIGHT}
+              loading="lazy"
+              onLoad={(event) => copyTheme(event.currentTarget)}
+              ref={frameRef}
+              src="/dashboard/crm"
+              style={{ transform: `scale(${scale})` }}
+              tabIndex={-1}
+              title="Painel de CRM do SIGRA"
+              width={PANEL_WIDTH}
+            />
+          )}
+          <div className="sm:hidden">{phonePanel}</div>
+          {/* The phone copy is taller than the box, so it fades out instead of ending on a hard cut. */}
           <div className="from-background absolute inset-x-0 bottom-0 h-20 bg-linear-to-t to-transparent sm:hidden" />
         </div>
       </Card>
