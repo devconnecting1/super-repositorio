@@ -1,0 +1,22 @@
+export const techStackBadges = [
+  { name: "Next.js", icon: "nextjs", colors: "bg-neutral-900 text-white", iconClass: "rounded-full invert" },
+  { name: "React", icon: "react", colors: "bg-[#c2efff] text-[#063f58]", iconClass: "w-[1.45em]" },
+  { name: "Claude", icon: "claude", colors: "bg-[#ffe1d7] text-[#7a351e]" },
+  { name: "Motion", icon: "motion", colors: "bg-[#fff56b] text-neutral-900", iconClass: "w-[1.75em]" },
+  { name: "TypeScript", icon: "typescript", colors: "bg-[#d3e6ff] text-[#123e78]" },
+  { name: "Tailwind CSS", icon: "tailwindcss", colors: "bg-[#c5f5fa] text-[#064e63]", iconClass: "w-[1.4em]" },
+  { name: "Base UI", icon: "base-ui", colors: "bg-neutral-200 text-neutral-900", iconClass: "w-[0.9em]" },
+  { name: "JavaScript", icon: "javascript", colors: "bg-[#fff3ae] text-[#514300]" },
+  { name: "Git", icon: "git", colors: "bg-[#ffd9d2] text-[#7d2619]" },
+  { name: "GitHub", icon: "github", colors: "bg-neutral-200 text-neutral-900" },
+  { name: "Node.js", icon: "nodejs", colors: "bg-[#d7f3cd] text-[#204819]" },
+  { name: "VoidZero", icon: "voidzero", colors: "bg-[#e5e4ec] text-[#08060d]" },
+  { name: "shadcn/ui", icon: "shadcn-ui", colors: "bg-neutral-100 text-neutral-900" },
+  {
+    name: "Matter.js",
+    icon: "matter-js",
+    colors: "bg-[#cef5dd] text-[#213f38]",
+    iconClass: "w-[5.5em]",
+    wordmark: true,
+  },
+];

@@ -1,0 +1,40 @@
+---
+title: Compass Nav
+description: Escolha um ícone para ver o nome dele e o ponteiro virar na direção dele.
+---
+
+<ComponentPreview />
+
+<Installation />
+
+<Usage>
+
+Passe os itens do menu em `items`. Use `defaultActiveId` para escolher qual nome aparece primeiro.
+Use `onActiveChange` para receber o ID do item escolhido.
+
+</Usage>
+
+<Section>
+
+## Propriedades
+
+Cada item precisa de um `id` numérico único, um `icon` do Lucide, um `label` e um `angle` em graus.
+Os ângulos começam no topo e aumentam no sentido horário.
+
+| Propriedade      | Tipo                 | Padrão      |
+| ---------------- | -------------------- | ----------- |
+| items            | CompassNavItem[]     | Obrigatório |
+| size             | number               | 180         |
+| menuButtonConfig | MenuButtonConfig     | —           |
+| defaultActiveId  | number               | Nenhum      |
+| onActiveChange   | (id: number) => void | —           |
+
+Em `menuButtonConfig`, os valores padrão são 20px para `iconSize`, 40px para `buttonSize` e 8px para `buttonPadding`.
+
+</Section>
+
+<Credits>
+
+Inspirado no [design de Azzam](https://x.com/azzamfyi/status/1972164743143293209).
+
+</Credits>
