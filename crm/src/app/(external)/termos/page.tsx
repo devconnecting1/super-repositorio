@@ -122,7 +122,8 @@ export default function Page() {
 
       <LegalSection title="Suspensão e mudanças">
         <p>
-          Uma conta que descumpra estes termos ou coloque outras pessoas em risco pode ser suspensa, com aviso do motivo.
+          Uma conta que descumpra estes termos ou coloque outras pessoas em risco pode ser suspensa, com aviso do
+          motivo.
         </p>
         <p>
           Se os termos mudarem, a data no topo muda e quem tem conta é avisado antes. Quem não concordar pode cancelar.

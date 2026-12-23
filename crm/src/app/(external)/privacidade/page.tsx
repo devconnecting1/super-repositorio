@@ -39,8 +39,8 @@ export default function Page() {
       <LegalSection title="Quais dados e para quê">
         <LegalList>
           <li>
-            <Term>Cadastro:</Term> seu nome, nome da empresa, e-mail e senha, para criar a conta e você entrar. A senha é
-            guardada embaralhada e ninguém consegue lê-la.
+            <Term>Cadastro:</Term> seu nome, nome da empresa, e-mail e senha, para criar a conta e você entrar. A senha
+            é guardada embaralhada e ninguém consegue lê-la.
           </li>
           <li>
             <Term>Empresa:</Term> ramo e tamanho da equipe, para mostrar os módulos certos.
