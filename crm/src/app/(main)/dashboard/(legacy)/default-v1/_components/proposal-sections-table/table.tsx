@@ -48,6 +48,15 @@ const VIEW_OPTIONS = [
 ] as const;
 
 type ViewOption = (typeof VIEW_OPTIONS)[number]["value"];
+const COLUMN_LABELS: Record<string, string> = {
+  header: "Título",
+  type: "Tipo de seção",
+  status: "Status",
+  target: "Meta",
+  limit: "Limite",
+  reviewer: "Revisor",
+};
+
 export function ProposalSectionsTable({ data: initialData }: { data: ProposalSectionsRow[] }) {
   const [data, setData] = React.useState(() => initialData);
   const [activeView, setActiveView] = React.useState<ViewOption>("outline");
@@ -157,11 +166,10 @@ export function ProposalSectionsTable({ data: initialData }: { data: ProposalSec
                 .map((column) => (
                   <DropdownMenuCheckboxItem
                     key={column.id}
-                    className="capitalize"
                     checked={column.getIsVisible()}
                     onCheckedChange={(value) => column.toggleVisibility(!!value)}
                   >
-                    {column.id}
+                    {COLUMN_LABELS[column.id] ?? column.id}
                   </DropdownMenuCheckboxItem>
                 ))}
             </DropdownMenuContent>

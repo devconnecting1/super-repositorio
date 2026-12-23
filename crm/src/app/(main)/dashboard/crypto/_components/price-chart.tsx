@@ -31,6 +31,8 @@ import {
   type MarketCandle,
 } from "./data";
 
+const CANDLE_LABELS = { open: "Abertura", high: "Máxima", low: "Mínima", close: "Fechamento" } as const;
+
 const chartConfig = {
   price: { label: "Preço" },
 } satisfies ChartConfig;
@@ -78,7 +80,7 @@ function MarketTooltip({ active, payload }: Pick<ComponentProps<typeof ChartTool
         <dl className="grid w-full gap-1.5">
           {(["open", "high", "low", "close"] as const).map((key) => (
             <div key={key} className="flex justify-between gap-5">
-              <dt className="text-muted-foreground capitalize">{key}</dt>
+              <dt className="text-muted-foreground">{CANDLE_LABELS[key]}</dt>
               <dd className="font-medium tabular-nums">
                 {(candle[key] >= 10 ? tooltipPriceFormatter : priceFormatter).format(candle[key])}
               </dd>

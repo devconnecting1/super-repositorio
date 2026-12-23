@@ -10,31 +10,31 @@ const upcomingEvents = [
     dayOffset: 6,
     title: "Feira de ciências",
     time: "08:30 - 12:30",
-    type: "On Campus",
+    type: "Presencial",
   },
   {
     dayOffset: 9,
     title: "Reunião de pais",
     time: "14:00 - 17:00",
-    type: "Meeting",
+    type: "Reunião",
   },
   {
     dayOffset: 12,
     title: "Olimpíada entre turmas",
     time: "09:00 - 16:00",
-    type: "Sports",
+    type: "Esporte",
   },
   {
     dayOffset: 15,
     title: "Simulado do 2º ano",
     time: "09:00 - 12:00",
-    type: "Exam",
+    type: "Prova",
   },
   {
     dayOffset: 18,
     title: "Planejamento do departamento",
     time: "15:30 - 16:30",
-    type: "Meeting",
+    type: "Reunião",
   },
 ];
 

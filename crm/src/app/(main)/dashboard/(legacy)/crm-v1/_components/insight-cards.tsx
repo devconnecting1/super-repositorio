@@ -70,7 +70,7 @@ export function InsightCards() {
           <ul className="flex flex-col gap-3">
             {leadsBySourceChartData.map((item) => (
               <li key={item.source} className="flex w-36 items-center justify-between">
-                <span className="flex items-center gap-2 text-xs capitalize">
+                <span className="flex items-center gap-2 text-xs">
                   <span
                     className="size-2.5 rounded-full"
                     style={{

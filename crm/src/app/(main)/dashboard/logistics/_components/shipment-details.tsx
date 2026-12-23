@@ -41,6 +41,9 @@ type ShipmentDetailsProps = {
   shipment: Shipment | null;
 };
 
+const MODE_LABELS: Record<Shipment["mode"], string> = { land: "Terrestre", air: "Aéreo", sea: "Marítimo" };
+const ROUTE_LABELS: Record<Shipment["routeType"], string> = { road: "Rodovia", flight: "Voo", ship: "Navio" };
+
 function getContactLabel(mode: Shipment["mode"]) {
   if (mode === "land") {
     return "Ligar para o motorista";
@@ -153,8 +156,8 @@ function ShipmentOverview({ shipment }: { shipment: Shipment }) {
 
           <div className="flex flex-col gap-2">
             <div className="text-muted-foreground text-xs leading-none md:text-sm">Modal</div>
-            <div className="text-sm leading-none capitalize">
-              {shipment.mode} · {shipment.routeType}
+            <div className="text-sm leading-none">
+              {MODE_LABELS[shipment.mode]} · {ROUTE_LABELS[shipment.routeType]}
             </div>
           </div>
 

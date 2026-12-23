@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { getInitials } from "@/lib/utils";
 
+const ROLE_LABELS: Record<string, string> = { administrator: "Administrador", admin: "Admin" };
+
 export function AccountSwitcher({
   users,
 }: {
@@ -56,7 +58,7 @@ export function AccountSwitcher({
               </Avatar>
               <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-semibold">{user.name}</span>
-                <span className="truncate text-xs capitalize">{user.role}</span>
+                <span className="truncate text-xs">{ROLE_LABELS[user.role] ?? user.role}</span>
               </div>
               <span
                 className={cn(

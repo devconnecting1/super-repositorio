@@ -23,6 +23,13 @@ interface TasksToolbarProps<TData extends RowData> {
   table: ReactTable<DataTableFeatures, TData>;
 }
 
+const COLUMN_LABELS: Record<string, string> = {
+  id: "Tarefa",
+  title: "Título",
+  status: "Status",
+  priority: "Prioridade",
+};
+
 export function TasksToolbar<TData extends RowData>({ table }: TasksToolbarProps<TData>) {
   const isFiltered = table.state.columnFilters.length > 0;
   const searchValue = (table.getColumn("title")?.getFilterValue() as string | undefined) ?? "";
@@ -77,11 +84,10 @@ export function TasksToolbar<TData extends RowData>({ table }: TasksToolbarProps
               {hideableColumns.map((column) => (
                 <DropdownMenuCheckboxItem
                   key={column.id}
-                  className="capitalize"
                   checked={column.getIsVisible()}
                   onCheckedChange={(value) => column.toggleVisibility(!!value)}
                 >
-                  {column.id}
+                  {COLUMN_LABELS[column.id] ?? column.id}
                 </DropdownMenuCheckboxItem>
               ))}
             </DropdownMenuGroup>
