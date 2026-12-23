@@ -63,7 +63,7 @@ export function Chart07({ data }: Chart07Props) {
                   axisLine={false}
                   tickMargin={8}
                   tickCount={5}
-                  width={48}
+                  width={56}
                   allowDecimals={false}
                   tickFormatter={(value: number) => compact.format(value)}
                 />
