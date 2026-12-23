@@ -47,10 +47,24 @@ export default function Page() {
           </Link>
           . Cabe à empresa ter o direito de registrar dados de outras pessoas e atender os pedidos delas.
         </p>
-        <p>
-          As cobranças que você anota no SIGRA são um controle seu: o SIGRA não cobra os seus clientes nem recebe
-          dinheiro deles.
-        </p>
+        <p>As cobranças que você anota no SIGRA são um controle seu. O SIGRA não recebe dinheiro dos seus clientes.</p>
+      </LegalSection>
+
+      <LegalSection title="Pix e boleto para os seus clientes">
+        <LegalList>
+          <li>
+            Se a sua empresa ligar a própria conta do Asaas, o SIGRA cria nela, a seu pedido, as cobranças que você
+            mandar gerar. O dinheiro vai direto para a sua conta, e o SIGRA não fica com parte.
+          </li>
+          <li>
+            As taxas de cada pagamento e de cada aviso são cobradas pelo Asaas da sua conta, pelas regras dele, que você
+            aceita com o Asaas.
+          </li>
+          <li>
+            Só cobre quem deve à sua empresa. Os dados de quem paga e o conteúdo da cobrança são responsabilidade dela.
+          </li>
+          <li>Você pode desligar a ligação quando quiser. Os boletos já criados continuam valendo no Asaas.</li>
+        </LegalList>
       </LegalSection>
 
       <LegalSection title="O que não pode">

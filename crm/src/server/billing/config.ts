@@ -1,4 +1,5 @@
 // Sem ASAAS_API_KEY e SIGRA_MENSALIDADE a assinatura fica fechada e nada é cobrado.
+import { asaasBaseUrl } from "./asaas";
 
 export interface BillingConfig {
   apiKey: string;
@@ -21,8 +22,6 @@ export function billingConfig(): BillingConfig | null {
   const price = monthlyPrice();
   if (!apiKey || price === null) return null;
 
-  // As chaves de teste do Asaas começam com "$aact_hmlg_" e só valem no ambiente de testes.
   const test = apiKey.startsWith("$aact_hmlg_");
-  const baseUrl = test ? "https://api-sandbox.asaas.com/v3" : "https://api.asaas.com/v3";
-  return { apiKey, baseUrl, price, test };
+  return { apiKey, baseUrl: asaasBaseUrl(apiKey), price, test };
 }

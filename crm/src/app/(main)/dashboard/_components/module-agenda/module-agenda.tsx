@@ -7,7 +7,7 @@ import dayGridPlugin from "@fullcalendar/react/daygrid";
 import listPlugin from "@fullcalendar/react/list";
 import ptBrLocale from "@fullcalendar/react/locales/pt-br";
 import { parseISO } from "date-fns";
-import { ChevronLeft, ChevronRight, Plus, XIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, MessageCircle, Plus, XIcon } from "lucide-react";
 
 import { EventCalendarViews } from "@/components/calendar/event-calendar-views";
 import { Button } from "@/components/ui/button";
@@ -24,13 +24,24 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { useAccount } from "@/lib/account-context.client";
 import { format } from "@/lib/date";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { useSave } from "@/lib/use-save.client";
+import { whatsappLink } from "@/lib/whatsapp";
 import { addEvent } from "@/server/data-actions";
 
 import { ModuleHeader } from "../module-header";
-import { AGENDAS, type AgendaEvent, type AgendaKind, agendaEvent, type SavedEvent, sampleEvents } from "./data";
+import {
+  AGENDAS,
+  type AgendaEvent,
+  type AgendaKind,
+  agendaEvent,
+  reminderText,
+  type SavedEvent,
+  sampleEvents,
+  upcoming,
+} from "./data";
 
 const plugins = [dayGridPlugin, listPlugin];
 
@@ -51,7 +62,7 @@ export function ModuleAgenda({ kind, saved }: { kind: AgendaKind; saved: SavedEv
   const controller = useCalendarController();
   const [samples, setSamples] = useState<AgendaEvent[]>(() => sampleEvents(kind));
   const stored = useMemo(
-    () => saved?.map((item) => agendaEvent(item.id, item.subject, item.person, new Date(item.start))),
+    () => saved?.map((item) => agendaEvent(item.id, item.subject, item.person, new Date(item.start), item.phone)),
     [saved],
   );
   const events = stored ?? samples;
@@ -130,7 +141,46 @@ export function ModuleAgenda({ kind, saved }: { kind: AgendaKind; saved: SavedEv
           />
         )}
       </div>
+
+      {inBrowser && <Reminders kind={kind} events={upcoming(events, new Date())} />}
     </div>
+  );
+}
+
+function Reminders({ kind, events }: { kind: AgendaKind; events: AgendaEvent[] }) {
+  const account = useAccount();
+  if (events.length === 0) return null;
+
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-sm font-medium">Lembretes dos próximos 7 dias</h2>
+      <ul className="bg-card divide-y rounded-lg border">
+        {events.map((event) => (
+          <li
+            key={event.id}
+            className="flex flex-col items-start gap-2 p-3 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">{event.person}</p>
+              <p className="text-muted-foreground truncate text-xs">
+                {format(event.start, "EEE, dd/MM 'às' HH:mm")} · {event.subject}
+              </p>
+            </div>
+            <Button asChild size="xs" variant="outline">
+              <a
+                href={whatsappLink(reminderText(kind, event, account?.company ?? null), event.phone)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MessageCircle aria-hidden data-icon="inline-start" />
+                Lembrar no WhatsApp
+              </a>
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <p className="text-muted-foreground text-xs">A mensagem abre pronta no seu WhatsApp. É você quem envia.</p>
+    </section>
   );
 }
 

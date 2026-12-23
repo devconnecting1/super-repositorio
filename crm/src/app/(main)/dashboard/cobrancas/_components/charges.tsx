@@ -4,7 +4,7 @@ import { type FormEvent, useState } from "react";
 
 import { cn } from "cn";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
-import { Check, Plus } from "lucide-react";
+import { Check, ExternalLink, MessageCircle, Plus, QrCode } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -21,14 +21,19 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { Segment } from "@/data/segments";
+import { useAccount } from "@/lib/account-context.client";
 import { useSegment } from "@/lib/segment-choice.client";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { useSave } from "@/lib/use-save.client";
 import { formatCurrency, getInitials, parseAmount } from "@/lib/utils";
+import { whatsappLink } from "@/lib/whatsapp";
+import type { Gateway } from "@/server/cobranca/page-data";
 import { addCharge, payCharge } from "@/server/data-actions";
 
 import { ModuleHeader } from "../../_components/module-header";
-import { type Charge, type ChargeStatus, chargeStatus, dueLabel, sampleCharges } from "./data";
+import { BoletoDialog } from "./boleto-dialog";
+import { type Charge, type ChargeStatus, chargeStatus, dueLabel, reminderText, sampleCharges } from "./data";
+import { GatewayPanel } from "./gateway-panel";
 
 const GROUPS: { status: ChargeStatus; title: string }[] = [
   { status: "Pendente", title: "A receber" },
@@ -44,7 +49,13 @@ interface NewChargeInput {
   due: string;
 }
 
-export function Charges({ saved }: { saved: Charge[] | null }) {
+interface Props {
+  saved: Charge[] | null;
+  gateway: Gateway;
+  clientNames: string[];
+}
+
+export function Charges({ saved, gateway, clientNames }: Props) {
   const segment = useSegment();
   // Cada ramo chama a cobrança de um jeito.
   const title = segment.menu.find((name) => name === "Mensalidades" || name === "Honorários") ?? "Cobranças";
@@ -55,12 +66,36 @@ export function Charges({ saved }: { saved: Charge[] | null }) {
         title={title}
         description={saved ? "Salvo na conta da sua empresa." : "Dados de exemplo: nada é salvo."}
       />
-      <ChargeList key={segment.id} segment={segment} saved={saved} />
+      <GatewayPanel gateway={gateway} />
+      <ChargeList
+        key={segment.id}
+        segment={segment}
+        saved={saved}
+        connected={gateway.state === "on"}
+        clientNames={clientNames}
+      />
     </div>
   );
 }
 
-function ChargeList({ segment, saved }: { segment: Segment; saved: Charge[] | null }) {
+function newChargeHint(saved: boolean, connected: boolean) {
+  if (!saved) return "Fica na lista até você sair da tela. Nada é cobrado nem salvo.";
+  if (connected) return "Salve e depois toque em Gerar Pix e boleto. Nada é cobrado sozinho.";
+  return "Fica salva na conta da sua empresa. Sem o Asaas ligado, o SIGRA não cobra ninguém.";
+}
+
+function ChargeList({
+  segment,
+  saved,
+  connected,
+  clientNames,
+}: {
+  segment: Segment;
+  saved: Charge[] | null;
+  connected: boolean;
+  clientNames: string[];
+}) {
+  const [boletoFor, setBoletoFor] = useState<Charge | null>(null);
   const [samples, setSamples] = useState<Charge[]>(() => sampleCharges(segment.id));
   const charges = saved ?? samples;
   const { saving, run } = useSave();
@@ -99,6 +134,8 @@ function ChargeList({ segment, saved }: { segment: Segment; saved: Charge[] | nu
         segment={segment}
         saved={saved !== null}
         saving={saving}
+        connected={connected}
+        clientNames={clientNames}
         onAdd={(charge, done) => {
           const finish = () => {
             setStatus(null);
@@ -134,10 +171,19 @@ function ChargeList({ segment, saved }: { segment: Segment; saved: Charge[] | nu
                     <p className="text-muted-foreground truncate text-xs">{charge.description}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={current === "Atrasada" ? "destructive" : "secondary"}>{current}</Badge>
+                    <Badge
+                      variant={current === "Atrasada" ? "destructive" : "secondary"}
+                      // O vermelho do tema não alcança o contraste mínimo em texto pequeno.
+                      className={cn(current === "Atrasada" && "text-red-700 dark:text-red-400")}
+                    >
+                      {current}
+                    </Badge>
                     <span className="text-muted-foreground text-xs">{dueLabel(charge)}</span>
                   </div>
                   <p className="hidden text-right text-sm tabular-nums md:block">{formatCurrency(charge.value)}</p>
+                  {!charge.paid && (
+                    <ChargeActions charge={charge} connected={connected} onBoleto={() => setBoletoFor(charge)} />
+                  )}
                 </div>
                 <Button
                   size="icon-sm"
@@ -157,8 +203,48 @@ function ChargeList({ segment, saved }: { segment: Segment; saved: Charge[] | nu
           })}
         </ul>
       )}
-      <p className="text-muted-foreground text-xs">Toque no ✓ quando o pagamento chegar.</p>
+      <p className="text-muted-foreground text-xs">
+        {connected
+          ? "Boleto pago recebe baixa sozinho. Recebeu por fora? Toque no ✓."
+          : "Toque no ✓ quando o pagamento chegar."}
+      </p>
+      <BoletoDialog charge={boletoFor} onClose={() => setBoletoFor(null)} />
     </>
+  );
+}
+
+function ChargeActions({ charge, connected, onBoleto }: { charge: Charge; connected: boolean; onBoleto: () => void }) {
+  const account = useAccount();
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 md:col-span-3">
+      {charge.paymentUrl && (
+        <Button asChild size="xs" variant="outline">
+          <a href={charge.paymentUrl} target="_blank" rel="noreferrer">
+            <ExternalLink aria-hidden data-icon="inline-start" />
+            Abrir boleto
+          </a>
+        </Button>
+      )}
+      {!charge.paymentUrl && connected && (
+        <Button size="xs" variant="outline" onClick={onBoleto}>
+          <QrCode aria-hidden data-icon="inline-start" />
+          Gerar Pix e boleto
+        </Button>
+      )}
+      <Button asChild size="xs" variant="outline">
+        {/* O número só entra quando vem do cadastro da empresa; exemplo abre sem contato. */}
+        <a
+          href={whatsappLink(reminderText(charge, account?.company ?? null, new Date()), charge.phone)}
+          target="_blank"
+          rel="noreferrer"
+          suppressHydrationWarning
+        >
+          <MessageCircle aria-hidden data-icon="inline-start" />
+          Lembrar no WhatsApp
+        </a>
+      </Button>
+    </div>
   );
 }
 
@@ -166,11 +252,15 @@ function NewCharge({
   segment,
   saved,
   saving,
+  connected,
+  clientNames,
   onAdd,
 }: {
   segment: Segment;
   saved: boolean;
   saving: boolean;
+  connected: boolean;
+  clientNames: string[];
   onAdd: (charge: NewChargeInput, done: () => void) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -214,17 +304,25 @@ function NewCharge({
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Nova cobrança</DialogTitle>
-          <DialogDescription>
-            {saved
-              ? "Fica salva na conta da sua empresa. O SIGRA não cobra ninguém sozinho."
-              : "Fica na lista até você sair da tela. Nada é cobrado nem salvo."}
-          </DialogDescription>
+          <DialogDescription>{newChargeHint(saved, connected)}</DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">
           <FieldGroup className="gap-3">
             <Field className="gap-1.5" data-invalid={errors.person}>
               <FieldLabel htmlFor="charge-person">Nome do {segment.contact}</FieldLabel>
-              <Input id="charge-person" name="person" autoComplete="off" aria-invalid={errors.person} />
+              <Input
+                id="charge-person"
+                name="person"
+                autoComplete="off"
+                list="charge-people"
+                aria-invalid={errors.person}
+              />
+              {/* Escolher um cadastro liga a cobrança ao telefone e ao Asaas dele. */}
+              <datalist id="charge-people">
+                {[...new Set(clientNames)].map((name) => (
+                  <option key={name} value={name} />
+                ))}
+              </datalist>
               {errors.person && <FieldError>Digite o nome.</FieldError>}
             </Field>
             <Field className="gap-1.5">

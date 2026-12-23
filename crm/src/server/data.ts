@@ -6,13 +6,19 @@ import type { RecordItem, RecordKind } from "@/app/(main)/dashboard/_components/
 import type { Client } from "@/app/(main)/dashboard/clientes/_components/data";
 import type { Charge } from "@/app/(main)/dashboard/cobrancas/_components/data";
 import { daysBetween, sinceLabel, todayInBrazil } from "@/lib/brazil-date";
+import { findByName } from "@/lib/people";
 
-import { getSession } from "./session";
+import { getSession, type Session } from "./session";
 
 function rows<T>(result: { data: T[] | null; error: { message: string } | null }): T[] {
   // Falha de leitura vira a tela de erro do painel, e não uma lista vazia que parece perda de dados.
   if (result.error) throw new Error(result.error.message);
   return result.data ?? [];
+}
+
+/** Nome e telefone de cada cadastro, para os lembretes no WhatsApp. */
+async function contacts(session: Session) {
+  return rows(await session.supabase.from("clients").select("name, phone"));
 }
 
 export async function listClients(): Promise<Client[] | null> {
@@ -35,7 +41,10 @@ export async function listCharges(): Promise<Charge[] | null> {
   const session = await getSession();
   if (!session) return null;
 
-  const result = await session.supabase.from("charges").select("*").order("created_at", { ascending: false });
+  const [result, people] = await Promise.all([
+    session.supabase.from("charges").select("*").order("created_at", { ascending: false }),
+    contacts(session),
+  ]);
   const today = todayInBrazil();
   return rows(result).map((row) => ({
     id: row.id,
@@ -43,7 +52,12 @@ export async function listCharges(): Promise<Charge[] | null> {
     description: row.description,
     value: row.value,
     dueInDays: daysBetween(today, row.due_date),
+    due: row.due_date,
     paid: row.paid_at !== null,
+    phone: findByName(people, row.person)?.phone,
+    // Antes da migração da cobrança estas colunas não existem.
+    paymentUrl: row.payment_url || undefined,
+    paymentStatus: row.gateway_status ?? undefined,
   }));
 }
 
@@ -89,8 +103,17 @@ export async function listEvents(kind: AgendaKind): Promise<SavedEvent[] | null>
   const session = await getSession();
   if (!session) return null;
 
-  const result = await session.supabase.from("events").select("*").eq("kind", kind).order("starts_at");
-  return rows(result).map((row) => ({ id: row.id, subject: row.subject, person: row.person, start: row.starts_at }));
+  const [result, people] = await Promise.all([
+    session.supabase.from("events").select("*").eq("kind", kind).order("starts_at"),
+    contacts(session),
+  ]);
+  return rows(result).map((row) => ({
+    id: row.id,
+    subject: row.subject,
+    person: row.person,
+    start: row.starts_at,
+    phone: findByName(people, row.person)?.phone,
+  }));
 }
 
 export async function listRecords(kind: RecordKind): Promise<RecordItem[] | null> {

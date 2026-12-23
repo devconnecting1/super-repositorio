@@ -55,6 +55,12 @@ export default function Page() {
             WhatsApp.
           </li>
           <li>
+            <Term>Pix e boleto para os seus clientes:</Term> se a sua empresa ligar a conta dela no Asaas, o SIGRA
+            guarda a chave dessa conta cifrada. O nome, o CPF ou CNPJ e, se informados, o e-mail e o celular de quem
+            paga vão para o Asaas da sua empresa. O SIGRA não guarda o CPF ou CNPJ; guarda o código do cliente no Asaas,
+            o endereço do boleto e se ele foi pago.
+          </li>
+          <li>
             <Term>Registros técnicos:</Term> endereço IP, data, hora e navegador, para o site funcionar e se proteger.
             Quem erra o código da área de administração tem o IP anotado.
           </li>
@@ -74,12 +80,13 @@ export default function Page() {
             <Term>Vercel:</Term> hospedagem do site.
           </li>
           <li>
-            <Term>Asaas:</Term> cobrança da mensalidade. Os dados do cartão são digitados na página do Asaas, e o SIGRA
-            não os recebe.
+            <Term>Asaas:</Term> cobrança da mensalidade e, se a sua empresa ligar a conta dela, o Pix e o boleto dos
+            clientes dela. É o Asaas que envia os avisos de vencimento por e-mail, SMS ou WhatsApp que a empresa
+            escolher. Os dados do cartão são digitados na página do Asaas, e o SIGRA não os recebe.
           </li>
           <li>
-            <Term>WhatsApp:</Term> quando você abre uma conversa por um link ou recebe um lembrete de vencimento no
-            número informado.
+            <Term>WhatsApp:</Term> quando você abre uma conversa por um link, inclusive os lembretes que a sua empresa
+            envia do próprio aparelho, ou recebe um lembrete de vencimento no número informado.
           </li>
           <li>
             <Term>Autoridades:</Term> quando a lei ou uma ordem judicial obrigar.
