@@ -21,7 +21,7 @@
     "@dnd-kit/helpers": "^0.5.4",
     "@dnd-kit/react": "^0.5.4",
     "@fullcalendar/react": "^7.2.0",
-    "@hookform/resolvers": "^5.9.2",
+    "@hookform/resolvers": "^7.0.20",
     "@shadcn/react": "^0.3.1",
     "@tanstack/react-table": "^9.3.3",
     "class-variance-authority": "^0.7.1",
