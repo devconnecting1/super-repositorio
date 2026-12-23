@@ -1,5 +1,7 @@
 // Formato das tabelas do Supabase (ver supabase/migrations). Só o servidor usa.
 
+import type { NfseStatus } from "@/lib/nfse";
+
 type Table<Row, Required extends keyof Row, Parent extends boolean = true> = {
   Row: Row;
   Insert: Pick<Row, Required> & Partial<Row>;
@@ -140,6 +142,41 @@ type AdminAttemptRow = {
   created_at: string;
 };
 
+type NfseSettingsRow = {
+  company_id: string;
+  service_id: string;
+  service_code: string;
+  service_name: string;
+  iss_rate: number;
+  retain_iss: boolean;
+  nbs_code: string;
+  tax_situation_code: string;
+  tax_classification_code: string;
+  operation_indicator_code: string;
+  observations: string;
+  updated_at: string;
+};
+
+type NfseNoteRow = {
+  id: string;
+  company_id: string;
+  charge_id: string | null;
+  asaas_invoice_id: string | null;
+  status: NfseStatus;
+  person: string;
+  description: string;
+  value: number;
+  issue_date: string;
+  number: string;
+  validation_code: string;
+  pdf_url: string;
+  xml_url: string;
+  message: string;
+  test: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -159,6 +196,8 @@ export type Database = {
         "company_id" | "environment" | "api_key_cipher" | "webhook_token_hash"
       >;
       gateway_customers: Table<GatewayCustomerRow, "company_id" | "client_id" | "asaas_customer_id" | "notify">;
+      nfse_settings: Table<NfseSettingsRow, "company_id" | "service_name">;
+      nfse_notes: Table<NfseNoteRow, "company_id" | "person" | "description" | "value" | "issue_date">;
     };
     Views: { [name: string]: never };
     Functions: { [name: string]: never };

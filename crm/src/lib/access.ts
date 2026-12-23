@@ -10,7 +10,7 @@ export const TEAM_COOKIE = "sigra-equipe";
 export const ADMIN_VIEW_COOKIE = "sigra-visao";
 
 /** O que todo ramo tem além dos módulos principais e do funil. */
-const COMMON = ["Agenda", "Tarefas", "Chat", "Finanças"];
+const COMMON = ["Notas fiscais", "Agenda", "Tarefas", "Chat", "Finanças"];
 
 export function clientMenu(segment: Segment, teamSize: string | null) {
   const used = new Set(segment.menu.map((name) => MODULES[name]?.url));

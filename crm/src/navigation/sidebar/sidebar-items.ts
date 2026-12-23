@@ -234,6 +234,12 @@ export const sidebarItems: NavGroup[] = [
         icon: ReceiptText,
       },
       {
+        id: "notes",
+        title: "Notas fiscais",
+        url: "/dashboard/notas",
+        icon: ReceiptText,
+      },
+      {
         id: "profile",
         title: "Perfil",
         url: "/dashboard/profile",

@@ -2,9 +2,11 @@
 
 import { type FormEvent, useState } from "react";
 
+import Link from "next/link";
+
 import { cn } from "cn";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
-import { Check, ExternalLink, MessageCircle, Plus, QrCode } from "lucide-react";
+import { Check, ExternalLink, FileCheck, MessageCircle, Plus, QrCode } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +24,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import type { Segment } from "@/data/segments";
 import { useAccount } from "@/lib/account-context.client";
+import { NFSE_PATH } from "@/lib/nfse";
 import { useSegment } from "@/lib/segment-choice.client";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { useSave } from "@/lib/use-save.client";
@@ -31,6 +34,7 @@ import type { Gateway } from "@/server/cobranca/page-data";
 import { addCharge, payCharge } from "@/server/data-actions";
 
 import { ModuleHeader } from "../../_components/module-header";
+import { EmitNoteButton } from "../../_components/nfse/emit-note-button";
 import { BoletoDialog } from "./boleto-dialog";
 import { type Charge, type ChargeStatus, chargeStatus, dueLabel, reminderText, sampleCharges } from "./data";
 import { GatewayPanel } from "./gateway-panel";
@@ -53,9 +57,11 @@ interface Props {
   saved: Charge[] | null;
   gateway: Gateway;
   clientNames: string[];
+  /** Cobranças que já têm nota fiscal. */
+  noted: { chargeId: string }[];
 }
 
-export function Charges({ saved, gateway, clientNames }: Props) {
+export function Charges({ saved, gateway, clientNames, noted }: Props) {
   const segment = useSegment();
   // Cada ramo chama a cobrança de um jeito.
   const title = segment.menu.find((name) => name === "Mensalidades" || name === "Honorários") ?? "Cobranças";
@@ -73,6 +79,7 @@ export function Charges({ saved, gateway, clientNames }: Props) {
         saved={saved}
         connected={gateway.state === "on"}
         clientNames={clientNames}
+        noted={new Set(noted.map((note) => note.chargeId))}
       />
     </div>
   );
@@ -89,11 +96,13 @@ function ChargeList({
   saved,
   connected,
   clientNames,
+  noted,
 }: {
   segment: Segment;
   saved: Charge[] | null;
   connected: boolean;
   clientNames: string[];
+  noted: Set<string>;
 }) {
   const [boletoFor, setBoletoFor] = useState<Charge | null>(null);
   const [samples, setSamples] = useState<Charge[]>(() => sampleCharges(segment.id));
@@ -181,9 +190,13 @@ function ChargeList({
                     <span className="text-muted-foreground text-xs">{dueLabel(charge)}</span>
                   </div>
                   <p className="hidden text-right text-sm tabular-nums md:block">{formatCurrency(charge.value)}</p>
-                  {!charge.paid && (
-                    <ChargeActions charge={charge} connected={connected} onBoleto={() => setBoletoFor(charge)} />
-                  )}
+                  <ChargeActions
+                    charge={charge}
+                    connected={connected}
+                    noted={noted.has(charge.id)}
+                    demo={!saved}
+                    onBoleto={() => setBoletoFor(charge)}
+                  />
                 </div>
                 <Button
                   size="icon-sm"
@@ -213,7 +226,19 @@ function ChargeList({
   );
 }
 
-function ChargeActions({ charge, connected, onBoleto }: { charge: Charge; connected: boolean; onBoleto: () => void }) {
+function ChargeActions({
+  charge,
+  connected,
+  noted,
+  demo,
+  onBoleto,
+}: {
+  charge: Charge;
+  connected: boolean;
+  noted: boolean;
+  demo: boolean;
+  onBoleto: () => void;
+}) {
   const account = useAccount();
 
   return (
@@ -226,24 +251,36 @@ function ChargeActions({ charge, connected, onBoleto }: { charge: Charge; connec
           </a>
         </Button>
       )}
-      {!charge.paymentUrl && connected && (
+      {!charge.paid && !charge.paymentUrl && connected && (
         <Button size="xs" variant="outline" onClick={onBoleto}>
           <QrCode aria-hidden data-icon="inline-start" />
           Gerar Pix e boleto
         </Button>
       )}
-      <Button asChild size="xs" variant="outline">
-        {/* O número só entra quando vem do cadastro da empresa; exemplo abre sem contato. */}
-        <a
-          href={whatsappLink(reminderText(charge, account?.company ?? null, new Date()), charge.phone)}
-          target="_blank"
-          rel="noreferrer"
-          suppressHydrationWarning
-        >
-          <MessageCircle aria-hidden data-icon="inline-start" />
-          Lembrar no WhatsApp
-        </a>
-      </Button>
+      {!charge.paid && (
+        <Button asChild size="xs" variant="outline">
+          {/* O número só entra quando vem do cadastro da empresa; exemplo abre sem contato. */}
+          <a
+            href={whatsappLink(reminderText(charge, account?.company ?? null, new Date()), charge.phone)}
+            target="_blank"
+            rel="noreferrer"
+            suppressHydrationWarning
+          >
+            <MessageCircle aria-hidden data-icon="inline-start" />
+            Lembrar no WhatsApp
+          </a>
+        </Button>
+      )}
+      {noted ? (
+        <Button asChild size="xs" variant="secondary">
+          <Link href={NFSE_PATH} prefetch={false}>
+            <FileCheck aria-hidden data-icon="inline-start" />
+            Ver nota
+          </Link>
+        </Button>
+      ) : (
+        <EmitNoteButton charge={charge} demo={demo} />
+      )}
     </div>
   );
 }

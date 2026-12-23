@@ -53,6 +53,7 @@ export const MODULES: Record<string, Module> = {
   Cobranças: { icon: Wallet, url: "/dashboard/cobrancas" },
   Mensalidades: { icon: Wallet, url: "/dashboard/cobrancas" },
   Honorários: { icon: Wallet, url: "/dashboard/cobrancas" },
+  "Notas fiscais": { icon: ReceiptText, url: "/dashboard/notas" },
   Cardápio: { icon: UtensilsCrossed, url: "/dashboard/cardapio" },
   Serviços: { icon: Scissors, url: "/dashboard/servicos" },
   Planos: { icon: CreditCard, url: "/dashboard/planos" },
