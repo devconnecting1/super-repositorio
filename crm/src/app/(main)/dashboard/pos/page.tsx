@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Register } from "./_components/register";
 
 export const metadata: Metadata = {
-  title: "Painel de ponto de venda com shadcn/ui",
+  title: "Painel de ponto de venda",
   description: "Navegue pelos produtos, segure pedidos e teste o caixa com cartão, dinheiro e pagamento dividido.",
   alternates: { canonical: "/dashboard/pos" },
 };

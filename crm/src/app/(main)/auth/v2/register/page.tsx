@@ -9,7 +9,7 @@ import { RegisterForm } from "../../_components/register-form";
 import { GoogleButton } from "../../_components/social-auth/google-button";
 
 export const metadata: Metadata = {
-  title: "Tela de cadastro com marca em shadcn/ui",
+  title: "Tela de cadastro com marca",
   description: "Conheça uma tela de cadastro em duas colunas, com login social e dados da conta.",
   alternates: {
     canonical: "/auth/v2/register",

@@ -15,7 +15,7 @@ import { TopProducts } from "./_components/top-products";
 import { TrafficSources } from "./_components/traffic-sources";
 
 export const metadata: Metadata = {
-  title: "Painel de e-commerce com shadcn/ui",
+  title: "Painel de e-commerce",
   description: "Conheça um painel de loja virtual com vendas, pedidos, tráfego, estoque, produtos e avaliações.",
   alternates: {
     canonical: "/dashboard/ecommerce",

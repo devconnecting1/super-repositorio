@@ -11,7 +11,7 @@ import { TasksSection } from "./_components/tasks-section";
 import { WeeklySummaryCard } from "./_components/weekly-summary-card";
 
 export const metadata: Metadata = {
-  title: "Painel de produtividade com shadcn/ui",
+  title: "Painel de produtividade",
   description: "Conheça um painel com tarefas, projetos, tempo de foco, notas, agenda e progresso da semana.",
   alternates: {
     canonical: "/dashboard/productivity",

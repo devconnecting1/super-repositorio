@@ -28,7 +28,7 @@ export function Overview() {
           <div className="flex flex-col gap-4">
             <p className="text-muted-foreground text-xs font-medium">Sobre</p>
             <h2 className="text-xl leading-7 tracking-tight text-pretty" id="overview-title">
-              Um painel administrativo em shadcn/ui com mais de 28 telas, pronto para virar o seu.
+              O SIGRA reúne mais de 28 telas para cuidar de clientes, vendas e operação.
             </h2>
           </div>
 

@@ -5,7 +5,7 @@ import { PerformanceOverview } from "./_components/performance-overview";
 import { SubscriberOverview } from "./_components/subscriber-overview";
 
 export const metadata: Metadata = {
-  title: "Painel de negócios com shadcn/ui",
+  title: "Painel de negócios",
   description: "Conheça um painel com indicadores do negócio, atividade dos clientes, gráficos e cadastros.",
   alternates: {
     canonical: "/dashboard/default",

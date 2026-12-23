@@ -6,7 +6,7 @@ import { Logistics } from "./_components/logistics";
 import "@/styles/flag-icons/flags.css";
 
 export const metadata: Metadata = {
-  title: "Painel de logística com shadcn/ui",
+  title: "Painel de logística",
   description: "Conheça um painel de logística com rastreio, status das entregas, mapa das rotas, carga e transporte.",
   alternates: {
     canonical: "/dashboard/logistics",

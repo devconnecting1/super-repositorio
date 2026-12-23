@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Invoice } from "./_components/invoice";
 
 export const metadata: Metadata = {
-  title: "Painel de faturas com shadcn/ui",
+  title: "Painel de faturas",
   description: "Conheça um painel para criar, revisar, salvar e enviar faturas a clientes.",
   alternates: {
     canonical: "/dashboard/invoice",

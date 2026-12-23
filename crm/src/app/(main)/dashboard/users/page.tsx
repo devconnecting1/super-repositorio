@@ -4,7 +4,7 @@ import { users } from "./_components/data";
 import { Users } from "./_components/users";
 
 export const metadata: Metadata = {
-  title: "Painel de usuários com shadcn/ui",
+  title: "Painel de usuários",
   description: "Conheça um painel para navegar, filtrar e gerenciar contas de usuário.",
   alternates: {
     canonical: "/dashboard/users",

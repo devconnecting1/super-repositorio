@@ -21,7 +21,7 @@ import { ProfileStatusSidebar } from "./_components/profile-status-sidebar";
 import { TimeOffDetails } from "./_components/profile-time-off-details";
 
 export const metadata: Metadata = {
-  title: "Painel de perfil com shadcn/ui",
+  title: "Painel de perfil",
   description: "Conheça um painel de perfil com dados pessoais, contrato, folgas, documentos e linha de gestão.",
   alternates: {
     canonical: "/dashboard/profile",

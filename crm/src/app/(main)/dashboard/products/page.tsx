@@ -4,7 +4,7 @@ import { AddProductDrawer } from "./_components/add-product-drawer";
 import { Products } from "./_components/products";
 
 export const metadata: Metadata = {
-  title: "Painel de produtos com shadcn/ui",
+  title: "Painel de produtos",
   description: "Gerencie um catálogo de loja com categorias, estoque, disponibilidade, preços e vendas.",
   alternates: { canonical: "/dashboard/products" },
 };

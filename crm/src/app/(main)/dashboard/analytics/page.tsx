@@ -13,7 +13,7 @@ import { TrafficQuality } from "./_components/traffic-quality";
 import "@/styles/flag-icons/flags.css";
 
 export const metadata: Metadata = {
-  title: "Painel de análises com shadcn/ui",
+  title: "Painel de análises",
   description: "Conheça um painel de análises com tráfego, visitantes ao vivo, desempenho de páginas e conversão.",
   alternates: {
     canonical: "/dashboard/analytics",

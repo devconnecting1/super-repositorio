@@ -13,7 +13,7 @@ import { FileManagerToolbar } from "./_components/file-manager-toolbar";
 import { FoldersSection } from "./_components/folders-section";
 
 export const metadata: Metadata = {
-  title: "Gerenciador de arquivos com shadcn/ui",
+  title: "Gerenciador de arquivos",
   description: "Conheça um gerenciador para navegar, organizar, enviar e ver arquivos e pastas.",
   alternates: {
     canonical: "/dashboard/file-manager",

@@ -4,7 +4,7 @@ import { Chat } from "./_components/chat";
 import { conversations } from "./_components/data";
 
 export const metadata: Metadata = {
-  title: "Chat de atendimento com shadcn/ui",
+  title: "Chat de atendimento",
   description: "Conheça um chat com busca de conversas, mensagens, notas internas e dados do contato.",
   alternates: {
     canonical: "/chat",

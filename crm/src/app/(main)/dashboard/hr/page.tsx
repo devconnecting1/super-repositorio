@@ -13,7 +13,7 @@ import { KpiCards } from "./_components/kpi-cards";
 import { OvertimeOverview } from "./_components/overtime-overview";
 
 export const metadata: Metadata = {
-  title: "Painel de RH com shadcn/ui",
+  title: "Painel de RH",
   description: "Conheça um painel de RH com indicadores, presença, horas extras, tempo de casa e contratação.",
   alternates: {
     canonical: "/dashboard/hr",

@@ -14,7 +14,7 @@ import { Showcase } from "../_components/showcase";
 import styles from "../landing.module.css";
 
 export const metadata: Metadata = {
-  title: APP_CONFIG.meta.title,
+  title: { absolute: APP_CONFIG.meta.title },
   description: APP_CONFIG.meta.description,
   alternates: {
     canonical: "/sobre",

@@ -9,7 +9,7 @@ import { LoginForm } from "../../_components/login-form";
 import { GoogleButton } from "../../_components/social-auth/google-button";
 
 export const metadata: Metadata = {
-  title: "Tela de login com marca em shadcn/ui",
+  title: "Tela de login com marca",
   description: "Conheça uma tela de login em duas colunas, com login social, e-mail e senha.",
   alternates: {
     canonical: "/auth/v2/login",

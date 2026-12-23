@@ -4,7 +4,7 @@ import { tasks } from "./_components/data";
 import { Tasks } from "./_components/tasks";
 
 export const metadata: Metadata = {
-  title: "Gerenciador de tarefas com shadcn/ui",
+  title: "Gerenciador de tarefas",
   description: "Conheça um gerenciador para buscar, filtrar, organizar e acompanhar o trabalho num só lugar.",
   alternates: {
     canonical: "/dashboard/tasks",

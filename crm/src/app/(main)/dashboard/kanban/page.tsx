@@ -6,7 +6,7 @@ import { initialBoard } from "./_components/data";
 import { Kanban } from "./_components/kanban";
 
 export const metadata: Metadata = {
-  title: "Quadro Kanban com shadcn/ui",
+  title: "Quadro Kanban",
   description: "Conheça um quadro Kanban para organizar o trabalho e acompanhar o progresso.",
   alternates: {
     canonical: "/dashboard/kanban",

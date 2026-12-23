@@ -13,7 +13,7 @@ import { PortfolioHoldings } from "./_components/portfolio-holdings";
 import { PriceChart } from "./_components/price-chart";
 
 export const metadata: Metadata = {
-  title: "Painel de cripto com shadcn/ui",
+  title: "Painel de cripto",
   description: "Conheça um painel de cripto com carteira, preços, distribuição por corretora e atividade.",
   alternates: {
     canonical: "/dashboard/crypto",

@@ -8,7 +8,7 @@ import { ProjectEnvironments } from "./_components/project-environments";
 import "@/styles/flag-icons/flags.css";
 
 export const metadata: Metadata = {
-  title: "Painel de infraestrutura com shadcn/ui",
+  title: "Painel de infraestrutura",
   description: "Conheça um painel de infraestrutura com ambientes, servidores, disponibilidade, recursos e deploys.",
   alternates: {
     canonical: "/dashboard/infrastructure",

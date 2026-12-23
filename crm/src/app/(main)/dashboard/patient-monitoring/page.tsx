@@ -11,7 +11,7 @@ import { patients } from "./_components/data";
 import { PatientMonitoring } from "./_components/patient-monitoring";
 
 export const metadata: Metadata = {
-  title: "Painel de monitoramento de pacientes com shadcn/ui",
+  title: "Painel de monitoramento de pacientes",
   description: "Conheça um painel de monitoramento com sinais vitais, ECG, tendências, alarmes e status dos aparelhos.",
   alternates: {
     canonical: "/dashboard/patient-monitoring",

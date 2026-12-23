@@ -7,7 +7,7 @@ import { RegisterForm } from "../../_components/register-form";
 import { GoogleButton } from "../../_components/social-auth/google-button";
 
 export const metadata: Metadata = {
-  title: "Tela de cadastro dividida com shadcn/ui",
+  title: "Tela de cadastro dividida",
   description: "Conheça uma tela de cadastro dividida, com dados da conta, login social e link de entrada.",
   alternates: {
     canonical: "/auth/v1/register",

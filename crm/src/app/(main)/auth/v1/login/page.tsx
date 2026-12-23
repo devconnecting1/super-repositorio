@@ -7,7 +7,7 @@ import { LoginForm } from "../../_components/login-form";
 import { GoogleButton } from "../../_components/social-auth/google-button";
 
 export const metadata: Metadata = {
-  title: "Tela de login dividida com shadcn/ui",
+  title: "Tela de login dividida",
   description: "Conheça uma tela de login dividida, com e-mail e senha, login social e link de cadastro.",
   alternates: {
     canonical: "/auth/v1/login",

@@ -7,7 +7,7 @@ import { MailComponent } from "./_components/mail";
 import { DEFAULT_MAIL_LAYOUT, MAIL_LAYOUT_COOKIE } from "./_components/mail-layout-config";
 
 export const metadata: Metadata = {
-  title: "E-mail com shadcn/ui",
+  title: "E-mail",
   description: "Conheça um cliente de e-mail com caixa de entrada, busca, leitura, resposta e arquivo.",
   alternates: {
     canonical: "/mail",

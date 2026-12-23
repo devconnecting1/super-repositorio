@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(APP_CONFIG.url),
   applicationName: APP_CONFIG.name,
   authors: [{ name: "Matheus Moraes", url: "https://matheus-moraes-chi.vercel.app" }],
-  title: APP_CONFIG.meta.title,
+  title: { default: APP_CONFIG.meta.title, template: `%s | ${APP_CONFIG.name}` },
   description: APP_CONFIG.meta.description,
   openGraph: {
     type: "website",

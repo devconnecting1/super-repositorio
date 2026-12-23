@@ -15,7 +15,7 @@ import { UpcomingTransactions } from "./_components/upcoming-transactions";
 import { Wallet } from "./_components/wallet";
 
 export const metadata: Metadata = {
-  title: "Painel financeiro com shadcn/ui",
+  title: "Painel financeiro",
   description: "Conheça um painel de finanças pessoais com patrimônio, gastos, renda, contas, transações e carteiras.",
   alternates: {
     canonical: "/dashboard/finance",

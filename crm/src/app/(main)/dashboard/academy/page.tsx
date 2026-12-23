@@ -10,7 +10,7 @@ import { PerformanceHighlights } from "./_components/performance-highlights";
 import { UpcomingEvents } from "./_components/upcoming-events";
 
 export const metadata: Metadata = {
-  title: "Painel escolar com shadcn/ui",
+  title: "Painel escolar",
   description: "Conheça um painel escolar com horários, trabalhos, desempenho e próximos eventos.",
   alternates: {
     canonical: "/dashboard/academy",
