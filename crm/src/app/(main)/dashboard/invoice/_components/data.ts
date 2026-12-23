@@ -75,7 +75,7 @@ export const defaultInvoiceValues: InvoiceFormValues = {
     name: "Ipê Capital",
     email: "financeiro@ipecapital.example",
     addressLines: ["Avenida do Contorno, 1000", "Belo Horizonte, MG"],
-    taxId: "CNPJ 00.000.000/0001-00",
+    taxId: "00.000.000/0001-00",
   },
   taxId: "vat",
   discountType: "fixed",
@@ -131,7 +131,7 @@ export const invoiceClients: InvoiceToDetails[] = [
     name: "Empreendimentos Claridade",
     email: "financeiro@claridade.example",
     addressLines: ["Rua XV de Novembro, 450", "Curitiba, PR", "Brasil"],
-    taxId: "CNPJ 00.000.000/0002-00",
+    taxId: "00.000.000/0002-00",
   },
   defaultInvoiceValues.to,
   {
@@ -139,7 +139,7 @@ export const invoiceClients: InvoiceToDetails[] = [
     name: "Linha Norte Ltda.",
     email: "financeiro@linhanorte.example",
     addressLines: ["Rua das Castanheiras, 32", "Recife, PE", "Brasil"],
-    taxId: "CNPJ 00.000.000/0003-00",
+    taxId: "00.000.000/0003-00",
   },
 ];
 

@@ -16,7 +16,7 @@ export function AnalyticsToolbar() {
   return (
     <div className="flex items-center gap-2">
       <Select defaultValue="last-4-weeks">
-        <SelectTrigger className="w-34">
+        <SelectTrigger className="w-48">
           <SelectValue placeholder="Escolha o período" />
         </SelectTrigger>
         <SelectContent>

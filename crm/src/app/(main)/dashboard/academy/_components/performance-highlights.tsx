@@ -173,28 +173,30 @@ export function PerformanceHighlights() {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig} className="h-70 w-full">
-          <BarChart
-            accessibilityLayer
-            data={performanceHighlights}
-            layout="vertical"
-            margin={{ bottom: 0, left: 0, right: 8, top: 0 }}
-          >
-            <CartesianGrid horizontal={false} strokeDasharray="4 4" />
-            <XAxis
-              axisLine={false}
-              domain={[0, 4]}
-              tickFormatter={(value) => ["Seg", "Ter", "Qua", "Qui", "Sex"][Number(value)] ?? ""}
-              tickLine={false}
-              tickMargin={10}
-              ticks={[0, 1, 2, 3, 4]}
-              type="number"
-            />
-            <YAxis axisLine={false} dataKey="className" tickLine={false} tickMargin={10} type="category" width={45} />
-            <Bar dataKey="start" fill="transparent" stackId="timeline" />
-            <Bar dataKey="duration" shape={<PerformanceHighlightBar />} stackId="timeline" />
-          </BarChart>
-        </ChartContainer>
+        <div className="scroll-row">
+          <ChartContainer config={chartConfig} className="h-70 w-full min-w-[34rem]">
+            <BarChart
+              accessibilityLayer
+              data={performanceHighlights}
+              layout="vertical"
+              margin={{ bottom: 0, left: 0, right: 8, top: 0 }}
+            >
+              <CartesianGrid horizontal={false} strokeDasharray="4 4" />
+              <XAxis
+                axisLine={false}
+                domain={[0, 4]}
+                tickFormatter={(value) => ["Seg", "Ter", "Qua", "Qui", "Sex"][Number(value)] ?? ""}
+                tickLine={false}
+                tickMargin={10}
+                ticks={[0, 1, 2, 3, 4]}
+                type="number"
+              />
+              <YAxis axisLine={false} dataKey="className" tickLine={false} tickMargin={10} type="category" width={45} />
+              <Bar dataKey="start" fill="transparent" stackId="timeline" />
+              <Bar dataKey="duration" shape={<PerformanceHighlightBar />} stackId="timeline" />
+            </BarChart>
+          </ChartContainer>
+        </div>
       </CardContent>
     </Card>
   );

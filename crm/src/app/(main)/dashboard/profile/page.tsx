@@ -57,7 +57,7 @@ export default function Page() {
       <ProfileHeader profile={profile} />
 
       <Tabs className="min-h-0 flex-1 gap-0" defaultValue="overview">
-        <div className="touch-pan-x scrollbar-none overflow-x-auto overscroll-x-contain border-y">
+        <div className="scroll-row border-y pb-0">
           <TabsList
             className="w-max min-w-full justify-start gap-4 px-4 *:data-[slot=tabs-trigger]:flex-none"
             variant="line"

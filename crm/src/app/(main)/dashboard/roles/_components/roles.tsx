@@ -88,23 +88,25 @@ export function Roles({ roles }: { roles: Role[] }) {
       </div>
 
       <Tabs className="h-full gap-4" defaultValue="roles">
-        <TabsList
-          variant="line"
-          className="w-full justify-start gap-2 border-b ps-0 *:data-[slot=tabs-trigger]:flex-none"
-        >
-          <TabsTrigger value="roles">Papéis</TabsTrigger>
-          <TabsTrigger value="permission-sets">Conjuntos de permissões</TabsTrigger>
-          <TabsTrigger value="access-reviews">Revisões de acesso</TabsTrigger>
-        </TabsList>
+        <div className="scroll-row">
+          <TabsList
+            variant="line"
+            className="w-max min-w-full justify-start gap-2 border-b ps-0 *:data-[slot=tabs-trigger]:flex-none"
+          >
+            <TabsTrigger value="roles">Papéis</TabsTrigger>
+            <TabsTrigger value="permission-sets">Conjuntos de permissões</TabsTrigger>
+            <TabsTrigger value="access-reviews">Revisões de acesso</TabsTrigger>
+          </TabsList>
+        </div>
 
         <TabsContent value="roles">
           <div className="flex flex-col gap-4">
-            <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50">
+            <Alert className="border-amber-200 bg-amber-50 text-amber-900 max-sm:has-data-[slot=alert-action]:pr-2.5 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50">
               <AlertTriangle className="size-4" />
               <AlertTitle>Revisão necessária</AlertTitle>
               <AlertDescription>3 papéis têm mudanças de permissão sem revisão.</AlertDescription>
-              <AlertAction>
-                <Button size="sm" variant="link">
+              <AlertAction className="max-sm:static max-sm:col-start-2 max-sm:justify-self-start">
+                <Button size="sm" variant="link" className="max-sm:px-0">
                   Revisar mudanças
                   <ChevronRight data-icon="inline-end" />
                 </Button>

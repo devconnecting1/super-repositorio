@@ -99,17 +99,19 @@ export function TopTrafficSources() {
 
       <CardContent className="px-0">
         <Tabs defaultValue="sources" className="flex flex-col gap-3">
-          <TabsList className="w-full justify-start border-b px-2.5" variant="line">
-            <TabsTrigger className="flex-none font-normal" value="sources">
-              Origens
-            </TabsTrigger>
-            <TabsTrigger className="flex-none font-normal" value="campaigns">
-              Campanhas
-            </TabsTrigger>
-            <TabsTrigger className="flex-none font-normal" value="referrers">
-              Indicadores de origem
-            </TabsTrigger>
-          </TabsList>
+          <div className="scroll-row">
+            <TabsList className="w-max min-w-full justify-start border-b px-2.5" variant="line">
+              <TabsTrigger className="flex-none font-normal" value="sources">
+                Origens
+              </TabsTrigger>
+              <TabsTrigger className="flex-none font-normal" value="campaigns">
+                Campanhas
+              </TabsTrigger>
+              <TabsTrigger className="flex-none font-normal" value="referrers">
+                Indicadores de origem
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
           <TabsContent value="sources" className="px-4">
             <TrafficSourceBarChart data={sourcesData} />

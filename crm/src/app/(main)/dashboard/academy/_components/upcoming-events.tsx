@@ -55,7 +55,7 @@ export function UpcomingEvents() {
 
           return (
             <div key={event.title} className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 items-center gap-2">
                 <div className="size-11 shrink-0 overflow-hidden rounded-sm border">
                   <div className="bg-muted grid h-1/3 place-items-center border-b text-[10px] leading-none font-medium uppercase">
                     {format(eventDate, "MMM")}
@@ -64,7 +64,7 @@ export function UpcomingEvents() {
                 </div>
 
                 <div className="flex min-w-0 flex-col gap-1">
-                  <div className="truncate text-sm leading-none font-medium">{event.title}</div>
+                  <div className="line-clamp-2 text-sm leading-tight font-medium">{event.title}</div>
                   <div className="text-muted-foreground text-xs leading-none">{event.time}</div>
                 </div>
               </div>

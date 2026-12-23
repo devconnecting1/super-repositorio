@@ -51,7 +51,7 @@ export function TaskReminders() {
 
             <div className="relative h-14">
               <div className="bg-border/80 absolute inset-x-3 top-1/2 h-px -translate-y-1/2" />
-              <div className="bg-primary text-primary-foreground absolute top-2 bottom-2 left-[22%] flex w-[44%] items-center rounded-lg px-2 shadow-sm">
+              <div className="bg-primary text-primary-foreground absolute top-2 bottom-2 left-[6%] flex w-[86%] items-center rounded-lg px-2 shadow-sm sm:left-[22%] sm:w-[44%]">
                 <div className="flex items-center gap-2">
                   <div className="bg-background text-primary flex size-7 items-center justify-center rounded-full">
                     <CalendarRange className="size-3.5" />
@@ -64,7 +64,7 @@ export function TaskReminders() {
                   </div>
                 </div>
               </div>
-              <div className="bg-background/90 absolute top-4 bottom-4 left-[64%] w-1 rounded-full" />
+              <div className="bg-background/90 absolute top-4 bottom-4 left-[90%] w-1 rounded-full sm:left-[64%]" />
             </div>
           </div>
         </CardContent>
@@ -83,10 +83,10 @@ export function TaskReminders() {
           </div>
           <div className="flex h-10 w-full items-end gap-0.5">
             {proposalGoalBars.map((bar) => (
-              <div key={bar.id} className="flex flex-1 justify-center">
+              <div key={bar.id} className="flex min-w-0 flex-1 justify-center">
                 <div
                   className={cn(
-                    "h-10 w-1.5 rounded-full",
+                    "h-10 w-full max-w-1.5 rounded-full",
                     bar.active ? "bg-muted-foreground/75" : "bg-muted-foreground/25",
                   )}
                 />

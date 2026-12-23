@@ -808,7 +808,7 @@ export const conversations: Conversation[] = [
     id: 16,
     group: "Hoje",
     name: "Caio Oliveira",
-    subject: "Mobile app crashes on Android 14 after update",
+    subject: "App de celular trava no Android 14 depois da atualização",
     preview: "Três pessoas relataram o mesmo travamento ao abrir. Anexei o rastreamento do Firebase.",
     time: "05:18",
     isUnread: true,

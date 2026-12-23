@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const summaryCards = [
   { title: "Hoje", value: "4", description: "tarefas agendadas", icon: Clock3 },
-  { title: "Nesta semana", value: "68%", description: "progress", icon: TrendingUp },
+  { title: "Nesta semana", value: "68%", description: "de progresso", icon: TrendingUp },
   { title: "Foco", value: "Trabalho focado", description: "2 horas restantes", icon: Focus },
 ] as const;
 

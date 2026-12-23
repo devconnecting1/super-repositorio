@@ -38,7 +38,7 @@ export function KanbanColumn({ column, index, tasks }: KanbanColumnProps) {
     <section
       ref={columnSortable.ref}
       className={cn(
-        "bg-muted/50 flex min-h-0 flex-col rounded-t-xl border transition-colors",
+        "bg-muted/50 flex min-h-0 flex-col rounded-t-xl border transition-colors max-lg:snap-start max-lg:rounded-b-xl",
         (columnSortable.isDropTarget || taskDropTarget.isDropTarget) && "bg-muted/70",
         columnSortable.isDragging && "opacity-60",
       )}
@@ -73,7 +73,7 @@ export function KanbanColumn({ column, index, tasks }: KanbanColumnProps) {
 
       <div
         ref={taskDropTarget.ref}
-        className="[&::-webkit-scrollbar-thumb]:bg-border flex min-h-0 flex-1 scrollbar-thin [scrollbar-color:var(--border)_transparent] flex-col gap-3 overflow-y-auto px-3 pb-3 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent"
+        className="[&::-webkit-scrollbar-thumb]:bg-border flex min-h-0 flex-1 scrollbar-thin [scrollbar-color:var(--border)_transparent] flex-col gap-3 px-3 pb-3 lg:overflow-y-auto [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent"
       >
         {tasks.map((task, taskIndex) => (
           <SortableTaskCard key={task.id} task={task} columnId={column.id} index={taskIndex} />

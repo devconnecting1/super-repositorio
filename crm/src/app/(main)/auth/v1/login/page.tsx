@@ -16,9 +16,9 @@ export const metadata: Metadata = {
 
 export default function LoginV1() {
   return (
-    <div className="flex h-dvh">
-      <div className="bg-primary hidden lg:block lg:w-1/3">
-        <div className="flex h-full flex-col items-center justify-center p-12 text-center">
+    <div className="flex min-h-dvh">
+      <div className="bg-primary hidden lg:flex lg:w-1/3 lg:flex-col">
+        <div className="flex flex-1 flex-col items-center justify-center p-12 text-center">
           <div className="space-y-6">
             <Command className="text-primary-foreground mx-auto size-12" />
             <div className="space-y-2">

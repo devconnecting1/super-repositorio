@@ -71,7 +71,7 @@ export function InvoicePaper({ invoice }: { invoice: InvoiceFormValues }) {
 
       <div className="flex flex-col gap-5">
         <section className="text-sm">
-          <div className="grid grid-cols-[1fr_74px_116px_116px] bg-stone-200 px-3 py-3 font-semibold uppercase">
+          <div className="grid grid-cols-[minmax(0,1fr)_96px_132px_128px] bg-stone-200 px-3 py-3 font-semibold uppercase">
             <span>Descrição</span>
             <span className="text-right">Quantidade</span>
             <span className="text-right">Preço unitário</span>
@@ -80,7 +80,7 @@ export function InvoicePaper({ invoice }: { invoice: InvoiceFormValues }) {
           {getInvoiceItems(invoice).map((item) => (
             <div
               key={item.id}
-              className="grid grid-cols-[1fr_74px_116px_116px] border-b border-[oklch(0.86_0_0)] px-3 py-4"
+              className="grid grid-cols-[minmax(0,1fr)_96px_132px_128px] border-b border-[oklch(0.86_0_0)] px-3 py-4"
             >
               <span>{item.description}</span>
               <span className="text-right">{item.quantity}</span>

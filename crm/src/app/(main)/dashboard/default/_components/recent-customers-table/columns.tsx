@@ -67,7 +67,7 @@ export const recentCustomersColumns: ColumnDef<DataTableFeatures, RecentCustomer
     accessorKey: "name",
     header: "Cliente",
     cell: ({ row }) => (
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-44 items-center gap-2">
         <span className="bg-muted flex size-8 items-center justify-center rounded-md border">
           <UserRound className="text-muted-foreground size-4" />
         </span>

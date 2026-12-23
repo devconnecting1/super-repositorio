@@ -94,7 +94,7 @@ export function Catalog({ available, add }: CatalogProps) {
         </Button>
       </div>
       <div className="flex items-center justify-between gap-2">
-        <div className="-ml-1 min-w-0 overflow-x-auto p-1">
+        <div className="scroll-row -ml-1 p-1">
           <ToggleGroup
             type="single"
             variant="outline"

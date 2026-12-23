@@ -130,7 +130,7 @@ export function Kanban({ initialBoard }: KanbanProps) {
     <Tabs
       value={view}
       onValueChange={changeView}
-      className="h-[calc(100dvh-var(--dashboard-header-height))] min-h-0 min-w-0 gap-0 overflow-hidden"
+      className="min-h-0 min-w-0 gap-0 lg:h-[calc(100dvh-var(--dashboard-header-height))] lg:overflow-hidden"
     >
       <div className="flex shrink-0 flex-col gap-3 border-b px-4 py-3 lg:flex-row lg:items-center lg:justify-between lg:px-6">
         <TabsList className="w-full *:data-[slot=tabs-trigger]:flex-1 sm:w-fit sm:*:data-[slot=tabs-trigger]:flex-none">
@@ -196,8 +196,8 @@ export function Kanban({ initialBoard }: KanbanProps) {
 
       <TabsContent value="board" className="min-h-0 min-w-0 flex-col data-[state=active]:flex">
         <DragDropProvider onDragStart={handleDragStart} onDragOver={handleDragOver} onDragEnd={handleDragEnd}>
-          <div className="bg-muted/25 [&::-webkit-scrollbar-thumb]:bg-border min-h-0 min-w-0 flex-1 scrollbar-thin [scrollbar-color:var(--border)_transparent] overflow-x-auto overflow-y-hidden px-4 pt-4 pb-0 lg:px-5 lg:pt-5 [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
-            <div className="inline-grid h-full min-w-full grid-cols-[repeat(5,minmax(20rem,1fr))] gap-4">
+          <div className="bg-muted/25 [&::-webkit-scrollbar-thumb]:bg-border min-h-0 min-w-0 flex-1 scrollbar-thin [scrollbar-color:var(--border)_transparent] overflow-x-auto px-4 pt-4 pb-4 max-lg:snap-x max-lg:snap-mandatory max-lg:scroll-pl-4 lg:overflow-y-hidden lg:px-5 lg:pt-5 lg:pb-0 [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent">
+            <div className="inline-grid min-w-full grid-cols-[repeat(5,17.5rem)] gap-4 lg:h-full lg:grid-cols-[repeat(5,minmax(20rem,1fr))]">
               {orderedColumns.map((column, index) => (
                 <KanbanColumn key={column.id} column={column} index={index} tasks={board[column.id]} />
               ))}

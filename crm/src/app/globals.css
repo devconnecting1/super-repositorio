@@ -303,3 +303,13 @@ html:has([data-landing-page]) {
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* Fileiras que rolam de lado no celular (abas, filtros): a borda esmaece enquanto há mais para ver. */
+@utility scroll-row {
+  @apply no-scrollbar scroll-fade-x max-w-full min-w-0 overflow-x-auto overflow-y-hidden overscroll-x-contain pb-0.5;
+}
+
+/* O mesmo aviso nas tabelas mais largas que a tela. */
+[data-slot="table-container"] {
+  @apply scroll-fade-x;
+}

@@ -61,6 +61,7 @@ export function PatientMonitoring({ patients }: PatientMonitoringProps) {
         {selectedPatient.alarm && (
           <Alert
             className={cn(
+              "max-sm:pr-2.5 max-sm:has-data-[slot=alert-action]:pr-2.5",
               "min-h-9 rounded-none border-x-0 border-t-0 pr-32",
               hasActiveAlarm
                 ? "border-amber-500 bg-amber-400 text-amber-950"
@@ -74,7 +75,7 @@ export function PatientMonitoring({ patients }: PatientMonitoringProps) {
                 Ativo há {selectedPatient.alarmDuration}
               </AlertDescription>
             )}
-            <AlertAction className="top-1/2 -translate-y-1/2">
+            <AlertAction className="top-1/2 -translate-y-1/2 max-sm:static max-sm:mt-1 max-sm:translate-y-0 max-sm:justify-self-start">
               <Button
                 className="rounded-none"
                 disabled={acknowledged}
@@ -91,15 +92,17 @@ export function PatientMonitoring({ patients }: PatientMonitoringProps) {
         <PatientDetail hasActiveAlarm={hasActiveAlarm} patient={selectedPatient} />
 
         <Tabs className="min-h-0 flex-1 gap-0" defaultValue="trends">
-          <TabsList
-            className="*:border-border w-full justify-start gap-0 border-b p-0 *:h-full *:max-w-32 *:rounded-none *:border-0 *:border-r *:after:-bottom-px!"
-            variant="line"
-          >
-            <TabsTrigger value="real-time">Tempo real</TabsTrigger>
-            <TabsTrigger value="events">Revisão de eventos</TabsTrigger>
-            <TabsTrigger value="trends">Tendências</TabsTrigger>
-            <TabsTrigger value="disclosure">Registro completo</TabsTrigger>
-          </TabsList>
+          <div className="scroll-row shrink-0">
+            <TabsList
+              className="*:border-border w-max min-w-full justify-start gap-0 border-b p-0 *:h-full *:max-w-32 *:rounded-none *:border-0 *:border-r *:after:-bottom-px!"
+              variant="line"
+            >
+              <TabsTrigger value="real-time">Tempo real</TabsTrigger>
+              <TabsTrigger value="events">Revisão de eventos</TabsTrigger>
+              <TabsTrigger value="trends">Tendências</TabsTrigger>
+              <TabsTrigger value="disclosure">Registro completo</TabsTrigger>
+            </TabsList>
+          </div>
 
           <TabsContent
             className="m-0 flex flex-col items-center justify-center gap-1 px-4 text-center"

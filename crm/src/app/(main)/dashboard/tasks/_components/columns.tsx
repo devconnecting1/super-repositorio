@@ -129,7 +129,7 @@ export const columns: ColumnDef<DataTableFeatures, Task>[] = [
               {label.label}
             </Badge>
           )}
-          <span className="max-w-lg truncate text-sm font-medium">{row.getValue("title")}</span>
+          <span className="max-w-lg min-w-56 truncate text-sm font-medium">{row.getValue("title")}</span>
         </div>
       );
     },

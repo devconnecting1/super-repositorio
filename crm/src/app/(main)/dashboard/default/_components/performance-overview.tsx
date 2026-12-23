@@ -233,13 +233,13 @@ const chartConfig = {
 export function PerformanceOverview() {
   return (
     <Card className="@container/card">
-      <CardHeader>
+      <CardHeader className="max-md:has-data-[slot=card-action]:grid-cols-1">
         <CardTitle className="leading-none">Atividade dos clientes</CardTitle>
         <CardDescription>
           <span className="hidden @[540px]/card:block">Atividade dos clientes nos últimos 3 meses</span>
           <span className="@[540px]/card:hidden">Últimos 3 meses</span>
         </CardDescription>
-        <CardAction className="flex items-center gap-2">
+        <CardAction className="flex flex-wrap items-center gap-2 max-md:col-start-1 max-md:row-span-1 max-md:row-start-auto max-md:justify-self-start">
           <Select defaultValue="quarter">
             <SelectTrigger size="sm" className="w-28">
               <SelectValue placeholder="3 meses" />

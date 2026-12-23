@@ -142,20 +142,22 @@ export function ShipmentList({ shipments, selectedShipmentId, onSelectShipment }
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4 overflow-hidden px-0">
         <Tabs defaultValue="all">
-          <TabsList className="w-full border-b px-4" variant="line">
-            <TabsTrigger className="text-xs" value="all">
-              Todas (156)
-            </TabsTrigger>
-            <TabsTrigger className="text-xs" value="in-transit">
-              Em trânsito (32)
-            </TabsTrigger>
-            <TabsTrigger className="text-xs" value="delivered">
-              Entregues (98)
-            </TabsTrigger>
-            <TabsTrigger className="text-xs" value="delayed">
-              Atrasadas (9)
-            </TabsTrigger>
-          </TabsList>
+          <div className="scroll-row">
+            <TabsList className="w-max min-w-full justify-start border-b px-4" variant="line">
+              <TabsTrigger className="text-xs" value="all">
+                Todas (156)
+              </TabsTrigger>
+              <TabsTrigger className="text-xs" value="in-transit">
+                Em trânsito (32)
+              </TabsTrigger>
+              <TabsTrigger className="text-xs" value="delivered">
+                Entregues (98)
+              </TabsTrigger>
+              <TabsTrigger className="text-xs" value="delayed">
+                Atrasadas (9)
+              </TabsTrigger>
+            </TabsList>
+          </div>
         </Tabs>
 
         <div className="px-4">

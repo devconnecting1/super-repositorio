@@ -39,7 +39,7 @@ export function UsersPagination({ table }: { table: ReactTable<DataTableFeatures
     <>
       <Separator />
 
-      <div className="flex items-center justify-between px-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4">
         <div className="text-muted-foreground flex items-center gap-4 text-sm">
           <div className="flex items-center gap-2">
             <Label htmlFor="users-rows-per-page" className="leading-5 font-normal">

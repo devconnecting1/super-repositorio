@@ -93,13 +93,13 @@ export function OpportunitiesSection() {
   return (
     <section>
       <Card>
-        <CardHeader>
+        <CardHeader className="max-md:has-data-[slot=card-action]:grid-cols-1">
           <CardTitle className="leading-none">Oportunidades recentes</CardTitle>
           <CardDescription>Acompanhe os leads qualificados na descoberta, na proposta e no fechamento.</CardDescription>
-          <CardAction>
-            <div className="flex items-center gap-2">
+          <CardAction className="max-md:col-start-1 max-md:row-span-1 max-md:row-start-auto max-md:w-full max-md:justify-self-stretch">
+            <div className="flex flex-wrap items-center gap-2">
               <Input
-                className="h-7 w-44 md:w-52"
+                className="h-7 w-full md:w-52"
                 placeholder="Buscar negócios..."
                 value={searchQuery}
                 onChange={(event) => {
@@ -193,7 +193,7 @@ export function OpportunitiesSection() {
               </TableBody>
             </Table>
           </div>
-          <div className="flex items-center justify-between gap-4 px-4 pb-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-1">
             <p className="text-muted-foreground text-sm">
               Mostrando {visibleOpportunityCount} de {filteredOpportunityCount.toLocaleString("pt-BR")} oportunidades
             </p>

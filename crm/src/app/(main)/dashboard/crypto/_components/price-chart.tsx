@@ -178,7 +178,7 @@ export function PriceChart() {
     <Card size="sm" className="min-w-0">
       <CardHeader className="gap-4">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
-          <div className="max-w-full overflow-x-auto">
+          <div className="scroll-row">
             <ToggleGroup
               type="single"
               size="sm"

@@ -30,13 +30,15 @@ export default function Page() {
 
       <Tabs defaultValue="overview" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList className="gap-1">
-            <TabsTrigger value="overview">Visão geral</TabsTrigger>
-            <TabsTrigger value="audience">Público</TabsTrigger>
-            <TabsTrigger value="acquisition">Aquisição</TabsTrigger>
-            <TabsTrigger value="engagement">Engajamento</TabsTrigger>
-            <TabsTrigger value="conversions">Conversões</TabsTrigger>
-          </TabsList>
+          <div className="scroll-row">
+            <TabsList className="w-max gap-1">
+              <TabsTrigger value="overview">Visão geral</TabsTrigger>
+              <TabsTrigger value="audience">Público</TabsTrigger>
+              <TabsTrigger value="acquisition">Aquisição</TabsTrigger>
+              <TabsTrigger value="engagement">Engajamento</TabsTrigger>
+              <TabsTrigger value="conversions">Conversões</TabsTrigger>
+            </TabsList>
+          </div>
 
           <AnalyticsToolbar />
         </div>

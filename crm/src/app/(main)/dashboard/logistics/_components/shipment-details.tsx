@@ -225,26 +225,28 @@ export function ShipmentDetails({ shipment }: ShipmentDetailsProps) {
       <div className="min-h-0 overflow-hidden">
         <div className="h-full min-h-0 py-2">
           <Tabs defaultValue="overview" className="h-full gap-0">
-            <TabsList
-              className="w-full justify-start gap-2 border-b px-4 **:data-[slot=tabs-trigger]:text-xs sm:gap-4 sm:**:data-[slot=tabs-trigger]:text-sm"
-              variant="line"
-            >
-              <TabsTrigger className="flex-none" value="overview">
-                Visão geral
-              </TabsTrigger>
-              <TabsTrigger className="flex-none" value="route">
-                Rota
-              </TabsTrigger>
-              <TabsTrigger className="flex-none" value="cargo">
-                Carga
-              </TabsTrigger>
-              <TabsTrigger className="flex-none" value="documents">
-                Documentos
-              </TabsTrigger>
-              <TabsTrigger className="flex-none" value="activity">
-                Atividade
-              </TabsTrigger>
-            </TabsList>
+            <div className="scroll-row shrink-0">
+              <TabsList
+                className="w-max min-w-full justify-start gap-2 border-b px-4 **:data-[slot=tabs-trigger]:text-xs sm:gap-4 sm:**:data-[slot=tabs-trigger]:text-sm"
+                variant="line"
+              >
+                <TabsTrigger className="flex-none" value="overview">
+                  Visão geral
+                </TabsTrigger>
+                <TabsTrigger className="flex-none" value="route">
+                  Rota
+                </TabsTrigger>
+                <TabsTrigger className="flex-none" value="cargo">
+                  Carga
+                </TabsTrigger>
+                <TabsTrigger className="flex-none" value="documents">
+                  Documentos
+                </TabsTrigger>
+                <TabsTrigger className="flex-none" value="activity">
+                  Atividade
+                </TabsTrigger>
+              </TabsList>
+            </div>
             <TabsContent className="min-h-0 overflow-auto p-4" value="overview">
               <ShipmentOverview shipment={shipment} />
             </TabsContent>
