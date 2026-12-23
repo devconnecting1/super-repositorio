@@ -14,6 +14,8 @@ const PUBLIC_ROUTES = [
   "/dashboard/orcamentos",
   "/dashboard/ordens",
   "/dashboard/chamados",
+  "/dashboard/atendimentos",
+  "/dashboard/visitas",
   "/dashboard/default",
   "/dashboard/finance",
   "/dashboard/analytics",
