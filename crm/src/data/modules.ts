@@ -1,0 +1,63 @@
+import {
+  BookOpen,
+  CalendarCheck,
+  CalendarClock,
+  ClipboardList,
+  CreditCard,
+  FileSignature,
+  FileText,
+  Gavel,
+  Headset,
+  House,
+  type LucideIcon,
+  MapPin,
+  NotebookPen,
+  Package,
+  ReceiptText,
+  Scissors,
+  ShoppingBasket,
+  SquareCheck,
+  TrendingUp,
+  UsersRound,
+  UtensilsCrossed,
+  Wallet,
+  Wrench,
+} from "lucide-react";
+
+export interface Module {
+  icon: LucideIcon;
+  /** Sem endereço, a tela ainda não foi montada e aparece como "Em breve". */
+  url?: string;
+}
+
+/** Cada nome de módulo usado nos ramos, com a tela do painel que o atende. */
+export const MODULES: Record<string, Module> = {
+  Clientes: { icon: UsersRound, url: "/dashboard/clientes" },
+  Alunos: { icon: UsersRound, url: "/dashboard/clientes" },
+  Pacientes: { icon: UsersRound, url: "/dashboard/clientes" },
+  Interessados: { icon: UsersRound, url: "/dashboard/clientes" },
+  Cobranças: { icon: Wallet },
+  Mensalidades: { icon: Wallet },
+  Honorários: { icon: Wallet },
+  Cardápio: { icon: UtensilsCrossed },
+  Serviços: { icon: Scissors },
+  Planos: { icon: CreditCard },
+  Pedidos: { icon: ShoppingBasket },
+  Orçamentos: { icon: FileText },
+  "Ordens de serviço": { icon: Wrench },
+  Chamados: { icon: Headset },
+  Atendimentos: { icon: CalendarCheck },
+  Visitas: { icon: MapPin },
+  Matrículas: { icon: NotebookPen },
+  Turmas: { icon: BookOpen },
+  Processos: { icon: Gavel },
+  Prazos: { icon: CalendarClock },
+  Imóveis: { icon: House },
+  Contratos: { icon: FileSignature },
+  Vendas: { icon: TrendingUp, url: "/dashboard/crm" },
+  Produtos: { icon: Package, url: "/dashboard/products" },
+  Caixa: { icon: ReceiptText, url: "/dashboard/pos" },
+  Agenda: { icon: CalendarClock, url: "/dashboard/calendar" },
+  Tarefas: { icon: SquareCheck, url: "/dashboard/tasks" },
+  Aulas: { icon: ClipboardList, url: "/dashboard/academy" },
+};

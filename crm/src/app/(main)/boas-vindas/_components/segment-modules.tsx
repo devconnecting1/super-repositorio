@@ -1,6 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-
-import { type Segment, teamModules } from "./segments";
+import { type Segment, teamModules } from "@/data/segments";
 
 export function SegmentModules({ segment, teamSize }: { segment?: Segment; teamSize: string | null }) {
   return (

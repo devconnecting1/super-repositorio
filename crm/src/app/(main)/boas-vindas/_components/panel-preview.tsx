@@ -2,8 +2,7 @@ import { cn } from "cn";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-
-import { type Answers, findSegment, segmentPriorities, teamModules } from "./segments";
+import { type Answers, findSegment, segmentPriorities, teamModules } from "@/data/segments";
 
 export function PanelPreview({ answers }: { answers: Answers }) {
   const segment = findSegment(answers.segment);

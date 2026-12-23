@@ -5,6 +5,7 @@ import { APP_CONFIG } from "@/config/app-config";
 const PUBLIC_ROUTES = [
   "/",
   "/dashboard/crm",
+  "/dashboard/clientes",
   "/dashboard/default",
   "/dashboard/finance",
   "/dashboard/analytics",

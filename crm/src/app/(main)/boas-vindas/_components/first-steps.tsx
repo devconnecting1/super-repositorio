@@ -10,8 +10,7 @@ import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { APP_CONFIG } from "@/config/app-config";
-
-import { CONTACT_STATUSES, type ContactStatus } from "./segments";
+import { CONTACT_STATUSES, type ContactStatus } from "@/data/segments";
 
 export interface Contact {
   id: number;

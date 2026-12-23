@@ -11,11 +11,6 @@ import { SimpleIcon } from "@/components/simple-icon";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { APP_CONFIG } from "@/config/app-config";
-
-import { MultiChoice, SingleChoice } from "./choice-cards";
-import { type Contact, FirstSteps } from "./first-steps";
-import { PanelPreview } from "./panel-preview";
-import { SegmentModules } from "./segment-modules";
 import {
   type Answers,
   findSegment,
@@ -24,7 +19,13 @@ import {
   type SegmentId,
   segmentPriorities,
   TEAM_SIZES,
-} from "./segments";
+} from "@/data/segments";
+import { saveSegment } from "@/lib/segment-choice.client";
+
+import { MultiChoice, SingleChoice } from "./choice-cards";
+import { type Contact, FirstSteps } from "./first-steps";
+import { PanelPreview } from "./panel-preview";
+import { SegmentModules } from "./segment-modules";
 
 const STEPS = [
   { title: "Conte sobre o seu negócio", description: "Assim o SIGRA mostra os módulos e os nomes do seu ramo." },
@@ -57,6 +58,7 @@ export function OnboardingFlow() {
   const next = () => setStep((current) => Math.min(current + 1, STEPS.length - 1));
   const back = () => setStep((current) => Math.max(current - 1, 0));
   const skip = () => {
+    if (step === 0) saveSegment(null);
     update(CLEARED[step]);
     next();
   };
@@ -103,7 +105,10 @@ export function OnboardingFlow() {
               legend="Qual é o ramo?"
               options={SEGMENTS}
               value={answers.segment}
-              onChange={(value) => update({ segment: value as SegmentId })}
+              onChange={(value) => {
+                update({ segment: value as SegmentId });
+                saveSegment(value as SegmentId);
+              }}
               compact
             />
             <SingleChoice

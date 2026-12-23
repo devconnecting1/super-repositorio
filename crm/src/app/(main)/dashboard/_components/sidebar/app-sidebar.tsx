@@ -15,8 +15,10 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { APP_CONFIG } from "@/config/app-config";
+import { MODULES } from "@/data/modules";
 import { rootUser } from "@/data/users";
-import { sidebarItems } from "@/navigation/sidebar/sidebar-items";
+import { useSegment } from "@/lib/segment-choice.client";
+import { type NavGroup, sidebarItems } from "@/navigation/sidebar/sidebar-items";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
 import { NavMain } from "./nav-main";
@@ -31,6 +33,24 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       isSynced: s.isSynced,
     })),
   );
+
+  const segment = useSegment();
+  // Os módulos do ramo escolhido entram antes do menu de sempre.
+  const segmentGroup: NavGroup = {
+    id: 0,
+    label: segment.id === "outro" ? "Seu negócio" : `Seu ramo: ${segment.name}`,
+    items: segment.menu.slice(1).map((name) => {
+      const url = MODULES[name]?.url;
+      return {
+        id: `ramo-${name}`,
+        title: name,
+        icon: MODULES[name]?.icon,
+        url: url ?? "/dashboard/coming-soon",
+        disabled: !url,
+        badge: url ? undefined : "soon",
+      };
+    }),
+  };
 
   const variant = isSynced ? sidebarVariant : props.variant;
   const collapsible = isSynced ? sidebarCollapsible : props.collapsible;
@@ -50,7 +70,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={sidebarItems} />
+        <NavMain items={[segmentGroup, ...sidebarItems]} />
       </SidebarContent>
       <SidebarFooter>
         <SupportCard />
