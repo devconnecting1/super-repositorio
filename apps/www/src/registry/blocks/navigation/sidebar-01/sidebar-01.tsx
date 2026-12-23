@@ -126,9 +126,9 @@ export function AppSidebar({ activePath = "/dashboard", onNavigate, className, .
                 aria-hidden="true"
                 className="grid size-5 shrink-0 place-items-center rounded-sm bg-sidebar-primary font-mono text-xs text-sidebar-primary-foreground"
               >
-                A
+                I
               </span>
-              <span className="font-[450]">Estúdio Acme</span>
+              <span className="font-[450]">Estúdio Ipê</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

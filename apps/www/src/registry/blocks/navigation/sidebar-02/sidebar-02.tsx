@@ -87,7 +87,7 @@ const groups: NavigationItem[][] = [
   ],
 ];
 
-const workspaces = ["Estúdio Acme", "Espaço pessoal"];
+const workspaces = ["Estúdio Ipê", "Espaço pessoal"];
 
 export type DeveloperSidebarProps = ComponentProps<typeof Sidebar> & {
   activePath?: string;
@@ -161,7 +161,7 @@ export function DeveloperSidebar({
                 <DropdownMenu>
                   <DropdownMenuTrigger render={<SidebarMenuButton className="gap-1 px-1" />}>
                     <Avatar size="sm" className="rounded-sm after:rounded-sm">
-                      <AvatarFallback className="rounded-sm">{workspace === workspaces[0] ? "A" : "E"}</AvatarFallback>
+                      <AvatarFallback className="rounded-sm">{workspace === workspaces[0] ? "I" : "E"}</AvatarFallback>
                     </Avatar>
                     <span className="min-w-0 flex-1 truncate font-medium">{workspace}</span>
                     <Badge variant="secondary">Pro</Badge>
@@ -232,9 +232,9 @@ export function DeveloperSidebar({
                   aria-label="Menu da conta"
                 >
                   <Avatar size="sm" className="rounded-sm after:rounded-sm">
-                    <AvatarFallback className="rounded-sm">A</AvatarFallback>
+                    <AvatarFallback className="rounded-sm">M</AvatarFallback>
                   </Avatar>
-                  <span className="min-w-0 flex-1 truncate group-data-[collapsible=icon]:hidden">Alex Morgan</span>
+                  <span className="min-w-0 flex-1 truncate group-data-[collapsible=icon]:hidden">Marina Duarte</span>
                   <span
                     aria-hidden="true"
                     className="grid size-7 shrink-0 place-items-center rounded-full border group-data-[collapsible=icon]:hidden"
@@ -244,7 +244,7 @@ export function DeveloperSidebar({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent side={isMobile ? "top" : "right"} align="end" className="min-w-44">
                   <DropdownMenuGroup>
-                    <DropdownMenuLabel>Alex Morgan</DropdownMenuLabel>
+                    <DropdownMenuLabel>Marina Duarte</DropdownMenuLabel>
                     <DropdownMenuItem
                       render={
                         <a href="/workspace/account" onClick={(event) => navigate(event, "/workspace/account")} />
