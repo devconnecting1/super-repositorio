@@ -34,8 +34,8 @@ importers:
         specifier: ^6.0.0
         version: 6.0.0(@standard-schema/spec@1.1.0)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.91.0(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)
       '@keyline-icons/react':
-        specifier: ^2.2.0
-        version: 2.2.0(react@19.3.1)
+        specifier: ^3.8.0
+        version: 3.8.0(react@19.3.1)
       '@tanstack/react-table':
         specifier: ^9.3.1
         version: 9.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -593,8 +593,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@keyline-icons/react@2.2.0':
-    resolution: {integrity: sha512-fqe+J3jNNcjTry/6V4lpqqDXum7IqzUf9XvvJcthVUEPQeIHsRD+G9XvYfDOrCNTXSHnT09MPAb9qr1bQAlZuw==}
+  '@keyline-icons/react@3.8.0':
+    resolution: {integrity: sha512-jT5U7IZCbQvZgLuV7x8teuz+zy60GBYQgMFO5Ntfy3AZ0z2Z4jNo/3XVYplD5qnmmrZAqiUjDOX4LMP0bWO8rQ==}
     engines: {node: '>=20.9.0'}
     peerDependencies:
       react: '>=18'
@@ -3081,7 +3081,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@keyline-icons/react@2.2.0(react@19.3.1)':
+  '@keyline-icons/react@3.8.0(react@19.3.1)':
     dependencies:
       react: 19.3.1
 
