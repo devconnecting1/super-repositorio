@@ -21,20 +21,18 @@ Ficam em [`.github/`](.github) e rodam no GitHub Actions:
 
 | Arquivo | O que faz |
 | --- | --- |
-| `workflows/portfolio.yml` | Lint (Oxlint), formatação (Oxfmt) e build, quando `portfolio/` muda |
-| `workflows/blocos.yml` | O mesmo, quando `blocos/` muda |
+| `workflows/projetos.yml` | Lint, formatação e build de cada projeto que mudou; pasta nova entra sozinha |
 | `workflows/blocos-instalacao.yml` | Instala os 23 blocos num projeto novo e compila, com o registro deste código e com o do site |
 | `workflows/seguranca.yml` | CodeQL a cada envio e toda segunda; revisão de bibliotecas novas nos pull requests |
 | `dependabot.yml` | Pull requests semanais com versões novas das bibliotecas e das Actions |
 
-Os projetos usam Oxlint e Oxfmt no lugar de ESLint e Prettier: fazem o mesmo trabalho e já vinham configurados.
+O portfólio e o Blocos usam Oxlint e Oxfmt no lugar de ESLint e Prettier: fazem o mesmo trabalho e já vinham configurados.
 
 ## Projeto novo
 
-1. Crie uma pasta com o nome do projeto.
-2. Coloque nela um `vercel.json` com o mesmo `ignoreCommand` das outras pastas.
-3. Na Vercel, crie um projeto ligado a este repositório e escolha a pasta em **Root Directory**.
-4. Copie um dos arquivos de `.github/workflows/`, troque o nome da pasta e adicione a pasta em
-   `.github/dependabot.yml`.
+1. Crie uma pasta com o nome do projeto, com `package.json` e o arquivo de versões (`package-lock.json` ou `pnpm-lock.yaml`).
+2. No `package.json`, deixe os scripts `lint`, `format:check` e `build`: as conferências rodam os que existirem.
+3. Coloque na pasta um `vercel.json` com o mesmo `ignoreCommand` das outras.
+4. Na Vercel, crie um projeto ligado a este repositório e escolha a pasta em **Root Directory**.
 
 Este repositório é público. Não coloque senhas, chaves nem dados de clientes.

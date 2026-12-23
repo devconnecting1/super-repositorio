@@ -1,0 +1,83 @@
+# Lint, formatação e build de cada projeto que mudou. Uma pasta nova com package.json entra sozinha.
+name: Projetos
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Cada envio para a main tem a própria rodada, para nenhuma mudança ficar sem conferência.
+  group: projetos-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  descobrir:
+    name: Ver o que mudou
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      projetos: ${{ steps.lista.outputs.projetos }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: lista
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node .github/scripts/projetos-alterados.mjs
+
+  conferir:
+    name: ${{ matrix.projeto.pasta }}
+    needs: descobrir
+    if: needs.descobrir.outputs.projetos != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        projeto: ${{ fromJSON(needs.descobrir.outputs.projetos) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.projeto.pasta }}
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      TURBO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: matrix.projeto.gerenciador == 'pnpm'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ matrix.projeto.versaoDoPnpm }}
+          package_json_file: ${{ matrix.projeto.pasta }}/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.projeto.node }}
+          cache: ${{ matrix.projeto.cache }}
+          cache-dependency-path: ${{ matrix.projeto.trava }}
+          package-manager-cache: false
+      - name: Instalar as bibliotecas
+        run: ${{ matrix.projeto.instalar }}
+      - name: Lint
+        if: contains(matrix.projeto.scripts, 'lint')
+        run: ${{ matrix.projeto.gerenciador }} run lint
+      - name: Formatação
+        if: contains(matrix.projeto.scripts, 'format:check')
+        run: ${{ matrix.projeto.gerenciador }} run format:check
+      - name: Conferência do projeto
+        if: contains(matrix.projeto.scripts, 'check')
+        run: ${{ matrix.projeto.gerenciador }} run check
+      - name: Tipos
+        if: contains(matrix.projeto.scripts, 'typecheck')
+        run: ${{ matrix.projeto.gerenciador }} run typecheck
+      # O build do Next.js também confere os tipos do TypeScript.
+      - name: Build
+        if: contains(matrix.projeto.scripts, 'build')
+        run: ${{ matrix.projeto.gerenciador }} run build
