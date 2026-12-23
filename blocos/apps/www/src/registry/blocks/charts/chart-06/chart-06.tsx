@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import { Suspense, type ComponentProps } from "react";
 import { Label, Pie, PieChart, usePlotArea } from "recharts";
 import { cn } from "cn";
 
@@ -50,38 +50,40 @@ export function Chart06({ score, metrics, className, ...props }: Chart06Props) {
   const overall = normalizedScore(score);
 
   return (
-    <ChartContainer
-      config={chartConfig}
-      className={cn("mx-auto aspect-square w-full max-w-sm", className)}
-      {...props}
-      role="img"
-      aria-label={`Pontuação de desempenho ${Math.round(overall)} de 100. ${metrics.map((metric) => `${metric.label}: ${Math.round(normalizedScore(metric.score))}`).join(", ")}`}
-    >
-      <PieChart>
-        <PerformanceSegments metrics={metrics} overall={overall} />
-        <ChartTooltip
-          cursor={false}
-          content={
-            <ChartTooltipContent
-              hideLabel
-              formatter={(_, name, item) => (
-                <div className="flex min-w-28 items-center justify-between gap-4">
-                  <span className="flex items-center gap-2 text-muted-foreground">
-                    <span
-                      aria-hidden="true"
-                      className="size-2.5 shrink-0 rounded-xs"
-                      style={{ backgroundColor: item.color }}
-                    />
-                    {name}
-                  </span>
-                  <span className="font-mono tabular-nums">{Math.round(item.payload.score)} / 100</span>
-                </div>
-              )}
-            />
-          }
-        />
-      </PieChart>
-    </ChartContainer>
+    <Suspense fallback={<div className={cn("mx-auto aspect-square w-full max-w-sm", className)} />}>
+      <ChartContainer
+        config={chartConfig}
+        className={cn("mx-auto aspect-square w-full max-w-sm", className)}
+        {...props}
+        role="img"
+        aria-label={`Pontuação de desempenho ${Math.round(overall)} de 100. ${metrics.map((metric) => `${metric.label}: ${Math.round(normalizedScore(metric.score))}`).join(", ")}`}
+      >
+        <PieChart>
+          <PerformanceSegments metrics={metrics} overall={overall} />
+          <ChartTooltip
+            cursor={false}
+            content={
+              <ChartTooltipContent
+                hideLabel
+                formatter={(_, name, item) => (
+                  <div className="flex min-w-28 items-center justify-between gap-4">
+                    <span className="flex items-center gap-2 text-muted-foreground">
+                      <span
+                        aria-hidden="true"
+                        className="size-2.5 shrink-0 rounded-xs"
+                        style={{ backgroundColor: item.color }}
+                      />
+                      {name}
+                    </span>
+                    <span className="font-mono tabular-nums">{Math.round(item.payload.score)} / 100</span>
+                  </div>
+                )}
+              />
+            }
+          />
+        </PieChart>
+      </ChartContainer>
+    </Suspense>
   );
 }
 

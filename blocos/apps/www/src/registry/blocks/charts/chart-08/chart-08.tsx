@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { Bar, BarChart, LabelList, XAxis, YAxis } from "recharts";
 
 import {
@@ -89,100 +90,102 @@ export function Chart08({ data }: Chart08Props) {
       <CardContent className="flex min-w-0 flex-col gap-3">
         {validCapacity ? (
           <>
-            <ChartContainer
-              config={config}
-              className="aspect-auto h-9 w-full"
-              initialDimension={{ width: 640, height: 36 }}
-            >
-              <BarChart
-                accessibilityLayer
-                aria-label={`${formatStorage(used)} usados de ${formatStorage(data.capacity)} de armazenamento`}
-                data={chartData}
-                layout="vertical"
-                margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
-                barSize={36}
+            <Suspense fallback={<div className="aspect-auto h-9 w-full" />}>
+              <ChartContainer
+                config={config}
+                className="aspect-auto h-9 w-full"
+                initialDimension={{ width: 640, height: 36 }}
               >
-                <XAxis type="number" domain={[0, Math.max(data.capacity, used)]} hide />
-                <YAxis dataKey="name" type="category" hide />
-                <ChartTooltip
-                  shared={false}
-                  cursor={false}
-                  content={
-                    <ChartTooltipContent
-                      hideLabel
-                      formatter={(value, name, item) => (
-                        <div className="flex min-w-36 items-center justify-between gap-4">
-                          <span className="flex items-center gap-2 text-muted-foreground">
-                            <span
-                              aria-hidden="true"
-                              className="size-2.5 shrink-0 rounded-xs"
-                              style={{ backgroundColor: item.color }}
-                            />
-                            {config[String(name)]?.label ?? name}
-                          </span>
-                          <span className="font-mono font-medium tabular-nums">{formatStorage(Number(value))}</span>
-                        </div>
-                      )}
-                    />
-                  }
-                />
-                {visibleCategories.map((category, index) => {
-                  const leftRadius = index === 0 ? 4 : 0;
-                  const rightRadius = index === visibleCategories.length - 1 && available === 0 ? 4 : 0;
-                  return (
+                <BarChart
+                  accessibilityLayer
+                  aria-label={`${formatStorage(used)} usados de ${formatStorage(data.capacity)} de armazenamento`}
+                  data={chartData}
+                  layout="vertical"
+                  margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+                  barSize={36}
+                >
+                  <XAxis type="number" domain={[0, Math.max(data.capacity, used)]} hide />
+                  <YAxis dataKey="name" type="category" hide />
+                  <ChartTooltip
+                    shared={false}
+                    cursor={false}
+                    content={
+                      <ChartTooltipContent
+                        hideLabel
+                        formatter={(value, name, item) => (
+                          <div className="flex min-w-36 items-center justify-between gap-4">
+                            <span className="flex items-center gap-2 text-muted-foreground">
+                              <span
+                                aria-hidden="true"
+                                className="size-2.5 shrink-0 rounded-xs"
+                                style={{ backgroundColor: item.color }}
+                              />
+                              {config[String(name)]?.label ?? name}
+                            </span>
+                            <span className="font-mono font-medium tabular-nums">{formatStorage(Number(value))}</span>
+                          </div>
+                        )}
+                      />
+                    }
+                  />
+                  {visibleCategories.map((category, index) => {
+                    const leftRadius = index === 0 ? 4 : 0;
+                    const rightRadius = index === visibleCategories.length - 1 && available === 0 ? 4 : 0;
+                    return (
+                      <Bar
+                        key={category.key}
+                        dataKey={category.key}
+                        stackId="storage"
+                        fill={`var(--color-${category.key})`}
+                        stroke="var(--card)"
+                        strokeWidth={1}
+                        radius={[leftRadius, rightRadius, rightRadius, leftRadius]}
+                        isAnimationActive={false}
+                      />
+                    );
+                  })}
+                  {available > 0 && (
                     <Bar
-                      key={category.key}
-                      dataKey={category.key}
+                      dataKey="available"
                       stackId="storage"
-                      fill={`var(--color-${category.key})`}
+                      fill="var(--color-available)"
                       stroke="var(--card)"
                       strokeWidth={1}
-                      radius={[leftRadius, rightRadius, rightRadius, leftRadius]}
+                      radius={visibleCategories.length ? [0, 4, 4, 0] : 4}
                       isAnimationActive={false}
-                    />
-                  );
-                })}
-                {available > 0 && (
-                  <Bar
-                    dataKey="available"
-                    stackId="storage"
-                    fill="var(--color-available)"
-                    stroke="var(--card)"
-                    strokeWidth={1}
-                    radius={visibleCategories.length ? [0, 4, 4, 0] : 4}
-                    isAnimationActive={false}
-                  >
-                    <LabelList
-                      dataKey="available"
-                      content={({ viewBox }) => {
-                        if (!viewBox || !("width" in viewBox)) return null;
-                        const { x, y, width, height } = viewBox;
-                        const label = formatStorage(available);
-                        if (
-                          typeof x !== "number" ||
-                          typeof y !== "number" ||
-                          typeof width !== "number" ||
-                          typeof height !== "number" ||
-                          width < label.length * 8 + 16
-                        )
-                          return null;
-                        return (
-                          <text
-                            x={x + width / 2}
-                            y={y + height / 2}
-                            textAnchor="middle"
-                            dominantBaseline="central"
-                            className="pointer-events-none fill-foreground text-xs font-medium tabular-nums"
-                          >
-                            {label}
-                          </text>
-                        );
-                      }}
-                    />
-                  </Bar>
-                )}
-              </BarChart>
-            </ChartContainer>
+                    >
+                      <LabelList
+                        dataKey="available"
+                        content={({ viewBox }) => {
+                          if (!viewBox || !("width" in viewBox)) return null;
+                          const { x, y, width, height } = viewBox;
+                          const label = formatStorage(available);
+                          if (
+                            typeof x !== "number" ||
+                            typeof y !== "number" ||
+                            typeof width !== "number" ||
+                            typeof height !== "number" ||
+                            width < label.length * 8 + 16
+                          )
+                            return null;
+                          return (
+                            <text
+                              x={x + width / 2}
+                              y={y + height / 2}
+                              textAnchor="middle"
+                              dominantBaseline="central"
+                              className="pointer-events-none fill-foreground text-xs font-medium tabular-nums"
+                            >
+                              {label}
+                            </text>
+                          );
+                        }}
+                      />
+                    </Bar>
+                  )}
+                </BarChart>
+              </ChartContainer>
+            </Suspense>
             {categories.length ? (
               <ul aria-label="Categorias de armazenamento" className="flex flex-wrap gap-x-5 gap-y-2">
                 {categories.map((category) => (

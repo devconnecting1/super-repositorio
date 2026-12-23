@@ -123,17 +123,33 @@ async function testar(registro) {
   const projeto = join(base, "teste");
   const raiz = (await existe(join(projeto, "src", "app"))) ? join(projeto, "src") : projeto;
 
+  // Tudo de uma vez, que é rápido; se falhar, um por um para saber qual bloco quebrou.
+  const endereco = (item) => `${registro}/r/${item.name}.json`;
+  const adicionar = (lista) => rodar("pnpm", [...shadcn, "add", ...lista, "-y", "--overwrite"], projeto);
+  try {
+    adicionar(itens.map(endereco));
+  } catch {
+    for (const item of itens) {
+      try {
+        adicionar([endereco(item)]);
+      } catch (error) {
+        falhas.push(item.name);
+        anotar("error", `Instalação do ${item.name}`, error.message);
+      }
+    }
+  }
+
   const instalados = [];
   for (const item of itens) {
-    try {
-      rodar("pnpm", [...shadcn, "add", `${registro}/r/${item.name}.json`, "-y", "--overwrite"], projeto);
-      for (const arquivo of item.files) {
-        if (!(await existe(join(raiz, destino(arquivo))))) throw new Error(`Arquivo não criado: ${destino(arquivo)}`);
-      }
+    const faltando = [];
+    for (const arquivo of item.files) {
+      if (!(await existe(join(raiz, destino(arquivo))))) faltando.push(destino(arquivo));
+    }
+    if (faltando.length === 0) {
       instalados.push(item);
-    } catch (error) {
+    } else {
       falhas.push(item.name);
-      anotar("error", `Instalação do ${item.name}`, error.message);
+      anotar("error", `Arquivos do ${item.name} não criados`, faltando.join(", "));
     }
   }
 

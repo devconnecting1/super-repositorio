@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps, ReactNode } from "react";
+import { Suspense, type ComponentProps, type ReactNode } from "react";
 import { cn } from "cn";
 import { Bar, BarChart, type BarShapeProps, XAxis, YAxis } from "recharts";
 
@@ -98,19 +98,21 @@ export function Chart02({ activity, countries, visitorsPerMinute, isLive = true,
           </div>
         </div>
         {data.length > 0 ? (
-          <ChartContainer config={chartConfig} className="h-36 w-full">
-            <BarChart
-              accessibilityLayer
-              data={data}
-              margin={{ bottom: 0, left: 0, right: 0, top: 0 }}
-              barCategoryGap="15%"
-            >
-              <XAxis dataKey="minute" hide />
-              <YAxis hide domain={[0, Math.max(22, ...data.map((item) => item.visitors))]} />
-              <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
-              <Bar dataKey="visitors" fill="var(--color-visitors)" shape={VisitorBar} />
-            </BarChart>
-          </ChartContainer>
+          <Suspense fallback={<div className="h-36 w-full" />}>
+            <ChartContainer config={chartConfig} className="h-36 w-full">
+              <BarChart
+                accessibilityLayer
+                data={data}
+                margin={{ bottom: 0, left: 0, right: 0, top: 0 }}
+                barCategoryGap="15%"
+              >
+                <XAxis dataKey="minute" hide />
+                <YAxis hide domain={[0, Math.max(22, ...data.map((item) => item.visitors))]} />
+                <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
+                <Bar dataKey="visitors" fill="var(--color-visitors)" shape={VisitorBar} />
+              </BarChart>
+            </ChartContainer>
+          </Suspense>
         ) : (
           <p className="flex h-36 items-center justify-center text-sm text-muted-foreground">
             Sem atividade de visitantes.

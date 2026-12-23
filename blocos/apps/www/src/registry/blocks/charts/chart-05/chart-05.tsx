@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import { Suspense, type ComponentProps } from "react";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import { Area, AreaChart, XAxis, YAxis } from "recharts";
 import { cn } from "cn";
@@ -69,29 +69,31 @@ export function Chart05({ data, previousTotal, periodLabel = "24 h", className, 
         </CardDescription>
       </CardHeader>
       <CardContent className="px-0">
-        <ChartContainer
-          config={chartConfig}
-          className="aspect-auto h-24 w-full"
-          role="img"
-          aria-label={`${total.toLocaleString("pt-BR")} requisições na borda em ${points.length} intervalos`}
-        >
-          <AreaChart data={points} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
-            <XAxis dataKey="time" hide />
-            <YAxis domain={[0, "dataMax"]} hide />
-            <ChartTooltip cursor={false} content={<ChartTooltipContent className="min-w-36" />} />
-            <Area
-              dataKey="requests"
-              type="linear"
-              stroke="var(--color-requests)"
-              strokeWidth={1.75}
-              fill="var(--color-requests)"
-              fillOpacity={0.12}
-              dot={false}
-              activeDot={{ r: 3 }}
-              isAnimationActive="auto"
-            />
-          </AreaChart>
-        </ChartContainer>
+        <Suspense fallback={<div className="aspect-auto h-24 w-full" />}>
+          <ChartContainer
+            config={chartConfig}
+            className="aspect-auto h-24 w-full"
+            role="img"
+            aria-label={`${total.toLocaleString("pt-BR")} requisições na borda em ${points.length} intervalos`}
+          >
+            <AreaChart data={points} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
+              <XAxis dataKey="time" hide />
+              <YAxis domain={[0, "dataMax"]} hide />
+              <ChartTooltip cursor={false} content={<ChartTooltipContent className="min-w-36" />} />
+              <Area
+                dataKey="requests"
+                type="linear"
+                stroke="var(--color-requests)"
+                strokeWidth={1.75}
+                fill="var(--color-requests)"
+                fillOpacity={0.12}
+                dot={false}
+                activeDot={{ r: 3 }}
+                isAnimationActive="auto"
+              />
+            </AreaChart>
+          </ChartContainer>
+        </Suspense>
       </CardContent>
     </Card>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentProps } from "react";
+import { Suspense, useState, type ComponentProps } from "react";
 import { Label, PolarAngleAxis, PolarRadiusAxis, RadialBar, RadialBarChart } from "recharts";
 import { cn } from "cn";
 
@@ -53,58 +53,64 @@ export function Chart04({ items, className, ...props }: Chart04Props) {
         {active ? (
           <>
             <div className="relative aspect-[1.8/1] overflow-hidden">
-              <ChartContainer
-                config={config}
-                className="absolute inset-x-0 top-0 aspect-square w-full"
-                role="img"
-                aria-label={resources.map((item) => `${item.label}: ${item.percent}% da capacidade`).join(", ")}
-              >
-                <RadialBarChart
-                  data={resources.toReversed()}
-                  startAngle={180}
-                  endAngle={0}
-                  innerRadius="55%"
-                  outerRadius="95%"
-                  barSize={14}
-                  margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+              <Suspense fallback={<div className="absolute inset-x-0 top-0 aspect-square w-full" />}>
+                <ChartContainer
+                  config={config}
+                  className="absolute inset-x-0 top-0 aspect-square w-full"
+                  role="img"
+                  aria-label={resources.map((item) => `${item.label}: ${item.percent}% da capacidade`).join(", ")}
                 >
-                  <PolarAngleAxis type="number" domain={[0, 100]} tick={false} axisLine={false} />
-                  <ChartTooltip
-                    cursor={false}
-                    content={
-                      <ChartTooltipContent
-                        hideLabel
-                        nameKey="resource"
-                        className="min-w-36 [&_.tabular-nums]:after:content-['%']"
-                      />
-                    }
-                  />
-                  <RadialBar dataKey="value" background cornerRadius={4} isAnimationActive="auto" />
-                  <PolarRadiusAxis tick={false} tickLine={false} axisLine={false}>
-                    <Label
-                      content={({ viewBox }) => {
-                        if (viewBox && "cx" in viewBox && "cy" in viewBox) {
-                          return (
-                            <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" className="pointer-events-none">
-                              <tspan
-                                x={viewBox.cx}
-                                y={(viewBox.cy ?? 0) - 28}
-                                className="fill-foreground text-3xl tracking-tight tabular-nums"
-                              >
-                                {active.percent}%
-                              </tspan>
-                              <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) - 8} className="fill-muted-foreground text-xs">
-                                {active.label} em uso
-                              </tspan>
-                            </text>
-                          );
-                        }
-                        return null;
-                      }}
+                  <RadialBarChart
+                    data={resources.toReversed()}
+                    startAngle={180}
+                    endAngle={0}
+                    innerRadius="55%"
+                    outerRadius="95%"
+                    barSize={14}
+                    margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+                  >
+                    <PolarAngleAxis type="number" domain={[0, 100]} tick={false} axisLine={false} />
+                    <ChartTooltip
+                      cursor={false}
+                      content={
+                        <ChartTooltipContent
+                          hideLabel
+                          nameKey="resource"
+                          className="min-w-36 [&_.tabular-nums]:after:content-['%']"
+                        />
+                      }
                     />
-                  </PolarRadiusAxis>
-                </RadialBarChart>
-              </ChartContainer>
+                    <RadialBar dataKey="value" background cornerRadius={4} isAnimationActive="auto" />
+                    <PolarRadiusAxis tick={false} tickLine={false} axisLine={false}>
+                      <Label
+                        content={({ viewBox }) => {
+                          if (viewBox && "cx" in viewBox && "cy" in viewBox) {
+                            return (
+                              <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" className="pointer-events-none">
+                                <tspan
+                                  x={viewBox.cx}
+                                  y={(viewBox.cy ?? 0) - 28}
+                                  className="fill-foreground text-3xl tracking-tight tabular-nums"
+                                >
+                                  {active.percent}%
+                                </tspan>
+                                <tspan
+                                  x={viewBox.cx}
+                                  y={(viewBox.cy ?? 0) - 8}
+                                  className="fill-muted-foreground text-xs"
+                                >
+                                  {active.label} em uso
+                                </tspan>
+                              </text>
+                            );
+                          }
+                          return null;
+                        }}
+                      />
+                    </PolarRadiusAxis>
+                  </RadialBarChart>
+                </ChartContainer>
+              </Suspense>
             </div>
             <ToggleGroup
               value={[active.resource]}
