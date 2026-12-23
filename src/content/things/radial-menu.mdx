@@ -1,0 +1,40 @@
+---
+title: Radial Menu
+description: Um menu circular com seis ações. Clique com o botão direito ou toque e segure para abrir.
+---
+
+<ComponentPreview />
+
+<Installation />
+
+<Usage>
+
+Passe suas ações em `menuItems`. Quando alguém escolhe uma, `onSelect` recebe esse item.
+
+</Usage>
+
+<Section>
+
+## Propriedades
+
+Cada item do menu precisa de um ID numérico único, um nome e um ícone do Lucide. Todos os tamanhos são em pixels.
+
+| Propriedade    | Tipo                     | Padrão         |
+| -------------- | ------------------------ | -------------- |
+| menuItems      | MenuItem[]               | Obrigatório    |
+| children       | ReactNode                | Gatilho padrão |
+| onSelect       | (item: MenuItem) => void | —              |
+| size           | number                   | 240            |
+| iconSize       | number                   | 18             |
+| bandWidth      | number                   | 50             |
+| innerGap       | number                   | 8              |
+| outerGap       | number                   | 8              |
+| outerRingWidth | number                   | 12             |
+
+</Section>
+
+<Credits>
+
+Inspirado no [conceito de Jay](https://x.com/rankjay1/status/1987858513759199626).
+
+</Credits>

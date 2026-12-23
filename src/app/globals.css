@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light;
+  --background: #fafafa;
+  --foreground: #000000;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+::view-transition-group(.home),
+::view-transition-group(.preview) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-group(.preview) {
+  z-index: 1;
+}
+
+/* Move the preview using one snapshot so its text stays legible as it resizes. */
+::view-transition-old(.preview) {
+  display: none;
+}
+
+::view-transition-new(.preview) {
+  height: 100%;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+@keyframes circle-contact {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+  20%,
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@layer components {
+  #contact path {
+    opacity: 0;
+    stroke-dasharray: 1 2;
+  }
+
+  #contact[data-highlight] path {
+    animation: circle-contact 4s ease-in-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation-timing-function: steps(1, start);
+    }
+  }
+
+  #about a,
+  #footer :is(a, button:not([data-block])) {
+    background:
+      linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat,
+      linear-gradient(var(--color-neutral-300), var(--color-neutral-300)) left bottom / 100% 1px no-repeat;
+    transition: background-size 380ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    &:is(:hover, :focus-visible) {
+      background-size:
+        100% 1px,
+        100% 1px;
+    }
+
+    &:focus-visible {
+      background-size:
+        100% 2px,
+        100% 1px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    @media (forced-colors: active) {
+      text-decoration: underline;
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "matheus-moraes",
+  "homepage": "https://matheus-moraes-chi.vercel.app",
+  "items": [
+    {
+      "name": "radial-menu",
+      "type": "registry:ui",
+      "title": "Radial Menu",
+      "description": "Um menu de contexto circular, com suporte a teclado e toque.",
+      "dependencies": ["@base-ui/react", "cn", "lucide-react", "motion"],
+      "files": [{ "path": "src/components/ui/radial-menu.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "playful-todolist",
+      "type": "registry:ui",
+      "title": "Playful Todo List",
+      "description": "Uma lista de tarefas que desenha uma linha ondulada sobre o que foi feito.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "files": [{ "path": "src/components/ui/playful-todolist.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "radial-intro",
+      "type": "registry:ui",
+      "title": "Radial Intro",
+      "description": "Imagens que se abrem em círculo e continuam em pé enquanto giram.",
+      "dependencies": ["motion"],
+      "files": [{ "path": "src/components/ui/radial-intro.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "compass-nav",
+      "type": "registry:ui",
+      "title": "Compass Nav",
+      "description": "Um menu circular com um ponteiro que vira para o item escolhido.",
+      "dependencies": ["lucide-react", "motion"],
+      "files": [{ "path": "src/components/ui/compass-nav.tsx", "type": "registry:ui" }]
+    }
+  ]
+}
