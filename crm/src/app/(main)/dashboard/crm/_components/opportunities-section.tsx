@@ -203,6 +203,7 @@ export function OpportunitiesSection() {
                 <PaginationItem>
                   <PaginationPrevious
                     href="#"
+                    aria-disabled={!table.getCanPreviousPage()}
                     className={!table.getCanPreviousPage() ? "pointer-events-none opacity-50" : undefined}
                     onClick={(event) => {
                       preventPaginationNavigation(event);
@@ -237,6 +238,7 @@ export function OpportunitiesSection() {
                 <PaginationItem>
                   <PaginationNext
                     href="#"
+                    aria-disabled={!table.getCanNextPage()}
                     className={!table.getCanNextPage() ? "pointer-events-none opacity-50" : undefined}
                     onClick={(event) => {
                       preventPaginationNavigation(event);
