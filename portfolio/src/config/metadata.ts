@@ -9,7 +9,7 @@ export const site = {
   socialImageAlt: "Tecnologia e IA no dia a dia, com o monograma MM em azul.",
   description:
     "Serviços de TI e IA no Brasil: implantação de software, suporte mensal, ensino de IA e suporte técnico de computador.",
-  url: productionHost ? `https://${productionHost}` : "https://matheus-moraes-chi.vercel.app",
+  url: productionHost ? `https://${productionHost}` : "https://host-matheus-moraes.vercel.app",
   language: "pt-BR",
   locale: "pt_BR",
   themeColor: "#fafafa",

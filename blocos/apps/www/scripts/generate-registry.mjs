@@ -160,7 +160,7 @@ const registry = `${JSON.stringify(
   {
     $schema: "https://ui.shadcn.com/schema/registry.json",
     name: "blocos",
-    homepage: "https://blocos-five.vercel.app",
+    homepage: "https://host-blocos.vercel.app",
     items,
   },
   null,

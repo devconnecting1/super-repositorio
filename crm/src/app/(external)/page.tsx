@@ -53,7 +53,7 @@ export default function Home() {
         author: {
           "@type": "Person",
           name: "Matheus Moraes",
-          url: "https://matheus-moraes-chi.vercel.app",
+          url: "https://host-matheus-moraes.vercel.app",
         },
       },
     ],

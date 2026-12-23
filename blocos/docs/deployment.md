@@ -59,5 +59,5 @@ Confira estes endereços depois de publicar:
 Para testar o catálogo de ponta a ponta, instale um item num projeto shadcn novo:
 
 ```bash
-pnpm dlx shadcn@latest add https://blocos-five.vercel.app/r/kpi-01.json
+pnpm dlx shadcn@latest add https://host-blocos.vercel.app/r/kpi-01.json
 ```

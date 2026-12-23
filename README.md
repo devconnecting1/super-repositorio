@@ -4,9 +4,9 @@ Os projetos de Matheus Moraes num lugar só, cada um na sua pasta.
 
 | Pasta | Projeto | No ar |
 | --- | --- | --- |
-| [`portfolio/`](portfolio) | Portfólio pessoal | https://matheus-moraes-chi.vercel.app |
-| [`blocos/`](blocos) | Blocos de interface para shadcn/ui | https://blocos-five.vercel.app |
-| [`crm/`](crm) | SIGRA, CRM em português | https://crm-seven-sigma-36.vercel.app |
+| [`portfolio/`](portfolio) | Portfólio pessoal | https://host-matheus-moraes.vercel.app |
+| [`blocos/`](blocos) | Blocos de interface para shadcn/ui | https://host-blocos.vercel.app |
+| [`crm/`](crm) | SIGRA, CRM em português | https://host-sigra.vercel.app |
 
 Cada pasta é independente: tem as próprias bibliotecas, o próprio arquivo de versões e a própria licença.
 Os comandos de cada projeto rodam dentro da pasta dele.

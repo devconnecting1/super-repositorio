@@ -27,11 +27,11 @@ const links = [
   },
   {
     label: "Blocos",
-    href: "https://blocos-five.vercel.app",
+    href: "https://host-blocos.vercel.app",
   },
   {
     label: "Portfólio",
-    href: "https://matheus-moraes-chi.vercel.app",
+    href: "https://host-matheus-moraes.vercel.app",
   },
 ];
 

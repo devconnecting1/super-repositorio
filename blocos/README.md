@@ -3,14 +3,14 @@
   <h1>Blocos</h1>
   <p>Uma coleção de blocos de interface enxutos e reutilizáveis, feitos com React, Tailwind CSS e shadcn/ui.</p>
   <p>
-    <a href="https://blocos-five.vercel.app">Ver os blocos</a> ·
+    <a href="https://host-blocos.vercel.app">Ver os blocos</a> ·
     <a href="#instalação">Instalação</a> ·
     <a href="CONTRIBUTING.md">Contribuir</a> ·
     <a href="https://wa.me/5521974699723">Falar pelo WhatsApp</a>
   </p>
 </div>
 
-[![Prévia do Blocos](https://blocos-five.vercel.app/readme-image.png)](https://blocos-five.vercel.app)
+[![Prévia do Blocos](https://host-blocos.vercel.app/readme-image.png)](https://host-blocos.vercel.app)
 
 ## Sobre
 
@@ -22,12 +22,12 @@ Monte painéis e aplicações com blocos que você pode instalar, editar e combi
 
 ## Instalação
 
-Comece com um projeto React configurado para [shadcn/ui](https://ui.shadcn.com/docs/installation) e Tailwind CSS v4. Abra um bloco no [site](https://blocos-five.vercel.app) para ver as instruções de instalação e de uso.
+Comece com um projeto React configurado para [shadcn/ui](https://ui.shadcn.com/docs/installation) e Tailwind CSS v4. Abra um bloco no [site](https://host-blocos.vercel.app) para ver as instruções de instalação e de uso.
 
 Instale um bloco pelo endereço dele:
 
 ```bash
-pnpm dlx shadcn@latest add https://blocos-five.vercel.app/r/kpi-01.json
+pnpm dlx shadcn@latest add https://host-blocos.vercel.app/r/kpi-01.json
 ```
 
 Se preferir instalar pelo nome, registre o Blocos no `components.json` do seu projeto:
@@ -35,7 +35,7 @@ Se preferir instalar pelo nome, registre o Blocos no `components.json` do seu pr
 ```json
 {
   "registries": {
-    "@blocos": "https://blocos-five.vercel.app/r/{name}.json"
+    "@blocos": "https://host-blocos.vercel.app/r/{name}.json"
   }
 }
 ```

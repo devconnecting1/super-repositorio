@@ -52,7 +52,7 @@ export function Overview() {
             </p>
             <p className="text-muted-foreground text-sm leading-6">
               Procurando blocos avulsos? Conheça o{" "}
-              <a href="https://blocos-five.vercel.app" className="text-foreground underline underline-offset-4">
+              <a href="https://host-blocos.vercel.app" className="text-foreground underline underline-offset-4">
                 Blocos
               </a>
               .

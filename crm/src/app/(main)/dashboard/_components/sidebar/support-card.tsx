@@ -23,7 +23,7 @@ export function SupportCard() {
           </Link>{" "}
           ou pelo{" "}
           <Link
-            href="https://matheus-moraes-chi.vercel.app"
+            href="https://host-matheus-moraes.vercel.app"
             target="_blank"
             rel="noreferrer"
             className="text-foreground hover:underline"

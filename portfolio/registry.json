@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "matheus-moraes",
-  "homepage": "https://matheus-moraes-chi.vercel.app",
+  "homepage": "https://host-matheus-moraes.vercel.app",
   "items": [
     {
       "name": "matematica-de-maquina",

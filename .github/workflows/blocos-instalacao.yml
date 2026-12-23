@@ -99,4 +99,4 @@ jobs:
           done
           echo "::warning::A Vercel não respondeu a tempo; testando o que está no ar"
       - name: Instalar pelo endereço no ar
-        run: node scripts/testar-instalacao.mjs https://blocos-five.vercel.app
+        run: node scripts/testar-instalacao.mjs https://host-blocos.vercel.app

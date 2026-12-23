@@ -12,7 +12,7 @@ export function Footer() {
           Feito por{" "}
           <a
             className="text-foreground decoration-border hover:decoration-foreground underline underline-offset-4 transition-colors"
-            href="https://matheus-moraes-chi.vercel.app"
+            href="https://host-matheus-moraes.vercel.app"
             target="_blank"
             rel="noreferrer"
           >
