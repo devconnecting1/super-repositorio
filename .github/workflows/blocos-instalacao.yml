@@ -87,10 +87,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for tentativa in $(seq 40); do
-            estado=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" \
-              --jq '[.statuses[] | select(.context == "Vercel – blocos") | .state][0]')
-            if [ "$estado" = "success" ]; then exit 0; fi
-            if [ "$estado" = "failure" ]; then echo "::error::A publicação na Vercel falhou"; exit 1; fi
+            resposta=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" \
+              --jq '[.statuses[] | select(.context == "Vercel – blocos") | "\(.state) \(.description)"][0]')
+            case "$resposta" in
+              success*) exit 0 ;;
+              # Limite de publicações do plano: não é defeito do código, então testa o que já está no ar.
+              *"rate limited"*) echo "::notice::A Vercel atingiu o limite de publicações; testando o que já está no ar"; exit 0 ;;
+              failure*) echo "::error::A publicação na Vercel falhou"; exit 1 ;;
+            esac
             sleep 15
           done
           echo "::warning::A Vercel não respondeu a tempo; testando o que está no ar"
