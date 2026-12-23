@@ -3,11 +3,11 @@
 import { cn } from "cn";
 import { BadgeCheck, CalendarDays, FileText, type LucideIcon, MessageSquare, Paperclip } from "lucide-react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { PersonFace, PersonName } from "@/components/me";
+import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import { getInitials } from "@/lib/utils";
 
 import { tagTones } from "./data";
 import { priorityBadgeConfig } from "./task-priority";
@@ -61,10 +61,12 @@ export function TaskCard({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <Avatar className={cn("size-5 after:rounded-sm", owner.tone)}>
-              <AvatarFallback className="rounded-sm text-[10px]">{getInitials(owner.name)}</AvatarFallback>
+              <PersonFace name={owner.name} className="rounded-sm text-[10px]" imageClassName="rounded-sm" />
             </Avatar>
 
-            <span className="text-muted-foreground text-sm">{owner.name}</span>
+            <span className="text-muted-foreground text-sm">
+              <PersonName name={owner.name} />
+            </span>
           </div>
 
           <div className="text-muted-foreground flex min-w-0 items-center gap-1.5">
@@ -87,9 +89,11 @@ export function TaskCard({
             <div className="flex items-center justify-between gap-3">
               <span className="text-muted-foreground text-sm">Responsável</span>
               <div className="flex items-center gap-1.5">
-                <span className="text-muted-foreground truncate text-sm">{owner.name}</span>
+                <span className="text-muted-foreground truncate text-sm">
+                  <PersonName name={owner.name} />
+                </span>
                 <Avatar className={cn("size-5 after:rounded-sm", owner.tone)}>
-                  <AvatarFallback className="rounded-sm text-[10px]">{getInitials(owner.name)}</AvatarFallback>
+                  <PersonFace name={owner.name} className="rounded-sm text-[10px]" imageClassName="rounded-sm" />
                 </Avatar>
               </div>
             </div>

@@ -3,11 +3,11 @@
 import { cn } from "cn";
 import { FileText, Flame, type LucideIcon, MessageSquare, MoreVertical, Paperclip, Plus } from "lucide-react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { PersonFace, PersonName } from "@/components/me";
+import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { getInitials } from "@/lib/utils";
 
 import { tagTones } from "./data";
 import { KanbanListDropGroup, SortableListTask } from "./kanban-list-dnd";
@@ -115,11 +115,15 @@ export function KanbanList({ board, columns }: { board: BoardState; columns: rea
                         </span>
                         <div className="flex shrink-0 items-center gap-1.5" title={task.owner.name}>
                           <Avatar className={cn("size-6 after:rounded-sm", task.owner.tone)}>
-                            <AvatarFallback className="rounded-sm text-[11px]">
-                              <span aria-hidden="true">{getInitials(task.owner.name)}</span>
-                              <span className="sr-only">Responsável {task.owner.name}</span>
-                            </AvatarFallback>
+                            <PersonFace
+                              name={task.owner.name}
+                              className="rounded-sm text-[11px]"
+                              imageClassName="rounded-sm"
+                            />
                           </Avatar>
+                          <span className="sr-only">
+                            Responsável <PersonName name={task.owner.name} />
+                          </span>
                         </div>
                       </SortableListTask>
                     );

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { cn } from "cn";
 import { Star } from "lucide-react";
 
+import { PersonName } from "@/components/me";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -53,7 +54,7 @@ export function FileGridView({ files }: FileGridViewProps) {
             <CardHeader>
               <CardTitle className="truncate">{file.name}</CardTitle>
               <CardDescription className="truncate">
-                Modificado {file.modifiedAt} por {file.owner}
+                Modificado {file.modifiedAt} por <PersonName name={file.owner} />
               </CardDescription>
               <CardAction>
                 <FileActions file={file} onToggleStar={() => toggleStar(file.id)} />

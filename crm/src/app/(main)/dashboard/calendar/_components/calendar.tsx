@@ -16,7 +16,9 @@ import { EventCalendarViews } from "@/components/calendar/event-calendar-views";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { rootUser } from "@/data/users";
 import { format } from "@/lib/date";
+import { useMe } from "@/lib/profile-choice.client";
 
 import { demoEvents } from "./events-data";
 
@@ -38,6 +40,11 @@ const plugins = [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin, m
 
 export function Calendar() {
   const controller = useCalendarController();
+  const me = useMe();
+  const events = React.useMemo(
+    () => demoEvents.map((event) => ({ ...event, title: event.title.replace(rootUser.name, me.name) })),
+    [me.name],
+  );
   const [eventCount, setEventCount] = React.useState(0);
   const [selectedCalendar, setSelectedCalendar] = React.useState(calendars[0].key);
   const [dateInfo, setDateInfo] = React.useState(() => {
@@ -120,7 +127,7 @@ export function Calendar() {
         initialView={views[0].key}
         plugins={[...plugins]}
         popoverCloseContent={() => <XIcon className="text-muted-foreground group-hover:text-foreground size-5" />}
-        events={demoEvents}
+        events={events}
         nowIndicator
         datesSet={(info) => {
           setDateInfo({

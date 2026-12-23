@@ -4,11 +4,11 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { cn } from "cn";
 import { FileText, type LucideIcon, MessageSquare, Paperclip } from "lucide-react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { PersonFace, PersonName } from "@/components/me";
+import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { DataTableFeatures } from "@/lib/data-table-features";
-import { getInitials } from "@/lib/utils";
 
 import { tagTones } from "./data";
 import { priorityBadgeConfig } from "./task-priority";
@@ -136,11 +136,11 @@ export function createTaskTableColumns(
       cell: ({ row }) => (
         <span className="flex items-center gap-1.5">
           <Avatar className={cn("size-6 after:rounded-sm", row.original.owner.tone)}>
-            <AvatarFallback className="rounded-sm text-[11px]" aria-hidden="true">
-              {getInitials(row.original.owner.name)}
-            </AvatarFallback>
+            <PersonFace name={row.original.owner.name} className="rounded-sm text-[11px]" imageClassName="rounded-sm" />
           </Avatar>
-          <span className="text-muted-foreground truncate">{row.original.owner.name}</span>
+          <span className="text-muted-foreground truncate">
+            <PersonName name={row.original.owner.name} />
+          </span>
         </span>
       ),
     },

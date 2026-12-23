@@ -32,6 +32,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { useMe } from "@/lib/profile-choice.client";
 import { getInitials } from "@/lib/utils";
 
 import { accounts, type MailNavItem, mailNavigation } from "./data";
@@ -39,7 +40,10 @@ import { accounts, type MailNavItem, mailNavigation } from "./data";
 export function MailSidebar() {
   const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
-  const [selectedAccount, setSelectedAccount] = React.useState(accounts[0]);
+  const myAccounts = useAccounts();
+  const [selectedId, setSelectedId] = React.useState(accounts[0].id);
+  const selectedAccount = myAccounts.find((account) => account.id === selectedId) ?? myAccounts[0];
+  const setSelectedAccount = (account: Account) => setSelectedId(account.id);
 
   return (
     <Sidebar collapsible="icon" className="**:data-[sidebar=sidebar]:bg-background absolute inset-y-0 h-full">
@@ -79,7 +83,7 @@ export function MailSidebar() {
                 }}
                 spacing={2}
               >
-                {accounts.map((account) => (
+                {myAccounts.map((account) => (
                   <ToggleGroupItem
                     key={account.id}
                     className={accountTriggerClassName}
@@ -154,6 +158,14 @@ const accountTriggerClassName = cn(
 
 type Account = (typeof accounts)[number];
 
+/** A conta do usuário de exemplo leva o nome e o e-mail de quem está usando. */
+function useAccounts(): Account[] {
+  const me = useMe();
+  return accounts.map((account) =>
+    account.id === accounts[0].id ? { ...account, label: me.name, email: me.email } : account,
+  );
+}
+
 function AccountMarker({ account, isSelected = false }: { account: Account; isSelected?: boolean }) {
   return (
     <>
@@ -180,6 +192,8 @@ function AccountMenuContent({
   onSelectAccount: (account: Account) => void;
   showAccounts?: boolean;
 } & Pick<React.ComponentProps<typeof DropdownMenuContent>, "align" | "side">) {
+  const myAccounts = useAccounts();
+
   return (
     <DropdownMenuContent className="w-56" {...props}>
       {showAccounts && (
@@ -196,7 +210,7 @@ function AccountMenuContent({
                 }
               }}
             >
-              {accounts.map((account) => (
+              {myAccounts.map((account) => (
                 <DropdownMenuRadioItem key={account.id} value={String(account.id)}>
                   <div className="flex min-w-0 flex-col">
                     <span>{account.label}</span>

@@ -1256,8 +1256,3 @@ export const conversations: Conversation[] = [
     ],
   },
 ];
-
-export const currentUser = {
-  name: "Matheus Moraes",
-  email: "matheus@sigra.example",
-};

@@ -1,3 +1,4 @@
+import { PersonName } from "@/components/me";
 import { formatCurrency } from "@/lib/utils";
 
 import {
@@ -126,7 +127,9 @@ export function InvoicePaper({ invoice }: { invoice: InvoiceFormValues }) {
         </div>
         <div>
           <p>Preparada para pagamento rápido.</p>
-          <p>Emitida por {invoice.from.issuerName}</p>
+          <p>
+            Emitida por <PersonName name={invoice.from.issuerName} />
+          </p>
         </div>
       </footer>
     </article>

@@ -5,7 +5,8 @@ import { useState } from "react";
 import { cn } from "cn";
 import { Star } from "lucide-react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { PersonFace, PersonName } from "@/components/me";
+import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -59,9 +60,11 @@ export function FileListView({ files }: FileListViewProps) {
               <TableCell className="hidden md:table-cell">
                 <div className="flex items-center gap-2">
                   <Avatar size="sm">
-                    <AvatarFallback>{file.ownerInitials}</AvatarFallback>
+                    <PersonFace name={file.owner} />
                   </Avatar>
-                  <span>{file.owner}</span>
+                  <span>
+                    <PersonName name={file.owner} />
+                  </span>
                 </div>
               </TableCell>
               <TableCell className="text-muted-foreground hidden lg:table-cell">{file.modifiedAt}</TableCell>

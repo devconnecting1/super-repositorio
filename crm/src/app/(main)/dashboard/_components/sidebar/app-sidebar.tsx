@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/sidebar";
 import { APP_CONFIG } from "@/config/app-config";
 import { MODULES } from "@/data/modules";
-import { rootUser } from "@/data/users";
+import { useMe } from "@/lib/profile-choice.client";
 import { useSegment } from "@/lib/segment-choice.client";
 import { type NavGroup, sidebarItems } from "@/navigation/sidebar/sidebar-items";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
@@ -35,6 +35,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   );
 
   const segment = useSegment();
+  const me = useMe();
   // Os módulos do ramo escolhido entram antes do menu de sempre.
   const segmentGroup: NavGroup = {
     id: 0,
@@ -74,7 +75,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarContent>
       <SidebarFooter>
         <SupportCard />
-        <NavUser user={rootUser} />
+        <NavUser user={me} />
       </SidebarFooter>
     </Sidebar>
   );

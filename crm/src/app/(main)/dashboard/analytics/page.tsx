@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { MyName } from "@/components/me";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { AnalyticsKpiStrip } from "./_components/analytics-kpi-strip";
@@ -24,7 +25,9 @@ export default function Page() {
   return (
     <div className="flex flex-col gap-4">
       <div className="space-y-1">
-        <h1 className="text-3xl tracking-tight">Olá, Matheus</h1>
+        <h1 className="text-3xl tracking-tight">
+          Olá, <MyName part="first" />
+        </h1>
         <p className="text-muted-foreground text-sm">Acompanhe tráfego, engajamento e conversão numa só tela.</p>
       </div>
 

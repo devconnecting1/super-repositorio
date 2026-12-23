@@ -1,7 +1,8 @@
 import { cn } from "cn";
 import { differenceInDays } from "date-fns/differenceInDays";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { PersonFace, PersonName } from "@/components/me";
+import { Avatar } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { format, formatDistanceToNow } from "@/lib/date";
 
@@ -54,7 +55,12 @@ export function MailList({ groups, onSelectMail }: MailListProps) {
                 >
                   <div className="flex items-start gap-3">
                     <Avatar className="size-9 after:rounded-sm">
-                      <AvatarFallback className="bg-background rounded-sm">{item.from.name[0]}</AvatarFallback>
+                      <PersonFace
+                        name={item.from.name}
+                        letters={1}
+                        className="bg-background rounded-sm"
+                        imageClassName="rounded-sm"
+                      />
                     </Avatar>
 
                     <div className="space-y-2">
@@ -66,7 +72,8 @@ export function MailList({ groups, onSelectMail }: MailListProps) {
                               !item.isRead && "font-medium",
                             )}
                           >
-                            {item.from.name} {!item.isRead && <span className="size-2 rounded-full bg-blue-600" />}
+                            <PersonName name={item.from.name} />{" "}
+                            {!item.isRead && <span className="size-2 rounded-full bg-blue-600" />}
                           </div>
                           <div
                             className={cn(

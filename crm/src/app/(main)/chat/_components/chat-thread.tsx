@@ -18,7 +18,7 @@ import {
   UserRound,
 } from "lucide-react";
 
-import { Avatar, AvatarBadge, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,9 +43,10 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useMe } from "@/lib/profile-choice.client";
 import { getInitials } from "@/lib/utils";
 
-import { type Message as ChatMessage, type Contact, currentUser } from "./data";
+import type { Message as ChatMessage, Contact } from "./data";
 
 interface ChatThreadProps {
   contact: Contact;
@@ -57,6 +58,7 @@ interface ChatThreadProps {
 }
 
 export function ChatThread({ contact, messages, onOpenContact, onBack, showBackButton, className }: ChatThreadProps) {
+  const me = useMe();
   return (
     <div className={cn("flex h-full flex-col py-3", className)}>
       <div className="flex flex-col gap-3">
@@ -152,7 +154,7 @@ export function ChatThread({ contact, messages, onOpenContact, onBack, showBackB
               {messages.map((message) => {
                 const isOutbound = message.align === "end";
                 const reactionAlign = isOutbound ? "start" : "end";
-                const senderName = isOutbound ? currentUser.name : contact.name;
+                const senderName = isOutbound ? me.name : contact.name;
 
                 return (
                   <MessageScrollerItem
@@ -163,6 +165,7 @@ export function ChatThread({ contact, messages, onOpenContact, onBack, showBackB
                     <Message align={message.align}>
                       <MessageAvatar>
                         <Avatar>
+                          {isOutbound && me.avatar ? <AvatarImage src={me.avatar} alt="" /> : null}
                           <AvatarFallback
                             className={cn(
                               "bg-muted text-foreground text-xs",

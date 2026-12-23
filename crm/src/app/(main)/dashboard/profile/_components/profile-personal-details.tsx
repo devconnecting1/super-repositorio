@@ -1,5 +1,6 @@
 import { LockKeyhole } from "lucide-react";
 
+import { MyEmail, MyName } from "@/components/me";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
@@ -20,7 +21,9 @@ export function PersonalDetails({ profile }: { profile: ProfileRecord }) {
           <div className="flex flex-col gap-5">
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground text-xs">Como prefere ser chamado</dt>
-              <dd className="text-sm">{profile.preferredName}</dd>
+              <dd className="text-sm">
+                <MyName part="first" />
+              </dd>
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground text-xs">Data de nascimento</dt>
@@ -31,11 +34,15 @@ export function PersonalDetails({ profile }: { profile: ProfileRecord }) {
           <div className="flex flex-col gap-5">
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground text-xs">Nome completo</dt>
-              <dd className="text-sm">{profile.legalName}</dd>
+              <dd className="text-sm">
+                <MyName />
+              </dd>
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground text-xs">E-mail pessoal</dt>
-              <dd className="text-sm">{profile.personalEmail}</dd>
+              <dd className="text-sm">
+                <MyEmail personal />
+              </dd>
             </div>
           </div>
 

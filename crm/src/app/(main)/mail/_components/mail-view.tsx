@@ -1,5 +1,7 @@
 "use client";
 
+import { Fragment } from "react";
+
 import { cn } from "cn";
 import {
   Archive,
@@ -20,8 +22,9 @@ import {
   X,
 } from "lucide-react";
 
+import { PersonFace, PersonName } from "@/components/me";
 import { SimpleIcon } from "@/components/simple-icon";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
@@ -36,6 +39,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { format } from "@/lib/date";
+import { usePerson } from "@/lib/profile-choice.client";
 
 import type { Mail } from "./data";
 import { useMail } from "./use-mail";
@@ -47,6 +51,7 @@ interface MailDisplayProps {
 
 export function MailView({ mail, onClose }: MailDisplayProps) {
   const [, setMail] = useMail();
+  const sender = usePerson(mail?.from.name ?? "");
 
   function handleClose() {
     setMail({ selected: null });
@@ -175,25 +180,36 @@ export function MailView({ mail, onClose }: MailDisplayProps) {
 
             <div className="flex gap-2">
               <Avatar className="size-9 after:rounded-sm">
-                <AvatarFallback className="bg-background rounded-sm">{mail.from.name[0]}</AvatarFallback>
+                <PersonFace
+                  name={mail.from.name}
+                  letters={1}
+                  className="bg-background rounded-sm"
+                  imageClassName="rounded-sm"
+                />
               </Avatar>
 
               <div className="flex h-full flex-col gap-1">
                 <div className="flex items-center gap-2">
-                  <div className="text-xs">{mail.from.name}</div>
+                  <div className="text-xs">
+                    <PersonName name={mail.from.name} />
+                  </div>
                   <Separator className="h-3 data-vertical:self-center" orientation="vertical" />
                   <div className="text-muted-foreground text-xs">{mail.from.email}</div>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="text-muted-foreground text-xs">
                     Para:{" "}
-                    <span className="text-foreground">{mail.to.map((recipient) => recipient.name).join(", ")}</span>
+                    <span className="text-foreground">
+                      <RecipientNames recipients={mail.to} />
+                    </span>
                   </div>
 
                   {mail.cc?.length ? (
                     <div className="text-muted-foreground text-xs">
                       Cc:{" "}
-                      <span className="text-foreground">{mail.cc.map((recipient) => recipient.name).join(", ")}</span>
+                      <span className="text-foreground">
+                        <RecipientNames recipients={mail.cc} />
+                      </span>
                     </div>
                   ) : null}
                 </div>
@@ -245,7 +261,7 @@ export function MailView({ mail, onClose }: MailDisplayProps) {
                 <InputGroupAddon align="inline-start">
                   <Reply />
                 </InputGroupAddon>
-                <InputGroupInput className="text-xs" placeholder={`Responder ${mail.from.name}...`} />
+                <InputGroupInput className="text-xs" placeholder={`Responder ${sender.name}...`} />
                 <InputGroupAddon className="gap-1" align="inline-end">
                   <InputGroupButton variant="ghost">
                     <Smile />
@@ -266,4 +282,13 @@ export function MailView({ mail, onClose }: MailDisplayProps) {
       </div>
     </div>
   );
+}
+
+function RecipientNames({ recipients }: { readonly recipients: ReadonlyArray<{ name: string }> }) {
+  return recipients.map((recipient, index) => (
+    <Fragment key={recipient.name}>
+      {index > 0 && ", "}
+      <PersonName name={recipient.name} />
+    </Fragment>
+  ));
 }

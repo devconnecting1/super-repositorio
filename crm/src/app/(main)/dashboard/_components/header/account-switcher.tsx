@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import Link from "next/link";
+
 import { cn } from "cn";
 import { BadgeCheck, Bell, Check, CreditCard, LogOut } from "lucide-react";
 
@@ -14,6 +16,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { rootUser } from "@/data/users";
+import { useMe } from "@/lib/profile-choice.client";
 import { getInitials } from "@/lib/utils";
 
 const ROLE_LABELS: Record<string, string> = { administrator: "Administrador", admin: "Admin" };
@@ -29,7 +33,13 @@ export function AccountSwitcher({
     readonly role: string;
   }>;
 }) {
-  const [activeUser, setActiveUser] = useState(users[0]);
+  const me = useMe();
+  const [activeId, setActiveId] = useState(users[0]?.id);
+  // O usuário de exemplo aparece com o nome e a foto de quem está usando.
+  const people = users.map((user) =>
+    user.id === rootUser.id ? { ...user, name: me.name, email: me.email, avatar: me.avatar } : user,
+  );
+  const activeUser = people.find((user) => user.id === activeId) ?? people[0];
 
   if (!activeUser) {
     return null;
@@ -39,21 +49,21 @@ export function AccountSwitcher({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Avatar className="size-8 rounded-lg">
-          <AvatarImage src={activeUser.avatar || undefined} alt={activeUser.name} />
+          <AvatarImage src={activeUser.avatar || undefined} alt={activeUser.name} className="rounded-lg" />
           <AvatarFallback>{getInitials(activeUser.name)}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-56 space-y-1 rounded-lg" side="bottom" align="end" sideOffset={4}>
-        {users.map((user) => (
+        {people.map((user) => (
           <DropdownMenuItem
-            key={user.email}
+            key={user.id}
             className={cn("p-0", user.id === activeUser.id && "bg-accent/50")}
             aria-current={user.id === activeUser.id ? "true" : undefined}
-            onClick={() => setActiveUser(user)}
+            onClick={() => setActiveId(user.id)}
           >
             <div className="flex w-full items-center gap-2 px-1 py-1.5">
               <Avatar className="size-9 rounded-lg">
-                <AvatarImage src={user.avatar || undefined} alt={user.name} />
+                <AvatarImage src={user.avatar || undefined} alt={user.name} className="rounded-lg" />
                 <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
               </Avatar>
               <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
@@ -73,9 +83,11 @@ export function AccountSwitcher({
         ))}
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <BadgeCheck />
-            Conta
+          <DropdownMenuItem asChild>
+            <Link href="/dashboard/profile" prefetch={false}>
+              <BadgeCheck />
+              Conta
+            </Link>
           </DropdownMenuItem>
           <DropdownMenuItem>
             <CreditCard />

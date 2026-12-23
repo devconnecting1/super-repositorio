@@ -1,6 +1,7 @@
 import { LockKeyhole } from "lucide-react";
 import type { Metadata } from "next";
 
+import { MyName } from "@/components/me";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -46,7 +47,9 @@ export default function Page() {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <span>{profile.name}</span>
+            <span>
+              <MyName />
+            </span>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>

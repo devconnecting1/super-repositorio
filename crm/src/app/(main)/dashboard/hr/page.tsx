@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 
+import { MyName } from "@/components/me";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -25,7 +26,9 @@ export default function Page() {
     <div className="flex flex-col gap-4">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
-          <h1 className="text-3xl leading-none tracking-tight">Bom dia, Matheus</h1>
+          <h1 className="text-3xl leading-none tracking-tight">
+            Bom dia, <MyName part="first" />
+          </h1>
           <p className="text-muted-foreground text-sm">Veja o que está acontecendo com a equipe hoje.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

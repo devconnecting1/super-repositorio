@@ -1,5 +1,6 @@
 import { Users } from "lucide-react";
 
+import { MyName } from "@/components/me";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -15,7 +16,9 @@ export function ProfileOverview({ profile }: ProfileOverviewProps) {
     <>
       <div className="flex flex-col gap-2">
         <h2 className="font-heading text-base font-medium">Sobre</h2>
-        <p className="text-muted-foreground text-sm">{profile.bio}</p>
+        <p className="text-muted-foreground text-sm">
+          <MyName part="first" /> {profile.bio}
+        </p>
       </div>
 
       <Separator className="my-4" />

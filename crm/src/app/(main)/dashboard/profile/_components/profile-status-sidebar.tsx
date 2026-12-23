@@ -1,5 +1,6 @@
 import { CalendarDays, CircleCheck, Clock3 } from "lucide-react";
 
+import { MyName } from "@/components/me";
 import { Separator } from "@/components/ui/separator";
 
 import type { ProfileRecord } from "./profile-data";
@@ -17,7 +18,7 @@ export function ProfileStatusSidebar({ profile }: { profile: ProfileRecord }) {
           </div>
         </div>
         <p className="text-muted-foreground text-xs">
-          Atualizado {profile.updatedAt} por {profile.updatedBy}
+          Atualizado {profile.updatedAt} por <MyName />
         </p>
       </div>
 

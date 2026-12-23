@@ -14,20 +14,13 @@ export interface ProfileDocument {
 }
 
 export interface ProfileRecord {
-  name: string;
-  preferredName: string;
-  legalName: string;
   pronouns: string;
-  initials: string;
-  avatar: string;
   engagementStatus: "Ativo";
   jobTitle: string;
   jobLevel: string;
   department: string;
   team: string;
   currentProject: string;
-  workEmail: string;
-  personalEmail: string;
   workPhone: string;
   workplace: string;
   timeZone: string;
@@ -55,26 +48,18 @@ export interface ProfileRecord {
   leaveYear: string;
   nextLeave: string;
   lastWorkingDay: string;
-  updatedBy: string;
   updatedAt: string;
   documents: ProfileDocument[];
 }
 
 export const profile: ProfileRecord = {
-  name: "Matheus Moraes",
-  preferredName: "Matheus",
-  legalName: "Matheus Moraes",
   pronouns: "Não informado",
-  initials: "MM",
-  avatar: "",
   engagementStatus: "Ativo",
   jobTitle: "Consultor de tecnologia",
   jobLevel: "Sênior",
   department: "Produto",
   team: "Produto",
   currentProject: "SIGRA",
-  workEmail: "matheus@sigra.example",
-  personalEmail: "matheus.pessoal@sigra.example",
   workPhone: "+55 (11) 90000-0148",
   workplace: "Remoto",
   timeZone: "UTC-3",
@@ -95,7 +80,7 @@ export const profile: ProfileRecord = {
     role: "Direção de produto",
     initials: "PC",
   },
-  bio: "Matheus trabalha com tecnologia e IA no Brasil: implantação de sistemas, suporte e treinamento. No dia a dia, transforma processos complicados em ferramentas simples, para que as equipes trabalhem mais rápido e decidam melhor.",
+  bio: "trabalha com tecnologia e IA no Brasil: implantação de sistemas, suporte e treinamento. No dia a dia, transforma processos complicados em ferramentas simples, para que as equipes trabalhem mais rápido e decidam melhor.",
   leavePolicy: "Folgas previstas em contrato",
   annualLeaveAllowance: "25 dias",
   remainingLeave: "18 dias",
@@ -106,7 +91,6 @@ export const profile: ProfileRecord = {
   leaveYear: "1 de janeiro a 31 de dezembro de 2026",
   nextLeave: "24 a 28 de agosto de 2026",
   lastWorkingDay: "3 de outubro de 2026",
-  updatedBy: "Matheus Moraes",
   updatedAt: "8 de agosto de 2026",
   documents: [
     {
