@@ -1,0 +1,36 @@
+"use client";
+
+import { HandCoins } from "lucide-react";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+
+export function SavingsRate() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <div className="flex items-center gap-2">
+            <span className="bg-muted grid size-7 place-content-center rounded-sm">
+              <HandCoins className="size-5" />
+            </span>
+            Taxa de poupança
+          </div>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="space-y-0.5">
+          <div className="flex items-center justify-between">
+            <p className="text-xl font-medium tabular-nums">32%</p>
+            <span className="text-xs">+3,5% no mês</span>
+          </div>
+          <p className="text-muted-foreground text-xs">Este mês · depois das despesas</p>
+        </div>
+
+        <Separator />
+
+        <p className="text-muted-foreground text-xs">Acima da sua média</p>
+      </CardContent>
+    </Card>
+  );
+}

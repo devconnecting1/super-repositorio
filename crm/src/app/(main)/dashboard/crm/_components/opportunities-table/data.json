@@ -1,0 +1,1058 @@
+[
+  {
+    "id": "OP-1842",
+    "account": "Asteron Bioworks",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$42,000"
+  },
+  {
+    "id": "OP-1841",
+    "account": "BlueHaven Systems",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$18,500"
+  },
+  {
+    "id": "OP-1840",
+    "account": "Cinder Health",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$63,000"
+  },
+  {
+    "id": "OP-1839",
+    "account": "Drift Manufacturing",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$26,400"
+  },
+  {
+    "id": "OP-1838",
+    "account": "Everline Freight",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$58,900"
+  },
+  {
+    "id": "OP-1837",
+    "account": "Fieldstone Capital",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$31,200"
+  },
+  {
+    "id": "OP-1836",
+    "account": "Granite Studios",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$15,600"
+  },
+  {
+    "id": "OP-1835",
+    "account": "Halcyon Dynamics",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$47,900"
+  },
+  {
+    "id": "OP-1834",
+    "account": "Ironcrest Ventures",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$52,400"
+  },
+  {
+    "id": "OP-1833",
+    "account": "Juniper Infrastructure",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$22,800"
+  },
+  {
+    "id": "OP-1832",
+    "account": "Kestrel Commerce",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$19,300"
+  },
+  {
+    "id": "OP-1831",
+    "account": "Lattice Clinical",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$68,500"
+  },
+  {
+    "id": "OP-1830",
+    "account": "Mariner Foods",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$36,100"
+  },
+  {
+    "id": "OP-1829",
+    "account": "Northfield Energy",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$27,400"
+  },
+  {
+    "id": "OP-1828",
+    "account": "Oakwell Networks",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$24,700"
+  },
+  {
+    "id": "OP-1827",
+    "account": "Palisade Software",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$33,400"
+  },
+  {
+    "id": "OP-1826",
+    "account": "Quarry Aerospace",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$71,800"
+  },
+  {
+    "id": "OP-1825",
+    "account": "Redwood Devices",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$29,200"
+  },
+  {
+    "id": "OP-1824",
+    "account": "Silverline Research",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$44,800"
+  },
+  {
+    "id": "OP-1823",
+    "account": "TrueNorth Services",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$38,100"
+  },
+  {
+    "id": "OP-1822",
+    "account": "Union Operations",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$26,750"
+  },
+  {
+    "id": "OP-1821",
+    "account": "Vale Design",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$54,900"
+  },
+  {
+    "id": "OP-1820",
+    "account": "Westbridge Logistics",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$60,700"
+  },
+  {
+    "id": "OP-1819",
+    "account": "Yellowtail Analytics",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$17,100"
+  },
+  {
+    "id": "OP-1818",
+    "account": "Zephyr Mobility",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$45,500"
+  },
+  {
+    "id": "OP-1817",
+    "account": "Bayshore Labs",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$28,600"
+  },
+  {
+    "id": "OP-1816",
+    "account": "Clearpoint Partners",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$39,100"
+  },
+  {
+    "id": "OP-1815",
+    "account": "Dovetail Supply",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$64,200"
+  },
+  {
+    "id": "OP-1814",
+    "account": "Elmwood Works",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$20,800"
+  },
+  {
+    "id": "OP-1813",
+    "account": "Foxglove Holdings",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$57,400"
+  },
+  {
+    "id": "OP-1812",
+    "account": "Glenrock Therapeutics",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$48,300"
+  },
+  {
+    "id": "OP-1811",
+    "account": "Highspire Materials",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$35,200"
+  },
+  {
+    "id": "OP-1810",
+    "account": "Ivory Bioworks",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$61,500"
+  },
+  {
+    "id": "OP-1809",
+    "account": "Kingswell Systems",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$42,000"
+  },
+  {
+    "id": "OP-1808",
+    "account": "Lakefront Health",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$18,500"
+  },
+  {
+    "id": "OP-1807",
+    "account": "Moorland Manufacturing",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$63,000"
+  },
+  {
+    "id": "OP-1806",
+    "account": "Asteron Freight",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$26,400"
+  },
+  {
+    "id": "OP-1805",
+    "account": "BlueHaven Capital",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$58,900"
+  },
+  {
+    "id": "OP-1804",
+    "account": "Cinder Studios",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$31,200"
+  },
+  {
+    "id": "OP-1803",
+    "account": "Drift Dynamics",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$15,600"
+  },
+  {
+    "id": "OP-1802",
+    "account": "Everline Ventures",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$47,900"
+  },
+  {
+    "id": "OP-1801",
+    "account": "Fieldstone Infrastructure",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$52,400"
+  },
+  {
+    "id": "OP-1800",
+    "account": "Granite Commerce",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$22,800"
+  },
+  {
+    "id": "OP-1799",
+    "account": "Halcyon Clinical",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$19,300"
+  },
+  {
+    "id": "OP-1798",
+    "account": "Ironcrest Foods",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$68,500"
+  },
+  {
+    "id": "OP-1797",
+    "account": "Juniper Energy",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$36,100"
+  },
+  {
+    "id": "OP-1796",
+    "account": "Kestrel Networks",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$27,400"
+  },
+  {
+    "id": "OP-1795",
+    "account": "Lattice Software",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$24,700"
+  },
+  {
+    "id": "OP-1794",
+    "account": "Mariner Aerospace",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$33,400"
+  },
+  {
+    "id": "OP-1793",
+    "account": "Northfield Devices",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$71,800"
+  },
+  {
+    "id": "OP-1792",
+    "account": "Oakwell Research",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$29,200"
+  },
+  {
+    "id": "OP-1791",
+    "account": "Palisade Services",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$44,800"
+  },
+  {
+    "id": "OP-1790",
+    "account": "Quarry Operations",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$38,100"
+  },
+  {
+    "id": "OP-1789",
+    "account": "Redwood Design",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$26,750"
+  },
+  {
+    "id": "OP-1788",
+    "account": "Silverline Logistics",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$54,900"
+  },
+  {
+    "id": "OP-1787",
+    "account": "TrueNorth Analytics",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$60,700"
+  },
+  {
+    "id": "OP-1786",
+    "account": "Union Mobility",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$17,100"
+  },
+  {
+    "id": "OP-1785",
+    "account": "Vale Labs",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$45,500"
+  },
+  {
+    "id": "OP-1784",
+    "account": "Westbridge Partners",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$28,600"
+  },
+  {
+    "id": "OP-1783",
+    "account": "Yellowtail Supply",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$39,100"
+  },
+  {
+    "id": "OP-1782",
+    "account": "Zephyr Works",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$64,200"
+  },
+  {
+    "id": "OP-1781",
+    "account": "Bayshore Holdings",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$20,800"
+  },
+  {
+    "id": "OP-1780",
+    "account": "Clearpoint Therapeutics",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$57,400"
+  },
+  {
+    "id": "OP-1779",
+    "account": "Dovetail Materials",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$48,300"
+  },
+  {
+    "id": "OP-1778",
+    "account": "Elmwood Bioworks",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$35,200"
+  },
+  {
+    "id": "OP-1777",
+    "account": "Foxglove Systems",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$61,500"
+  },
+  {
+    "id": "OP-1776",
+    "account": "Glenrock Health",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$42,000"
+  },
+  {
+    "id": "OP-1775",
+    "account": "Highspire Manufacturing",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$18,500"
+  },
+  {
+    "id": "OP-1774",
+    "account": "Ivory Freight",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$63,000"
+  },
+  {
+    "id": "OP-1773",
+    "account": "Kingswell Capital",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$26,400"
+  },
+  {
+    "id": "OP-1772",
+    "account": "Lakefront Studios",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$58,900"
+  },
+  {
+    "id": "OP-1771",
+    "account": "Moorland Dynamics",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$31,200"
+  },
+  {
+    "id": "OP-1770",
+    "account": "Asteron Ventures",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$15,600"
+  },
+  {
+    "id": "OP-1769",
+    "account": "BlueHaven Infrastructure",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$47,900"
+  },
+  {
+    "id": "OP-1768",
+    "account": "Cinder Commerce",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$52,400"
+  },
+  {
+    "id": "OP-1767",
+    "account": "Drift Clinical",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$22,800"
+  },
+  {
+    "id": "OP-1766",
+    "account": "Everline Foods",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$19,300"
+  },
+  {
+    "id": "OP-1765",
+    "account": "Fieldstone Energy",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$68,500"
+  },
+  {
+    "id": "OP-1764",
+    "account": "Granite Networks",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$36,100"
+  },
+  {
+    "id": "OP-1763",
+    "account": "Halcyon Software",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$27,400"
+  },
+  {
+    "id": "OP-1762",
+    "account": "Ironcrest Aerospace",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$24,700"
+  },
+  {
+    "id": "OP-1761",
+    "account": "Juniper Devices",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$33,400"
+  },
+  {
+    "id": "OP-1760",
+    "account": "Kestrel Research",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$71,800"
+  },
+  {
+    "id": "OP-1759",
+    "account": "Lattice Services",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$29,200"
+  },
+  {
+    "id": "OP-1758",
+    "account": "Mariner Operations",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$44,800"
+  },
+  {
+    "id": "OP-1757",
+    "account": "Northfield Design",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$38,100"
+  },
+  {
+    "id": "OP-1756",
+    "account": "Oakwell Logistics",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$26,750"
+  },
+  {
+    "id": "OP-1755",
+    "account": "Palisade Analytics",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$54,900"
+  },
+  {
+    "id": "OP-1754",
+    "account": "Quarry Mobility",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$60,700"
+  },
+  {
+    "id": "OP-1753",
+    "account": "Redwood Labs",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$17,100"
+  },
+  {
+    "id": "OP-1752",
+    "account": "Silverline Partners",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$45,500"
+  },
+  {
+    "id": "OP-1751",
+    "account": "TrueNorth Supply",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$28,600"
+  },
+  {
+    "id": "OP-1750",
+    "account": "Union Works",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$39,100"
+  },
+  {
+    "id": "OP-1749",
+    "account": "Vale Holdings",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$64,200"
+  },
+  {
+    "id": "OP-1748",
+    "account": "Westbridge Therapeutics",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$20,800"
+  },
+  {
+    "id": "OP-1747",
+    "account": "Yellowtail Materials",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$57,400"
+  },
+  {
+    "id": "OP-1746",
+    "account": "Zephyr Bioworks",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$48,300"
+  },
+  {
+    "id": "OP-1745",
+    "account": "Bayshore Systems",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$35,200"
+  },
+  {
+    "id": "OP-1744",
+    "account": "Clearpoint Health",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$61,500"
+  },
+  {
+    "id": "OP-1743",
+    "account": "Dovetail Manufacturing",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$42,000"
+  },
+  {
+    "id": "OP-1742",
+    "account": "Elmwood Freight",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$18,500"
+  },
+  {
+    "id": "OP-1741",
+    "account": "Foxglove Capital",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$63,000"
+  },
+  {
+    "id": "OP-1740",
+    "account": "Glenrock Studios",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$26,400"
+  },
+  {
+    "id": "OP-1739",
+    "account": "Highspire Dynamics",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$58,900"
+  },
+  {
+    "id": "OP-1738",
+    "account": "Ivory Ventures",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$31,200"
+  },
+  {
+    "id": "OP-1737",
+    "account": "Kingswell Infrastructure",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$15,600"
+  },
+  {
+    "id": "OP-1736",
+    "account": "Lakefront Commerce",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$47,900"
+  },
+  {
+    "id": "OP-1735",
+    "account": "Moorland Clinical",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$52,400"
+  },
+  {
+    "id": "OP-1734",
+    "account": "Asteron Foods",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$22,800"
+  },
+  {
+    "id": "OP-1733",
+    "account": "BlueHaven Energy",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$19,300"
+  },
+  {
+    "id": "OP-1732",
+    "account": "Cinder Networks",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$68,500"
+  },
+  {
+    "id": "OP-1731",
+    "account": "Drift Software",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$36,100"
+  },
+  {
+    "id": "OP-1730",
+    "account": "Everline Aerospace",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$27,400"
+  },
+  {
+    "id": "OP-1729",
+    "account": "Fieldstone Devices",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$24,700"
+  },
+  {
+    "id": "OP-1728",
+    "account": "Granite Research",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$33,400"
+  },
+  {
+    "id": "OP-1727",
+    "account": "Halcyon Services",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$71,800"
+  },
+  {
+    "id": "OP-1726",
+    "account": "Ironcrest Operations",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$29,200"
+  },
+  {
+    "id": "OP-1725",
+    "account": "Juniper Design",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$44,800"
+  },
+  {
+    "id": "OP-1724",
+    "account": "Kestrel Logistics",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$38,100"
+  },
+  {
+    "id": "OP-1723",
+    "account": "Lattice Analytics",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$26,750"
+  },
+  {
+    "id": "OP-1722",
+    "account": "Mariner Mobility",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$54,900"
+  },
+  {
+    "id": "OP-1721",
+    "account": "Northfield Labs",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$60,700"
+  },
+  {
+    "id": "OP-1720",
+    "account": "Oakwell Partners",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$17,100"
+  },
+  {
+    "id": "OP-1719",
+    "account": "Palisade Supply",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$45,500"
+  },
+  {
+    "id": "OP-1718",
+    "account": "Quarry Works",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$28,600"
+  },
+  {
+    "id": "OP-1717",
+    "account": "Redwood Holdings",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$39,100"
+  },
+  {
+    "id": "OP-1716",
+    "account": "Silverline Therapeutics",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$64,200"
+  },
+  {
+    "id": "OP-1715",
+    "account": "TrueNorth Materials",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "Em espera",
+    "value": "$20,800"
+  },
+  {
+    "id": "OP-1714",
+    "account": "Union Bioworks",
+    "stage": "Proposta enviada",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$57,400"
+  },
+  {
+    "id": "OP-1713",
+    "account": "Vale Systems",
+    "stage": "Descoberta",
+    "priority": 1,
+    "health": "Em risco",
+    "value": "$48,300"
+  },
+  {
+    "id": "OP-1712",
+    "account": "Westbridge Health",
+    "stage": "Negociação",
+    "priority": 1,
+    "health": "Precisa de revisão",
+    "value": "$35,200"
+  },
+  {
+    "id": "OP-1711",
+    "account": "Yellowtail Manufacturing",
+    "stage": "Qualificado",
+    "priority": 1,
+    "health": "No prazo",
+    "value": "$61,500"
+  }
+]

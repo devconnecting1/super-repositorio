@@ -1,0 +1,133 @@
+export type Role = {
+  role: string;
+  group: string;
+  accessLevel: string;
+  users: number;
+  permissionSets: string[];
+  lastReview: string;
+  owner: string;
+  status: "Ativo" | "Precisa de revisão";
+};
+
+export const roles: Role[] = [
+  {
+    role: "Responsável",
+    group: "Precisa de revisão",
+    accessLevel: "Total",
+    users: 2,
+    permissionSets: ["Usuários", "Configurações", "Cobrança", "Relatórios", "Integrações", "Registro de auditoria"],
+    lastReview: "12 de abr. de 2025",
+    owner: "Sistema",
+    status: "Precisa de revisão",
+  },
+  {
+    role: "Administrativo",
+    group: "Precisa de revisão",
+    accessLevel: "Total",
+    users: 5,
+    permissionSets: ["Usuários", "Configurações", "Relatórios", "Cobrança", "Integrações"],
+    lastReview: "15 de abr. de 2025",
+    owner: "Joana Dias",
+    status: "Precisa de revisão",
+  },
+  {
+    role: "Gestão",
+    group: "Precisa de revisão",
+    accessLevel: "Por escopo",
+    users: 12,
+    permissionSets: ["Usuários", "Relatórios", "Projetos", "Tarefas"],
+    lastReview: "18 de abr. de 2025",
+    owner: "Joana Dias",
+    status: "Precisa de revisão",
+  },
+  {
+    role: "Suporte",
+    group: "Papéis do sistema",
+    accessLevel: "Por escopo",
+    users: 8,
+    permissionSets: ["Usuários", "Chamados", "Relatórios", "Base de conhecimento"],
+    lastReview: "1 de mai. de 2025",
+    owner: "Sistema",
+    status: "Ativo",
+  },
+  {
+    role: "Analista",
+    group: "Papéis do sistema",
+    accessLevel: "Por escopo",
+    users: 6,
+    permissionSets: ["Relatórios", "Análises", "Painéis", "Exportações"],
+    lastReview: "5 de mai. de 2025",
+    owner: "Sistema",
+    status: "Ativo",
+  },
+  {
+    role: "Convidado",
+    group: "Papéis do sistema",
+    accessLevel: "Só leitura",
+    users: 14,
+    permissionSets: ["Relatórios", "Painéis"],
+    lastReview: "6 de mai. de 2025",
+    owner: "Sistema",
+    status: "Ativo",
+  },
+  {
+    role: "Serviço",
+    group: "Papéis do sistema",
+    accessLevel: "Acesso à API",
+    users: 3,
+    permissionSets: ["Integrações", "Chaves de API", "Webhooks", "Logs"],
+    lastReview: "22 de abr. de 2025",
+    owner: "Sistema",
+    status: "Ativo",
+  },
+  {
+    role: "Cobrança",
+    group: "Papéis personalizados",
+    accessLevel: "Por escopo",
+    users: 3,
+    permissionSets: ["Cobrança", "Faturas", "Pagamentos", "Relatórios"],
+    lastReview: "28 de abr. de 2025",
+    owner: "Alex Camargo",
+    status: "Ativo",
+  },
+  {
+    role: "Marketing",
+    group: "Papéis personalizados",
+    accessLevel: "Por escopo",
+    users: 9,
+    permissionSets: ["Usuários", "Relatórios", "Campanhas", "Análises", "Exportações"],
+    lastReview: "2 de mai. de 2025",
+    owner: "Alex Camargo",
+    status: "Ativo",
+  },
+  {
+    role: "Desenvolvimento",
+    group: "Papéis personalizados",
+    accessLevel: "Por escopo",
+    users: 10,
+    permissionSets: ["Repositórios", "Deploys", "Configurações", "Chaves de API", "Logs"],
+    lastReview: "3 de mai. de 2025",
+    owner: "Cris Leal",
+    status: "Ativo",
+  },
+  {
+    role: "Liderança de projeto",
+    group: "Papéis personalizados",
+    accessLevel: "Por escopo",
+    users: 7,
+    permissionSets: ["Projetos", "Tarefas", "Relatórios", "Usuários", "Configurações"],
+    lastReview: "30 de abr. de 2025",
+    owner: "Cris Leal",
+    status: "Ativo",
+  },
+  {
+    role: "Leitura financeira",
+    group: "Papéis personalizados",
+    accessLevel: "Só leitura",
+    users: 4,
+    permissionSets: ["Cobrança", "Relatórios", "Faturas", "Painéis"],
+    lastReview: "7 de mai. de 2025",
+    owner: "Joana Dias",
+    status: "Ativo",
+  },
+];

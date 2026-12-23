@@ -1,0 +1,45 @@
+# CRM
+
+CRM em português do Brasil, feito com Next.js 16, TypeScript, Tailwind CSS v4 e shadcn/ui.
+
+Os nomes, empresas, valores e contatos que aparecem nas telas são fictícios. Ainda não há banco de dados nem login:
+o que você muda numa tela se perde ao recarregar.
+
+## O que tem
+
+- **Painéis:** CRM, visão geral, finanças, análises, produtividade, e-commerce, escola, logística, infraestrutura,
+  arquivos, pacientes, cripto, caixa (PDV) e RH.
+- **Páginas:** produtos, e-mail, chat, calendário, kanban, tarefas, fatura, perfil, usuários e papéis.
+- **Entrada:** duas versões de login e de cadastro.
+- **Aparência:** tema claro e escuro, cores prontas e ajustes de layout.
+
+A tela inicial é o painel de CRM. A apresentação do projeto fica em `/sobre`.
+
+## Como rodar
+
+Dentro da pasta `crm/`:
+
+```bash
+npm ci
+npm run dev
+```
+
+Abra http://localhost:3000.
+
+## Conferências
+
+```bash
+npm run check   # lint e formatação (Biome)
+npm run build   # compila e confere os tipos
+```
+
+## Onde fica cada coisa
+
+- `src/app/(main)/dashboard/<tela>/`: cada tela, com os componentes e os dados dela em `_components/`.
+- `src/navigation/sidebar/sidebar-items.ts`: o menu lateral.
+- `src/config/app-config.ts`: nome e descrição do produto.
+- `src/lib/date.ts`: datas em português.
+
+## Licença
+
+Licença MIT, no arquivo [LICENSE](LICENSE), que precisa acompanhar as cópias do código.
