@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { listRecords } from "@/server/data";
+
 import { Records } from "../_components/records/records";
 
 export const metadata: Metadata = {
@@ -8,6 +10,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/dashboard/contratos" },
 };
 
-export default function Page() {
-  return <Records kind="contratos" />;
+export default async function Page() {
+  return <Records kind="contratos" saved={await listRecords("contratos")} />;
 }

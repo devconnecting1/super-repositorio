@@ -20,19 +20,29 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { useQuickCreate } from "@/lib/use-quick-create.client";
+import { useSave } from "@/lib/use-save.client";
 import { formatCurrency, parseAmount } from "@/lib/utils";
+import { addRecord, setRecordStatus } from "@/server/data-actions";
 
 import { ModuleHeader } from "../module-header";
 import { dueText, RECORDS, type RecordItem, type RecordKind } from "./data";
 
 /** Lista com situação, para matrículas, turmas, processos, prazos, imóveis e contratos. */
-export function Records({ kind }: { kind: RecordKind }) {
+export function Records({ kind, saved }: { kind: RecordKind; saved: RecordItem[] | null }) {
   const config = RECORDS[kind];
-  const [items, setItems] = useState<RecordItem[]>(() =>
-    config.items.map((item, index) => ({ ...item, id: index + 1 })),
+  const [samples, setSamples] = useState<RecordItem[]>(() =>
+    config.items.map((item, index) => ({ ...item, id: String(index + 1) })),
   );
+  const items = saved ?? samples;
+  const { saving, run } = useSave();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<string | null>(null);
+
+  function changeStatus(item: RecordItem, next: string) {
+    if (saved) return run(() => setRecordStatus({ kind, id: item.id, status: next }));
+    setSamples((list) => list.map((other) => (other.id === item.id ? { ...other, status: next } : other)));
+  }
 
   const visible = items.filter(
     (item) =>
@@ -42,13 +52,25 @@ export function Records({ kind }: { kind: RecordKind }) {
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <ModuleHeader title={config.title} description={`${config.description} Nada é salvo.`} chooseSegment={false}>
+      <ModuleHeader
+        title={config.title}
+        description={`${config.description} ${saved ? "Salvo na conta da sua empresa." : "Nada é salvo."}`}
+        chooseSegment={false}
+      >
         <NewRecord
           kind={kind}
-          onAdd={(item) => {
-            setItems((list) => [{ ...item, id: Math.max(0, ...list.map((other) => other.id)) + 1 }, ...list]);
-            setStatus(null);
-            setQuery("");
+          saved={saved !== null}
+          saving={saving}
+          onAdd={({ due, ...item }, done) => {
+            const finish = () => {
+              setStatus(null);
+              setQuery("");
+              done();
+            };
+            if (saved) return run(() => addRecord({ kind, ...item, due }), finish);
+            const dueInDays = due ? differenceInCalendarDays(parseISO(due), new Date()) : undefined;
+            setSamples((list) => [{ ...item, dueInDays, id: String(list.length + 1) }, ...list]);
+            finish();
           }}
         />
       </ModuleHeader>
@@ -84,7 +106,9 @@ export function Records({ kind }: { kind: RecordKind }) {
       </div>
 
       {visible.length === 0 ? (
-        <p className="text-muted-foreground rounded-lg border p-6 text-center text-sm">Nada encontrado.</p>
+        <p className="text-muted-foreground rounded-lg border p-6 text-center text-sm">
+          {items.length === 0 ? "A lista está vazia. Comece pelo botão acima." : "Nada encontrado."}
+        </p>
       ) : (
         <ul className="bg-card divide-y rounded-lg border">
           {visible.map((item) => (
@@ -106,11 +130,8 @@ export function Records({ kind }: { kind: RecordKind }) {
                   className="ml-auto"
                   aria-label={`Situação de ${item.name}`}
                   value={item.status}
-                  onChange={(event) =>
-                    setItems((list) =>
-                      list.map((other) => (other.id === item.id ? { ...other, status: event.target.value } : other)),
-                    )
-                  }
+                  disabled={saving}
+                  onChange={(event) => changeStatus(item, event.target.value)}
                 >
                   {config.statuses.map((option) => (
                     <NativeSelectOption key={option} value={option}>
@@ -127,10 +148,30 @@ export function Records({ kind }: { kind: RecordKind }) {
   );
 }
 
-function NewRecord({ kind, onAdd }: { kind: RecordKind; onAdd: (item: Omit<RecordItem, "id">) => void }) {
+interface NewRecordInput {
+  name: string;
+  detail: string;
+  status: string;
+  value?: number;
+  /** "2026-01-31", só nos prazos. */
+  due?: string;
+}
+
+function NewRecord({
+  kind,
+  saved,
+  saving,
+  onAdd,
+}: {
+  kind: RecordKind;
+  saved: boolean;
+  saving: boolean;
+  onAdd: (item: NewRecordInput, done: () => void) => void;
+}) {
   const config = RECORDS[kind];
   const [open, setOpen] = useState(false);
   const [nameError, setNameError] = useState(false);
+  useQuickCreate(() => setOpen(true));
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -140,16 +181,17 @@ function NewRecord({ kind, onAdd }: { kind: RecordKind; onAdd: (item: Omit<Recor
       setNameError(true);
       return;
     }
-    let dueInDays: number | undefined;
-    if (config.hasDue) dueInDays = text("due") ? differenceInCalendarDays(parseISO(text("due")), new Date()) : 0;
-    onAdd({
-      name: text("name"),
-      detail: text("detail"),
-      status: text("status"),
-      value: config.valueLabel ? parseAmount(text("value")) || undefined : undefined,
-      dueInDays,
-    });
-    setOpen(false);
+    const value = config.valueLabel ? parseAmount(text("value")) : Number.NaN;
+    onAdd(
+      {
+        name: text("name"),
+        detail: text("detail"),
+        status: text("status"),
+        value: value > 0 ? value : undefined,
+        due: config.hasDue ? text("due") || format(new Date(), "yyyy-MM-dd") : undefined,
+      },
+      () => setOpen(false),
+    );
   }
 
   return (
@@ -171,7 +213,9 @@ function NewRecord({ kind, onAdd }: { kind: RecordKind; onAdd: (item: Omit<Recor
           <DialogTitle>
             {config.article} {config.noun}
           </DialogTitle>
-          <DialogDescription>Fica na lista até você sair da tela. Nada é salvo.</DialogDescription>
+          <DialogDescription>
+            {saved ? "Fica salvo na conta da sua empresa." : "Fica na lista até você sair da tela. Nada é salvo."}
+          </DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">
           <FieldGroup className="gap-3">
@@ -208,7 +252,9 @@ function NewRecord({ kind, onAdd }: { kind: RecordKind; onAdd: (item: Omit<Recor
             </Field>
           </FieldGroup>
           <DialogFooter>
-            <Button type="submit">Adicionar</Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Salvando..." : "Adicionar"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

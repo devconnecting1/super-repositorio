@@ -10,17 +10,19 @@ import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { APP_CONFIG } from "@/config/app-config";
-import { CONTACT_STATUSES, type ContactStatus } from "@/data/segments";
 
 export interface Contact {
   id: number;
   name: string;
   phone: string;
-  status: ContactStatus;
+  status: string;
 }
 
 export function FirstSteps({
   contactNoun,
+  statuses,
+  saved,
+  saving,
   contacts,
   invites,
   teamSize,
@@ -28,19 +30,24 @@ export function FirstSteps({
   onAddInvite,
 }: {
   contactNoun: string;
+  /** Situações do contato; com conta, são as etapas do ramo. */
+  statuses: readonly string[];
+  saved: boolean;
+  saving: boolean;
   contacts: Contact[];
   invites: string[];
   teamSize: string | null;
-  onAddContact: (contact: Omit<Contact, "id">) => void;
+  onAddContact: (contact: Omit<Contact, "id">, done: () => void) => void;
   onAddInvite: (email: string) => void;
 }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [status, setStatus] = useState<ContactStatus>("Novo");
+  const [status, setStatus] = useState(statuses[0]);
   const [email, setEmail] = useState("");
   const [nameError, setNameError] = useState(false);
   const [emailError, setEmailError] = useState(false);
-  const showInvite = teamSize !== "so-eu";
+  // Convite por e-mail ainda não existe para quem tem conta.
+  const showInvite = !saved && teamSize !== "so-eu";
 
   function addContact(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -48,11 +55,12 @@ export function FirstSteps({
       setNameError(true);
       return;
     }
-    onAddContact({ name: name.trim(), phone: phone.trim(), status });
-    setName("");
-    setPhone("");
-    setStatus("Novo");
     setNameError(false);
+    onAddContact({ name: name.trim(), phone: phone.trim(), status }, () => {
+      setName("");
+      setPhone("");
+      setStatus(statuses[0]);
+    });
   }
 
   function addInvite(event: FormEvent<HTMLFormElement>) {
@@ -103,16 +111,16 @@ export function FirstSteps({
               <NativeSelect
                 id="contact-status"
                 value={status}
-                onChange={(event) => setStatus(event.target.value as ContactStatus)}
+                onChange={(event) => setStatus(event.target.value)}
               >
-                {CONTACT_STATUSES.map((item) => (
+                {statuses.map((item) => (
                   <NativeSelectOption key={item} value={item}>
                     {item}
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
             </Field>
-            <Button type="submit" variant="outline" className="self-start">
+            <Button type="submit" variant="outline" className="self-start" disabled={saving}>
               Adicionar
             </Button>
           </FieldGroup>
@@ -183,7 +191,9 @@ export function FirstSteps({
       )}
 
       <p className="text-muted-foreground text-xs">
-        Isto é uma demonstração: nada é salvo{showInvite && " e nenhum convite é enviado"}.
+        {saved
+          ? "O que você adicionar aqui já fica salvo na conta da empresa."
+          : `Isto é uma demonstração: nada é salvo${showInvite ? " e nenhum convite é enviado" : ""}.`}
       </p>
     </div>
   );

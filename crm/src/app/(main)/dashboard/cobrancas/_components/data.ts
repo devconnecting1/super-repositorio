@@ -2,7 +2,7 @@ import { SAMPLE_NAMES } from "@/data/sample-names";
 import type { SegmentId } from "@/data/segments";
 
 export interface Charge {
-  id: number;
+  id: string;
   person: string;
   description: string;
   value: number;
@@ -88,7 +88,7 @@ export function sampleCharges(segment: SegmentId): Charge[] {
   const items = ITEMS[segment];
   return SCHEDULE.map(([dueInDays, paid], index) => {
     const [description, value] = items[index % items.length];
-    return { id: index + 1, person: SAMPLE_NAMES[index], description, value, dueInDays, paid };
+    return { id: String(index + 1), person: SAMPLE_NAMES[index], description, value, dueInDays, paid };
   });
 }
 

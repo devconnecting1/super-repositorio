@@ -16,8 +16,11 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useAccount } from "@/lib/account-context.client";
 import { type ProfileChoice, saveProfile, useMe, useProfileChoice } from "@/lib/profile-choice.client";
+import { useSave } from "@/lib/use-save.client";
 import { getInitials } from "@/lib/utils";
+import { saveDisplayName } from "@/server/data-actions";
 
 const PHOTO_SIDE = 256;
 
@@ -51,7 +54,10 @@ async function toSquarePhoto(file: File): Promise<string> {
 }
 
 function ProfileForm({ saved, onDone }: { readonly saved: ProfileChoice; readonly onDone: () => void }) {
-  const [draft, setDraft] = useState(saved);
+  const account = useAccount();
+  const { saving, run } = useSave();
+  // Com conta, o campo começa com o nome dela.
+  const [draft, setDraft] = useState(() => ({ ...saved, name: account ? account.name : saved.name }));
   const [error, setError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
   // Com o campo vazio, vale o nome que já aparece quando nada foi escolhido.
@@ -77,10 +83,12 @@ function ProfileForm({ saved, onDone }: { readonly saved: ProfileChoice; readonl
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!saveProfile({ name: draft.name.trim(), photo: draft.photo })) {
+    const name = draft.name.trim();
+    if (!saveProfile({ name: account ? "" : name, photo: draft.photo }, account?.userId)) {
       setError("O navegador não deixou salvar. Verifique se ele não está em modo anônimo ou sem espaço.");
       return;
     }
+    if (account && name && name !== account.name) return run(() => saveDisplayName(name), onDone);
     onDone();
   }
 
@@ -140,7 +148,9 @@ function ProfileForm({ saved, onDone }: { readonly saved: ProfileChoice; readonl
         <Button type="button" variant="outline" onClick={onDone}>
           Cancelar
         </Button>
-        <Button type="submit">Salvar</Button>
+        <Button type="submit" disabled={saving}>
+          Salvar
+        </Button>
       </DialogFooter>
     </form>
   );
@@ -154,13 +164,18 @@ export function ProfileEditor({
   readonly onOpenChange: (open: boolean) => void;
 }) {
   const saved = useProfileChoice();
+  const account = useAccount();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Nome e foto</DialogTitle>
-          <DialogDescription>Ficam salvos só neste aparelho. Nada é enviado.</DialogDescription>
+          <DialogDescription>
+            {account
+              ? "O nome fica na sua conta. A foto fica só neste aparelho."
+              : "Ficam salvos só neste aparelho. Nada é enviado."}
+          </DialogDescription>
         </DialogHeader>
         <ProfileForm saved={saved} onDone={() => onOpenChange(false)} />
       </DialogContent>

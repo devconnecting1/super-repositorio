@@ -1,0 +1,3 @@
+# Integração do Supabase com o GitHub: a pasta de trabalho configurada no painel é "crm".
+# Na produção só entram as migrações novas; ajustes de login continuam sendo feitos no painel.
+project_id = "sigra"

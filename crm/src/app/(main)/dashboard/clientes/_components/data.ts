@@ -2,7 +2,7 @@ import { SAMPLE_NAMES } from "@/data/sample-names";
 import type { Segment, SegmentId } from "@/data/segments";
 
 export interface Client {
-  id: number;
+  id: string;
   name: string;
   phone: string;
   stage: string;
@@ -32,7 +32,7 @@ const LAST_CONTACT = ["Hoje", "Ontem", "Há 3 dias", "Há 1 semana", "Há 2 sema
 export function sampleClients(segment: Segment): Client[] {
   const { values } = DETAILS[segment.id];
   return SAMPLE_NAMES.map((name, index) => ({
-    id: index + 1,
+    id: String(index + 1),
     name,
     phone: `(00) 90000-00${String(index + 1).padStart(2, "0")}`,
     stage: segment.stages[(index * 3) % segment.stages.length],

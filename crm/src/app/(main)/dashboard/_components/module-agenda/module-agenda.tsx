@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState, useSyncExternalStore } from "react";
+import { type FormEvent, useMemo, useState, useSyncExternalStore } from "react";
 
 import { useCalendarController } from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";
@@ -25,9 +25,12 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { format } from "@/lib/date";
+import { useQuickCreate } from "@/lib/use-quick-create.client";
+import { useSave } from "@/lib/use-save.client";
+import { addEvent } from "@/server/data-actions";
 
 import { ModuleHeader } from "../module-header";
-import { AGENDAS, type AgendaEvent, type AgendaKind, agendaEvent, sampleEvents } from "./data";
+import { AGENDAS, type AgendaEvent, type AgendaKind, agendaEvent, type SavedEvent, sampleEvents } from "./data";
 
 const plugins = [dayGridPlugin, listPlugin];
 
@@ -43,21 +46,38 @@ const useInBrowser = (): boolean =>
   );
 
 /** A agenda do painel, só com os compromissos de um módulo. */
-export function ModuleAgenda({ kind }: { kind: AgendaKind }) {
+export function ModuleAgenda({ kind, saved }: { kind: AgendaKind; saved: SavedEvent[] | null }) {
   const config = AGENDAS[kind];
   const controller = useCalendarController();
-  const [events, setEvents] = useState<AgendaEvent[]>(() => sampleEvents(kind));
+  const [samples, setSamples] = useState<AgendaEvent[]>(() => sampleEvents(kind));
+  const stored = useMemo(
+    () => saved?.map((item) => agendaEvent(item.id, item.subject, item.person, new Date(item.start))),
+    [saved],
+  );
+  const events = stored ?? samples;
+  const { saving, run } = useSave();
   const [title, setTitle] = useState("");
   const inBrowser = useInBrowser();
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <ModuleHeader title={config.title} description={`${config.description} Nada é salvo.`} chooseSegment={false}>
+      <ModuleHeader
+        title={config.title}
+        description={`${config.description} ${saved ? "Salvo na conta da sua empresa." : "Nada é salvo."}`}
+        chooseSegment={false}
+      >
         <NewEvent
           kind={kind}
-          onAdd={(subject, person, start) => {
-            setEvents((list) => [...list, agendaEvent(String(list.length + 1), subject, person, start)]);
-            controller.gotoDate(start);
+          saved={saved !== null}
+          saving={saving}
+          onAdd={(subject, person, start, done) => {
+            const finish = () => {
+              controller.gotoDate(start);
+              done();
+            };
+            if (saved) return run(() => addEvent({ kind, subject, person, startsAt: start.toISOString() }), finish);
+            setSamples((list) => [...list, agendaEvent(String(list.length + 1), subject, person, start)]);
+            finish();
           }}
         />
       </ModuleHeader>
@@ -116,14 +136,19 @@ export function ModuleAgenda({ kind }: { kind: AgendaKind }) {
 
 function NewEvent({
   kind,
+  saved,
+  saving,
   onAdd,
 }: {
   kind: AgendaKind;
-  onAdd: (subject: string, person: string, start: Date) => void;
+  saved: boolean;
+  saving: boolean;
+  onAdd: (subject: string, person: string, start: Date, done: () => void) => void;
 }) {
   const config = AGENDAS[kind];
   const [open, setOpen] = useState(false);
   const [nameError, setNameError] = useState(false);
+  useQuickCreate(() => setOpen(true));
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -134,8 +159,7 @@ function NewEvent({
       return;
     }
     const day = text("date") || format(new Date(), "yyyy-MM-dd");
-    onAdd(text("subject"), text("person"), parseISO(`${day}T${text("time") || "09:00"}`));
-    setOpen(false);
+    onAdd(text("subject"), text("person"), parseISO(`${day}T${text("time") || "09:00"}`), () => setOpen(false));
   }
 
   return (
@@ -155,7 +179,11 @@ function NewEvent({
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{config.add}</DialogTitle>
-          <DialogDescription>Aparece na agenda até você sair da tela. Nada é salvo.</DialogDescription>
+          <DialogDescription>
+            {saved
+              ? "Fica salvo na conta da sua empresa."
+              : "Aparece na agenda até você sair da tela. Nada é salvo."}
+          </DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">
           <FieldGroup className="gap-3">
@@ -184,7 +212,9 @@ function NewEvent({
             </Field>
           </FieldGroup>
           <DialogFooter>
-            <Button type="submit">Adicionar</Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Salvando..." : "Adicionar"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

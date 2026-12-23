@@ -3,7 +3,7 @@ import { SAMPLE_NAMES } from "@/data/sample-names";
 export type BoardKind = "pedidos" | "orcamentos" | "ordens" | "chamados";
 
 export interface Ticket {
-  id: number;
+  id: string;
   number: number;
   person: string;
   description: string;
@@ -81,7 +81,7 @@ export function sampleTickets(kind: BoardKind): Ticket[] {
   return Array.from({ length: 7 }, (_, index) => {
     const [description, value] = examples[index % examples.length];
     return {
-      id: index + 1,
+      id: String(index + 1),
       number: 1001 + index,
       person: SAMPLE_NAMES[index],
       description,

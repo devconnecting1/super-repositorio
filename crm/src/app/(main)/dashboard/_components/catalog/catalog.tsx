@@ -17,38 +17,62 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { useQuickCreate } from "@/lib/use-quick-create.client";
+import { useSave } from "@/lib/use-save.client";
 import { formatCurrency, parseAmount } from "@/lib/utils";
+import { saveCatalogItem, setCatalogItemActive } from "@/server/data-actions";
 
 import { ModuleHeader } from "../module-header";
 import { CATALOGS, type CatalogItem, type CatalogKind, sampleItems } from "./data";
 
 /** O formato da tela de Produtos, para o cardápio, os serviços e os planos. */
-export function Catalog({ kind }: { kind: CatalogKind }) {
+export function Catalog({ kind, saved }: { kind: CatalogKind; saved: CatalogItem[] | null }) {
   const config = CATALOGS[kind];
-  const [items, setItems] = useState<CatalogItem[]>(() => sampleItems(kind));
+  const [samples, setSamples] = useState<CatalogItem[]>(() => sampleItems(kind));
+  const items = saved ?? samples;
+  const { saving, run } = useSave();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   // null: formulário fechado. "new": incluindo. Item: editando.
   const [editing, setEditing] = useState<CatalogItem | "new" | null>(null);
 
+  useQuickCreate(() => setEditing("new"));
+
   const visible = items.filter(
     (item) => (!category || item.category === category) && item.name.toLowerCase().includes(query.trim().toLowerCase()),
   );
 
-  function save(saved: CatalogItem) {
-    setItems((list) =>
-      list.some((item) => item.id === saved.id)
-        ? list.map((item) => (item.id === saved.id ? saved : item))
-        : [saved, ...list],
+  function save(changed: CatalogItem) {
+    const finish = () => {
+      setEditing(null);
+      setQuery("");
+      setCategory("");
+    };
+    if (saved) {
+      const { name, category, detail, price } = changed;
+      const itemId = editing === "new" ? undefined : editing?.id;
+      return run(() => saveCatalogItem({ kind, id: itemId, name, category, detail, price }), finish);
+    }
+    setSamples((list) =>
+      list.some((item) => item.id === changed.id)
+        ? list.map((item) => (item.id === changed.id ? changed : item))
+        : [changed, ...list],
     );
-    setEditing(null);
-    setQuery("");
-    setCategory("");
+    finish();
+  }
+
+  function toggle(item: CatalogItem) {
+    if (saved) return run(() => setCatalogItemActive({ kind, id: item.id, active: !item.active }));
+    setSamples((list) => list.map((other) => (other.id === item.id ? { ...other, active: !other.active } : other)));
   }
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <ModuleHeader title={config.title} description={`${config.description} Nada é salvo.`} chooseSegment={false}>
+      <ModuleHeader
+        title={config.title}
+        description={`${config.description} ${saved ? "Salvo na conta da sua empresa." : "Nada é salvo."}`}
+        chooseSegment={false}
+      >
         <Button onClick={() => setEditing("new")}>
           <Plus aria-hidden data-icon="inline-start" />
           Novo {config.noun}
@@ -78,7 +102,9 @@ export function Catalog({ kind }: { kind: CatalogKind }) {
       </div>
 
       {visible.length === 0 ? (
-        <p className="text-muted-foreground rounded-lg border p-6 text-center text-sm">Nada encontrado.</p>
+        <p className="text-muted-foreground rounded-lg border p-6 text-center text-sm">
+          {items.length === 0 ? "A lista está vazia. Comece pelo botão acima." : "Nada encontrado."}
+        </p>
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((item) => (
@@ -96,15 +122,7 @@ export function Catalog({ kind }: { kind: CatalogKind }) {
               <div className="mt-auto flex items-center justify-between gap-2">
                 <Badge variant={item.active ? "secondary" : "outline"}>{item.active ? config.on : config.off}</Badge>
                 <div className="flex gap-1">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() =>
-                      setItems((list) =>
-                        list.map((other) => (other.id === item.id ? { ...other, active: !other.active } : other)),
-                      )
-                    }
-                  >
+                  <Button size="sm" variant="ghost" disabled={saving} onClick={() => toggle(item)}>
                     {item.active ? config.turnOff : config.turnOn}
                   </Button>
                   <Button
@@ -126,7 +144,8 @@ export function Catalog({ kind }: { kind: CatalogKind }) {
         <ItemForm
           kind={kind}
           item={editing === "new" ? null : editing}
-          nextId={Math.max(0, ...items.map((item) => item.id)) + 1}
+          saved={saved !== null}
+          saving={saving}
           onClose={() => setEditing(null)}
           onSave={save}
         />
@@ -138,13 +157,15 @@ export function Catalog({ kind }: { kind: CatalogKind }) {
 function ItemForm({
   kind,
   item,
-  nextId,
+  saved,
+  saving,
   onClose,
   onSave,
 }: {
   kind: CatalogKind;
   item: CatalogItem | null;
-  nextId: number;
+  saved: boolean;
+  saving: boolean;
   onClose: () => void;
   onSave: (item: CatalogItem) => void;
 }) {
@@ -161,7 +182,7 @@ function ItemForm({
     if (invalid.name || invalid.price) return;
 
     onSave({
-      id: item?.id ?? nextId,
+      id: item?.id ?? String(Date.now()),
       active: item?.active ?? true,
       name: text("name"),
       category: text("category"),
@@ -175,7 +196,9 @@ function ItemForm({
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{item ? `Editar ${config.noun}` : `Novo ${config.noun}`}</DialogTitle>
-          <DialogDescription>Vale até você sair da tela. Nada é salvo.</DialogDescription>
+          <DialogDescription>
+            {saved ? "Fica salvo na conta da sua empresa." : "Vale até você sair da tela. Nada é salvo."}
+          </DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">
           <FieldGroup className="gap-3">
@@ -225,7 +248,9 @@ function ItemForm({
             </Field>
           </FieldGroup>
           <DialogFooter>
-            <Button type="submit">{item ? "Salvar" : "Adicionar"}</Button>
+            <Button type="submit" disabled={saving}>
+              {item ? "Salvar" : "Adicionar"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -1,7 +1,7 @@
 export type RecordKind = "matriculas" | "turmas" | "processos" | "prazos" | "imoveis" | "contratos";
 
 export interface RecordItem {
-  id: number;
+  id: string;
   name: string;
   detail: string;
   status: string;

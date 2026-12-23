@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { listCharges } from "@/server/data";
+
 import { Charges } from "./_components/charges";
 
 export const metadata: Metadata = {
@@ -8,6 +10,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/dashboard/cobrancas" },
 };
 
-export default function Page() {
-  return <Charges />;
+export default async function Page() {
+  return <Charges saved={await listCharges()} />;
 }

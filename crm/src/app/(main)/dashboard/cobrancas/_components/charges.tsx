@@ -22,7 +22,10 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import type { Segment } from "@/data/segments";
 import { useSegment } from "@/lib/segment-choice.client";
+import { useQuickCreate } from "@/lib/use-quick-create.client";
+import { useSave } from "@/lib/use-save.client";
 import { formatCurrency, getInitials, parseAmount } from "@/lib/utils";
+import { addCharge, payCharge } from "@/server/data-actions";
 
 import { ModuleHeader } from "../../_components/module-header";
 import { type Charge, type ChargeStatus, chargeStatus, dueLabel, sampleCharges } from "./data";
@@ -33,21 +36,34 @@ const GROUPS: { status: ChargeStatus; title: string }[] = [
   { status: "Paga", title: "Recebido" },
 ];
 
-export function Charges() {
+interface NewChargeInput {
+  person: string;
+  description: string;
+  value: number;
+  /** "2026-01-31" */
+  due: string;
+}
+
+export function Charges({ saved }: { saved: Charge[] | null }) {
   const segment = useSegment();
   // Cada ramo chama a cobrança de um jeito.
   const title = segment.menu.find((name) => name === "Mensalidades" || name === "Honorários") ?? "Cobranças";
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <ModuleHeader title={title} description="Dados de exemplo: nada é salvo." />
-      <ChargeList key={segment.id} segment={segment} />
+      <ModuleHeader
+        title={title}
+        description={saved ? "Salvo na conta da sua empresa." : "Dados de exemplo: nada é salvo."}
+      />
+      <ChargeList key={segment.id} segment={segment} saved={saved} />
     </div>
   );
 }
 
-function ChargeList({ segment }: { segment: Segment }) {
-  const [charges, setCharges] = useState<Charge[]>(() => sampleCharges(segment.id));
+function ChargeList({ segment, saved }: { segment: Segment; saved: Charge[] | null }) {
+  const [samples, setSamples] = useState<Charge[]>(() => sampleCharges(segment.id));
+  const charges = saved ?? samples;
+  const { saving, run } = useSave();
   const [status, setStatus] = useState<ChargeStatus | null>(null);
 
   const visible = charges.filter((charge) => !status || chargeStatus(charge) === status);
@@ -81,14 +97,25 @@ function ChargeList({ segment }: { segment: Segment }) {
 
       <NewCharge
         segment={segment}
-        onAdd={(charge) => {
-          setCharges((current) => [{ ...charge, id: current.length + 1, paid: false }, ...current]);
-          setStatus(null);
+        saved={saved !== null}
+        saving={saving}
+        onAdd={(charge, done) => {
+          const finish = () => {
+            setStatus(null);
+            done();
+          };
+          if (saved) return run(() => addCharge(charge), finish);
+          const { due, ...rest } = charge;
+          const dueInDays = differenceInCalendarDays(parseISO(due), new Date());
+          setSamples((current) => [{ ...rest, dueInDays, id: String(current.length + 1), paid: false }, ...current]);
+          finish();
         }}
       />
 
       {visible.length === 0 ? (
-        <p className="text-muted-foreground rounded-lg border p-6 text-center text-sm">Nada por aqui.</p>
+        <p className="text-muted-foreground rounded-lg border p-6 text-center text-sm">
+          {charges.length === 0 ? "A lista está vazia. Comece pelo botão acima." : "Nada por aqui."}
+        </p>
       ) : (
         <ul className="bg-card divide-y rounded-lg border">
           {visible.map((charge) => {
@@ -115,12 +142,13 @@ function ChargeList({ segment }: { segment: Segment }) {
                 <Button
                   size="icon-sm"
                   variant="outline"
-                  disabled={charge.paid}
+                  disabled={charge.paid || saving}
                   aria-label={`Marcar como paga a cobrança de ${charge.person}`}
                   title="Marcar como paga"
-                  onClick={() =>
-                    setCharges((list) => list.map((item) => (item.id === charge.id ? { ...item, paid: true } : item)))
-                  }
+                  onClick={() => {
+                    if (saved) return run(() => payCharge(charge.id));
+                    setSamples((list) => list.map((item) => (item.id === charge.id ? { ...item, paid: true } : item)));
+                  }}
                 >
                   <Check aria-hidden />
                 </Button>
@@ -134,9 +162,20 @@ function ChargeList({ segment }: { segment: Segment }) {
   );
 }
 
-function NewCharge({ segment, onAdd }: { segment: Segment; onAdd: (charge: Omit<Charge, "id" | "paid">) => void }) {
+function NewCharge({
+  segment,
+  saved,
+  saving,
+  onAdd,
+}: {
+  segment: Segment;
+  saved: boolean;
+  saving: boolean;
+  onAdd: (charge: NewChargeInput, done: () => void) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [errors, setErrors] = useState<{ person?: boolean; value?: boolean }>({});
+  useQuickCreate(() => setOpen(true));
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -147,14 +186,15 @@ function NewCharge({ segment, onAdd }: { segment: Segment; onAdd: (charge: Omit<
     setErrors(invalid);
     if (invalid.person || invalid.value) return;
 
-    const due = text("due");
-    onAdd({
-      person: text("person"),
-      description: text("description") || "Cobrança",
-      value,
-      dueInDays: due ? differenceInCalendarDays(parseISO(due), new Date()) : 0,
-    });
-    setOpen(false);
+    onAdd(
+      {
+        person: text("person"),
+        description: text("description") || "Cobrança",
+        value,
+        due: text("due") || format(new Date(), "yyyy-MM-dd"),
+      },
+      () => setOpen(false),
+    );
   }
 
   return (
@@ -174,7 +214,11 @@ function NewCharge({ segment, onAdd }: { segment: Segment; onAdd: (charge: Omit<
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Nova cobrança</DialogTitle>
-          <DialogDescription>Fica na lista até você sair da tela. Nada é cobrado nem salvo.</DialogDescription>
+          <DialogDescription>
+            {saved
+              ? "Fica salva na conta da sua empresa. O SIGRA não cobra ninguém sozinho."
+              : "Fica na lista até você sair da tela. Nada é cobrado nem salvo."}
+          </DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">
           <FieldGroup className="gap-3">
@@ -205,7 +249,9 @@ function NewCharge({ segment, onAdd }: { segment: Segment; onAdd: (charge: Omit<
             </Field>
           </FieldGroup>
           <DialogFooter>
-            <Button type="submit">Adicionar</Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Salvando..." : "Adicionar"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

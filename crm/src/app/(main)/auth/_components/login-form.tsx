@@ -1,5 +1,9 @@
 "use client";
 
+import { useEffect, useTransition } from "react";
+
+import { useRouter } from "next/navigation";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -9,24 +13,17 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldContent, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { signIn } from "@/server/auth-actions";
 
 const formSchema = z.object({
   email: z.email({ message: "Digite um e-mail válido." }),
   password: z.string().min(6, { message: "A senha precisa ter pelo menos 6 caracteres." }),
-  remember: z.boolean().optional(),
+  remember: z.boolean(),
 });
 
-function onSubmit(data: z.infer<typeof formSchema>) {
-  toast("Você enviou os seguintes valores", {
-    description: (
-      <pre className="mt-2 w-[320px] rounded-md bg-neutral-950 p-4">
-        <code className="text-white">{JSON.stringify(data, null, 2)}</code>
-      </pre>
-    ),
-  });
-}
-
 export function LoginForm() {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -35,6 +32,28 @@ export function LoginForm() {
       remember: false,
     },
   });
+
+  // Quem chega pelo link do e-mail de confirmação.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("confirmado")) {
+      toast("E-mail confirmado. Entre com a sua senha.", { id: "confirmado" });
+    }
+  }, []);
+
+  function onSubmit(data: z.infer<typeof formSchema>) {
+    startTransition(async () => {
+      try {
+        const result = await signIn(data);
+        if (!result.ok) {
+          toast.error(result.error);
+          return;
+        }
+        router.push(result.next === "demonstracao" ? "/dashboard/crm" : "/dashboard/clientes");
+      } catch {
+        toast.error("Sem conexão com o servidor. Tente de novo.");
+      }
+    });
+  }
 
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
@@ -89,7 +108,7 @@ export function LoginForm() {
               />
               <FieldContent>
                 <FieldLabel htmlFor="login-remember" className="font-normal">
-                  Manter conectado por 30 dias
+                  Manter conectado neste aparelho
                 </FieldLabel>
                 {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
               </FieldContent>
@@ -97,8 +116,8 @@ export function LoginForm() {
           )}
         />
       </FieldGroup>
-      <Button className="w-full" type="submit">
-        Entrar
+      <Button className="w-full" type="submit" disabled={pending}>
+        {pending ? "Entrando..." : "Entrar"}
       </Button>
     </form>
   );

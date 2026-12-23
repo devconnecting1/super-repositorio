@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 
+import { AccountProvider } from "@/lib/account-provider";
+import { getAccount } from "@/server/session";
+
 import { OnboardingFlow } from "./_components/onboarding-flow";
 
 export const metadata: Metadata = {
@@ -10,6 +13,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BoasVindas() {
-  return <OnboardingFlow />;
+export default async function BoasVindas() {
+  return (
+    <AccountProvider account={await getAccount()}>
+      <OnboardingFlow />
+    </AccountProvider>
+  );
 }

@@ -9,8 +9,8 @@ import { LoginForm } from "../../_components/login-form";
 import { GoogleButton } from "../../_components/social-auth/google-button";
 
 export const metadata: Metadata = {
-  title: "Tela de login com marca",
-  description: "Conheça uma tela de login em duas colunas, com login social, e-mail e senha.",
+  title: "Entrar na conta",
+  description: "Entre com e-mail e senha na conta da sua empresa no SIGRA.",
   alternates: {
     canonical: "/auth/v2/login",
   },

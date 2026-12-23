@@ -13,6 +13,7 @@ import { Progress } from "@/components/ui/progress";
 import { APP_CONFIG } from "@/config/app-config";
 import {
   type Answers,
+  CONTACT_STATUSES,
   findSegment,
   type PriorityId,
   SEGMENTS,
@@ -20,7 +21,10 @@ import {
   segmentPriorities,
   TEAM_SIZES,
 } from "@/data/segments";
+import { useAccount } from "@/lib/account-context.client";
 import { saveSegment, saveTeamSize } from "@/lib/segment-choice.client";
+import { useSave } from "@/lib/use-save.client";
+import { addClient, saveCompany } from "@/server/data-actions";
 
 import { MultiChoice, SingleChoice } from "./choice-cards";
 import { type Contact, FirstSteps } from "./first-steps";
@@ -43,6 +47,8 @@ export function OnboardingFlow() {
   const [answers, setAnswers] = useState<Answers>({ segment: null, teamSize: null, priority: null, channels: [] });
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [invites, setInvites] = useState<string[]>([]);
+  const account = useAccount();
+  const { saving, run } = useSave();
   const heading = useRef<HTMLHeadingElement>(null);
   const previousStep = useRef(step);
 
@@ -55,7 +61,13 @@ export function OnboardingFlow() {
   }, [step]);
 
   const update = (changes: Partial<Answers>) => setAnswers((current) => ({ ...current, ...changes }));
-  const next = () => setStep((current) => Math.min(current + 1, STEPS.length - 1));
+  const advance = () => setStep((current) => Math.min(current + 1, STEPS.length - 1));
+  // Com conta, o ramo e o tamanho da equipe ficam salvos na empresa assim que são respondidos.
+  const next = () => {
+    if (!account || step !== 0 || !answers.segment) return advance();
+    const choice = { segment: answers.segment, teamSize: answers.teamSize };
+    run(() => saveCompany(choice), advance);
+  };
   const back = () => setStep((current) => Math.max(current - 1, 0));
   const skip = () => {
     if (step === 0) {
@@ -63,7 +75,7 @@ export function OnboardingFlow() {
       saveTeamSize(null);
     }
     update(CLEARED[step]);
-    next();
+    advance();
   };
 
   const segment = findSegment(answers.segment);
@@ -71,6 +83,10 @@ export function OnboardingFlow() {
   const title = step === 2 ? `De onde vêm os seus ${segment.contact}s?` : STEPS[step].title;
   const isQuestion = step < CLEARED.length;
   const isLast = step === STEPS.length - 1;
+  // Com conta, o primeiro lugar é a lista de clientes, que já grava de verdade.
+  const panelUrl = account ? "/dashboard/clientes" : "/dashboard/crm";
+  const description =
+    account && step === 3 ? "Uma prévia do que aparece no menu da sua empresa." : STEPS[step].description;
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-8 px-4 py-6 sm:py-10">
@@ -80,7 +96,7 @@ export function OnboardingFlow() {
           {APP_CONFIG.name}
         </div>
         <Button asChild variant="ghost" size="sm">
-          <Link prefetch={false} href="/dashboard/crm">
+          <Link prefetch={false} href={panelUrl}>
             Pular tudo
           </Link>
         </Button>
@@ -98,7 +114,7 @@ export function OnboardingFlow() {
           <h1 ref={heading} tabIndex={-1} className="text-2xl font-medium tracking-tight outline-none">
             {title}
           </h1>
-          <p className="text-muted-foreground text-sm">{STEPS[step].description}</p>
+          <p className="text-muted-foreground text-sm">{description}</p>
         </div>
 
         {step === 0 && (
@@ -153,10 +169,21 @@ export function OnboardingFlow() {
         {step === 4 && (
           <FirstSteps
             contactNoun={segment.contact}
+            statuses={account ? segment.stages : CONTACT_STATUSES}
+            saved={account !== null}
+            saving={saving}
             contacts={contacts}
             invites={invites}
             teamSize={answers.teamSize}
-            onAddContact={(contact) => setContacts((current) => [...current, { ...contact, id: current.length + 1 }])}
+            onAddContact={(contact, done) => {
+              const add = () => {
+                setContacts((current) => [...current, { ...contact, id: current.length + 1 }]);
+                done();
+              };
+              if (!account) return add();
+              const { name, phone, status } = contact;
+              run(() => addClient({ name, phone, stage: status, detail: "", origin: "" }), add);
+            }}
             onAddInvite={(email) => setInvites((current) => [...current, email])}
           />
         )}
@@ -177,12 +204,12 @@ export function OnboardingFlow() {
             )}
             {isLast ? (
               <Button asChild>
-                <Link prefetch={false} href="/dashboard/crm">
+                <Link prefetch={false} href={panelUrl}>
                   Ir para o painel
                 </Link>
               </Button>
             ) : (
-              <Button type="button" onClick={next}>
+              <Button type="button" onClick={next} disabled={saving}>
                 Continuar
               </Button>
             )}

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { listEvents } from "@/server/data";
+
 import { ModuleAgenda } from "../_components/module-agenda/module-agenda";
 
 export const metadata: Metadata = {
@@ -8,6 +10,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/dashboard/visitas" },
 };
 
-export default function Page() {
-  return <ModuleAgenda kind="visitas" />;
+export default async function Page() {
+  return <ModuleAgenda kind="visitas" saved={await listEvents("visitas")} />;
 }

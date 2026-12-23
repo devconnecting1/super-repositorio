@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { listTickets } from "@/server/data";
+
 import { Board } from "../_components/board/board";
 
 export const metadata: Metadata = {
@@ -8,6 +10,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/dashboard/ordens" },
 };
 
-export default function Page() {
-  return <Board kind="ordens" />;
+export default async function Page() {
+  return <Board kind="ordens" saved={await listTickets("ordens")} />;
 }

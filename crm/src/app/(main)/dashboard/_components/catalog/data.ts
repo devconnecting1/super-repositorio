@@ -1,7 +1,7 @@
 export type CatalogKind = "cardapio" | "servicos" | "planos";
 
 export interface CatalogItem {
-  id: number;
+  id: string;
   name: string;
   category: string;
   /** Tempo de preparo, duração ou período, conforme a tela. */
@@ -95,7 +95,7 @@ export const CATALOGS: Record<CatalogKind, CatalogConfig> = {
 
 export function sampleItems(kind: CatalogKind): CatalogItem[] {
   return CATALOGS[kind].items.map(([name, category, detail, price], index) => ({
-    id: index + 1,
+    id: String(index + 1),
     name,
     category,
     detail,

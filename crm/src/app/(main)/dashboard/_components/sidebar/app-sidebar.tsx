@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
-
 import Link from "next/link";
 
 import { UserRound } from "lucide-react";
@@ -21,7 +19,7 @@ import { APP_CONFIG } from "@/config/app-config";
 import { MODULES } from "@/data/modules";
 import { clientMenu } from "@/lib/access";
 import { useMe } from "@/lib/profile-choice.client";
-import { syncChoiceCookies, useSegment, useTeamSize } from "@/lib/segment-choice.client";
+import { useSegment, useTeamSize } from "@/lib/segment-choice.client";
 import { type NavGroup, sidebarItems } from "@/navigation/sidebar/sidebar-items";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
@@ -56,7 +54,6 @@ export function AppSidebar({
   const segment = useSegment();
   const teamSize = useTeamSize();
   const me = useMe();
-  useEffect(syncChoiceCookies, []);
 
   // Cliente vê só o que é do ramo; o administrador vê os módulos do ramo e o menu completo.
   const menu = clientMenu(segment, teamSize);

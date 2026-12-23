@@ -1,19 +1,32 @@
 "use client";
 
+import { useState, useTransition } from "react";
+
 import { useRouter } from "next/navigation";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { signUp } from "@/server/auth-actions";
 
 const formSchema = z
   .object({
+    name: z.string().trim().min(1, { message: "Digite o seu nome." }).max(60, { message: "Use até 60 letras." }),
+    company: z
+      .string()
+      .trim()
+      .min(1, { message: "Digite o nome da empresa." })
+      .max(120, { message: "Use até 120 letras." }),
     email: z.email({ message: "Digite um e-mail válido." }),
-    password: z.string().min(6, { message: "A senha precisa ter pelo menos 6 caracteres." }),
+    password: z
+      .string()
+      .min(6, { message: "A senha precisa ter pelo menos 6 caracteres." })
+      .max(72, { message: "Use até 72 caracteres." }),
     confirmPassword: z.string().min(6, { message: "A confirmação precisa ter pelo menos 6 caracteres." }),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -21,83 +34,89 @@ const formSchema = z
     path: ["confirmPassword"],
   });
 
+type Values = z.infer<typeof formSchema>;
+
+const FIELDS: { name: keyof Values; label: string; type: string; placeholder: string; autoComplete: string }[] = [
+  { name: "name", label: "Seu nome", type: "text", placeholder: "Marina Duarte", autoComplete: "name" },
+  { name: "company", label: "Empresa", type: "text", placeholder: "Estúdio Ipê", autoComplete: "organization" },
+  { name: "email", label: "E-mail", type: "email", placeholder: "voce@empresa.example", autoComplete: "email" },
+  { name: "password", label: "Senha", type: "password", placeholder: "••••••••", autoComplete: "new-password" },
+  {
+    name: "confirmPassword",
+    label: "Confirmar senha",
+    type: "password",
+    placeholder: "••••••••",
+    autoComplete: "new-password",
+  },
+];
+
 export function RegisterForm() {
   const router = useRouter();
-  const form = useForm<z.infer<typeof formSchema>>({
+  const [pending, startTransition] = useTransition();
+  const [sentTo, setSentTo] = useState("");
+  const form = useForm<Values>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      name: "",
+      company: "",
       email: "",
       password: "",
       confirmPassword: "",
     },
   });
 
-  // Só a demonstração: nada é guardado. Os campos são limpos e começa o passo a passo.
-  function onSubmit() {
-    form.reset();
-    router.push("/boas-vindas");
+  function onSubmit({ confirmPassword: _, ...data }: Values) {
+    startTransition(async () => {
+      try {
+        const result = await signUp(data);
+        if (!result.ok) {
+          toast.error(result.error);
+          return;
+        }
+        form.reset();
+        if (result.next === "confirmar-email") setSentTo(data.email);
+        else router.push("/boas-vindas");
+      } catch {
+        toast.error("Sem conexão com o servidor. Tente de novo.");
+      }
+    });
+  }
+
+  if (sentTo) {
+    return (
+      <p role="status" className="bg-muted/50 rounded-lg border p-3 text-center text-sm">
+        Enviamos um link para {sentTo}. Abra esse e-mail para ativar a conta.
+      </p>
+    );
   }
 
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
       <FieldGroup className="gap-4">
-        <Controller
-          control={form.control}
-          name="email"
-          render={({ field, fieldState }) => (
-            <Field className="gap-1.5" data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="register-email">E-mail</FieldLabel>
-              <Input
-                {...field}
-                id="register-email"
-                type="email"
-                placeholder="voce@empresa.example"
-                autoComplete="email"
-                aria-invalid={fieldState.invalid}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
-        <Controller
-          control={form.control}
-          name="password"
-          render={({ field, fieldState }) => (
-            <Field className="gap-1.5" data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="register-password">Senha</FieldLabel>
-              <Input
-                {...field}
-                id="register-password"
-                type="password"
-                placeholder="••••••••"
-                autoComplete="new-password"
-                aria-invalid={fieldState.invalid}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
-        <Controller
-          control={form.control}
-          name="confirmPassword"
-          render={({ field, fieldState }) => (
-            <Field className="gap-1.5" data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="register-confirm-password">Confirmar senha</FieldLabel>
-              <Input
-                {...field}
-                id="register-confirm-password"
-                type="password"
-                placeholder="••••••••"
-                autoComplete="new-password"
-                aria-invalid={fieldState.invalid}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
+        {FIELDS.map((item) => (
+          <Controller
+            key={item.name}
+            control={form.control}
+            name={item.name}
+            render={({ field, fieldState }) => (
+              <Field className="gap-1.5" data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={`register-${item.name}`}>{item.label}</FieldLabel>
+                <Input
+                  {...field}
+                  id={`register-${item.name}`}
+                  type={item.type}
+                  placeholder={item.placeholder}
+                  autoComplete={item.autoComplete}
+                  aria-invalid={fieldState.invalid}
+                />
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              </Field>
+            )}
+          />
+        ))}
       </FieldGroup>
-      <Button className="w-full" type="submit">
-        Cadastrar
+      <Button className="w-full" type="submit" disabled={pending}>
+        {pending ? "Criando a conta..." : "Cadastrar"}
       </Button>
     </form>
   );

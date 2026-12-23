@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { startTransition, useState } from "react";
 
 import Link from "next/link";
 
 import { cn } from "cn";
-import { BadgeCheck, Bell, Check, CreditCard, LogOut } from "lucide-react";
+import { BadgeCheck, Bell, Check, CreditCard, LogIn, LogOut } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -17,10 +17,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { rootUser } from "@/data/users";
+import { useAccount } from "@/lib/account-context.client";
 import { useMe } from "@/lib/profile-choice.client";
 import { getInitials } from "@/lib/utils";
+import { signOut } from "@/server/auth-actions";
 
-const ROLE_LABELS: Record<string, string> = { administrator: "Administrador", admin: "Admin" };
+const ROLE_LABELS: Record<string, string> = { administrator: "Administrador", admin: "Admin", owner: "Dono da conta" };
 
 export function AccountSwitcher({
   users,
@@ -34,11 +36,14 @@ export function AccountSwitcher({
   }>;
 }) {
   const me = useMe();
+  const account = useAccount();
   const [activeId, setActiveId] = useState(users[0]?.id);
-  // O usuário de exemplo aparece com o nome e a foto de quem está usando.
-  const people = users.map((user) =>
-    user.id === rootUser.id ? { ...user, name: me.name, email: me.email, avatar: me.avatar } : user,
-  );
+  // Com conta aparece só ela; sem conta, o usuário de exemplo leva o nome e a foto de quem está usando.
+  const people = account
+    ? [{ id: account.userId, name: me.name, email: me.email, avatar: me.avatar, role: "owner" }]
+    : users.map((user) =>
+        user.id === rootUser.id ? { ...user, name: me.name, email: me.email, avatar: me.avatar } : user,
+      );
   const activeUser = people.find((user) => user.id === activeId) ?? people[0];
 
   if (!activeUser) {
@@ -105,10 +110,19 @@ export function AccountSwitcher({
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
-          <LogOut />
-          Sair
-        </DropdownMenuItem>
+        {account ? (
+          <DropdownMenuItem onSelect={() => startTransition(signOut)}>
+            <LogOut />
+            Sair
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem asChild>
+            <Link href="/auth/v2/login" prefetch={false}>
+              <LogIn />
+              Entrar
+            </Link>
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

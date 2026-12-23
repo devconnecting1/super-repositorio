@@ -9,8 +9,8 @@ import { RegisterForm } from "../../_components/register-form";
 import { GoogleButton } from "../../_components/social-auth/google-button";
 
 export const metadata: Metadata = {
-  title: "Tela de cadastro com marca",
-  description: "Conheça uma tela de cadastro em duas colunas, com login social e dados da conta.",
+  title: "Criar conta da empresa",
+  description: "Cadastre a sua empresa no SIGRA para salvar clientes, cobranças e os módulos do seu ramo.",
   alternates: {
     canonical: "/auth/v2/register",
   },

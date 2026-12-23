@@ -4,10 +4,11 @@ import { useMemo, useSyncExternalStore } from "react";
 
 import { rootUser } from "@/data/users";
 import { ADMIN_VIEW_COOKIE } from "@/lib/access";
+import { useAccount } from "@/lib/account-context.client";
 import { getClientCookie } from "@/lib/cookie.client";
 import { getLocalStorageValue } from "@/lib/local-storage.client";
 
-// Nome e foto ficam só no navegador de quem usa: esta demonstração não tem banco de dados.
+// A foto fica só no navegador de quem usa. O nome também, a não ser para quem tem conta.
 const KEY = "sigra-perfil";
 const CHANGED = "sigra-perfil-changed";
 
@@ -51,11 +52,17 @@ function parseChoice(raw: string | null): ProfileChoice {
   }
 }
 
+/** Cada conta tem a própria foto neste aparelho. */
+function storageKey(userId: string | undefined) {
+  return userId ? `${KEY}:${userId}` : KEY;
+}
+
 /** Guarda a escolha neste navegador. Devolve false quando ele não deixa salvar. */
-export function saveProfile(choice: ProfileChoice): boolean {
+export function saveProfile(choice: ProfileChoice, userId?: string): boolean {
+  const key = storageKey(userId);
   try {
-    if (choice.name || choice.photo) window.localStorage.setItem(KEY, JSON.stringify(choice));
-    else window.localStorage.removeItem(KEY);
+    if (choice.name || choice.photo) window.localStorage.setItem(key, JSON.stringify(choice));
+    else window.localStorage.removeItem(key);
   } catch {
     return false;
   }
@@ -64,9 +71,10 @@ export function saveProfile(choice: ProfileChoice): boolean {
 }
 
 export function useProfileChoice(): ProfileChoice {
+  const key = storageKey(useAccount()?.userId);
   const raw = useSyncExternalStore(
     subscribe,
-    () => getLocalStorageValue(KEY),
+    () => getLocalStorageValue(key),
     () => null,
   );
   return useMemo(() => parseChoice(raw), [raw]);
@@ -92,17 +100,22 @@ function useDefaultName() {
   return isAdminView ? rootUser.name : CLIENT_NAME;
 }
 
-/** Quem está usando: o nome e a foto escolhidos aqui, ou o usuário de exemplo. */
+function demoEmail(name: string, firstName: string) {
+  return name === rootUser.name ? rootUser.email : `${emailName(firstName)}@sigra.example`;
+}
+
+/** Quem está usando: os dados da conta; sem conta, o que foi escolhido aqui ou o usuário de exemplo. */
 export function useMe(): Me {
+  const account = useAccount();
   const { name, photo } = useProfileChoice();
   const defaultName = useDefaultName();
-  const displayName = name || defaultName;
+  const displayName = account ? account.name : name || defaultName;
   const [firstName = displayName] = displayName.split(/\s+/);
 
   return {
     name: displayName,
     firstName,
-    email: displayName === rootUser.name ? rootUser.email : `${emailName(firstName)}@sigra.example`,
+    email: account ? account.email : demoEmail(displayName, firstName),
     avatar: photo,
   };
 }

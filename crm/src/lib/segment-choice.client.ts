@@ -4,11 +4,12 @@ import { useSyncExternalStore } from "react";
 
 import { findSegment, type Segment, type SegmentId } from "@/data/segments";
 import { SEGMENT_COOKIE, TEAM_COOKIE } from "@/lib/access";
+import { useAccount } from "@/lib/account-context.client";
 import { deleteClientCookie, setClientCookie } from "@/lib/cookie.client";
 import { getLocalStorageValue, setLocalStorageValue } from "@/lib/local-storage.client";
 
-// O ramo e o tamanho da equipe ficam só no navegador de quem usa: esta demonstração não
-// tem banco de dados. A cópia em cookie é para o servidor saber quais módulos liberar.
+// Sem conta, o ramo e o tamanho da equipe ficam só no navegador; com conta, valem os da empresa.
+// A cópia em cookie é para o servidor saber quais módulos liberar.
 const KEY = "sigra-ramo";
 const TEAM_KEY = "sigra-equipe";
 const CHANGED = "sigra-ramo-changed";
@@ -41,6 +42,12 @@ export function saveTeamSize(teamSize: string | null) {
   save(TEAM_KEY, TEAM_COOKIE, teamSize ?? "");
 }
 
+/** Copia para o navegador o ramo da empresa de quem entrou. */
+export function rememberChoice(segment: SegmentId, teamSize: string | null) {
+  saveSegment(segment);
+  saveTeamSize(teamSize);
+}
+
 /** Quem escolheu o ramo antes de existir o cookie passa a ter os dois iguais. */
 export function syncChoiceCookies() {
   writeCookie(SEGMENT_COOKIE, getLocalStorageValue(KEY) ?? "");
@@ -55,12 +62,16 @@ function useStored(key: string) {
   );
 }
 
-/** O ramo guardado neste navegador. Sem escolha, e no servidor, vale "Outro". */
+/** O ramo da empresa; sem conta, o deste navegador. Sem escolha vale "Outro". */
 export function useSegment(): Segment {
-  return findSegment(useStored(KEY) as SegmentId | null);
+  const account = useAccount();
+  const stored = useStored(KEY);
+  return findSegment(account?.segment ?? (stored as SegmentId | null));
 }
 
 export function useTeamSize(): string | null {
+  const account = useAccount();
   const teamSize = useStored(TEAM_KEY);
+  if (account) return account.teamSize;
   return teamSize === "" ? null : teamSize;
 }

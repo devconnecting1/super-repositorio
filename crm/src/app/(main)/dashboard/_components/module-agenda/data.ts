@@ -36,6 +36,14 @@ export interface AgendaEvent {
   end: Date;
 }
 
+/** Um compromisso como vem do banco; o horário só vira data no navegador, no fuso de quem usa. */
+export interface SavedEvent {
+  id: string;
+  subject: string;
+  person: string;
+  start: string;
+}
+
 export function agendaEvent(id: string, subject: string, person: string, start: Date): AgendaEvent {
   return { id, title: `${subject}: ${person}`, start, end: new Date(start.getTime() + 45 * 60_000) };
 }

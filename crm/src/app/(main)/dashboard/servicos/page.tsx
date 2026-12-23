@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { listCatalog } from "@/server/data";
+
 import { Catalog } from "../_components/catalog/catalog";
 
 export const metadata: Metadata = {
@@ -8,6 +10,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/dashboard/servicos" },
 };
 
-export default function Page() {
-  return <Catalog kind="servicos" />;
+export default async function Page() {
+  return <Catalog kind="servicos" saved={await listCatalog("servicos")} />;
 }

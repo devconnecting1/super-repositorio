@@ -1,8 +1,19 @@
 "use client";
 
+import { startTransition } from "react";
+
 import Link from "next/link";
 
-import { CircleUser, CreditCard, EllipsisVertical, LogOut, MessageSquareDot, ShieldOff } from "lucide-react";
+import {
+  CircleUser,
+  CreditCard,
+  EllipsisVertical,
+  LogIn,
+  LogOut,
+  MessageSquareDot,
+  ShieldOff,
+  UserPlus,
+} from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -15,7 +26,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
+import { useAccount } from "@/lib/account-context.client";
 import { getInitials } from "@/lib/utils";
+import { signOut } from "@/server/auth-actions";
 
 async function leaveAdminView() {
   await fetch("/admin/sair", { method: "POST" });
@@ -34,6 +47,7 @@ export function NavUser({
   readonly isAdmin: boolean;
 }) {
   const { isMobile, setOpenMobile } = useSidebar();
+  const account = useAccount();
 
   return (
     <SidebarMenu>
@@ -97,10 +111,27 @@ export function NavUser({
                 Sair da visão de administrador
               </DropdownMenuItem>
             ) : null}
-            <DropdownMenuItem>
-              <LogOut />
-              Sair
-            </DropdownMenuItem>
+            {account ? (
+              <DropdownMenuItem onSelect={() => startTransition(signOut)}>
+                <LogOut />
+                Sair
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuGroup>
+                <DropdownMenuItem asChild>
+                  <Link href="/auth/v2/login" prefetch={false}>
+                    <LogIn />
+                    Entrar
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/auth/v2/register" prefetch={false}>
+                    <UserPlus />
+                    Criar conta
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

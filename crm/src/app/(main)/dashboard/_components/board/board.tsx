@@ -16,31 +16,47 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useQuickCreate } from "@/lib/use-quick-create.client";
+import { useSave } from "@/lib/use-save.client";
 import { formatCurrency, parseAmount } from "@/lib/utils";
+import { addTicket, moveTicket } from "@/server/data-actions";
 
 import { ModuleHeader } from "../module-header";
 import { BOARDS, type BoardKind, sampleTickets, type Ticket } from "./data";
 
 /** Quadro de etapas, como o Kanban, para pedidos, orçamentos, ordens e chamados. */
-export function Board({ kind }: { kind: BoardKind }) {
+export function Board({ kind, saved }: { kind: BoardKind; saved: Ticket[] | null }) {
   const config = BOARDS[kind];
   const article = config.article === "Nova" ? "a" : "o";
-  const [tickets, setTickets] = useState<Ticket[]>(() => sampleTickets(kind));
+  const [samples, setSamples] = useState<Ticket[]>(() => sampleTickets(kind));
+  const tickets = saved ?? samples;
+  const { saving, run } = useSave();
 
-  const move = (id: number, step: number) =>
-    setTickets((list) => list.map((item) => (item.id === id ? { ...item, stage: item.stage + step } : item)));
+  function move(ticket: Ticket, step: number) {
+    const stage = ticket.stage + step;
+    if (saved) return run(() => moveTicket({ kind, id: ticket.id, stage }));
+    setSamples((list) => list.map((item) => (item.id === ticket.id ? { ...item, stage } : item)));
+  }
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <ModuleHeader title={config.title} description={`${config.description} Nada é salvo.`} chooseSegment={false}>
+      <ModuleHeader
+        title={config.title}
+        description={`${config.description} ${saved ? "Salvo na conta da sua empresa." : "Nada é salvo."}`}
+        chooseSegment={false}
+      >
         <NewTicket
           kind={kind}
-          onAdd={(ticket) =>
-            setTickets((list) => {
-              const id = Math.max(0, ...list.map((item) => item.id)) + 1;
-              return [{ ...ticket, id, number: 1000 + id, stage: 0 }, ...list];
-            })
-          }
+          saved={saved !== null}
+          saving={saving}
+          onAdd={(ticket, done) => {
+            if (saved) return run(() => addTicket({ kind, ...ticket }), done);
+            setSamples((list) => {
+              const number = Math.max(1000, ...list.map((item) => item.number)) + 1;
+              return [{ ...ticket, id: String(number), number, stage: 0 }, ...list];
+            });
+            done();
+          }}
         />
       </ModuleHeader>
 
@@ -69,18 +85,18 @@ export function Board({ kind }: { kind: BoardKind }) {
                       <Button
                         size="icon-sm"
                         variant="outline"
-                        disabled={stageIndex === 0}
+                        disabled={saving || stageIndex === 0}
                         aria-label={`Voltar ${article} ${config.noun} ${ticket.number} para a etapa anterior`}
-                        onClick={() => move(ticket.id, -1)}
+                        onClick={() => move(ticket, -1)}
                       >
                         <ArrowLeft aria-hidden />
                       </Button>
                       <Button
                         size="icon-sm"
                         variant="outline"
-                        disabled={stageIndex === config.stages.length - 1}
+                        disabled={saving || stageIndex === config.stages.length - 1}
                         aria-label={`Avançar ${article} ${config.noun} ${ticket.number} para a próxima etapa`}
-                        onClick={() => move(ticket.id, 1)}
+                        onClick={() => move(ticket, 1)}
                       >
                         <ArrowRight aria-hidden />
                       </Button>
@@ -98,14 +114,19 @@ export function Board({ kind }: { kind: BoardKind }) {
 
 function NewTicket({
   kind,
+  saved,
+  saving,
   onAdd,
 }: {
   kind: BoardKind;
-  onAdd: (ticket: Pick<Ticket, "person" | "description" | "value">) => void;
+  saved: boolean;
+  saving: boolean;
+  onAdd: (ticket: Pick<Ticket, "person" | "description" | "value">, done: () => void) => void;
 }) {
   const config = BOARDS[kind];
   const [open, setOpen] = useState(false);
   const [nameError, setNameError] = useState(false);
+  useQuickCreate(() => setOpen(true));
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -115,12 +136,14 @@ function NewTicket({
       setNameError(true);
       return;
     }
-    onAdd({
-      person: text("person"),
-      description: text("description") || "Sem descrição",
-      value: parseAmount(text("value")) || 0,
-    });
-    setOpen(false);
+    onAdd(
+      {
+        person: text("person"),
+        description: text("description") || "Sem descrição",
+        value: Math.max(0, parseAmount(text("value")) || 0),
+      },
+      () => setOpen(false),
+    );
   }
 
   return (
@@ -142,7 +165,9 @@ function NewTicket({
           <DialogTitle>
             {config.article} {config.noun}
           </DialogTitle>
-          <DialogDescription>Entra em "{config.stages[0]}". Nada é salvo.</DialogDescription>
+          <DialogDescription>
+            Entra em "{config.stages[0]}". {saved ? "Fica salvo na conta da sua empresa." : "Nada é salvo."}
+          </DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">
           <FieldGroup className="gap-3">
@@ -161,7 +186,9 @@ function NewTicket({
             </Field>
           </FieldGroup>
           <DialogFooter>
-            <Button type="submit">Adicionar</Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Salvando..." : "Adicionar"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
