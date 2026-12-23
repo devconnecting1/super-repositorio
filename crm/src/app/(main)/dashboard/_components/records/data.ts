@@ -44,21 +44,21 @@ export const RECORDS: Record<RecordKind, RecordConfig> = {
   },
   turmas: {
     title: "Turmas",
-    description: "Horários, professor e vagas de cada turma.",
+    description: "Horários, professor e alunos de cada turma.",
     noun: "turma",
     article: "Nova",
     nameLabel: "Nome da turma",
-    detailLabel: "Horário, professor e vagas",
+    detailLabel: "Horário, professor e alunos",
     statuses: ["Aberta", "Lotada", "Encerrada"],
     items: [
-      { name: "Inglês básico A", detail: "Seg e qua, 19h · Prof. Marina Duarte · 12 de 15 vagas", status: "Aberta" },
+      { name: "Inglês básico A", detail: "Seg e qua, 19h · Prof. Marina Duarte · 12 de 15 alunos", status: "Aberta" },
       {
         name: "Informática para iniciantes",
-        detail: "Ter e qui, 14h · Prof. André Sales · 10 de 10 vagas",
+        detail: "Ter e qui, 14h · Prof. André Sales · 10 de 10 alunos",
         status: "Lotada",
       },
-      { name: "Violão, turma da noite", detail: "Sex, 20h · Prof. Renato Guedes · 6 de 8 vagas", status: "Aberta" },
-      { name: "Reforço de matemática", detail: "Sáb, 9h · Prof. Elisa Barreto · 9 de 12 vagas", status: "Aberta" },
+      { name: "Violão, turma da noite", detail: "Sex, 20h · Prof. Renato Guedes · 6 de 8 alunos", status: "Aberta" },
+      { name: "Reforço de matemática", detail: "Sáb, 9h · Prof. Elisa Barreto · 9 de 12 alunos", status: "Aberta" },
     ],
   },
   processos: {

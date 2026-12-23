@@ -4,7 +4,7 @@ import { Records } from "../_components/records/records";
 
 export const metadata: Metadata = {
   title: "Turmas",
-  description: "Turmas com horário, professor e vagas.",
+  description: "Turmas com horário, professor e alunos.",
   alternates: { canonical: "/dashboard/turmas" },
 };
 
