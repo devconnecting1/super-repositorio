@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useState, useSyncExternalStore } from "react";
 
 import { useCalendarController } from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";
@@ -31,12 +31,23 @@ import { AGENDAS, type AgendaEvent, type AgendaKind, agendaEvent, sampleEvents }
 
 const plugins = [dayGridPlugin, listPlugin];
 
+const never = () => () => {};
+
+/** Falso no servidor e na primeira pintura: os horários são os do aparelho de quem usa. */
+const useInBrowser = () =>
+  useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
+
 /** A agenda do painel, só com os compromissos de um módulo. */
 export function ModuleAgenda({ kind }: { kind: AgendaKind }) {
   const config = AGENDAS[kind];
   const controller = useCalendarController();
   const [events, setEvents] = useState<AgendaEvent[]>(() => sampleEvents(kind));
   const [title, setTitle] = useState("");
+  const inBrowser = useInBrowser();
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
@@ -76,23 +87,27 @@ export function ModuleAgenda({ kind }: { kind: AgendaKind }) {
           </div>
         </div>
 
-        <EventCalendarViews
-          controller={controller}
-          locale={ptBrLocale}
-          initialView="list"
-          plugins={plugins}
-          popoverCloseContent={() => <XIcon className="text-muted-foreground group-hover:text-foreground size-5" />}
-          events={events}
-          views={{
-            list: {
-              duration: { days: 7 },
-              // No celular, o horário ocupa pouco e o nome pode quebrar linha.
-              listItemEventTimeClass: "-order-1 w-28 shrink-0 px-3 py-2 text-sm whitespace-nowrap",
-              listItemEventTitleClass: "min-w-0 grow px-2 py-2 text-sm",
-            },
-          }}
-          datesSet={(info) => setTitle(info.view.title)}
-        />
+        {inBrowser && (
+          <EventCalendarViews
+            controller={controller}
+            locale={ptBrLocale}
+            initialView="list"
+            // Cresce com a lista, sem rolagem dentro da rolagem no celular.
+            height="auto"
+            plugins={plugins}
+            popoverCloseContent={() => <XIcon className="text-muted-foreground group-hover:text-foreground size-5" />}
+            events={events}
+            views={{
+              list: {
+                duration: { days: 7 },
+                // No celular, o horário ocupa pouco e o nome pode quebrar linha.
+                listItemEventTimeClass: "-order-1 w-28 shrink-0 px-3 py-2 text-sm whitespace-nowrap",
+                listItemEventTitleClass: "min-w-0 grow px-2 py-2 text-sm",
+              },
+            }}
+            datesSet={(info) => setTitle(info.view.title)}
+          />
+        )}
       </div>
     </div>
   );
