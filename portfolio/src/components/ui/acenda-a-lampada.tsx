@@ -45,8 +45,8 @@ const circuitosIniciais: Circuito[] = [
     ],
     portas: [
       { id: "n", porta: "NÃO", de: ["B"], x: 96, y: 120 },
-      { id: "p1", porta: "E", de: ["A", "n"], x: 160, y: 82 },
-      { id: "p2", porta: "E", de: ["p1", "C"], x: 218, y: 145 },
+      { id: "p1", porta: "E", de: ["A", "n"], x: 156, y: 82 },
+      { id: "p2", porta: "E", de: ["p1", "C"], x: 210, y: 145 },
     ],
   },
   {
@@ -166,11 +166,13 @@ export function AcendaALampada({ circuitos = circuitosIniciais, className = "" }
                 </>
               )}
               <circle r={17} fill={acesa ? "#fde047" : "#fff"} stroke={acesa ? "#eab308" : "#d4d4d4"} strokeWidth={2} />
+              {/* Bulbo e rosca da lâmpada. */}
               <path
-                d="M-6 8V2L-3 -4L0 2L3 -4L6 2V8"
+                d="M-3.5 4C-3.5 1 -7 0 -7 -4A7 7 0 0 1 7 -4C7 0 3.5 1 3.5 4ZM-3 7.5H3M-1.5 10.5H1.5"
                 fill="none"
                 stroke={acesa ? "#854d0e" : "#a3a3a3"}
                 strokeWidth={1.8}
+                strokeLinecap="round"
                 strokeLinejoin="round"
               />
             </g>

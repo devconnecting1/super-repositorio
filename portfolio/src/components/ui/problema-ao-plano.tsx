@@ -79,7 +79,7 @@ export function ProblemaAoPlano({
           className="absolute top-3 bottom-5 left-[5px] w-0.5 origin-top bg-[#4355ee]"
           initial={calmo ? false : { scaleY: 0 }}
           animate={{ scaleY: 1 }}
-          transition={{ duration: 0.45, ease: "easeInOut" }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
         />
         <p className="relative text-neutral-600">
           <span
@@ -93,7 +93,7 @@ export function ProblemaAoPlano({
           className="relative min-h-8 font-medium text-neutral-900"
           initial={calmo ? false : { opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.3 }}
+          transition={{ duration: 0.2, delay: 0.12 }}
         >
           <span aria-hidden="true" className="absolute top-0.5 -left-5 size-3 rounded-full bg-[#4355ee]" />
           {caminho.solucao}
