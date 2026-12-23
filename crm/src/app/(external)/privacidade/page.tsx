@@ -61,6 +61,11 @@ export default function Page() {
             o endereço do boleto e se ele foi pago.
           </li>
           <li>
+            <Term>Nota fiscal de serviço:</Term> se a sua empresa emitir, o nome e o CPF ou CNPJ de quem recebe a nota, a
+            descrição e o valor vão para o Asaas da sua empresa, que manda a nota à prefeitura ou ao sistema nacional. O
+            SIGRA não guarda o CPF ou CNPJ; guarda o nome, a descrição, o valor, a situação e os links da nota.
+          </li>
+          <li>
             <Term>Registros técnicos:</Term> endereço IP, data, hora e navegador, para o site funcionar e se proteger.
             Quem erra o código da área de administração tem o IP anotado.
           </li>
@@ -80,9 +85,9 @@ export default function Page() {
             <Term>Vercel:</Term> hospedagem do site.
           </li>
           <li>
-            <Term>Asaas:</Term> cobrança da mensalidade e, se a sua empresa ligar a conta dela, o Pix e o boleto dos
-            clientes dela. É o Asaas que envia os avisos de vencimento por e-mail, SMS ou WhatsApp que a empresa
-            escolher. Os dados do cartão são digitados na página do Asaas, e o SIGRA não os recebe.
+            <Term>Asaas:</Term> cobrança da mensalidade e, se a sua empresa ligar a conta dela, o Pix, o boleto e a nota
+            fiscal dos clientes dela. É o Asaas que envia os avisos de vencimento por e-mail, SMS ou WhatsApp que a
+            empresa escolher. Os dados do cartão são digitados na página do Asaas, e o SIGRA não os recebe.
           </li>
           <li>
             <Term>WhatsApp:</Term> quando você abre uma conversa por um link, inclusive os lembretes que a sua empresa
