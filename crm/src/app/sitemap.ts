@@ -6,6 +6,7 @@ const PUBLIC_ROUTES = [
   "/",
   "/dashboard/crm",
   "/dashboard/clientes",
+  "/dashboard/cobrancas",
   "/dashboard/default",
   "/dashboard/finance",
   "/dashboard/analytics",

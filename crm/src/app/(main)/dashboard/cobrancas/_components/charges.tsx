@@ -1,0 +1,215 @@
+"use client";
+
+import { type FormEvent, useState } from "react";
+
+import { cn } from "cn";
+import { differenceInCalendarDays, format, parseISO } from "date-fns";
+import { Check, Plus } from "lucide-react";
+
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import type { Segment } from "@/data/segments";
+import { useSegment } from "@/lib/segment-choice.client";
+import { formatCurrency, getInitials } from "@/lib/utils";
+
+import { ModuleHeader } from "../../_components/module-header";
+import { type Charge, type ChargeStatus, chargeStatus, dueLabel, sampleCharges } from "./data";
+
+const GROUPS: { status: ChargeStatus; title: string }[] = [
+  { status: "Pendente", title: "A receber" },
+  { status: "Atrasada", title: "Em atraso" },
+  { status: "Paga", title: "Recebido" },
+];
+
+export function Charges() {
+  const segment = useSegment();
+  // Cada ramo chama a cobrança de um jeito.
+  const title = segment.menu.find((name) => name === "Mensalidades" || name === "Honorários") ?? "Cobranças";
+
+  return (
+    <div className="flex flex-col gap-4 md:gap-6">
+      <ModuleHeader title={title} description="Dados de exemplo: nada é salvo." />
+      <ChargeList key={segment.id} segment={segment} />
+    </div>
+  );
+}
+
+function ChargeList({ segment }: { segment: Segment }) {
+  const [charges, setCharges] = useState<Charge[]>(() => sampleCharges(segment.id));
+  const [status, setStatus] = useState<ChargeStatus | null>(null);
+
+  const visible = charges.filter((charge) => !status || chargeStatus(charge) === status);
+
+  return (
+    <>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {GROUPS.map((group) => {
+          const items = charges.filter((charge) => chargeStatus(charge) === group.status);
+          return (
+            <button
+              key={group.status}
+              type="button"
+              aria-pressed={status === group.status}
+              onClick={() => setStatus((current) => (current === group.status ? null : group.status))}
+              className={cn(
+                "bg-card hover:bg-muted/50 focus-visible:ring-ring/50 flex items-center justify-between gap-2 rounded-lg border p-3 text-left outline-none focus-visible:ring-3 sm:block",
+                status === group.status && "border-primary bg-muted",
+              )}
+            >
+              <span className="text-muted-foreground block text-xs">
+                {group.title} ({items.length})
+              </span>
+              <span className="text-xl tabular-nums sm:text-2xl">
+                {formatCurrency(items.reduce((total, charge) => total + charge.value, 0))}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <NewCharge
+        segment={segment}
+        onAdd={(charge) => {
+          setCharges((current) => [{ ...charge, id: current.length + 1, paid: false }, ...current]);
+          setStatus(null);
+        }}
+      />
+
+      {visible.length === 0 ? (
+        <p className="text-muted-foreground rounded-lg border p-6 text-center text-sm">Nada por aqui.</p>
+      ) : (
+        <ul className="bg-card divide-y rounded-lg border">
+          {visible.map((charge) => {
+            const current = chargeStatus(charge);
+            return (
+              <li key={charge.id} className="flex items-start gap-3 p-3">
+                <Avatar>
+                  <AvatarFallback>{getInitials(charge.person)}</AvatarFallback>
+                </Avatar>
+                <div className="grid min-w-0 flex-1 gap-1 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_7rem] md:items-center md:gap-4">
+                  <div className="min-w-0">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="truncate text-sm font-medium">{charge.person}</p>
+                      <p className="shrink-0 text-sm tabular-nums md:hidden">{formatCurrency(charge.value)}</p>
+                    </div>
+                    <p className="text-muted-foreground truncate text-xs">{charge.description}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant={current === "Atrasada" ? "destructive" : "secondary"}>{current}</Badge>
+                    <span className="text-muted-foreground text-xs">{dueLabel(charge)}</span>
+                  </div>
+                  <p className="hidden text-right text-sm tabular-nums md:block">{formatCurrency(charge.value)}</p>
+                </div>
+                <Button
+                  size="icon-sm"
+                  variant="outline"
+                  disabled={charge.paid}
+                  aria-label={`Marcar como paga a cobrança de ${charge.person}`}
+                  title="Marcar como paga"
+                  onClick={() =>
+                    setCharges((list) => list.map((item) => (item.id === charge.id ? { ...item, paid: true } : item)))
+                  }
+                >
+                  <Check aria-hidden />
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className="text-muted-foreground text-xs">Toque no ✓ quando o pagamento chegar.</p>
+    </>
+  );
+}
+
+function NewCharge({ segment, onAdd }: { segment: Segment; onAdd: (charge: Omit<Charge, "id" | "paid">) => void }) {
+  const [open, setOpen] = useState(false);
+  const [errors, setErrors] = useState<{ person?: boolean; value?: boolean }>({});
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const text = (key: string) => String(data.get(key) ?? "").trim();
+    // Aceita "1.250,50" e "1250,5".
+    const value = Number(text("value").replace(/\./g, "").replace(",", "."));
+    const invalid = { person: !text("person"), value: !(value > 0) };
+    setErrors(invalid);
+    if (invalid.person || invalid.value) return;
+
+    const due = text("due");
+    onAdd({
+      person: text("person"),
+      description: text("description") || "Cobrança",
+      value,
+      dueInDays: due ? differenceInCalendarDays(parseISO(due), new Date()) : 0,
+    });
+    setOpen(false);
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        setOpen(value);
+        setErrors({});
+      }}
+    >
+      <DialogTrigger asChild>
+        <Button className="self-start">
+          <Plus aria-hidden data-icon="inline-start" />
+          Nova cobrança
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Nova cobrança</DialogTitle>
+          <DialogDescription>Fica na lista até você sair da tela. Nada é cobrado nem salvo.</DialogDescription>
+        </DialogHeader>
+        <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+          <FieldGroup className="gap-3">
+            <Field className="gap-1.5" data-invalid={errors.person}>
+              <FieldLabel htmlFor="charge-person">Nome do {segment.contact}</FieldLabel>
+              <Input id="charge-person" name="person" autoComplete="off" aria-invalid={errors.person} />
+              {errors.person && <FieldError>Digite o nome.</FieldError>}
+            </Field>
+            <Field className="gap-1.5">
+              <FieldLabel htmlFor="charge-description">Referente a</FieldLabel>
+              <Input id="charge-description" name="description" autoComplete="off" />
+            </Field>
+            <Field className="gap-1.5" data-invalid={errors.value}>
+              <FieldLabel htmlFor="charge-value">Valor (R$)</FieldLabel>
+              <Input
+                id="charge-value"
+                name="value"
+                inputMode="decimal"
+                placeholder="0,00"
+                autoComplete="off"
+                aria-invalid={errors.value}
+              />
+              {errors.value && <FieldError>Digite um valor maior que zero.</FieldError>}
+            </Field>
+            <Field className="gap-1.5">
+              <FieldLabel htmlFor="charge-due">Vencimento</FieldLabel>
+              <Input id="charge-due" name="due" type="date" defaultValue={format(new Date(), "yyyy-MM-dd")} />
+            </Field>
+          </FieldGroup>
+          <DialogFooter>
+            <Button type="submit">Adicionar</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

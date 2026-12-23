@@ -1,0 +1,105 @@
+import { SAMPLE_NAMES } from "@/data/sample-names";
+import type { SegmentId } from "@/data/segments";
+
+export interface Charge {
+  id: number;
+  person: string;
+  description: string;
+  value: number;
+  /** Dias até o vencimento; negativo quando já venceu. */
+  dueInDays: number;
+  paid: boolean;
+}
+
+export type ChargeStatus = "Pendente" | "Atrasada" | "Paga";
+
+/** O que cada ramo costuma cobrar, com um valor de exemplo. */
+const ITEMS: Record<SegmentId, [description: string, value: number][]> = {
+  loja: [
+    ["Compra parcelada, 1 de 3", 120],
+    ["Compra parcelada, 2 de 3", 120],
+    ["Pedido sob encomenda", 260],
+  ],
+  escola: [
+    ["Mensalidade de Inglês", 260],
+    ["Mensalidade de Informática", 220],
+    ["Mensalidade de Música", 240],
+  ],
+  advocacia: [
+    ["Honorários, parcela 2 de 4", 900],
+    ["Consulta", 300],
+    ["Honorários do contrato", 1500],
+  ],
+  imobiliaria: [
+    ["Aluguel", 1400],
+    ["Taxa de administração", 140],
+    ["Comissão de venda", 4800],
+  ],
+  clinica: [
+    ["Consulta", 220],
+    ["Exame", 150],
+    ["Sessão de retorno", 120],
+  ],
+  salao: [
+    ["Pacote de corte e barba", 110],
+    ["Coloração", 180],
+    ["Plano mensal de escova", 160],
+  ],
+  restaurante: [
+    ["Conta do mês", 340],
+    ["Encomenda para festa", 620],
+    ["Marmitas da semana", 125],
+  ],
+  academia: [
+    ["Plano mensal", 110],
+    ["Plano trimestral", 300],
+    ["Avaliação física", 60],
+  ],
+  oficina: [
+    ["Revisão completa", 650],
+    ["Troca de óleo", 180],
+    ["Freios dianteiros", 420],
+  ],
+  assistencia: [
+    ["Conserto de notebook", 320],
+    ["Troca de tela de celular", 280],
+    ["Contrato de manutenção", 450],
+  ],
+  outro: [
+    ["Consultoria", 500],
+    ["Instalação", 350],
+    ["Manutenção mensal", 290],
+  ],
+};
+
+// Vencimento em dias a partir de hoje e se já foi paga, para os exemplos fazerem sentido em qualquer data.
+const SCHEDULE: [dueInDays: number, paid: boolean][] = [
+  [-6, false],
+  [0, false],
+  [3, false],
+  [-12, true],
+  [8, false],
+  [-2, false],
+  [-9, true],
+  [15, false],
+];
+
+export function sampleCharges(segment: SegmentId): Charge[] {
+  const items = ITEMS[segment];
+  return SCHEDULE.map(([dueInDays, paid], index) => {
+    const [description, value] = items[index % items.length];
+    return { id: index + 1, person: SAMPLE_NAMES[index], description, value, dueInDays, paid };
+  });
+}
+
+export function chargeStatus(charge: Charge): ChargeStatus {
+  if (charge.paid) return "Paga";
+  return charge.dueInDays < 0 ? "Atrasada" : "Pendente";
+}
+
+export function dueLabel({ dueInDays, paid }: Charge): string {
+  if (paid) return "Pagamento recebido";
+  if (dueInDays < 0) return dueInDays === -1 ? "Venceu ontem" : `Venceu há ${-dueInDays} dias`;
+  if (dueInDays === 0) return "Vence hoje";
+  return dueInDays === 1 ? "Vence amanhã" : `Vence em ${dueInDays} dias`;
+}
