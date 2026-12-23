@@ -48,7 +48,7 @@ export function sampleClients(segment: Segment): Client[] {
     name,
     phone: `(00) 90000-00${String(index + 1).padStart(2, "0")}`,
     stage: segment.stages[(index * 3) % segment.stages.length],
-    origin: segment.channels[(index * 5) % segment.channels.length].name,
+    origin: segment.channels[index % segment.channels.length].name,
     detail: values[index % values.length],
     lastContact: LAST_CONTACT[index % LAST_CONTACT.length],
   }));

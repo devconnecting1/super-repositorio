@@ -79,7 +79,7 @@ function ClientList({ segment }: { segment: Segment }) {
           <Input
             type="search"
             aria-label="Buscar"
-            placeholder="Buscar por nome ou origem"
+            placeholder="Buscar"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             className="pl-8"
