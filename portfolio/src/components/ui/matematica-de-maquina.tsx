@@ -181,21 +181,29 @@ export function MatematicaDeMaquina({ className = "" }: { className?: string }) 
 
   useEffect(() => {
     if (!caixa.current) return;
-    const visao = new IntersectionObserver(([entrada]) => setVisivel(entrada.isIntersecting));
+    const visao = new IntersectionObserver((entradas) => setVisivel(entradas[entradas.length - 1].isIntersecting));
     visao.observe(caixa.current);
     return () => visao.disconnect();
   }, []);
 
   useEffect(() => {
-    if (!visivel || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // Passa sozinho pelos problemas até alguém escolher um.
-    const relogio = setInterval(() => {
-      setEstado((atual) => {
-        const proximo = atual.passo + 1;
-        if (proximo < PROBLEMAS[atual.problema].passos) return { ...atual, passo: proximo };
-        return { ...atual, passo: 0, problema: atual.fixo ? atual.problema : (atual.problema + 1) % PROBLEMAS.length };
-      });
-    }, 2000);
+    if (!visivel) return;
+    // Passa sozinho pelos problemas até alguém escolher um, mais devagar para quem pede menos movimento.
+    const calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const relogio = setInterval(
+      () => {
+        setEstado((atual) => {
+          const proximo = atual.passo + 1;
+          if (proximo < PROBLEMAS[atual.problema].passos) return { ...atual, passo: proximo };
+          return {
+            ...atual,
+            passo: 0,
+            problema: atual.fixo ? atual.problema : (atual.problema + 1) % PROBLEMAS.length,
+          };
+        });
+      },
+      calmo ? 3500 : 2000,
+    );
     return () => clearInterval(relogio);
   }, [visivel]);
 

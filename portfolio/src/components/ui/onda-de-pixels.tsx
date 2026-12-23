@@ -73,7 +73,9 @@ export function OndaDePixels({ pixel = 5, velocidade = 1, className = "size-full
     const rascunho = miniatura.getContext("2d");
     if (!caixa || !canvas || !contexto || !rascunho) return;
 
+    // Quem pede menos movimento no aparelho vê a onda andar mais devagar, sem parar.
     const calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ritmo = calmo ? velocidade * 0.5 : velocidade;
     let quadro = 0;
     let anterior = 0;
     let tempo = 0;
@@ -112,7 +114,7 @@ export function OndaDePixels({ pixel = 5, velocidade = 1, className = "size-full
     const ciclo = (agora: number) => {
       quadro = requestAnimationFrame(ciclo);
       if (anterior && agora - anterior < 50) return;
-      tempo += anterior ? (Math.min(agora - anterior, 100) / 1000) * velocidade : 0;
+      tempo += anterior ? (Math.min(agora - anterior, 100) / 1000) * ritmo : 0;
       anterior = agora;
       desenhar();
     };
@@ -133,10 +135,11 @@ export function OndaDePixels({ pixel = 5, velocidade = 1, className = "size-full
     tamanho.observe(caixa);
 
     // Só anima enquanto aparece na tela.
-    const visao = new IntersectionObserver(([entrada]) => {
+    // Com a página ocupada podem chegar vários avisos de uma vez. Vale o último.
+    const visao = new IntersectionObserver((entradas) => {
       cancelAnimationFrame(quadro);
       anterior = 0;
-      if (entrada.isIntersecting && !calmo) quadro = requestAnimationFrame(ciclo);
+      if (entradas[entradas.length - 1].isIntersecting) quadro = requestAnimationFrame(ciclo);
     });
     visao.observe(caixa);
 
