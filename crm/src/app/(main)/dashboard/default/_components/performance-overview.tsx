@@ -253,7 +253,7 @@ export function PerformanceOverview() {
           </Select>
 
           <Select defaultValue="all">
-            <SelectTrigger size="sm" className="w-32">
+            <SelectTrigger size="sm">
               <SelectValue placeholder="Todos os segmentos" />
             </SelectTrigger>
             <SelectContent>

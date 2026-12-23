@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, UserPlus } from "lucide-react";
 import { siWhatsapp } from "simple-icons";
 
 import { SimpleIcon } from "@/components/simple-icon";
@@ -24,6 +24,12 @@ export function Intro() {
           <Link href="/dashboard/crm" prefetch={false}>
             Ver demonstração
             <ArrowUpRight aria-hidden="true" data-icon="inline-end" />
+          </Link>
+        </Button>
+        <Button asChild variant="secondary">
+          <Link href="/auth/v2/register" prefetch={false}>
+            <UserPlus aria-hidden="true" data-icon="inline-start" />
+            Criar conta
           </Link>
         </Button>
         <Button asChild variant="outline">

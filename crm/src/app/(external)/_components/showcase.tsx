@@ -6,8 +6,10 @@ import { Card } from "@/components/ui/card";
 
 // Wide screens lay the panel out at a fixed desktop size and scale it down to fit.
 // Phones (below Tailwind's `sm`) lay it out at the width of the box, so its own mobile layout shows at full size.
+// Its top bar needs 360px, so a narrower box gets a 360px panel scaled down a little instead of a cut one.
 const PANEL_WIDTH = 1440;
 const PANEL_HEIGHT = 810;
+const PHONE_MIN_WIDTH = 360;
 const PHONE_QUERY = "(width < 40rem)";
 
 type Frame = { width: number; height: number; scale: number };
@@ -24,11 +26,9 @@ export function Showcase() {
     const phone = window.matchMedia(PHONE_QUERY);
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      setFrame(
-        phone.matches
-          ? { width: Math.round(width), height: Math.round(height), scale: 1 }
-          : { width: PANEL_WIDTH, height: PANEL_HEIGHT, scale: width / PANEL_WIDTH },
-      );
+      const panelWidth = phone.matches ? Math.max(Math.round(width), PHONE_MIN_WIDTH) : PANEL_WIDTH;
+      const scale = width / panelWidth;
+      setFrame({ width: panelWidth, height: phone.matches ? Math.round(height / scale) : PANEL_HEIGHT, scale });
     });
     observer.observe(box);
     return () => observer.disconnect();
