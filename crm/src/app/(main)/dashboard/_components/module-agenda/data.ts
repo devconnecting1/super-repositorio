@@ -1,6 +1,8 @@
 import { addDays, set } from "date-fns";
 
 import { SAMPLE_NAMES } from "@/data/sample-names";
+import { format } from "@/lib/date";
+import { firstName } from "@/lib/whatsapp";
 
 export type AgendaKind = "atendimentos" | "visitas";
 
@@ -34,6 +36,10 @@ export interface AgendaEvent {
   title: string;
   start: Date;
   end: Date;
+  subject: string;
+  person: string;
+  /** Do cadastro com o mesmo nome em Clientes. Os exemplos não têm. */
+  phone?: string;
 }
 
 /** Um compromisso como vem do banco; o horário só vira data no navegador, no fuso de quem usa. */
@@ -42,10 +48,30 @@ export interface SavedEvent {
   subject: string;
   person: string;
   start: string;
+  phone?: string;
 }
 
-export function agendaEvent(id: string, subject: string, person: string, start: Date): AgendaEvent {
-  return { id, title: `${subject}: ${person}`, start, end: new Date(start.getTime() + 45 * 60_000) };
+export function agendaEvent(id: string, subject: string, person: string, start: Date, phone?: string): AgendaEvent {
+  const end = new Date(start.getTime() + 45 * 60_000);
+  return { id, title: `${subject}: ${person}`, start, end, subject, person, phone };
+}
+
+/** Os próximos compromissos da semana, para lembrar quem vem. */
+export function upcoming(events: AgendaEvent[], now: Date) {
+  const limit = now.getTime() + 7 * 86_400_000;
+  return events
+    .filter((event) => event.start >= now && event.start.getTime() <= limit)
+    .sort((a, b) => a.start.getTime() - b.start.getTime())
+    .slice(0, 8);
+}
+
+/** O lembrete que a pessoa envia pelo próprio WhatsApp. */
+export function reminderText(kind: AgendaKind, event: AgendaEvent, company: string | null) {
+  const day = format(event.start, "EEEE, dd/MM");
+  const time = format(event.start, "HH:mm");
+  const what = kind === "visitas" ? `visita (${event.subject})` : event.subject.toLowerCase();
+  const from = company ? `Um lembrete de ${company}` : "Um lembrete";
+  return `Oi, ${firstName(event.person)}! ${from}: ${what}, ${day}, às ${time}. Você confirma?`;
 }
 
 // Dias a partir de hoje e hora, para sempre haver compromissos nos próximos dias.

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { listCharges } from "@/server/data";
+import { getGateway } from "@/server/cobranca/page-data";
+import { listCharges, listClients } from "@/server/data";
 
 import { Charges } from "./_components/charges";
 
@@ -11,5 +12,6 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  return <Charges saved={await listCharges()} />;
+  const [charges, gateway, clients] = await Promise.all([listCharges(), getGateway(), listClients()]);
+  return <Charges saved={charges} gateway={gateway} clientNames={clients?.map((client) => client.name) ?? []} />;
 }

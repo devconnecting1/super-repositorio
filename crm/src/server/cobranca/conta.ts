@@ -1,0 +1,30 @@
+// A conta Asaas que cada empresa ligou. A chave só é aberta no servidor.
+import { open } from "@/lib/cofre";
+import { createAdminClient, type SupabaseAdmin } from "@/lib/supabase/admin";
+import { type AsaasAuth, asaasBaseUrl } from "@/server/billing/asaas";
+
+import type { Notify } from "./asaas";
+
+export interface CompanyAsaas extends AsaasAuth {
+  /** Conta de testes (sandbox): nenhum dinheiro de verdade entra. */
+  test: boolean;
+  notify: Notify;
+}
+
+export function companyAuth(apiKey: string) {
+  return { apiKey, baseUrl: asaasBaseUrl(apiKey) };
+}
+
+/** null quando a empresa não ligou a conta, ou quando o cofre não está configurado. */
+export async function getCompanyAsaas(companyId: string, admin: SupabaseAdmin | null = createAdminClient()) {
+  if (!admin) return null;
+  const { data, error } = await admin
+    .from("payment_accounts")
+    .select("api_key_cipher, environment, notify")
+    .eq("company_id", companyId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  const apiKey = data && open(data.api_key_cipher, companyId);
+  if (!apiKey) return null;
+  return { ...companyAuth(apiKey), test: data.environment === "testes", notify: data.notify } satisfies CompanyAsaas;
+}

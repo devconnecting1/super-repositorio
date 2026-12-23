@@ -13,6 +13,18 @@ Para o cadastro funcionar para qualquer pessoa, em Authentication do painel do S
    O envio padrão do Supabase só entrega para a equipe do projeto.
 2. **URL Configuration:** Site URL `https://host-sigra.vercel.app`.
 
+## Cobrança dos clientes de cada empresa
+
+Cada empresa liga a própria conta do Asaas em Cobranças, colando uma chave de API. O SIGRA cria o boleto (com Pix)
+nela e recebe a baixa em `/api/cobrancas/asaas/[empresa]`, um aviso por empresa, criado sozinho na ligação. Nada
+disso usa a conta nem as variáveis da mensalidade do SIGRA.
+
+- `payment_accounts` guarda a chave cifrada com `SIGRA_COFRE_KEY`; só o servidor lê.
+- `gateway_customers` guarda o código do cliente no Asaas. O CPF ou CNPJ não fica no SIGRA.
+
+Para liberar, na Vercel, projeto `crm`, criar `SIGRA_COFRE_KEY` com um texto aleatório de 32 caracteres ou mais.
+Trocar esse texto depois obriga cada empresa a ligar a conta de novo.
+
 ## Mensalidade do SIGRA
 
 `subscriptions` e `invoices` guardam o que cada empresa paga pelo sistema (`charges` é outra coisa: as cobranças

@@ -53,6 +53,30 @@ type ChargeRow = Owned & {
   value: number;
   due_date: string;
   paid_at: string | null;
+  asaas_payment_id: string | null;
+  payment_url: string;
+  gateway_status: "aberta" | "paga" | "estornada" | null;
+  gateway_claimed_at: string | null;
+  paid_via: "manual" | "asaas" | null;
+};
+
+type PaymentAccountRow = {
+  company_id: string;
+  environment: "producao" | "testes";
+  account_name: string;
+  notify: "nenhum" | "email" | "whatsapp";
+  api_key_cipher: string;
+  webhook_id: string;
+  webhook_token_hash: string;
+  connected_at: string;
+};
+
+type GatewayCustomerRow = {
+  company_id: string;
+  client_id: string;
+  asaas_customer_id: string;
+  notify: "nenhum" | "email" | "whatsapp" | "externo";
+  created_at: string;
 };
 
 type CatalogRow = Owned & {
@@ -137,6 +161,11 @@ export type Database = {
       invoices: Table<InvoiceRow, "asaas_payment_id" | "company_id" | "value" | "due_date" | "status">;
       agreed_prices: Table<AgreedPriceRow, "company_id" | "value">;
       admin_attempts: Table<AdminAttemptRow, "ip", false>;
+      payment_accounts: Table<
+        PaymentAccountRow,
+        "company_id" | "environment" | "api_key_cipher" | "webhook_token_hash"
+      >;
+      gateway_customers: Table<GatewayCustomerRow, "company_id" | "client_id" | "asaas_customer_id" | "notify">;
     };
     Views: { [name: string]: never };
     Functions: { [name: string]: never };

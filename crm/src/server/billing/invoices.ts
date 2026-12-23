@@ -4,8 +4,8 @@ import type { SupabaseAdmin } from "@/lib/supabase/admin";
 import { listPayments, type Payment } from "./asaas";
 import type { BillingConfig } from "./config";
 
-const PAID = new Set(["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH", "DUNNING_RECEIVED"]);
-const CANCELED = new Set(["REFUNDED", "REFUND_REQUESTED", "REFUND_IN_PROGRESS"]);
+export const PAID = new Set(["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH", "DUNNING_RECEIVED"]);
+export const CANCELED = new Set(["REFUNDED", "REFUND_REQUESTED", "REFUND_IN_PROGRESS"]);
 
 function invoiceStatus(payment: Payment) {
   if (payment.deleted || CANCELED.has(payment.status)) return "cancelada";
@@ -13,7 +13,7 @@ function invoiceStatus(payment: Payment) {
 }
 
 /** Só guarda endereço https do próprio Asaas, que é o que a tela vai abrir. */
-function asaasUrl(url: string | null | undefined) {
+export function asaasUrl(url: string | null | undefined) {
   if (!url || !URL.canParse(url)) return "";
   const { protocol, hostname, href } = new URL(url);
   return protocol === "https:" && /(^|\.)asaas\.com$/.test(hostname) ? href : "";

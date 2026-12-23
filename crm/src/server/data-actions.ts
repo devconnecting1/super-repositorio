@@ -8,6 +8,7 @@ import { SEGMENTS, type SegmentId, TEAM_SIZES } from "@/data/segments";
 import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 
 import { getOverdueDays } from "./billing/state";
+import { settleOutsideAsaas } from "./cobranca/settle";
 import { setCompanyCookies } from "./company-cookies";
 import { getSession, type Session } from "./session";
 
@@ -31,7 +32,8 @@ const boardKind = z.enum(["pedidos", "orcamentos", "ordens", "chamados"]);
 const agendaKind = z.enum(["atendimentos", "visitas"]);
 const recordKind = z.enum(["matriculas", "turmas", "processos", "prazos", "imoveis", "contratos"]);
 
-type Write = PromiseLike<{ error: { message: string } | null }>;
+/** `show`: a mensagem foi escrita para a pessoa; as do banco não aparecem. */
+type Write = PromiseLike<{ error: { message: string; show?: boolean } | null }>;
 
 /** Confere a sessão e os campos, grava e atualiza a tela. O banco só deixa mexer na própria empresa. */
 async function save<T>(
@@ -52,7 +54,7 @@ async function save<T>(
   }
 
   const { error } = await write(parsed.data, session);
-  if (error) return { ok: false, error: FAILED } satisfies SaveResult;
+  if (error) return { ok: false, error: error.show ? error.message : FAILED } satisfies SaveResult;
 
   revalidatePath(path);
   return { ok: true } satisfies SaveResult;
@@ -83,9 +85,12 @@ export async function addCharge(input: z.input<typeof chargeSchema>): Promise<Sa
 }
 
 export async function payCharge(chargeId: string): Promise<SaveResult> {
-  return save(id, chargeId, "/dashboard/cobrancas", (data, { supabase }) =>
-    supabase.from("charges").update({ paid_at: new Date().toISOString() }).eq("id", data),
-  );
+  return save(id, chargeId, "/dashboard/cobrancas", async (data, session) => {
+    // Com boleto aberto no Asaas, ele é encerrado lá antes, para o cliente não continuar sendo avisado.
+    const problem = await settleOutsideAsaas(session, data);
+    if (problem) return { error: { message: problem, show: true } };
+    return session.supabase.from("charges").update({ paid_at: new Date().toISOString() }).eq("id", data);
+  });
 }
 
 const catalogSchema = z.object({

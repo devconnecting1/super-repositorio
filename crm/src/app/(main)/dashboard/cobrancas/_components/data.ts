@@ -1,5 +1,9 @@
+import { addDays, format, parseISO } from "date-fns";
+
 import { SAMPLE_NAMES } from "@/data/sample-names";
 import type { SegmentId } from "@/data/segments";
+import { formatCurrency } from "@/lib/utils";
+import { firstName } from "@/lib/whatsapp";
 
 export interface Charge {
   id: string;
@@ -9,6 +13,13 @@ export interface Charge {
   /** Dias até o vencimento; negativo quando já venceu. */
   dueInDays: number;
   paid: boolean;
+  /** "2026-01-31". Os exemplos não têm: a data sai de dueInDays. */
+  due?: string;
+  /** Telefone do cadastro com o mesmo nome em Clientes. */
+  phone?: string;
+  /** Página do boleto no Asaas da empresa. */
+  paymentUrl?: string;
+  paymentStatus?: "aberta" | "paga" | "estornada";
 }
 
 export type ChargeStatus = "Pendente" | "Atrasada" | "Paga";
@@ -97,8 +108,19 @@ export function chargeStatus(charge: Charge): ChargeStatus {
   return charge.dueInDays < 0 ? "Atrasada" : "Pendente";
 }
 
-export function dueLabel({ dueInDays, paid }: Charge): string {
+/** O lembrete que a pessoa envia pelo próprio WhatsApp, com o link do boleto quando houver. */
+export function reminderText(charge: Charge, company: string | null, today: Date) {
+  const day = format(charge.due ? parseISO(charge.due) : addDays(today, charge.dueInDays), "dd/MM");
+  const when = charge.dueInDays === 0 ? "vence hoje" : `${charge.dueInDays < 0 ? "venceu" : "vence"} em ${day}`;
+  const from = company ? `Um lembrete de ${company}` : "Um lembrete";
+  const value = formatCurrency(charge.value);
+  const link = charge.paymentUrl ? ` Para pagar por Pix ou boleto: ${charge.paymentUrl}` : "";
+  return `Oi, ${firstName(charge.person)}! ${from}: ${charge.description}, ${value}, ${when}.${link}`;
+}
+
+export function dueLabel({ dueInDays, paid, paymentStatus }: Charge): string {
   if (paid) return "Pagamento recebido";
+  if (paymentStatus === "estornada") return "Pagamento estornado";
   if (dueInDays < 0) return dueInDays === -1 ? "Venceu ontem" : `Venceu há ${-dueInDays} dias`;
   if (dueInDays === 0) return "Vence hoje";
   return dueInDays === 1 ? "Vence amanhã" : `Vence em ${dueInDays} dias`;

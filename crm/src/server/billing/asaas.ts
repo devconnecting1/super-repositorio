@@ -1,5 +1,10 @@
 // Chamadas à API do Asaas (https://docs.asaas.com). Só o servidor usa: a chave nunca vai para o navegador.
-import type { BillingConfig } from "./config";
+
+/** O que basta para falar com uma conta do Asaas: a do SIGRA ou a de uma empresa. */
+export interface AsaasAuth {
+  apiKey: string;
+  baseUrl: string;
+}
 
 export interface Payment {
   id: string;
@@ -32,11 +37,21 @@ export class AsaasError extends Error {
   }
 }
 
-async function call<T>(config: BillingConfig, path: string, body?: object, method = body ? "POST" : "GET"): Promise<T> {
-  const response = await fetch(`${config.baseUrl}${path}`, {
+export function asaasBaseUrl(apiKey: string) {
+  // As chaves de teste do Asaas começam com "$aact_hmlg_" e só valem no ambiente de testes.
+  return apiKey.startsWith("$aact_hmlg_") ? "https://api-sandbox.asaas.com/v3" : "https://api.asaas.com/v3";
+}
+
+export async function callAsaas<T>(
+  auth: AsaasAuth,
+  path: string,
+  body?: object,
+  method: "GET" | "POST" | "PUT" | "DELETE" = body ? "POST" : "GET",
+): Promise<T> {
+  const response = await fetch(`${auth.baseUrl}${path}`, {
     method,
     headers: {
-      access_token: config.apiKey,
+      access_token: auth.apiKey,
       "User-Agent": "SIGRA",
       ...(body && { "Content-Type": "application/json" }),
     },
@@ -53,22 +68,22 @@ async function call<T>(config: BillingConfig, path: string, body?: object, metho
 }
 
 /** A assinatura já criada para uma empresa, se existir. */
-export async function findSubscription(config: BillingConfig, companyId: string) {
+export async function findSubscription(config: AsaasAuth, companyId: string) {
   const path = `/subscriptions?externalReference=${encodeURIComponent(companyId)}`;
-  const { data } = await call<{ data: AsaasSubscription[] }>(config, path);
+  const { data } = await callAsaas<{ data: AsaasSubscription[] }>(config, path);
   return data.find((subscription) => !subscription.deleted) ?? null;
 }
 
 export function createCustomer(
-  config: BillingConfig,
+  config: AsaasAuth,
   customer: { name: string; cpfCnpj: string; email: string; mobilePhone?: string; externalReference: string },
 ) {
   // Os avisos automáticos do Asaas são pagos; o lembrete sai pelo botão de WhatsApp do administrador.
-  return call<{ id: string }>(config, "/customers", { ...customer, notificationDisabled: true });
+  return callAsaas<{ id: string }>(config, "/customers", { ...customer, notificationDisabled: true });
 }
 
 export function createSubscription(
-  config: BillingConfig,
+  config: AsaasAuth,
   subscription: {
     customer: string;
     value: number;
@@ -78,7 +93,7 @@ export function createSubscription(
   },
 ) {
   // UNDEFINED deixa a pessoa escolher Pix, boleto, crédito ou débito em cada fatura.
-  return call<AsaasSubscription>(config, "/subscriptions", {
+  return callAsaas<AsaasSubscription>(config, "/subscriptions", {
     ...subscription,
     billingType: "UNDEFINED",
     cycle: "MONTHLY",
@@ -87,31 +102,31 @@ export function createSubscription(
 
 /** Muda o valor de quem já assina. A fatura em aberto passa a sair no valor novo também. */
 export function updateSubscriptionValue(
-  config: BillingConfig,
+  config: AsaasAuth,
   subscriptionId: string,
   value: number,
   description: string,
 ) {
   const path = `/subscriptions/${encodeURIComponent(subscriptionId)}`;
-  return call<AsaasSubscription>(config, path, { value, description, updatePendingPayments: true }, "PUT");
+  return callAsaas<AsaasSubscription>(config, path, { value, description, updatePendingPayments: true }, "PUT");
 }
 
-export async function listPayments(config: BillingConfig, subscriptionId: string) {
+export async function listPayments(config: AsaasAuth, subscriptionId: string) {
   const path = `/subscriptions/${encodeURIComponent(subscriptionId)}/payments?limit=100`;
-  const { data } = await call<{ data: Payment[] }>(config, path);
+  const { data } = await callAsaas<{ data: Payment[] }>(config, path);
   return data;
 }
 
-export function getPayment(config: BillingConfig, paymentId: string) {
-  return call<Payment>(config, `/payments/${encodeURIComponent(paymentId)}`);
+export function getPayment(config: AsaasAuth, paymentId: string) {
+  return callAsaas<Payment>(config, `/payments/${encodeURIComponent(paymentId)}`);
 }
 
-export function getPixQrCode(config: BillingConfig, paymentId: string) {
+export function getPixQrCode(config: AsaasAuth, paymentId: string) {
   const path = `/payments/${encodeURIComponent(paymentId)}/pixQrCode`;
-  return call<{ encodedImage: string; payload: string }>(config, path);
+  return callAsaas<{ encodedImage: string; payload: string }>(config, path);
 }
 
-export function getBoletoLine(config: BillingConfig, paymentId: string) {
+export function getBoletoLine(config: AsaasAuth, paymentId: string) {
   const path = `/payments/${encodeURIComponent(paymentId)}/identificationField`;
-  return call<{ identificationField: string }>(config, path);
+  return callAsaas<{ identificationField: string }>(config, path);
 }
