@@ -8,14 +8,14 @@ export default function ProfileAvatar() {
   return (
     <button
       type="button"
-      aria-label="Alternar avatar"
+      aria-label="Alternar foto"
       aria-pressed={showWink}
       onClick={() => setShowWink((current) => !current)}
       className="block size-14 cursor-pointer overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4"
     >
       <img
-        src={showWink ? "/images/wink.svg" : "/images/monogram.svg"}
-        alt=""
+        src={showWink ? "/images/wink.svg" : "/images/foto.jpg"}
+        alt="Foto de Matheus Moraes"
         width={56}
         height={56}
         className="size-full object-cover"
