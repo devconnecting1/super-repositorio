@@ -303,7 +303,7 @@ export function PerformanceOverview() {
                 <ChartTooltipContent
                   className="w-50"
                   indicator="line"
-                  labelFormatter={(value) => format(parseISO(value), "d 'de' MMMM 'de' yyyy")}
+                  labelFormatter={(value) => format(parseISO(String(value)), "d 'de' MMMM 'de' yyyy")}
                 />
               }
             />
