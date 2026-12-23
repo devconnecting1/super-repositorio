@@ -9,7 +9,7 @@ export function Showcase() {
       <Card className="rounded-lg py-0" data-landing-dashboard-preview>
         {/* biome-ignore lint/performance/noImgElement: These landing images are optimized separately. */}
         <img
-          alt="Tela inicial do SIGRA"
+          alt="Painel de CRM do SIGRA com as preferências de layout abertas"
           className="h-auto w-full rounded-lg! dark:hidden"
           height={defaultLightImage.height}
           src={defaultLightImage.src}
@@ -17,7 +17,7 @@ export function Showcase() {
         />
         {/* biome-ignore lint/performance/noImgElement: These landing images are optimized separately. */}
         <img
-          alt="Tela inicial do SIGRA"
+          alt="Painel de CRM do SIGRA com as preferências de layout abertas"
           className="hidden h-auto w-full rounded-lg! dark:block"
           height={defaultDarkImage.height}
           src={defaultDarkImage.src}
