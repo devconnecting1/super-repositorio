@@ -9,8 +9,9 @@ description: Uma onda em pixel art, em tons de cinza, que sobe do canto de baixo
 
 <Usage>
 
-O componente ocupa todo o espaço que receber. Ele só anima enquanto aparece na tela e, para quem pede menos
-movimento no aparelho, mostra um quadro parado.
+O componente ocupa todo o espaço que receber. A onda é calculada a cada quadro, sem imagem nem vídeo, por isso
+não tem começo nem fim. Ela só anima enquanto aparece na tela e, para quem pede menos movimento no aparelho,
+mostra um quadro parado.
 
 </Usage>
 
@@ -22,7 +23,7 @@ movimento no aparelho, mostra um quadro parado.
 
 | Propriedade | Tipo   | Padrão               |
 | ----------- | ------ | -------------------- |
-| pixel       | number | 8                    |
+| pixel       | number | 5                    |
 | velocidade  | number | 1                    |
 | className   | string | size-full rounded-lg |
 

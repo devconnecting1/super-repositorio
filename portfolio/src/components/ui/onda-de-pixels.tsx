@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from "react";
 
-// Do quase preto ao cinza claro.
+// Do quase preto ao cinza quase branco.
 const TONS = [
-  [11, 11, 13],
+  [9, 9, 11],
   [24, 24, 27],
   [39, 39, 42],
   [63, 63, 70],
@@ -12,26 +12,46 @@ const TONS = [
   [113, 113, 122],
   [161, 161, 170],
   [212, 212, 216],
+  [244, 244, 245],
 ] as const;
+// A cor do vão entre os quadradinhos.
+const FUNDO = "#09090b";
 // Distância entre uma crista e a próxima, em quadradinhos.
-const COMPRIMENTO = 17;
+const COMPRIMENTO = 19;
+
+// Resto da divisão que nunca é negativo.
+function resto(n: number, divisor: number) {
+  return ((n % divisor) + divisor) % divisor;
+}
 
 // Um número entre 0 e 1 que é sempre o mesmo para a mesma posição.
-function sortear(x: number, y: number, z = 0) {
-  const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
+function sortear(x: number, y: number) {
+  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return n - Math.floor(n);
 }
 
-// As faixas vão do canto de baixo à esquerda para o de cima à direita, e as curvas correm nesse sentido.
+// O tom de um quadradinho vem só da posição e do tempo. Não há imagem nem vídeo, por isso a onda não tem fim.
 function tom(coluna: number, linha: number, tempo: number, centro: number) {
+  // avanco cresce rumo ao canto superior direito, e lado vai de uma faixa para a outra.
   const avanco = (coluna - linha) * Math.SQRT1_2;
   const lado = (coluna + linha) * Math.SQRT1_2;
-  const curva = 2.6 * Math.sin(avanco * 0.28 - tempo * 2.2) + 1.1 * Math.sin(avanco * 0.11 - tempo * 1.1);
-  const crista = ((Math.cos(((lado - centro + curva) / COMPRIMENTO) * Math.PI * 2) + 1) / 2) ** 4;
-  const pulso = 0.8 + 0.2 * Math.sin(avanco * 0.2 - tempo * 2.6);
-  const ruido = sortear(coluna, linha, Math.floor(tempo * 1.6 + sortear(coluna, linha) * 10));
-  const valor = crista * pulso * 0.68 + ruido * 0.4;
-  return TONS[Math.min(TONS.length - 1, Math.floor(valor * TONS.length))];
+  const curva = 2.6 * Math.sin(avanco * 0.17 - tempo * 1.7) + 0.9 * Math.sin(avanco * 0.41 - tempo * 2.9);
+  const posicao = lado - centro + curva;
+
+  // Borda curta na frente e rastro longo atrás desenham a onda sem serrilhado.
+  const distancia = resto(posicao + COMPRIMENTO / 2, COMPRIMENTO) - COMPRIMENTO / 2;
+  const borda = distancia > 0 ? Math.exp(-((distancia / 1.15) ** 2)) : Math.exp(distancia / 4.2);
+  // Um lampejo sobe pela crista e deixa claro para onde a onda vai.
+  const crista = borda * (0.82 + 0.18 * Math.sin(avanco * 0.16 - tempo * 3.4));
+
+  // Uma linha fraca entre duas cristas dá profundidade.
+  const meio = resto(posicao, COMPRIMENTO) - COMPRIMENTO / 2 + 1.2 * Math.sin(avanco * 0.23 - tempo * 2.1);
+  const fraca = 0.26 * Math.exp(-((meio / 1.1) ** 2));
+
+  const sorte = sortear(coluna, linha);
+  const cintilar = 0.055 * Math.sin(tempo * 2.2 + sorte * Math.PI * 2) + (sorte - 0.5) * 0.07;
+  const valor = 0.09 + 0.92 * Math.max(crista, fraca) + cintilar;
+  return TONS[Math.max(0, Math.min(TONS.length - 1, Math.floor(valor * 8.4)))];
 }
 
 type OndaDePixelsProps = {
@@ -40,7 +60,7 @@ type OndaDePixelsProps = {
   className?: string;
 };
 
-export function OndaDePixels({ pixel = 8, velocidade = 1, className = "size-full rounded-lg" }: OndaDePixelsProps) {
+export function OndaDePixels({ pixel = 5, velocidade = 1, className = "size-full rounded-lg" }: OndaDePixelsProps) {
   const moldura = useRef<HTMLDivElement>(null);
   const tela = useRef<HTMLCanvasElement>(null);
 
@@ -48,17 +68,22 @@ export function OndaDePixels({ pixel = 8, velocidade = 1, className = "size-full
     const caixa = moldura.current;
     const canvas = tela.current;
     const contexto = canvas?.getContext("2d");
-    if (!caixa || !canvas || !contexto) return;
+    // Cada quadradinho é calculado como um ponto e depois ampliado sem borrar.
+    const miniatura = document.createElement("canvas");
+    const rascunho = miniatura.getContext("2d");
+    if (!caixa || !canvas || !contexto || !rascunho) return;
 
     const calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let quadro = 0;
     let anterior = 0;
     let tempo = 0;
+    let lado = pixel;
+    let vao = 1;
+    let imagem: ImageData | null = null;
 
     const desenhar = () => {
-      const { width: colunas, height: linhas } = canvas;
-      if (!colunas || !linhas) return;
-      const imagem = contexto.createImageData(colunas, linhas);
+      if (!imagem) return;
+      const { width: colunas, height: linhas } = miniatura;
       // A faixa do meio passa pelo centro do quadro.
       const centro = ((colunas + linhas - 2) / 2) * Math.SQRT1_2;
       for (let linha = 0; linha < linhas; linha++) {
@@ -68,7 +93,19 @@ export function OndaDePixels({ pixel = 8, velocidade = 1, className = "size-full
           imagem.data[o + 3] = 255;
         }
       }
-      contexto.putImageData(imagem, 0, 0);
+      rascunho.putImageData(imagem, 0, 0);
+
+      // A grade encosta embaixo à esquerda, onde a onda começa.
+      const topo = canvas.height - linhas * lado;
+      contexto.imageSmoothingEnabled = false;
+      contexto.drawImage(miniatura, 0, topo, colunas * lado, linhas * lado);
+      contexto.fillStyle = FUNDO;
+      for (let coluna = 1; coluna <= colunas; coluna++) {
+        contexto.fillRect(coluna * lado - vao, 0, vao, canvas.height);
+      }
+      for (let linha = 1; linha <= linhas; linha++) {
+        contexto.fillRect(0, topo + linha * lado - vao, canvas.width, vao);
+      }
     };
 
     // Vinte quadros por segundo dão o ritmo de pixel art e gastam menos bateria.
@@ -81,11 +118,16 @@ export function OndaDePixels({ pixel = 8, velocidade = 1, className = "size-full
     };
 
     const tamanho = new ResizeObserver(() => {
-      // Um ponto do canvas por quadradinho, ampliado sem borrar.
-      canvas.width = Math.ceil(caixa.clientWidth / pixel);
-      canvas.height = Math.ceil(caixa.clientHeight / pixel);
-      canvas.style.width = `${canvas.width * pixel}px`;
-      canvas.style.height = `${canvas.height * pixel}px`;
+      // Quadradinhos com um número inteiro de pontos da tela ficam nítidos também no celular.
+      const densidade = window.devicePixelRatio || 1;
+      lado = Math.max(2, Math.round(pixel * densidade));
+      vao = Math.max(1, Math.round(lado * 0.18));
+      canvas.width = Math.round(caixa.clientWidth * densidade);
+      canvas.height = Math.round(caixa.clientHeight * densidade);
+      if (!canvas.width || !canvas.height) return;
+      miniatura.width = Math.ceil(canvas.width / lado);
+      miniatura.height = Math.ceil(canvas.height / lado);
+      imagem = rascunho.createImageData(miniatura.width, miniatura.height);
       desenhar();
     });
     tamanho.observe(caixa);
@@ -110,9 +152,9 @@ export function OndaDePixels({ pixel = 8, velocidade = 1, className = "size-full
       ref={moldura}
       role="img"
       aria-label="Onda animada em pixel art, em tons de cinza"
-      className={`relative overflow-hidden bg-[#18181b] ${className}`}
+      className={`relative overflow-hidden bg-[#09090b] ${className}`}
     >
-      <canvas ref={tela} className="absolute bottom-0 left-0 max-w-none [image-rendering:pixelated]" />
+      <canvas ref={tela} className="absolute inset-0 size-full" />
     </div>
   );
 }
