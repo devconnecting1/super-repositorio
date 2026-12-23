@@ -43,3 +43,18 @@ Para ligar a cobrança:
    com o mesmo token.
 4. Ao trocar a chave de teste pela real, apagar as assinaturas de teste:
    `delete from public.invoices; delete from public.subscriptions;`
+
+## Nota fiscal de serviço (NFS-e)
+
+Cada empresa emite pela própria conta Asaas, a mesma ligada em Cobranças. O SIGRA não recebe certificado nem
+senha de prefeitura: eles ficam no painel do Asaas. As tabelas são `nfse_settings` e `nfse_notes`.
+
+Cada empresa precisa de:
+
+1. Conta Asaas com CNPJ, ligada na tela de cobranças.
+2. No painel do Asaas, os dados para nota fiscal (inscrição municipal e certificado digital A1 ou senha do
+   portal emissor).
+3. Em Notas fiscais, no SIGRA, o código do serviço, o ISS e, para 2027, os códigos de IBS e CBS que a
+   contabilidade informar.
+
+Só há NFS-e (serviço). Nota de produto (NF-e e NFC-e) não está feita.
