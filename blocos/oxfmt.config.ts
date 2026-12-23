@@ -9,6 +9,11 @@ export default defineConfig({
     "**/out/**",
     "**/coverage/**",
     "apps/www/public/**",
+    // Arquivos que o build gera de novo (apps/www/scripts/generate-registry.mjs).
+    "apps/www/registry.json",
+    "apps/www/src/features/gallery/catalog.ts",
+    "apps/www/src/features/gallery/homepage-catalog.tsx",
+    "apps/www/src/features/gallery/lazy-preview-components.tsx",
     "apps/www/src/components/ui/**",
     "packages/blocks-ui/src/components/**",
   ],

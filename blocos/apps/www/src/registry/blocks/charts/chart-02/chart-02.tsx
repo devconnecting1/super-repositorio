@@ -112,7 +112,9 @@ export function Chart02({ activity, countries, visitorsPerMinute, isLive = true,
             </BarChart>
           </ChartContainer>
         ) : (
-          <p className="flex h-36 items-center justify-center text-sm text-muted-foreground">Sem atividade de visitantes.</p>
+          <p className="flex h-36 items-center justify-center text-sm text-muted-foreground">
+            Sem atividade de visitantes.
+          </p>
         )}
         <div className="grid grid-cols-1 @xs:grid-cols-2">
           {countryData.map((country, index) => (

@@ -22,10 +22,6 @@ export function createMdxComponents(demo: ComponentDemo, { installation, example
       </div>
     ),
     Installation: () => <Installation {...installation} />,
-    Usage: ({ children }: { children: ReactNode }) => (
-      <Usage example={example}>
-        {children}
-      </Usage>
-    ),
+    Usage: ({ children }: { children: ReactNode }) => <Usage example={example}>{children}</Usage>,
   } satisfies MDXComponents;
 }

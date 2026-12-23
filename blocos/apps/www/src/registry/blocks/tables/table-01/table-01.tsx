@@ -17,14 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@blocos/blocks-ui/components/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@blocos/blocks-ui/components/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@blocos/blocks-ui/components/table";
 import { createInvoiceColumns, invoiceStatuses, type Invoice } from "./columns";
 import { invoiceTableFeatures } from "./data-table-features";
 

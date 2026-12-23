@@ -5,9 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ContactLink } from "./contact-highlight";
 import TechStack from "./tech-stack";
 
-const questions = [
-  { id: "stack", label: "Com o que este site foi feito?" },
-] as const;
+const questions = [{ id: "stack", label: "Com o que este site foi feito?" }] as const;
 
 type Answer = (typeof questions)[number]["id"] | "tools" | null;
 

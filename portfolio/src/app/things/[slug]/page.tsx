@@ -13,7 +13,9 @@ export async function generateMetadata({ params }: PageProps<"/things/[slug]">):
   const { title: name, description } = await getComponentDocs(slug);
   const title = `${name} | ${site.name}`;
   const url = `/things/${slug}`;
-  const images = [{ url: `${url}/preview.png`, alt: `${name}, no site de ${site.name}. ${description}`, ...socialImageSize }];
+  const images = [
+    { url: `${url}/preview.png`, alt: `${name}, no site de ${site.name}. ${description}`, ...socialImageSize },
+  ];
 
   return {
     title,

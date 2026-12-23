@@ -96,7 +96,10 @@ export type DeveloperSidebarProps = ComponentProps<typeof Sidebar> & {
 
 // Ignora acentos e maiúsculas na busca.
 function normalize(text: string) {
-  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 }
 
 // Renderize dentro de um SidebarProvider para compartilhar a navegação no celular com o seu layout.

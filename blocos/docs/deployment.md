@@ -35,10 +35,10 @@ Se o endereço do site mudar, atualize `apps/www/src/lib/site.ts`, `apps/www/scr
 
 Também dá para publicar na Cloudflare:
 
-| Ajuste             | Valor                                                  |
-| ------------------ | ------------------------------------------------------ |
-| Pasta raiz         | `blocos`                                               |
-| Comando de build   | `pnpm run build`                                       |
+| Ajuste              | Valor                                                  |
+| ------------------- | ------------------------------------------------------ |
+| Pasta raiz          | `blocos`                                               |
+| Comando de build    | `pnpm run build`                                       |
 | Comando de publicar | `npx wrangler deploy --config apps/www/wrangler.jsonc` |
 
 A configuração em `apps/www/wrangler.jsonc` serve `./out`, relativo ao próprio arquivo. O nome do Worker precisa ser igual ao do projeto na Cloudflare. Mantenha o caminho da configuração no comando de publicar.
