@@ -6,24 +6,24 @@ import { AppLogo } from "@/components/app-logo";
 import { Separator } from "@/components/ui/separator";
 import { APP_CONFIG } from "@/config/app-config";
 
-import { Footer } from "../_components/footer";
-import { Intro } from "../_components/intro";
-import { LandingThemeSwitcher } from "../_components/landing-theme-switcher";
-import { Overview } from "../_components/overview";
-import { Showcase } from "../_components/showcase";
-import styles from "../landing.module.css";
+import { Footer } from "./_components/footer";
+import { Intro } from "./_components/intro";
+import { LandingThemeSwitcher } from "./_components/landing-theme-switcher";
+import { Overview } from "./_components/overview";
+import { Showcase } from "./_components/showcase";
+import styles from "./landing.module.css";
 
 export const metadata: Metadata = {
   title: { absolute: APP_CONFIG.meta.title },
   description: APP_CONFIG.meta.description,
   alternates: {
-    canonical: "/sobre",
+    canonical: "/",
   },
   openGraph: {
     type: "website",
     siteName: APP_CONFIG.name,
     locale: "pt_BR",
-    url: "/sobre",
+    url: "/",
     title: APP_CONFIG.meta.title,
     description: APP_CONFIG.meta.description,
   },
@@ -38,19 +38,17 @@ export default function Home() {
         "@id": `${APP_CONFIG.url}/#website`,
         name: APP_CONFIG.name,
         description: APP_CONFIG.meta.description,
-        url: new URL("/sobre", APP_CONFIG.url).href,
+        url: new URL("/", APP_CONFIG.url).href,
         inLanguage: "pt-BR",
       },
       {
-        "@type": "SoftwareSourceCode",
-        "@id": `${APP_CONFIG.url}/#source-code`,
+        "@type": "SoftwareApplication",
+        "@id": `${APP_CONFIG.url}/#app`,
         name: APP_CONFIG.name,
         description: APP_CONFIG.meta.description,
-        url: new URL("/sobre", APP_CONFIG.url).href,
-        codeRepository: APP_CONFIG.repository,
-        license: "https://github.com/devconnecting1/super-repositorio/blob/main/crm/LICENSE",
-        programmingLanguage: "TypeScript",
-        runtimePlatform: "Next.js, React",
+        url: new URL("/", APP_CONFIG.url).href,
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web",
         isPartOf: { "@id": `${APP_CONFIG.url}/#website` },
         author: {
           "@type": "Person",
@@ -75,7 +73,7 @@ export default function Home() {
         <header className="flex items-start justify-between gap-4 sm:items-center sm:gap-6">
           <Link
             className="inline-flex items-center gap-2 text-base font-medium tracking-tight"
-            href="/sobre"
+            href="/"
             aria-label={`Início do ${APP_CONFIG.name}`}
             prefetch={false}
           >

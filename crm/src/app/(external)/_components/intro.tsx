@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { ArrowUpRight } from "lucide-react";
-import { siGithub } from "simple-icons";
+import { siWhatsapp } from "simple-icons";
 
 import { SimpleIcon } from "@/components/simple-icon";
 import { Button } from "@/components/ui/button";
@@ -27,9 +27,9 @@ export function Intro() {
           </Link>
         </Button>
         <Button asChild variant="outline">
-          <a href={APP_CONFIG.repository} target="_blank" rel="noreferrer">
-            <SimpleIcon icon={siGithub} aria-hidden className="size-4 fill-current" />
-            Ver código
+          <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer">
+            <SimpleIcon icon={siWhatsapp} aria-hidden className="size-4 fill-current" />
+            Falar pelo WhatsApp
           </a>
         </Button>
       </div>

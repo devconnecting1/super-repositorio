@@ -18,15 +18,18 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
 
           <div className="absolute bottom-10 flex w-full justify-between px-10">
             <div className="text-primary-foreground flex-1 space-y-1">
-              <h2 className="font-medium">Pronto para lançar?</h2>
-              <p className="text-sm">
-                Clone o repositório, instale as dependências e seu painel entra no ar em minutos.
-              </p>
+              <h2 className="font-medium">Pronto para começar?</h2>
+              <p className="text-sm">Organize clientes, vendas e atendimento num só lugar.</p>
             </div>
             <Separator orientation="vertical" className="mx-3 h-auto!" />
             <div className="text-primary-foreground flex-1 space-y-1">
               <h2 className="font-medium">Precisa de ajuda?</h2>
-              <p className="text-sm">Consulte a documentação ou abra uma issue no GitHub.</p>
+              <p className="text-sm">
+                <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                  Fale com a gente pelo WhatsApp
+                </a>
+                .
+              </p>
             </div>
           </div>
         </div>

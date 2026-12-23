@@ -39,9 +39,14 @@ export function Overview() {
               seu navegador.
             </p>
             <p className="text-muted-foreground text-sm leading-6">
-              Para rodar na sua máquina, veja as{" "}
-              <a href={`${APP_CONFIG.repository}#como-rodar`} className="text-foreground underline underline-offset-4">
-                instruções no GitHub
+              Quer o SIGRA no seu negócio?{" "}
+              <a
+                href={APP_CONFIG.whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                className="text-foreground underline underline-offset-4"
+              >
+                Fale pelo WhatsApp
               </a>
               .
             </p>

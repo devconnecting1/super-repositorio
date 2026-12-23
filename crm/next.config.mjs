@@ -7,8 +7,8 @@ const nextConfig = {
   async redirects() {
     return [
       {
-        source: "/",
-        destination: "/dashboard/crm",
+        source: "/sobre",
+        destination: "/",
         permanent: false,
       },
       {

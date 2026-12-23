@@ -7,7 +7,7 @@ export const APP_CONFIG = {
   url: process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : "http://localhost:3000",
-  repository: "https://github.com/devconnecting1/super-repositorio/tree/main/crm",
+  whatsapp: "https://wa.me/5521974699723",
   version: packageJson.version,
   copyright: `© ${currentYear}, SIGRA.`,
   meta: {

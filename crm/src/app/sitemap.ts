@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 import { APP_CONFIG } from "@/config/app-config";
 
 const PUBLIC_ROUTES = [
-  "/sobre",
+  "/",
   "/dashboard/crm",
   "/dashboard/default",
   "/dashboard/finance",

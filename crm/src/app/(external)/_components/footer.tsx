@@ -1,4 +1,4 @@
-import { siGithub, siWhatsapp } from "simple-icons";
+import { siWhatsapp } from "simple-icons";
 
 import { SimpleIcon } from "@/components/simple-icon";
 import { Button } from "@/components/ui/button";
@@ -21,12 +21,7 @@ export function Footer() {
         </p>
         <div className="flex items-center gap-3">
           <Button asChild size="icon-sm" variant="link">
-            <a href={APP_CONFIG.repository} target="_blank" rel="noreferrer" aria-label="Ver o código no GitHub">
-              <SimpleIcon icon={siGithub} aria-hidden className="size-4.5 fill-current" />
-            </a>
-          </Button>
-          <Button asChild size="icon-sm" variant="link">
-            <a href="https://wa.me/5521974699723" target="_blank" rel="noreferrer" aria-label="Falar pelo WhatsApp">
+            <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer" aria-label="Falar pelo WhatsApp">
               <SimpleIcon icon={siWhatsapp} aria-hidden className="size-4 fill-current" />
             </a>
           </Button>

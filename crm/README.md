@@ -13,7 +13,7 @@ o que você muda numa tela se perde ao recarregar.
 - **Entrada:** duas versões de login e de cadastro.
 - **Aparência:** tema claro e escuro, cores prontas e ajustes de layout.
 
-A tela inicial é o painel de CRM. A apresentação do projeto fica em `/sobre`.
+O endereço principal abre a apresentação do projeto, e o botão “Ver demonstração” leva ao painel de CRM.
 
 ## Como rodar
 
