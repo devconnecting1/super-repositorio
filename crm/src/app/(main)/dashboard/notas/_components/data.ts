@@ -1,3 +1,5 @@
+import { format, subDays } from "date-fns";
+
 import { SAMPLE_NAMES } from "@/data/sample-names";
 import type { NfseNote, NfseStatus } from "@/lib/nfse";
 
@@ -15,7 +17,8 @@ export const SAMPLE_NOTES: NfseNote[] = SAMPLES.map(([status, number, descriptio
   person: SAMPLE_NAMES[index],
   description,
   value,
-  issueDate: `2027-01-${String(12 - index * 3).padStart(2, "0")}`,
+  // Datas sempre no passado recente, em qualquer dia que a tela for aberta.
+  issueDate: format(subDays(new Date(), 1 + index * 3), "yyyy-MM-dd"),
   status,
   number,
   pdfUrl: "",
