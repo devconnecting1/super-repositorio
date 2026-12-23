@@ -15,9 +15,9 @@
     "fix": "pnpm lint:fix && pnpm format"
   },
   "devDependencies": {
-    "oxfmt": "^0.75.0",
-    "oxlint": "^1.90.0",
-    "turbo": "^2.11.10"
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "turbo": "^2.11.15"
   },
   "engines": {
     "node": ">=22.18.0"
