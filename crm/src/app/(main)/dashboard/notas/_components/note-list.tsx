@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "cn";
 import { format, parseISO } from "date-fns";
 import { FileCode, FileText, RefreshCw, X } from "lucide-react";
 import { toast } from "sonner";
@@ -57,7 +58,11 @@ export function NoteList({ notes, demo = false }: { notes: NfseNote[]; demo?: bo
                 </div>
                 <p className="text-muted-foreground truncate text-xs">{note.description}</p>
                 <div className="mt-1 flex flex-wrap items-center gap-2">
-                  <Badge variant={note.status === "erro" ? "destructive" : "secondary"}>
+                  <Badge
+                    variant={note.status === "erro" ? "destructive" : "secondary"}
+                    // O vermelho do tema não alcança o contraste mínimo em texto pequeno.
+                    className={cn(note.status === "erro" && "text-red-700 dark:text-red-400")}
+                  >
                     {NFSE_STATUS_LABEL[note.status]}
                   </Badge>
                   <span className="text-muted-foreground text-xs">
