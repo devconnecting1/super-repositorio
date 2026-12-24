@@ -10,14 +10,13 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { PasswordStrength } from "@/components/password-strength";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { FORGOT_PASSWORD_PATH, LOGIN_PATH } from "@/lib/auth-paths";
 import { newPassword } from "@/lib/password";
 import { setNewPassword } from "@/server/auth-actions";
-
-import { PasswordStrength } from "./password-strength";
 
 /** O que veio no endereço do link do e-mail. */
 export type RecoveryLink = { kind: "token" | "code"; value: string };

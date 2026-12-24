@@ -125,3 +125,29 @@ export function getBoletoLine(config: AsaasAuth, paymentId: string) {
   const path = `/payments/${encodeURIComponent(paymentId)}/identificationField`;
   return callAsaas<{ identificationField: string }>(config, path);
 }
+
+/** Todas as assinaturas de uma empresa, para encerrar todas quando a conta é apagada. */
+export async function listSubscriptions(config: AsaasAuth, companyId: string) {
+  const path = `/subscriptions?externalReference=${encodeURIComponent(companyId)}&limit=100`;
+  const { data } = await callAsaas<{ data: AsaasSubscription[] }>(config, path);
+  return data.filter((subscription) => !subscription.deleted);
+}
+
+export function getSubscription(config: AsaasAuth, subscriptionId: string) {
+  return callAsaas<AsaasSubscription>(config, `/subscriptions/${encodeURIComponent(subscriptionId)}`);
+}
+
+/** Remove a assinatura. O Asaas apaga junto as cobranças pendentes e vencidas dela; as pagas ficam. */
+export function deleteSubscription(config: AsaasAuth, subscriptionId: string) {
+  return callAsaas(config, `/subscriptions/${encodeURIComponent(subscriptionId)}`, undefined, "DELETE");
+}
+
+/** Para de gerar cobranças novas sem mexer nas que já existem. */
+export function deactivateSubscription(config: AsaasAuth, subscriptionId: string) {
+  const path = `/subscriptions/${encodeURIComponent(subscriptionId)}`;
+  return callAsaas(config, path, { status: "INACTIVE" }, "PUT");
+}
+
+export function deletePayment(config: AsaasAuth, paymentId: string) {
+  return callAsaas(config, `/payments/${encodeURIComponent(paymentId)}`, undefined, "DELETE");
+}

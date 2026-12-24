@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 
 import { z } from "zod";
 
-import { APP_CONFIG } from "@/config/app-config";
 import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
 import { isVaultReady, seal } from "@/lib/cofre";
@@ -28,7 +27,7 @@ import {
   findPayment,
   type Notify,
 } from "./cobranca/asaas";
-import { companyAuth, getCompanyAsaas } from "./cobranca/conta";
+import { companyAuth, getCompanyAsaas, webhookUrl } from "./cobranca/conta";
 import { applyPayment } from "./cobranca/sync";
 import type { SaveResult } from "./data-actions";
 import { getSession, type Session } from "./session";
@@ -41,8 +40,6 @@ const NO_SESSION = "Sua sessão terminou. Entre de novo.";
 const CLOSED = "O recebimento por Pix e boleto ainda não está liberado neste SIGRA.";
 const ONLY_OWNER = "Só o dono da conta pode mexer na ligação com o Asaas.";
 const FAILED = "Não consegui salvar. Tente de novo.";
-
-const webhookUrl = (companyId: string) => new URL(`/api/cobrancas/asaas/${companyId}`, APP_CONFIG.url).href;
 
 type Context = { error: string } | { session: Session; admin: SupabaseAdmin };
 

@@ -5,13 +5,13 @@ import { startTransition } from "react";
 import Link from "next/link";
 
 import {
-  CircleUser,
   CreditCard,
   EllipsisVertical,
   LogIn,
   LogOut,
   MessageSquareDot,
   Presentation,
+  Settings,
   ShieldOff,
   UserPlus,
 } from "lucide-react";
@@ -30,6 +30,7 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/c
 import { useAccount } from "@/lib/account-context.client";
 import { BILLING_PATH } from "@/lib/billing";
 import { leaveAdminView } from "@/lib/leave-admin-view.client";
+import { PROFILE_PATH } from "@/lib/settings";
 import { getInitials } from "@/lib/utils";
 import { signOut } from "@/server/auth-actions";
 
@@ -88,9 +89,9 @@ export function NavUser({
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
-                <Link href="/dashboard/profile" prefetch={false} onClick={() => setOpenMobile(false)}>
-                  <CircleUser />
-                  Conta
+                <Link href={PROFILE_PATH} prefetch={false} onClick={() => setOpenMobile(false)}>
+                  <Settings />
+                  Configurações
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>

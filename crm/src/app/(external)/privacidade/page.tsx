@@ -179,9 +179,11 @@ export default function Page() {
 
       <LegalSection title="Por quanto tempo">
         <p>
-          Enquanto a conta existir. Mensalidade atrasada não apaga nada. Para apagar a conta e os dados da empresa, peça
-          pelo <WhatsAppLink />. O que a lei exigir, como registros de pagamento, pode ser guardado pelo prazo legal, no
-          SIGRA ou no Asaas.
+          Enquanto a conta existir. Mensalidade atrasada não apaga nada. O dono da conta apaga a conta e os dados da
+          empresa em Configurações &gt; Segurança, e quem foi convidado apaga o próprio acesso no mesmo lugar. Não há
+          como recuperar depois. Para comprovar o pedido, guardamos a data e um resumo embaralhado do e-mail, que não
+          mostra o endereço. O que a lei exigir, como registros de pagamento, pode ser guardado pelo prazo legal, no
+          SIGRA ou no Asaas. Em caso de dúvida, fale pelo <WhatsAppLink />.
         </p>
       </LegalSection>
 

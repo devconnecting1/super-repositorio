@@ -10,7 +10,7 @@ import { saveSegment, useSegment, useTeamSize } from "@/lib/segment-choice.clien
 import { useSave } from "@/lib/use-save.client";
 import { saveCompany } from "@/server/data-actions";
 
-/** Cabeçalho das telas de módulo. O administrador troca de ramo aqui; o cliente, no Perfil. */
+/** Cabeçalho das telas de módulo. O administrador troca de ramo aqui; o cliente, em Configurações > Empresa. */
 export function ModuleHeader({
   title,
   description,

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
-import { CreditCard, Plug, UserRound } from "lucide-react";
+import { ArrowLeft, Settings } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 
 import { AppLogo } from "@/components/app-logo";
@@ -14,14 +15,15 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { APP_CONFIG } from "@/config/app-config";
 import { MODULES } from "@/data/modules";
 import { clientMenu, segmentMenu } from "@/lib/access";
-import { BILLING_PATH } from "@/lib/billing";
-import { INTEGRATIONS_PATH } from "@/lib/google";
 import { useMe } from "@/lib/profile-choice.client";
 import { useSegment, useTeamSize } from "@/lib/segment-choice.client";
+import { isSettingsPath, PROFILE_PATH } from "@/lib/settings";
+import { settingsItems } from "@/navigation/sidebar/settings-items";
 import { type NavGroup, sidebarItems } from "@/navigation/sidebar/sidebar-items";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
@@ -56,6 +58,8 @@ export function AppSidebar({
   const segment = useSegment();
   const teamSize = useTeamSize();
   const me = useMe();
+  // Em Configurações o menu mostra só as seções dela, com a volta para o sistema.
+  const inSettings = isSettingsPath(usePathname());
 
   // Cliente vê só o que é do ramo e funciona; o administrador vê os módulos do ramo e o menu completo.
   const menu = (isAdmin ? segmentMenu : clientMenu)(segment, teamSize);
@@ -72,11 +76,7 @@ export function AppSidebar({
         {
           id: 2,
           label: "Conta",
-          items: [
-            { id: "profile", title: "Perfil", icon: UserRound, url: "/dashboard/profile" },
-            { id: "subscription", title: "Assinatura", icon: CreditCard, url: BILLING_PATH },
-            { id: "integrations", title: "Integrações", icon: Plug, url: INTEGRATIONS_PATH },
-          ],
+          items: [{ id: "settings", title: "Configurações", icon: Settings, url: PROFILE_PATH }],
         },
       ];
 
@@ -98,12 +98,29 @@ export function AppSidebar({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={groups} />
+        {inSettings ? <NavMain items={settingsItems} action={<BackToApp />} /> : <NavMain items={groups} />}
       </SidebarContent>
       <SidebarFooter>
         <SupportCard />
         <NavUser user={me} isAdmin={isAdmin} />
       </SidebarFooter>
     </Sidebar>
+  );
+}
+
+/** No topo de Configurações, no lugar do "Criar rápido". */
+function BackToApp() {
+  const { setOpenMobile } = useSidebar();
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <SidebarMenuButton asChild tooltip="Voltar ao sistema" className="border">
+          <Link prefetch={false} href="/dashboard/default" onClick={() => setOpenMobile(false)}>
+            <ArrowLeft />
+            <span>Voltar ao sistema</span>
+          </Link>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    </SidebarMenu>
   );
 }

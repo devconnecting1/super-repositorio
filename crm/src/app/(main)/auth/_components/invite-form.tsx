@@ -10,13 +10,12 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { PasswordStrength } from "@/components/password-strength";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { newPassword } from "@/lib/password";
 import { acceptInvite } from "@/server/team-actions";
-
-import { PasswordStrength } from "./password-strength";
 
 const formSchema = z
   .object({

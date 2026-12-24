@@ -97,7 +97,7 @@ export default function Page() {
             Com <Term>{READ_ONLY_AFTER_DAYS} dias</Term> de atraso, a conta fica só para leitura.
           </li>
           <li>
-            Com <Term>{BLOCK_AFTER_DAYS} dias</Term>, só a tela de pagamento abre.
+            Com <Term>{BLOCK_AFTER_DAYS} dias</Term>, só as telas de pagamento e de segurança abrem.
           </li>
           <li>Nada é apagado, e o acesso volta quando o pagamento é confirmado.</li>
         </LegalList>
@@ -106,7 +106,11 @@ export default function Page() {
       <LegalSection title="Cancelamento">
         <p>
           Você pode cancelar quando quiser, pelo <WhatsAppLink />. Depois do cancelamento, não há novas cobranças. Se
-          quiser uma cópia dos dados ou apagá-los, peça na mesma conversa.
+          quiser uma cópia dos dados, peça na mesma conversa antes de apagá-los.
+        </p>
+        <p>
+          O dono também pode excluir a conta em Configurações &gt; Segurança. Isso encerra a assinatura e apaga os dados
+          para sempre. Mensalidade já vencida continua devida.
         </p>
         <p>
           Quando o Código de Defesa do Consumidor se aplicar, você pode desistir em até 7 dias depois de assinar e
