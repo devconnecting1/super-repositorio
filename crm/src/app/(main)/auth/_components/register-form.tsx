@@ -1,20 +1,23 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { Fragment, useState, useTransition } from "react";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "cn";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { newPassword } from "@/lib/password";
 import { signUp } from "@/server/auth-actions";
+
+import { PasswordStrength } from "./password-strength";
 
 const formSchema = z
   .object({
@@ -25,11 +28,8 @@ const formSchema = z
       .min(1, { message: "Digite o nome da empresa." })
       .max(120, { message: "Use até 120 letras." }),
     email: z.email({ message: "Digite um e-mail válido." }),
-    password: z
-      .string()
-      .min(6, { message: "A senha precisa ter pelo menos 6 caracteres." })
-      .max(72, { message: "Use até 72 caracteres." }),
-    confirmPassword: z.string().min(6, { message: "A confirmação precisa ter pelo menos 6 caracteres." }),
+    password: newPassword,
+    confirmPassword: z.string().min(1, { message: "Repita a senha para confirmar." }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "As senhas não são iguais.",
@@ -82,6 +82,11 @@ export function RegisterForm() {
     },
   });
 
+  const [name, company, email, password] = useWatch({
+    control: form.control,
+    name: ["name", "company", "email", "password"],
+  });
+
   function onSubmit({ confirmPassword: _, ...data }: Values) {
     startTransition(async () => {
       try {
@@ -112,25 +117,35 @@ export function RegisterForm() {
       {/* Tela larga e baixa: nome/empresa e senha/confirmação lado a lado, para caber sem rolar. */}
       <FieldGroup className="short:gap-3 sm:short:grid sm:short:grid-cols-2 gap-4">
         {FIELDS.map((item) => (
-          <Controller
-            key={item.name}
-            control={form.control}
-            name={item.name}
-            render={({ field, fieldState }) => (
-              <Field className={cn("gap-1.5", item.wide && "sm:short:col-span-2")} data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={`register-${item.name}`}>{item.label}</FieldLabel>
-                <Input
-                  {...field}
-                  id={`register-${item.name}`}
-                  type={item.type}
-                  placeholder={item.placeholder}
-                  autoComplete={item.autoComplete}
-                  aria-invalid={fieldState.invalid}
-                />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
+          <Fragment key={item.name}>
+            <Controller
+              control={form.control}
+              name={item.name}
+              render={({ field, fieldState }) => (
+                <Field className={cn("gap-1.5", item.wide && "sm:short:col-span-2")} data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor={`register-${item.name}`}>{item.label}</FieldLabel>
+                  <Input
+                    {...field}
+                    id={`register-${item.name}`}
+                    type={item.type}
+                    placeholder={item.placeholder}
+                    autoComplete={item.autoComplete}
+                    aria-invalid={fieldState.invalid}
+                    aria-describedby={item.name === "password" ? "register-strength" : undefined}
+                  />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+            {item.name === "password" && (
+              <PasswordStrength
+                id="register-strength"
+                password={password}
+                personal={[name, company, email.split("@")[0]]}
+                className="short:-mt-1 sm:short:order-last sm:short:col-span-2 -mt-2"
+              />
             )}
-          />
+          </Fragment>
         ))}
       </FieldGroup>
       <Button className="w-full" type="submit" disabled={pending}>

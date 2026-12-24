@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { APP_CONFIG } from "@/config/app-config";
 import { NEW_PASSWORD_PATH } from "@/lib/auth-paths";
+import { newPassword, weakPasswordMessage } from "@/lib/password";
 import { PRESENTATION_COOKIE } from "@/lib/presentation";
 import { SHORT_SESSION_COOKIE } from "@/lib/supabase/config";
 import { createClient, type SupabaseServer } from "@/lib/supabase/server";
@@ -22,8 +23,7 @@ const signUpSchema = z.object({
   name: z.string().trim().min(1).max(60),
   company: z.string().trim().min(1).max(120),
   email: z.email(),
-  // 72 é o máximo que o Supabase aceita.
-  password: z.string().min(6).max(72),
+  password: newPassword,
 });
 
 const signInSchema = z.object({
@@ -42,7 +42,6 @@ const ERRORS: Record<string, string> = {
   email_not_confirmed: "Confirme o seu e-mail antes de entrar. Procure a mensagem na sua caixa de entrada.",
   user_already_exists: "Já existe uma conta com este e-mail. Entre com a sua senha.",
   email_exists: "Já existe uma conta com este e-mail. Entre com a sua senha.",
-  weak_password: "Escolha uma senha mais forte.",
   over_email_send_rate_limit: "Muitas tentativas. Espere um pouco e tente de novo.",
   over_request_rate_limit: "Muitas tentativas. Espere um pouco e tente de novo.",
   email_address_not_authorized: "O cadastro por e-mail ainda não está liberado. Fale pelo WhatsApp.",
@@ -51,8 +50,13 @@ const ERRORS: Record<string, string> = {
   same_password: "A nova senha precisa ser diferente da anterior.",
 };
 
+function errorMessage(error: { code?: string }) {
+  if (error.code === "weak_password") return weakPasswordMessage(error);
+  return ERRORS[error.code ?? ""] ?? GENERIC;
+}
+
 function fail(error: { code?: string }): AuthResult {
-  return { ok: false, error: ERRORS[error.code ?? ""] ?? GENERIC };
+  return { ok: false, error: errorMessage(error) };
 }
 
 async function rememberCompany(supabase: SupabaseServer) {
@@ -123,7 +127,7 @@ export type PasswordResult = { ok: true } | { ok: false; error: string; expired?
 const resetSchema = z.object({ email: z.email() });
 
 const newPasswordSchema = z.object({
-  password: z.string().min(6).max(72),
+  password: newPassword,
   // O link do e-mail traz um "token" (modelo em português) ou um "code" (modelo padrão do Supabase).
   link: z.object({ kind: z.enum(["token", "code"]), value: z.string().min(1).max(512) }),
 });
@@ -198,7 +202,7 @@ export async function setNewPassword(input: z.input<typeof newPasswordSchema>): 
   }
 
   const { error } = await supabase.auth.updateUser({ password });
-  if (error) return { ok: false, error: ERRORS[error.code ?? ""] ?? GENERIC };
+  if (error) return { ok: false, error: errorMessage(error) };
 
   // Senha trocada: a conta sai de todos os aparelhos e a pessoa entra de novo com a senha nova.
   await supabase.auth.signOut({ scope: "global" });
