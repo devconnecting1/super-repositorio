@@ -41,8 +41,8 @@ import { NextStepCard } from "./next-step";
 /** "31/01/2026 · há 12 dias", com o número exato, igual ao aviso de parado. */
 function contactLabel(day: string) {
   const days = daysBetween(day, todayInBrazil());
-  const since = days <= 0 ? "hoje" : days === 1 ? "ontem" : `há ${days} dias`;
-  return `${formatDay(day)} · ${since}`;
+  if (days <= 0) return `${formatDay(day)} · hoje`;
+  return `${formatDay(day)} · ${days === 1 ? "ontem" : `há ${days} dias`}`;
 }
 
 export interface Agenda {
