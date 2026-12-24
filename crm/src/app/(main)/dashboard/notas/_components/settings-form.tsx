@@ -77,14 +77,14 @@ export function SettingsForm({
   }
 
   return (
-    <Card className="w-full max-w-2xl">
+    <Card className="@container w-full">
       <CardHeader>
         <CardTitle>Dados que vão em toda nota</CardTitle>
         <CardDescription>A contabilidade informa o código do serviço, o ISS e os códigos da reforma.</CardDescription>
       </CardHeader>
       <CardContent>
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-          <FieldGroup className="gap-3">
+          <FieldGroup className="gap-3 @3xl:grid @3xl:grid-cols-2 @3xl:items-start @3xl:gap-x-6">
             {listed ? (
               <Field className="gap-1.5">
                 <FieldLabel htmlFor="note-service">Serviço (lista da prefeitura)</FieldLabel>
@@ -126,21 +126,23 @@ export function SettingsForm({
                 </Field>
               </div>
             )}
-            <Field className="gap-1.5">
-              <FieldLabel htmlFor="note-iss">Alíquota do ISS (%)</FieldLabel>
-              <Input
-                id="note-iss"
-                className="max-w-32"
-                inputMode="decimal"
-                placeholder="0"
-                value={rate}
-                onChange={(event) => setRate(event.target.value)}
-              />
-            </Field>
-            <Field orientation="horizontal" className="gap-2">
-              <Checkbox id="note-retain" name="retainIss" defaultChecked={settings?.retainIss} />
-              <FieldLabel htmlFor="note-retain">Quem recebe a nota retém o ISS</FieldLabel>
-            </Field>
+            <div className="flex flex-col gap-3">
+              <Field className="gap-1.5">
+                <FieldLabel htmlFor="note-iss">Alíquota do ISS (%)</FieldLabel>
+                <Input
+                  id="note-iss"
+                  className="max-w-32"
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={rate}
+                  onChange={(event) => setRate(event.target.value)}
+                />
+              </Field>
+              <Field orientation="horizontal" className="gap-2">
+                <Checkbox id="note-retain" name="retainIss" defaultChecked={settings?.retainIss} />
+                <FieldLabel htmlFor="note-retain">Quem recebe a nota retém o ISS</FieldLabel>
+              </Field>
+            </div>
             <Field className="gap-1.5">
               <FieldLabel htmlFor="note-observations">Observação (opcional)</FieldLabel>
               <Textarea

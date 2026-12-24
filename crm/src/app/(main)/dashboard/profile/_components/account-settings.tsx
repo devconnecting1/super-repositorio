@@ -31,7 +31,7 @@ export function AccountSettings() {
   if (!account) return null;
 
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
+    <div className="@container flex flex-col gap-4">
       <div className="space-y-2">
         <h1 className="text-3xl leading-none font-normal tracking-tight">Perfil e empresa</h1>
         <p className="text-muted-foreground text-sm">Seus dados e os da sua empresa no SIGRA.</p>
@@ -102,7 +102,7 @@ function CompanyForm({ account }: { account: Account }) {
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-      <FieldGroup className="gap-3">
+      <FieldGroup className="gap-3 @3xl:grid @3xl:grid-cols-3 @3xl:items-start">
         <Field className="gap-1.5" data-invalid={nameError}>
           <FieldLabel htmlFor="company-name">Nome da empresa</FieldLabel>
           <Input

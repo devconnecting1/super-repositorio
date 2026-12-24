@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { cn } from "cn";
 import { format, parseISO } from "date-fns";
 
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +33,7 @@ function StatusBadge({ invoice }: { invoice: InvoiceItem }) {
 
 export function Subscription({ data, presenting = false }: { data: BillingPage; presenting?: boolean }) {
   return (
-    <div className="flex flex-col gap-4 md:gap-6">
+    <div className="@container flex flex-col gap-4 md:gap-6">
       <ModuleHeader
         title="Assinatura"
         description="A mensalidade do SIGRA, por Pix, boleto, crédito ou débito."
@@ -46,7 +47,7 @@ export function Subscription({ data, presenting = false }: { data: BillingPage; 
 function Content({ data, presenting }: { data: BillingPage; presenting: boolean }) {
   if (data.state === "demo") {
     return (
-      <Card className="w-full max-w-xl">
+      <Card className="w-full">
         <CardHeader>
           <CardDescription>Demonstração: nada é cobrado.</CardDescription>
           <CardTitle className="text-2xl">Planos do SIGRA</CardTitle>
@@ -54,7 +55,9 @@ function Content({ data, presenting }: { data: BillingPage; presenting: boolean 
         <CardContent className="flex flex-col gap-4">
           <PlanCards />
           <p className="text-muted-foreground text-sm">{SAME_SCREENS_NOTE}</p>
-          <PaymentMethods invoice={null} />
+          <div className="@3xl:mx-auto @3xl:w-full @3xl:max-w-lg">
+            <PaymentMethods invoice={null} />
+          </div>
           {!presenting && (
             <Button asChild className="self-start">
               <Link href="/auth/v2/login" prefetch={false}>
@@ -69,7 +72,7 @@ function Content({ data, presenting }: { data: BillingPage; presenting: boolean 
 
   if (data.state === "closed") {
     return (
-      <Card className="w-full max-w-xl">
+      <Card className="w-full">
         <CardHeader>
           <CardTitle>A assinatura ainda não está aberta</CardTitle>
           <CardDescription>
@@ -89,7 +92,7 @@ function Content({ data, presenting }: { data: BillingPage; presenting: boolean 
   }
 
   const testNotice = data.test && (
-    <p className="bg-muted/50 max-w-xl rounded-lg border p-3 text-sm">
+    <p className="bg-muted/50 rounded-lg border p-3 text-sm">
       Ambiente de testes: nenhum dinheiro de verdade é cobrado.
     </p>
   );
@@ -98,7 +101,7 @@ function Content({ data, presenting }: { data: BillingPage; presenting: boolean 
     return (
       <>
         {testNotice}
-        <Card className="w-full max-w-xl">
+        <Card className="w-full">
           <CardHeader>
             <CardDescription>Mensalidade</CardDescription>
             <CardTitle className="text-2xl">
@@ -120,44 +123,46 @@ function Content({ data, presenting }: { data: BillingPage; presenting: boolean 
   return (
     <>
       {testNotice}
-      <Card className="w-full max-w-xl">
-        <CardHeader>
-          <CardDescription>
-            {data.plan ? `Plano ${data.plan} · ` : ""}
-            {data.open ? "Fatura em aberto" : "Faturas"}
-          </CardDescription>
-          <CardTitle className="text-2xl">{data.open ? formatCurrency(data.open.value) : "Nada em aberto"}</CardTitle>
-          {data.open && (
-            <div className="flex items-center gap-2">
-              <StatusBadge invoice={data.open} />
-              <span className="text-muted-foreground text-sm">Vence em {day(data.open.due)}</span>
-            </div>
-          )}
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          {data.open && <PaymentMethods invoice={data.open} />}
-          <RefreshButton />
-          <p className="text-muted-foreground text-xs">
-            Para mudar de plano, cancelar ou corrigir dados,{" "}
-            <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-              fale pelo WhatsApp
-            </a>
-            .
-          </p>
-        </CardContent>
-      </Card>
+      <div className="flex flex-col gap-4 md:gap-6 @3xl:grid @3xl:grid-cols-2 @3xl:items-start">
+        <Card className={cn("w-full", data.history.length === 0 && "@3xl:col-span-2")}>
+          <CardHeader>
+            <CardDescription>
+              {data.plan ? `Plano ${data.plan} · ` : ""}
+              {data.open ? "Fatura em aberto" : "Faturas"}
+            </CardDescription>
+            <CardTitle className="text-2xl">{data.open ? formatCurrency(data.open.value) : "Nada em aberto"}</CardTitle>
+            {data.open && (
+              <div className="flex items-center gap-2">
+                <StatusBadge invoice={data.open} />
+                <span className="text-muted-foreground text-sm">Vence em {day(data.open.due)}</span>
+              </div>
+            )}
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {data.open && <PaymentMethods invoice={data.open} />}
+            <RefreshButton />
+            <p className="text-muted-foreground text-xs">
+              Para mudar de plano, cancelar ou corrigir dados,{" "}
+              <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                fale pelo WhatsApp
+              </a>
+              .
+            </p>
+          </CardContent>
+        </Card>
 
-      {data.history.length > 0 && (
-        <ul className="bg-card max-w-xl divide-y rounded-lg border">
-          {data.history.map((invoice) => (
-            <li key={invoice.id} className="flex items-center justify-between gap-3 p-3 text-sm">
-              <span className="tabular-nums">{day(invoice.due)}</span>
-              <StatusBadge invoice={invoice} />
-              <span className="tabular-nums">{formatCurrency(invoice.value)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+        {data.history.length > 0 && (
+          <ul className="bg-card divide-y rounded-lg border">
+            {data.history.map((invoice) => (
+              <li key={invoice.id} className="flex items-center justify-between gap-3 p-3 text-sm">
+                <span className="tabular-nums">{day(invoice.due)}</span>
+                <StatusBadge invoice={invoice} />
+                <span className="tabular-nums">{formatCurrency(invoice.value)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </>
   );
 }
