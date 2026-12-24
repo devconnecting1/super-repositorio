@@ -10,7 +10,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { APP_CONFIG } from "@/config/app-config";
 import type { SegmentId } from "@/data/segments";
 import type { PlanSegment } from "@/lib/plan-segments";
-import { type AnyPlanId, CUSTOM_PLAN, PLAN_ADDS, PLANS, seatsLabel, seatsText } from "@/lib/plans";
+import { type AnyPlanId, CUSTOM_PLAN, PLAN_ADDS, PLANS, seatsLabel } from "@/lib/plans";
 import { formatCurrency } from "@/lib/utils";
 
 const ICONS = { essencial: User, profissional: Users, avancado: UsersRound, empresarial: Building2 };
@@ -34,8 +34,6 @@ function Items({ index, segment }: { index: number; segment: PlanSegment }) {
   const plan = CARDS[index];
   const previous = CARDS[index - 1];
   const adds = PLAN_ADDS[plan.id];
-  // O Empresarial não tem número de pessoas, e o primeiro plano já o mostra junto do preço.
-  const team = previous && plan.seats ? `${seatsText(plan.seats)} na equipe` : null;
 
   return (
     <div className="flex flex-col gap-3">
@@ -45,14 +43,13 @@ function Items({ index, segment }: { index: number; segment: PlanSegment }) {
       </p>
       <ul className="flex flex-col gap-2.5">
         {previous ? null : segment.included.map((item) => <Item key={item}>{item}</Item>)}
-        {team && <Item>{team}</Item>}
         {adds.items.map((item) => (
           <Item key={item}>{item}</Item>
         ))}
         {segment.charges && adds.charges.map((item) => <Item key={item}>{item}</Item>)}
         {!segment.charges && adds.without && (
           <Item missing>
-            {adds.without}: {segment.name} não tem
+            Sem {adds.without} em {segment.name}
           </Item>
         )}
       </ul>

@@ -18,7 +18,7 @@ export const PLANS = [
     id: "profissional",
     name: "Profissional",
     price: 499.9,
-    summary: "Para equipes pequenas que recebem todo mês.",
+    summary: "Para uma equipe pequena.",
     seats: 3,
     features: ["pix"],
   },
@@ -26,7 +26,7 @@ export const PLANS = [
     id: "avancado",
     name: "Avançado",
     price: 749.9,
-    summary: "Para equipes que emitem nota de serviço.",
+    summary: "Para uma equipe que está crescendo.",
     seats: 6,
     features: ["pix", "notas"],
   },
@@ -36,7 +36,7 @@ export const PLANS = [
 export const CUSTOM_PLAN = {
   id: "empresarial",
   name: "Empresarial",
-  summary: "Para empresas com mais de 6 pessoas.",
+  summary: "Para empresas maiores.",
   seats: null,
   features: ["pix", "notas"],
 } as const satisfies Omit<Plan, "price">;
@@ -83,7 +83,7 @@ export interface PlanAdds {
 export const PLAN_ADDS: Record<AnyPlanId, PlanAdds> = {
   essencial: { items: [], charges: [], without: null, note: "Cada conta usa um segmento.", chargesNote: null },
   profissional: {
-    items: ["Um acesso para cada pessoa da equipe"],
+    items: [`Mais ${PLANS[1].seats - PLANS[0].seats} pessoas, cada uma com o seu acesso`],
     charges: [
       "Pix e boleto gerados em cada cobrança",
       "Baixa automática quando o cliente paga",
@@ -94,13 +94,13 @@ export const PLAN_ADDS: Record<AnyPlanId, PlanAdds> = {
     chargesNote: "Pix e boleto saem da conta Asaas da sua empresa, que cobra as taxas dele.",
   },
   avancado: {
-    items: ["O dobro de acessos para a equipe"],
+    items: [`Mais ${PLANS[2].seats - PLANS[1].seats} pessoas na equipe`],
     charges: [
       "Nota fiscal de serviço emitida a partir da cobrança",
       "PDF e XML da nota para mandar ao cliente",
       "Cancelamento da nota pelo próprio SIGRA",
     ],
-    without: "Nota fiscal",
+    without: "nota fiscal",
     note: null,
     chargesNote: "A nota sai pela conta Asaas da sua empresa, que cobra por nota.",
   },
@@ -108,7 +108,7 @@ export const PLAN_ADDS: Record<AnyPlanId, PlanAdds> = {
     items: ["Acessos sem limite para a equipe", "Valor combinado conforme o tamanho da empresa"],
     charges: [],
     without: null,
-    note: "O valor é combinado na conversa.",
+    note: null,
     chargesNote: null,
   },
 };

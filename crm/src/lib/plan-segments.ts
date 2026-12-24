@@ -1,6 +1,6 @@
 // O que cada segmento tem de verdade, tirado do mesmo menu que o cliente vê.
 import { MODULES } from "@/data/modules";
-import { findSegment, type Segment, type SegmentId, SEGMENTS } from "@/data/segments";
+import { findSegment, SEGMENTS, type Segment, type SegmentId } from "@/data/segments";
 import { clientMenu } from "@/lib/access";
 
 export interface PlanSegment {
