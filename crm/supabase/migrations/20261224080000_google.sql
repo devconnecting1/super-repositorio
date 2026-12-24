@@ -12,7 +12,9 @@ create table public.google_connections (
   connected_at timestamptz not null default now(),
   -- Preenchido quando o Google recusa o token: a tela pede para conectar de novo.
   broken_at timestamptz,
-  primary key (user_id, service)
+  primary key (user_id, service),
+  -- Quem sai da empresa perde a ligação, e a agenda dela deixa de receber os compromissos.
+  foreign key (company_id, user_id) references public.company_members (company_id, user_id) on delete cascade
 );
 
 create index google_connections_company on public.google_connections (company_id, service);

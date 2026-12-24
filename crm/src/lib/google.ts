@@ -24,7 +24,7 @@ export const GOOGLE_SERVICES: Record<GoogleService, GoogleServiceInfo> = {
     name: "Google Agenda",
     scope: "https://www.googleapis.com/auth/calendar.events.owned",
     description:
-      "Os compromissos do SIGRA vão para a sua Google Agenda, e os eventos dela aparecem na Agenda do SIGRA. Tarefas e prazos ficam só no SIGRA.",
+      "Os compromissos da sua empresa no SIGRA vão para a sua Google Agenda, e os eventos dela aparecem na Agenda do SIGRA. Tarefas e prazos ficam só no SIGRA.",
     access: [
       "Ver o endereço de e-mail da conta, para mostrar qual está conectada.",
       "Ver, criar, alterar e excluir eventos das suas agendas. O SIGRA só altera e exclui os compromissos que ele mesmo criou.",
