@@ -11,6 +11,7 @@ import {
   LogIn,
   LogOut,
   MessageSquareDot,
+  Presentation,
   ShieldOff,
   UserPlus,
 } from "lucide-react";
@@ -109,10 +110,18 @@ export function NavUser({
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             {isAdmin ? (
-              <DropdownMenuItem onSelect={leaveAdminView}>
-                <ShieldOff />
-                Sair da visão de administrador
-              </DropdownMenuItem>
+              <DropdownMenuGroup>
+                <DropdownMenuItem asChild>
+                  <Link href="/admin" prefetch={false}>
+                    <Presentation />
+                    Apresentar a um cliente
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={leaveAdminView}>
+                  <ShieldOff />
+                  Sair da visão de administrador
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
             ) : null}
             {account ? (
               <DropdownMenuItem onSelect={() => startTransition(signOut)}>

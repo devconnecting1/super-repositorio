@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { listFiles } from "@/server/data";
+import { companyData } from "@/server/company-data";
+import { getPresentation } from "@/server/session";
 
 import { CompanyFiles } from "./_components/company-files";
 
@@ -13,5 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  return <CompanyFiles files={(await listFiles()) ?? []} />;
+  const data = await companyData();
+  const demo = (await getPresentation()) !== null;
+  return <CompanyFiles files={(await data.listFiles()) ?? []} demo={demo} />;
 }

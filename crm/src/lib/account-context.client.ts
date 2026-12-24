@@ -13,6 +13,8 @@ export interface Account {
   company: string;
   segment: SegmentId;
   teamSize: string | null;
+  /** Modo apresentação: conta e dados fictícios. */
+  presentation?: boolean;
 }
 
 export const AccountContext = createContext<Account | null>(null);

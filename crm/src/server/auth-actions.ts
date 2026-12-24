@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { APP_CONFIG } from "@/config/app-config";
+import { PRESENTATION_COOKIE } from "@/lib/presentation";
 import { SHORT_SESSION_COOKIE } from "@/lib/supabase/config";
 import { createClient, type SupabaseServer } from "@/lib/supabase/server";
 
@@ -74,6 +75,7 @@ export async function signUp(input: z.input<typeof signUpSchema>): Promise<AuthR
 
   const cookieStore = await cookies();
   cookieStore.delete(SHORT_SESSION_COOKIE);
+  cookieStore.delete(PRESENTATION_COOKIE);
   await rememberCompany(supabase);
   return { ok: true, next: "boas-vindas" };
 }
@@ -92,6 +94,7 @@ export async function signIn(input: z.input<typeof signInSchema>): Promise<AuthR
   const cookieStore = await cookies();
   if (remember) cookieStore.delete(SHORT_SESSION_COOKIE);
   else cookieStore.set(SHORT_SESSION_COOKIE, "1", { path: "/", sameSite: "lax", httpOnly: true });
+  cookieStore.delete(PRESENTATION_COOKIE);
   await rememberCompany(supabase);
   return { ok: true, next: "painel" };
 }
@@ -102,6 +105,7 @@ export async function signOut() {
   await supabase?.auth.signOut({ scope: "local" });
   const cookieStore = await cookies();
   cookieStore.delete(SHORT_SESSION_COOKIE);
+  cookieStore.delete(PRESENTATION_COOKIE);
   await clearCompanyCookies();
   redirect("/auth/v2/login");
 }

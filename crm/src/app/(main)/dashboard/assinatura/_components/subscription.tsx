@@ -30,7 +30,7 @@ function StatusBadge({ invoice }: { invoice: InvoiceItem }) {
   return <Badge variant={label === "Atrasada" ? "destructive" : "secondary"}>{label}</Badge>;
 }
 
-export function Subscription({ data }: { data: BillingPage }) {
+export function Subscription({ data, presenting = false }: { data: BillingPage; presenting?: boolean }) {
   return (
     <div className="flex flex-col gap-4 md:gap-6">
       <ModuleHeader
@@ -38,12 +38,12 @@ export function Subscription({ data }: { data: BillingPage }) {
         description="A mensalidade do SIGRA, por Pix, boleto, crédito ou débito."
         chooseSegment={false}
       />
-      <Content data={data} />
+      <Content data={data} presenting={presenting} />
     </div>
   );
 }
 
-function Content({ data }: { data: BillingPage }) {
+function Content({ data, presenting }: { data: BillingPage; presenting: boolean }) {
   if (data.state === "demo") {
     return (
       <Card className="w-full max-w-xl">
@@ -55,11 +55,13 @@ function Content({ data }: { data: BillingPage }) {
           <PlanCards />
           <p className="text-muted-foreground text-sm">{SAME_SCREENS_NOTE}</p>
           <PaymentMethods invoice={null} />
-          <Button asChild className="self-start">
-            <Link href="/auth/v2/login" prefetch={false}>
-              Entrar para assinar
-            </Link>
-          </Button>
+          {!presenting && (
+            <Button asChild className="self-start">
+              <Link href="/auth/v2/login" prefetch={false}>
+                Entrar para assinar
+              </Link>
+            </Button>
+          )}
         </CardContent>
       </Card>
     );

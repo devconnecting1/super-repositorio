@@ -37,9 +37,10 @@ export function CompanyCalendar({
   what,
   options,
   suggestions,
-  saved,
+  saved: stored,
   tasks,
   deadlines,
+  demo = false,
 }: {
   kind: AgendaKind;
   add: string;
@@ -49,12 +50,21 @@ export function CompanyCalendar({
   saved: SavedEvent[];
   tasks: Task[];
   deadlines: Deadline[];
+  /** Modo apresentação: marcar e excluir mudam só a tela. */
+  demo?: boolean;
 }) {
   const controller = useCalendarController();
   const { saving, run } = useSave();
   const account = useAccount();
   const inBrowser = useInBrowser();
   const [open, setOpen] = useState<EventSummary | null>(null);
+  const [samples, setSamples] = useState(stored);
+  const saved = demo ? samples : stored;
+
+  function remove(id: string) {
+    if (!demo) return run(() => deleteEvent({ kind, id }));
+    setSamples((list) => list.filter((item) => item.id !== id));
+  }
 
   const meetings = saved.map((item) =>
     agendaEvent(item.id, item.subject, item.person, new Date(item.start), item.phone),
@@ -97,30 +107,34 @@ export function CompanyCalendar({
       title: event.title,
       when: format(event.start, "EEEE, dd/MM 'às' HH:mm"),
       reminder: { text: reminderText(kind, event, account?.company ?? null), phone: event.phone },
-      onDelete: () => run(() => deleteEvent({ kind, id: event.id })),
+      onDelete: () => remove(event.id),
     });
   }
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <PageTitle title="Agenda" description="Compromissos e tarefas com data. Salvo na conta da sua empresa.">
+      <PageTitle
+        title="Agenda"
+        description={`Compromissos e tarefas com data. ${demo ? "Nada é salvo." : "Salvo na conta da sua empresa."}`}
+      >
         <NewEvent
           add={add}
           what={what}
           options={options}
           suggestions={suggestions.subjects}
           people={suggestions.people}
-          saved
+          saved={!demo}
           saving={saving}
-          onAdd={(subject, person, start, done) =>
-            run(
-              () => addEvent({ kind, subject, person, startsAt: start.toISOString() }),
-              () => {
-                controller.gotoDate(start);
-                done();
-              },
-            )
-          }
+          onAdd={(subject, person, start, done) => {
+            const finish = () => {
+              controller.gotoDate(start);
+              done();
+            };
+            const event = { subject, person, start: start.toISOString() };
+            if (!demo) return run(() => addEvent({ kind, subject, person, startsAt: event.start }), finish);
+            setSamples((list) => [...list, { ...event, id: `novo-${list.length + 1}` }]);
+            finish();
+          }}
         />
       </PageTitle>
 

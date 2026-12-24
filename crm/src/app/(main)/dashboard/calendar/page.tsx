@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { modulesOf } from "@/lib/modules-of";
-import { listClients, listEvents, listRecords, listTasks } from "@/server/data";
+import { companyData } from "@/server/company-data";
 import { requireAccount } from "@/server/session";
 
 import { AGENDAS } from "../_components/module-agenda/data";
@@ -23,17 +23,19 @@ export default async function Page() {
   const kind = visits ? "visitas" : "atendimentos";
   const named = visits || has("/dashboard/atendimentos");
 
+  const data = await companyData();
   const [saved, tasks, deadlines, homes, clients] = await Promise.all([
-    listEvents(kind),
-    listTasks(),
-    has("/dashboard/prazos") ? listRecords("prazos") : null,
-    visits ? listRecords("imoveis") : null,
-    listClients(),
+    data.listEvents(kind),
+    data.listTasks(),
+    has("/dashboard/prazos") ? data.listRecords("prazos") : null,
+    visits ? data.listRecords("imoveis") : null,
+    data.listClients(),
   ]);
 
   return (
     <CompanyCalendar
       kind={kind}
+      demo={account.presentation}
       add={named ? AGENDAS[kind].add : "Novo compromisso"}
       what={named ? AGENDAS[kind].what : "Assunto"}
       options={named && !visits ? AGENDAS.atendimentos.subjects : undefined}
