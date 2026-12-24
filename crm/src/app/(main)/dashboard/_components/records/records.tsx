@@ -20,6 +20,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { PROPERTY_FIELDS, PROPERTY_TEMPLATE, readProperties, template } from "@/lib/import";
+import type { Covers } from "@/lib/photos";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { useSave } from "@/lib/use-save.client";
 import { formatCurrency, parseAmount, searchable } from "@/lib/utils";
@@ -29,6 +30,7 @@ import { ImportDialog } from "../import/import-dialog";
 import { ModuleHeader } from "../module-header";
 import { RowActions } from "../row-actions";
 import { DEALS, type Deal, dueText, RECORDS, type RecordItem, type RecordKind } from "./data";
+import { CoverButton, PhotosDialog } from "./photos";
 
 /** Lista com situação, para matrículas, turmas, processos, prazos, imóveis e contratos. */
 type Suggestions = { name?: string[]; detail?: string[] };
@@ -37,9 +39,12 @@ export function Records({
   kind,
   saved,
   suggestions,
+  covers,
 }: {
   kind: RecordKind;
   saved: RecordItem[] | null;
+  /** A capa de cada imóvel. null: sem fotos nesta tela. */
+  covers?: Covers | null;
   /** Cadastros que já existem, para escolher sem digitar de novo. */
   suggestions?: Suggestions;
 }) {
@@ -54,6 +59,7 @@ export function Records({
   const [adding, setAdding] = useState(false);
   const [importing, setImporting] = useState(false);
   const [editing, setEditing] = useState<RecordItem | null>(null);
+  const [photosOf, setPhotosOf] = useState<RecordItem | null>(null);
   useQuickCreate(() => setAdding(true));
 
   function changeStatus(item: RecordItem, next: string) {
@@ -191,9 +197,12 @@ export function Records({
               key={item.id}
               className="flex flex-col gap-2 p-3 md:flex-row md:items-center md:justify-between md:gap-4"
             >
-              <div className="min-w-0">
-                <p className="text-sm font-medium">{item.name}</p>
-                <p className="text-muted-foreground text-xs">{item.detail}</p>
+              <div className="flex min-w-0 items-center gap-3">
+                {covers && <CoverButton name={item.name} cover={covers[item.id]} onClick={() => setPhotosOf(item)} />}
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">{item.name}</p>
+                  <p className="text-muted-foreground text-xs">{item.detail}</p>
+                </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 md:shrink-0">
                 {item.dueInDays !== undefined && item.status !== "Cumprido" && (
@@ -233,6 +242,8 @@ export function Records({
           ))}
         </ul>
       )}
+
+      {photosOf && <PhotosDialog key={photosOf.id} record={photosOf} onClose={() => setPhotosOf(null)} />}
     </div>
   );
 }
