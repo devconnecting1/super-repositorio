@@ -1,0 +1,10 @@
+import { MODULES } from "@/data/modules";
+import { findSegment, type SegmentId } from "@/data/segments";
+import { clientMenu } from "@/lib/access";
+
+/** Diz se o ramo (e o tamanho da equipe) tem uma tela, pelo endereço dela. */
+export function modulesOf(segmentId: SegmentId, teamSize: string | null) {
+  const menu = clientMenu(findSegment(segmentId), teamSize);
+  const urls = new Set([...menu.core, ...menu.extras].map((name) => MODULES[name]?.url));
+  return (url: string) => urls.has(url);
+}

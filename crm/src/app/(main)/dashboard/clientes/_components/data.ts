@@ -9,6 +9,8 @@ export interface Client {
   origin: string;
   detail: string;
   lastContact: string;
+  /** Quando foi cadastrado. Os exemplos não têm. */
+  createdAt?: string;
 }
 
 /** O que mais importa saber de cada pessoa, conforme o ramo. */

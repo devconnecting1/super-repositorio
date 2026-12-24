@@ -25,6 +25,13 @@ const SAVED = new Set(
     "assinatura",
     "notas",
     "profile",
+    "default",
+    "crm",
+    "calendar",
+    "tasks",
+    "finance",
+    "file-manager",
+    "analytics",
   ].map((screen) => `/dashboard/${screen}`),
 );
 

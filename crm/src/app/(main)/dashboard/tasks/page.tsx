@@ -1,24 +1,18 @@
 import type { Metadata } from "next";
 
-import { tasks } from "./_components/data";
-import { Tasks } from "./_components/tasks";
+import { todayInBrazil } from "@/lib/brazil-date";
+import { listTasks } from "@/server/data";
+
+import { CompanyTasks } from "./_components/company-tasks";
 
 export const metadata: Metadata = {
-  title: "Gerenciador de tarefas",
-  description: "Conheça um gerenciador para buscar, filtrar, organizar e acompanhar o trabalho num só lugar.",
+  title: "Tarefas",
+  description: "As tarefas da sua empresa, com prazo e conclusão.",
   alternates: {
     canonical: "/dashboard/tasks",
   },
 };
 
-export default function Page() {
-  return (
-    <div className="flex flex-col gap-4">
-      <div>
-        <h2 className="text-3xl tracking-tight">Que bom ter você de volta!</h2>
-        <p className="text-muted-foreground">Aqui está a lista de tarefas do mês.</p>
-      </div>
-      <Tasks data={tasks} />
-    </div>
-  );
+export default async function Page() {
+  return <CompanyTasks tasks={(await listTasks()) ?? []} today={todayInBrazil()} />;
 }

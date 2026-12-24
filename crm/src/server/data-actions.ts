@@ -74,6 +74,29 @@ export async function addClient(input: z.input<typeof clientSchema>): Promise<Sa
   );
 }
 
+const clientUpdateSchema = clientSchema.extend({ id });
+
+export async function updateClient(input: z.input<typeof clientUpdateSchema>): Promise<SaveResult> {
+  return save(clientUpdateSchema, input, "/dashboard/clientes", ({ id: clientId, ...data }, { supabase }) =>
+    supabase.from("clients").update(data).eq("id", clientId),
+  );
+}
+
+const moveSchema = z.object({ id, stage: z.string().trim().min(1).max(40) });
+
+/** Muda a etapa pelo funil. */
+export async function moveClient(input: z.input<typeof moveSchema>): Promise<SaveResult> {
+  return save(moveSchema, input, "/dashboard/crm", (data, { supabase }) =>
+    supabase.from("clients").update({ stage: data.stage }).eq("id", data.id),
+  );
+}
+
+export async function deleteClient(clientId: string): Promise<SaveResult> {
+  return save(id, clientId, "/dashboard/clientes", (data, { supabase }) =>
+    supabase.from("clients").delete().eq("id", data),
+  );
+}
+
 const chargeSchema = z.object({ person: name, description: long, value: money, due: day });
 
 export async function addCharge(input: z.input<typeof chargeSchema>): Promise<SaveResult> {
@@ -149,6 +172,14 @@ export async function addEvent(input: z.input<typeof eventSchema>): Promise<Save
   });
 }
 
+const removeEventSchema = z.object({ kind: agendaKind, id });
+
+export async function deleteEvent(input: z.input<typeof removeEventSchema>): Promise<SaveResult> {
+  return save(removeEventSchema, input, `/dashboard/${input.kind}`, (data, { supabase }) =>
+    supabase.from("events").delete().eq("id", data.id),
+  );
+}
+
 const recordSchema = z.object({
   kind: recordKind,
   name: z.string().trim().min(1).max(160),
@@ -156,6 +187,7 @@ const recordSchema = z.object({
   status: z.string().trim().min(1).max(40),
   value: money.optional(),
   due: day.optional(),
+  deal: z.enum(["venda", "aluguel"]).optional(),
 });
 
 export async function addRecord(input: z.input<typeof recordSchema>): Promise<SaveResult> {
@@ -163,6 +195,25 @@ export async function addRecord(input: z.input<typeof recordSchema>): Promise<Sa
     const { due, ...record } = data;
     return supabase.from("records").insert({ ...record, due_date: due, company_id: account.companyId });
   });
+}
+
+const recordUpdateSchema = recordSchema.extend({ id });
+
+export async function updateRecord(input: z.input<typeof recordUpdateSchema>): Promise<SaveResult> {
+  return save(recordUpdateSchema, input, `/dashboard/${input.kind}`, (data, { supabase }) => {
+    const { id: recordId, kind, due, value, deal, ...record } = data;
+    // Campo apagado no formulário é apagado no banco.
+    const row = { ...record, due_date: due ?? null, value: value ?? null, deal: deal ?? null };
+    return supabase.from("records").update(row).eq("id", recordId).eq("kind", kind);
+  });
+}
+
+const removeRecordSchema = z.object({ kind: recordKind, id });
+
+export async function deleteRecord(input: z.input<typeof removeRecordSchema>): Promise<SaveResult> {
+  return save(removeRecordSchema, input, `/dashboard/${input.kind}`, (data, { supabase }) =>
+    supabase.from("records").delete().eq("id", data.id).eq("kind", data.kind),
+  );
 }
 
 const statusSchema = z.object({ kind: recordKind, id, status: z.string().trim().min(1).max(40) });
@@ -198,4 +249,27 @@ export async function saveDisplayName(value: string): Promise<SaveResult> {
     return { error };
   };
   return save(profileSchema, value, "/dashboard/profile", write, { evenWhenOverdue: true });
+}
+
+const taskSchema = z.object({ title: z.string().trim().min(1).max(160), due: day.optional() });
+
+export async function addTask(input: z.input<typeof taskSchema>): Promise<SaveResult> {
+  return save(taskSchema, input, "/dashboard/tasks", (data, { supabase, account }) =>
+    supabase.from("tasks").insert({ title: data.title, due_date: data.due, company_id: account.companyId }),
+  );
+}
+
+const doneSchema = z.object({ id, done: z.boolean() });
+
+export async function setTaskDone(input: z.input<typeof doneSchema>): Promise<SaveResult> {
+  return save(doneSchema, input, "/dashboard/tasks", (data, { supabase }) =>
+    supabase
+      .from("tasks")
+      .update({ done_at: data.done ? new Date().toISOString() : null })
+      .eq("id", data.id),
+  );
+}
+
+export async function deleteTask(taskId: string): Promise<SaveResult> {
+  return save(id, taskId, "/dashboard/tasks", (data, { supabase }) => supabase.from("tasks").delete().eq("id", data));
 }

@@ -15,7 +15,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -23,13 +22,25 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { useSave } from "@/lib/use-save.client";
 import { formatCurrency, parseAmount, searchable } from "@/lib/utils";
-import { addRecord, setRecordStatus } from "@/server/data-actions";
+import { addRecord, deleteRecord, setRecordStatus, updateRecord } from "@/server/data-actions";
 
 import { ModuleHeader } from "../module-header";
-import { dueText, RECORDS, type RecordItem, type RecordKind } from "./data";
+import { RowActions } from "../row-actions";
+import { DEALS, type Deal, dueText, RECORDS, type RecordItem, type RecordKind } from "./data";
 
 /** Lista com situação, para matrículas, turmas, processos, prazos, imóveis e contratos. */
-export function Records({ kind, saved }: { kind: RecordKind; saved: RecordItem[] | null }) {
+type Suggestions = { name?: string[]; detail?: string[] };
+
+export function Records({
+  kind,
+  saved,
+  suggestions,
+}: {
+  kind: RecordKind;
+  saved: RecordItem[] | null;
+  /** Cadastros que já existem, para escolher sem digitar de novo. */
+  suggestions?: Suggestions;
+}) {
   const config = RECORDS[kind];
   const [samples, setSamples] = useState<RecordItem[]>(() =>
     config.items.map((item, index) => ({ ...item, id: String(index + 1) })),
@@ -38,6 +49,9 @@ export function Records({ kind, saved }: { kind: RecordKind; saved: RecordItem[]
   const { saving, run } = useSave();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<RecordItem | null>(null);
+  useQuickCreate(() => setAdding(true));
 
   function changeStatus(item: RecordItem, next: string) {
     if (saved) return run(() => setRecordStatus({ kind, id: item.id, status: next }));
@@ -56,22 +70,49 @@ export function Records({ kind, saved }: { kind: RecordKind; saved: RecordItem[]
         description={`${config.description} ${saved ? "Salvo na conta da sua empresa." : "Nada é salvo."}`}
         chooseSegment={false}
       >
-        <NewRecord
+        <Button onClick={() => setAdding(true)}>
+          <Plus aria-hidden data-icon="inline-start" />
+          {config.article} {config.noun}
+        </Button>
+        <RecordDialog
           kind={kind}
+          suggestions={suggestions}
+          open={adding}
+          onOpenChange={setAdding}
+          title={`${config.article} ${config.noun}`}
           saved={saved !== null}
           saving={saving}
-          onAdd={({ due, ...item }, done) => {
+          onSubmit={(item) => {
             const finish = () => {
               setStatus(null);
               setQuery("");
-              done();
+              setAdding(false);
             };
-            if (saved) return run(() => addRecord({ kind, ...item, due }), finish);
-            const dueInDays = due ? differenceInCalendarDays(parseISO(due), new Date()) : undefined;
+            if (saved) return run(() => addRecord({ kind, ...item }), finish);
+            const dueInDays = item.due ? differenceInCalendarDays(parseISO(item.due), new Date()) : undefined;
             setSamples((list) => [{ ...item, dueInDays, id: String(list.length + 1) }, ...list]);
             finish();
           }}
         />
+        {editing && (
+          <RecordDialog
+            key={editing.id}
+            kind={kind}
+            suggestions={suggestions}
+            open
+            onOpenChange={(open) => !open && setEditing(null)}
+            title={`Editar ${config.noun}`}
+            item={editing}
+            saved
+            saving={saving}
+            onSubmit={(item) =>
+              run(
+                () => updateRecord({ kind, id: editing.id, ...item }),
+                () => setEditing(null),
+              )
+            }
+          />
+        )}
       </ModuleHeader>
 
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
@@ -123,7 +164,13 @@ export function Records({ kind, saved }: { kind: RecordKind; saved: RecordItem[]
                 {item.dueInDays !== undefined && item.status !== "Cumprido" && (
                   <Badge variant={item.dueInDays < 0 ? "destructive" : "secondary"}>{dueText(item.dueInDays)}</Badge>
                 )}
-                {!!item.value && <span className="text-sm tabular-nums">{formatCurrency(item.value)}</span>}
+                {item.deal && <Badge variant="outline">{item.deal === "venda" ? "Venda" : "Aluguel"}</Badge>}
+                {!!item.value && (
+                  <span className="text-sm tabular-nums">
+                    {formatCurrency(item.value)}
+                    {item.deal === "aluguel" && <span className="text-muted-foreground"> /mês</span>}
+                  </span>
+                )}
                 <NativeSelect
                   size="sm"
                   className="ml-auto"
@@ -138,6 +185,14 @@ export function Records({ kind, saved }: { kind: RecordKind; saved: RecordItem[]
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
+                {saved && (
+                  <RowActions
+                    label={item.name}
+                    disabled={saving}
+                    onEdit={() => setEditing(item)}
+                    onDelete={() => run(() => deleteRecord({ kind, id: item.id }))}
+                  />
+                )}
               </div>
             </li>
           ))}
@@ -147,30 +202,41 @@ export function Records({ kind, saved }: { kind: RecordKind; saved: RecordItem[]
   );
 }
 
-interface NewRecordInput {
+interface RecordValues {
   name: string;
   detail: string;
   status: string;
   value?: number;
+  deal?: Deal;
   /** "2026-01-31", só nos prazos. */
   due?: string;
 }
 
-function NewRecord({
+function RecordDialog({
   kind,
+  open,
+  onOpenChange,
+  title,
+  item,
   saved,
   saving,
-  onAdd,
+  onSubmit,
+  suggestions,
 }: {
   kind: RecordKind;
+  suggestions?: Suggestions;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  /** Presente quando é uma edição. */
+  item?: RecordItem;
   saved: boolean;
   saving: boolean;
-  onAdd: (item: NewRecordInput, done: () => void) => void;
+  onSubmit: (item: RecordValues) => void;
 }) {
   const config = RECORDS[kind];
-  const [open, setOpen] = useState(false);
   const [nameError, setNameError] = useState(false);
-  useQuickCreate(() => setOpen(true));
+  const submitLabel = item ? "Salvar" : "Adicionar";
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -181,37 +247,27 @@ function NewRecord({
       return;
     }
     const value = config.valueLabel ? parseAmount(text("value")) : Number.NaN;
-    onAdd(
-      {
-        name: text("name"),
-        detail: text("detail"),
-        status: text("status"),
-        value: value > 0 ? value : undefined,
-        due: config.hasDue ? text("due") || format(new Date(), "yyyy-MM-dd") : undefined,
-      },
-      () => setOpen(false),
-    );
+    onSubmit({
+      name: text("name"),
+      detail: text("detail"),
+      status: text("status"),
+      value: value > 0 ? value : undefined,
+      deal: config.hasDeal ? (text("deal") as Deal) : undefined,
+      due: config.hasDue ? text("due") || format(new Date(), "yyyy-MM-dd") : undefined,
+    });
   }
 
   return (
     <Dialog
       open={open}
       onOpenChange={(value) => {
-        setOpen(value);
         setNameError(false);
+        onOpenChange(value);
       }}
     >
-      <DialogTrigger asChild>
-        <Button>
-          <Plus aria-hidden data-icon="inline-start" />
-          {config.article} {config.noun}
-        </Button>
-      </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>
-            {config.article} {config.noun}
-          </DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
             {saved ? "Fica salvo na conta da sua empresa." : "Fica na lista até você sair da tela. Nada é salvo."}
           </DialogDescription>
@@ -220,28 +276,75 @@ function NewRecord({
           <FieldGroup className="gap-3">
             <Field className="gap-1.5" data-invalid={nameError}>
               <FieldLabel htmlFor="record-name">{config.nameLabel}</FieldLabel>
-              <Input id="record-name" name="name" autoComplete="off" aria-invalid={nameError} />
+              <Input
+                id="record-name"
+                name="name"
+                autoComplete="off"
+                list="record-names"
+                defaultValue={item?.name}
+                aria-invalid={nameError}
+              />
+              <datalist id="record-names">
+                {suggestions?.name?.map((option) => (
+                  <option key={option} value={option} />
+                ))}
+              </datalist>
               {nameError && <FieldError>Preencha este campo.</FieldError>}
             </Field>
             <Field className="gap-1.5">
               <FieldLabel htmlFor="record-detail">{config.detailLabel}</FieldLabel>
-              <Input id="record-detail" name="detail" autoComplete="off" />
+              <Input
+                id="record-detail"
+                name="detail"
+                autoComplete="off"
+                list="record-details"
+                defaultValue={item?.detail}
+              />
+              <datalist id="record-details">
+                {suggestions?.detail?.map((option) => (
+                  <option key={option} value={option} />
+                ))}
+              </datalist>
             </Field>
+            {config.hasDeal && (
+              <Field className="gap-1.5">
+                <FieldLabel htmlFor="record-deal">Tipo de negócio</FieldLabel>
+                <NativeSelect id="record-deal" name="deal" defaultValue={item?.deal ?? "venda"}>
+                  {DEALS.map((deal) => (
+                    <NativeSelectOption key={deal.id} value={deal.id}>
+                      {deal.name}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              </Field>
+            )}
             {config.valueLabel && (
               <Field className="gap-1.5">
                 <FieldLabel htmlFor="record-value">{config.valueLabel}</FieldLabel>
-                <Input id="record-value" name="value" inputMode="decimal" placeholder="0,00" autoComplete="off" />
+                <Input
+                  id="record-value"
+                  name="value"
+                  inputMode="decimal"
+                  placeholder="0,00"
+                  autoComplete="off"
+                  defaultValue={item?.value?.toLocaleString("pt-BR", { useGrouping: false })}
+                />
               </Field>
             )}
             {config.hasDue && (
               <Field className="gap-1.5">
                 <FieldLabel htmlFor="record-due">Vence em</FieldLabel>
-                <Input id="record-due" name="due" type="date" defaultValue={format(new Date(), "yyyy-MM-dd")} />
+                <Input
+                  id="record-due"
+                  name="due"
+                  type="date"
+                  defaultValue={item?.due ?? format(new Date(), "yyyy-MM-dd")}
+                />
               </Field>
             )}
             <Field className="gap-1.5">
               <FieldLabel htmlFor="record-status">Situação</FieldLabel>
-              <NativeSelect id="record-status" name="status" defaultValue={config.statuses[0]}>
+              <NativeSelect id="record-status" name="status" defaultValue={item?.status ?? config.statuses[0]}>
                 {config.statuses.map((option) => (
                   <NativeSelectOption key={option} value={option}>
                     {option}
@@ -252,7 +355,7 @@ function NewRecord({
           </FieldGroup>
           <DialogFooter>
             <Button type="submit" disabled={saving}>
-              {saving ? "Salvando..." : "Adicionar"}
+              {saving ? "Salvando..." : submitLabel}
             </Button>
           </DialogFooter>
         </form>

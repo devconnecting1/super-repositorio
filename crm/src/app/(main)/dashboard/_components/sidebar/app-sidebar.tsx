@@ -87,7 +87,7 @@ export function AppSidebar({
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
-              <Link prefetch={false} href="/dashboard/crm">
+              <Link prefetch={false} href="/dashboard/default">
                 <AppLogo />
                 <span className="text-base font-semibold">{APP_CONFIG.name}</span>
               </Link>

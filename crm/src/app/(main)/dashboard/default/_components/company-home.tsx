@@ -1,0 +1,249 @@
+import Link from "next/link";
+
+import { Circle, CircleCheck } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { findSegment } from "@/data/segments";
+import type { Account } from "@/lib/account-context.client";
+import { formatDay, formatWhen, todayInBrazil } from "@/lib/brazil-date";
+import { modulesOf } from "@/lib/modules-of";
+import { formatCurrency } from "@/lib/utils";
+import { listCharges, listClients, listEvents, listRecords, listTasks, listTickets } from "@/server/data";
+
+import type { BoardKind } from "../../_components/board/data";
+import { Bars, PageTitle, StatCard } from "../../_components/stats";
+
+const BOARDS: BoardKind[] = ["pedidos", "orcamentos", "ordens", "chamados"];
+const BOARD_NAMES: Record<BoardKind, string> = {
+  pedidos: "Pedidos em aberto",
+  orcamentos: "Orçamentos em aberto",
+  ordens: "Ordens em aberto",
+  chamados: "Chamados em aberto",
+};
+
+/** O resumo do dia com o que a empresa cadastrou. */
+export async function CompanyHome({ account }: { account: Account }) {
+  const segment = findSegment(account.segment);
+  const has = modulesOf(account.segment, account.teamSize);
+  const agenda = has("/dashboard/visitas") ? "visitas" : "atendimentos";
+  const board = BOARDS.find((kind) => has(`/dashboard/${kind}`));
+
+  const [clients, events, tasks, homes, contracts, charges, tickets] = await Promise.all([
+    listClients(),
+    listEvents(agenda),
+    listTasks(),
+    has("/dashboard/imoveis") ? listRecords("imoveis") : null,
+    has("/dashboard/contratos") ? listRecords("contratos") : null,
+    has("/dashboard/cobrancas") ? listCharges() : null,
+    board ? listTickets(board) : null,
+  ]);
+
+  const today = todayInBrazil();
+  const now = Date.now();
+  const people = clients ?? [];
+  const upcoming = (events ?? [])
+    .filter((event) => new Date(event.start).getTime() >= now)
+    .sort((a, b) => a.start.localeCompare(b.start));
+  const nextWeek = upcoming.filter((event) => new Date(event.start).getTime() <= now + 7 * 86_400_000);
+  const openTasks = (tasks ?? [])
+    .filter((task) => !task.doneAt)
+    .sort((a, b) => (a.due ?? "9999").localeCompare(b.due ?? "9999"));
+  const firstStage = segment.stages[0];
+  const last = segment.stages.at(-1);
+
+  const startHere = [
+    ...(homes
+      ? [{ done: homes.length > 0, text: "Cadastre o primeiro imóvel", href: "/dashboard/imoveis?novo=1" }]
+      : []),
+    {
+      done: people.length > 0,
+      text: `Cadastre o primeiro ${segment.contact}`,
+      href: "/dashboard/clientes?novo=1",
+    },
+    ...(has("/dashboard/visitas")
+      ? [{ done: (events ?? []).length > 0, text: "Marque a primeira visita", href: "/dashboard/visitas?novo=1" }]
+      : []),
+    { done: (tasks ?? []).length > 0, text: "Anote uma tarefa", href: "/dashboard/tasks?novo=1" },
+  ];
+
+  return (
+    <div className="flex flex-col gap-4 md:gap-6">
+      <PageTitle
+        title={account.company}
+        description={`Hoje é ${formatDay(today)}. Tudo aqui vem dos seus cadastros.`}
+      />
+
+      {startHere.some((step) => !step.done) && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Comece por aqui</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="flex flex-col gap-2">
+              {startHere.map((step) => (
+                <li key={step.href} className="flex items-center gap-2 text-sm">
+                  {step.done ? (
+                    <CircleCheck aria-label="Feito" className="text-primary size-4 shrink-0" />
+                  ) : (
+                    <Circle aria-label="A fazer" className="text-muted-foreground size-4 shrink-0" />
+                  )}
+                  {step.done ? (
+                    <span className="text-muted-foreground line-through">{step.text}</span>
+                  ) : (
+                    <Link href={step.href} prefetch={false} className="underline underline-offset-4">
+                      {step.text}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
+        <StatCard
+          label={`${segment.contact[0].toUpperCase()}${segment.contact.slice(1)}s em andamento`}
+          value={String(people.filter((person) => person.stage !== last).length)}
+          hint={`${people.filter((person) => person.stage === firstStage).length} em ${firstStage}`}
+          href="/dashboard/crm"
+        />
+        {homes && (
+          <StatCard
+            label="Imóveis disponíveis"
+            value={String(homes.filter((home) => home.status === "Disponível").length)}
+            hint={`de ${homes.length} cadastrados`}
+            href="/dashboard/imoveis"
+          />
+        )}
+        {(has("/dashboard/visitas") || has("/dashboard/atendimentos")) && (
+          <StatCard
+            label={has("/dashboard/visitas") ? "Visitas em 7 dias" : "Atendimentos em 7 dias"}
+            value={String(nextWeek.length)}
+            hint={upcoming[0] ? `A seguir: ${formatWhen(upcoming[0].start)}` : "Nada marcado"}
+            href={`/dashboard/${agenda}`}
+          />
+        )}
+        {contracts && (
+          <StatCard
+            label="Contratos ativos"
+            value={String(contracts.filter((item) => item.status === "Ativo").length)}
+            hint={`${formatCurrency(sum(contracts.filter((item) => item.status === "Ativo" && item.deal === "aluguel")))} de aluguel por mês`}
+            href="/dashboard/contratos"
+          />
+        )}
+        {charges && (
+          <StatCard
+            label="A receber"
+            value={formatCurrency(charges.filter((charge) => !charge.paid).reduce((total, c) => total + c.value, 0))}
+            hint={`${charges.filter((charge) => !charge.paid && charge.dueInDays < 0).length} em atraso`}
+            href="/dashboard/cobrancas"
+          />
+        )}
+        {board && tickets && (
+          <StatCard
+            label={BOARD_NAMES[board]}
+            value={String(tickets.filter((ticket) => ticket.stage < 3).length)}
+            href={`/dashboard/${board}`}
+          />
+        )}
+        <StatCard
+          label="Tarefas pendentes"
+          value={String(openTasks.length)}
+          hint={`${openTasks.filter((task) => task.due && task.due < today).length} atrasadas`}
+          href="/dashboard/tasks"
+        />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Próximos compromissos</CardTitle>
+            <CardAction>
+              <Button asChild size="sm" variant="ghost">
+                <Link href="/dashboard/calendar" prefetch={false}>
+                  Ver agenda
+                </Link>
+              </Button>
+            </CardAction>
+          </CardHeader>
+          <CardContent>
+            {upcoming.length === 0 ? (
+              <p className="text-muted-foreground text-sm">Nada marcado.</p>
+            ) : (
+              <ul className="divide-y">
+                {upcoming.slice(0, 5).map((event) => (
+                  <li key={event.id} className="flex flex-col py-2 first:pt-0 last:pb-0">
+                    <span className="text-sm">
+                      {event.person} · {event.subject}
+                    </span>
+                    <span className="text-muted-foreground text-xs">{formatWhen(event.start)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Tarefas</CardTitle>
+            <CardAction>
+              <Button asChild size="sm" variant="ghost">
+                <Link href="/dashboard/tasks" prefetch={false}>
+                  Ver todas
+                </Link>
+              </Button>
+            </CardAction>
+          </CardHeader>
+          <CardContent>
+            {openTasks.length === 0 ? (
+              <p className="text-muted-foreground text-sm">Nada pendente.</p>
+            ) : (
+              <ul className="divide-y">
+                {openTasks.slice(0, 5).map((task) => (
+                  <li key={task.id} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                    <span className="min-w-0 truncate text-sm">{task.title}</span>
+                    {task.due && (
+                      <span className={task.due < today ? "text-destructive text-xs" : "text-muted-foreground text-xs"}>
+                        {formatDay(task.due)}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {people.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{segment.funnel ?? "Funil de vendas"}</CardTitle>
+            <CardAction>
+              <Button asChild size="sm" variant="ghost">
+                <Link href="/dashboard/crm" prefetch={false}>
+                  Abrir funil
+                </Link>
+              </Button>
+            </CardAction>
+          </CardHeader>
+          <CardContent>
+            <Bars
+              items={segment.stages.map((stage) => ({
+                label: stage,
+                value: people.filter((person) => person.stage === stage).length,
+              }))}
+            />
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+function sum(items: { value?: number }[]) {
+  return items.reduce((total, item) => total + (item.value ?? 0), 0);
+}

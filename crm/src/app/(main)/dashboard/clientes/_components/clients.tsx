@@ -15,7 +15,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -25,9 +24,10 @@ import { useSegment } from "@/lib/segment-choice.client";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { useSave } from "@/lib/use-save.client";
 import { getInitials, searchable } from "@/lib/utils";
-import { addClient } from "@/server/data-actions";
+import { addClient, deleteClient, updateClient } from "@/server/data-actions";
 
 import { ModuleHeader } from "../../_components/module-header";
+import { RowActions } from "../../_components/row-actions";
 import { type Client, DETAILS, sampleClients } from "./data";
 
 export function Clients({ saved }: { saved: Client[] | null }) {
@@ -53,7 +53,10 @@ function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | nu
   const { saving, run } = useSave();
   const [query, setQuery] = useState("");
   const [stage, setStage] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<Client | null>(null);
   const detailLabel = DETAILS[segment.id].label;
+  useQuickCreate(() => setAdding(true));
 
   const term = searchable(query);
   const visible = clients.filter(
@@ -94,22 +97,48 @@ function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | nu
             className="pl-8"
           />
         </div>
-        <NewClient
+        <Button onClick={() => setAdding(true)}>
+          <Plus aria-hidden data-icon="inline-start" />
+          Novo {segment.contact}
+        </Button>
+        <ClientDialog
+          open={adding}
+          onOpenChange={setAdding}
+          title={`Novo ${segment.contact}`}
           segment={segment}
           detailLabel={detailLabel}
           saved={saved !== null}
           saving={saving}
-          onAdd={(client, done) => {
+          onSubmit={(client) => {
             const finish = () => {
               setStage(null);
               setQuery("");
-              done();
+              setAdding(false);
             };
             if (saved) return run(() => addClient(client), finish);
             setSamples((current) => [{ ...client, id: String(current.length + 1), lastContact: "Hoje" }, ...current]);
             finish();
           }}
         />
+        {editing && (
+          <ClientDialog
+            key={editing.id}
+            open
+            onOpenChange={(open) => !open && setEditing(null)}
+            title={`Editar ${segment.contact}`}
+            client={editing}
+            segment={segment}
+            detailLabel={detailLabel}
+            saved
+            saving={saving}
+            onSubmit={(client) =>
+              run(
+                () => updateClient({ ...client, id: editing.id }),
+                () => setEditing(null),
+              )
+            }
+          />
+        )}
       </div>
 
       {visible.length === 0 ? (
@@ -142,6 +171,14 @@ function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | nu
                   {client.stage}
                 </Badge>
               </div>
+              {saved && (
+                <RowActions
+                  label={client.name}
+                  disabled={saving}
+                  onEdit={() => setEditing(client)}
+                  onDelete={() => run(() => deleteClient(client.id))}
+                />
+              )}
             </li>
           ))}
         </ul>
@@ -150,22 +187,38 @@ function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | nu
   );
 }
 
-function NewClient({
+type ClientValues = Omit<Client, "id" | "lastContact" | "createdAt">;
+
+function ClientDialog({
+  open,
+  onOpenChange,
+  title,
+  client,
   segment,
   detailLabel,
   saved,
   saving,
-  onAdd,
+  onSubmit,
 }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  /** Presente quando é uma edição. */
+  client?: Client;
   segment: Segment;
   detailLabel: string;
   saved: boolean;
   saving: boolean;
-  onAdd: (client: Omit<Client, "id" | "lastContact">, done: () => void) => void;
+  onSubmit: (client: ClientValues) => void;
 }) {
-  const [open, setOpen] = useState(false);
   const [nameError, setNameError] = useState(false);
-  useQuickCreate(() => setOpen(true));
+  const submitLabel = client ? "Salvar" : "Adicionar";
+  // Etapa e origem antigas, de outro ramo, continuam como opção para não sumirem ao salvar.
+  const stages = withCurrent(segment.stages, client?.stage);
+  const origins = withCurrent(
+    segment.channels.map((channel) => channel.name),
+    client?.origin,
+  );
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -176,29 +229,26 @@ function NewClient({
       return;
     }
     setNameError(false);
-    onAdd(
-      {
-        name: value("name"),
-        phone: value("phone"),
-        detail: value("detail"),
-        stage: value("stage"),
-        origin: value("origin"),
-      },
-      () => setOpen(false),
-    );
+    onSubmit({
+      name: value("name"),
+      phone: value("phone"),
+      detail: value("detail"),
+      stage: value("stage"),
+      origin: value("origin"),
+    });
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <Plus aria-hidden data-icon="inline-start" />
-          Novo {segment.contact}
-        </Button>
-      </DialogTrigger>
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        setNameError(false);
+        onOpenChange(value);
+      }}
+    >
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Novo {segment.contact}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
             {saved ? "Fica salvo na conta da sua empresa." : "Fica na lista até você sair da tela. Nada é salvo."}
           </DialogDescription>
@@ -207,21 +257,34 @@ function NewClient({
           <FieldGroup className="gap-3">
             <Field className="gap-1.5" data-invalid={nameError}>
               <FieldLabel htmlFor="client-name">Nome</FieldLabel>
-              <Input id="client-name" name="name" autoComplete="off" aria-invalid={nameError} />
+              <Input
+                id="client-name"
+                name="name"
+                autoComplete="off"
+                defaultValue={client?.name}
+                aria-invalid={nameError}
+              />
               {nameError && <FieldError>Digite o nome.</FieldError>}
             </Field>
             <Field className="gap-1.5">
               <FieldLabel htmlFor="client-phone">WhatsApp</FieldLabel>
-              <Input id="client-phone" name="phone" type="tel" autoComplete="off" placeholder="(00) 00000-0000" />
+              <Input
+                id="client-phone"
+                name="phone"
+                type="tel"
+                autoComplete="off"
+                placeholder="(00) 00000-0000"
+                defaultValue={client?.phone}
+              />
             </Field>
             <Field className="gap-1.5">
               <FieldLabel htmlFor="client-detail">{detailLabel}</FieldLabel>
-              <Input id="client-detail" name="detail" autoComplete="off" />
+              <Input id="client-detail" name="detail" autoComplete="off" defaultValue={client?.detail} />
             </Field>
             <Field className="gap-1.5">
               <FieldLabel htmlFor="client-stage">Etapa</FieldLabel>
-              <NativeSelect id="client-stage" name="stage" defaultValue={segment.stages[0]}>
-                {segment.stages.map((item) => (
+              <NativeSelect id="client-stage" name="stage" defaultValue={client?.stage ?? stages[0]}>
+                {stages.map((item) => (
                   <NativeSelectOption key={item} value={item}>
                     {item}
                   </NativeSelectOption>
@@ -230,10 +293,10 @@ function NewClient({
             </Field>
             <Field className="gap-1.5">
               <FieldLabel htmlFor="client-origin">Origem</FieldLabel>
-              <NativeSelect id="client-origin" name="origin" defaultValue={segment.channels[0].name}>
-                {segment.channels.map((channel) => (
-                  <NativeSelectOption key={channel.id} value={channel.name}>
-                    {channel.name}
+              <NativeSelect id="client-origin" name="origin" defaultValue={client?.origin ?? origins[0]}>
+                {origins.map((item) => (
+                  <NativeSelectOption key={item} value={item}>
+                    {item || "Não informada"}
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
@@ -241,11 +304,15 @@ function NewClient({
           </FieldGroup>
           <DialogFooter>
             <Button type="submit" disabled={saving}>
-              {saving ? "Salvando..." : "Adicionar"}
+              {saving ? "Salvando..." : submitLabel}
             </Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
   );
+}
+
+function withCurrent(options: string[], current: string | undefined) {
+  return current === undefined || options.includes(current) ? options : [...options, current];
 }

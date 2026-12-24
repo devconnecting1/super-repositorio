@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { listEvents } from "@/server/data";
+import { listClients, listEvents, listRecords } from "@/server/data";
 
 import { ModuleAgenda } from "../_components/module-agenda/module-agenda";
 
@@ -11,5 +11,12 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  return <ModuleAgenda kind="visitas" saved={await listEvents("visitas")} />;
+  const [saved, homes, clients] = await Promise.all([listEvents("visitas"), listRecords("imoveis"), listClients()]);
+  // Imóvel já vendido ou alugado não recebe visita.
+  const subjects = (homes ?? [])
+    .filter((home) => home.status === "Disponível" || home.status === "Reservado")
+    .map((home) => home.name);
+  const people = (clients ?? []).map((client) => client.name);
+
+  return <ModuleAgenda kind="visitas" saved={saved} suggestions={{ subjects, people }} />;
 }
