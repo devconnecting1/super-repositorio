@@ -8,6 +8,8 @@
 @import "../styles/presets/tangerine.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Telas baixas (tablet deitado, notebook): menos respiro para o conteúdo caber. */
+@custom-variant short (@media (max-height: 50rem));
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
