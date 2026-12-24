@@ -22,3 +22,10 @@ export const AccountContext = createContext<Account | null>(null);
 export function useAccount() {
   return useContext(AccountContext);
 }
+
+/** Falso para o cliente e durante a apresentação. */
+export const AdminViewContext = createContext(false);
+
+export function useAdminView() {
+  return useContext(AdminViewContext);
+}

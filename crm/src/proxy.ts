@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { isClientPath, SEGMENT_COOKIE, TEAM_COOKIE } from "@/lib/access";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { LOGIN_PATH, RETURN_PARAM } from "@/lib/auth-paths";
+import { PRESENTATION_COOKIE } from "@/lib/presentation";
 import { updateSession } from "@/lib/supabase/proxy";
 
 /** Deixa o painel só para quem entrou e bloqueia no servidor os módulos que não são do ramo. */
@@ -23,11 +24,14 @@ export async function proxy(request: NextRequest) {
     return redirectTo(login, response);
   }
 
+  const admin = isAdminToken(request.cookies.get(ADMIN_COOKIE)?.value);
+  // Na apresentação valem as regras do cliente, com o ramo apresentado.
+  const presented = admin ? request.cookies.get(PRESENTATION_COOKIE)?.value : undefined;
   // As boas-vindas servem para todos os ramos: é nelas que o ramo é escolhido.
-  if (pathname === "/boas-vindas" || isAdminToken(request.cookies.get(ADMIN_COOKIE)?.value)) return response;
+  if (pathname === "/boas-vindas" || (admin && !presented)) return response;
 
-  const segment = request.cookies.get(SEGMENT_COOKIE)?.value;
-  const teamSize = request.cookies.get(TEAM_COOKIE)?.value;
+  const segment = presented ?? request.cookies.get(SEGMENT_COOKIE)?.value;
+  const teamSize = presented ? undefined : request.cookies.get(TEAM_COOKIE)?.value;
   if (isClientPath(pathname, segment, teamSize)) return response;
 
   return redirectTo(new URL("/unauthorized", request.url), response);

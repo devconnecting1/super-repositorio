@@ -2,6 +2,7 @@ import { cn } from "cn";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { MODULES } from "@/data/modules";
 import { type Answers, findSegment, segmentPriorities } from "@/data/segments";
 import { clientMenu } from "@/lib/access";
 
@@ -11,6 +12,9 @@ export function PanelPreview({ answers }: { answers: Answers }) {
   // Um canal marcado antes de trocar de ramo só aparece se o ramo novo também o tiver.
   const channels = segment.channels.filter((channel) => answers.channels.includes(channel.id));
   const menu = clientMenu(segment, answers.teamSize);
+  // Só aponta para uma tela que o menu tem; o que ainda não existe vira o Início.
+  const wanted = MODULES[priority?.firstView ?? ""]?.url;
+  const first = [...menu.core, ...menu.extras].find((item) => MODULES[item]?.url === wanted) ?? "Início";
 
   return (
     <Card className="overflow-hidden py-0">
@@ -31,8 +35,8 @@ export function PanelPreview({ answers }: { answers: Answers }) {
 
         <div className="space-y-4 p-4">
           <div className="space-y-1">
-            <p className="text-muted-foreground text-xs font-medium">Primeiro na tela</p>
-            <p className="font-medium">{priority?.firstView ?? "Visão geral"}</p>
+            <p className="text-muted-foreground text-xs font-medium">Comece por</p>
+            <p className="font-medium">{first}</p>
           </div>
 
           <div className="space-y-2">

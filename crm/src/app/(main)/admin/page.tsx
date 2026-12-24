@@ -24,7 +24,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const cookieStore = await cookies();
   const signedIn = isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value);
   const presenting = await getPresentation();
-  const hasAccount = signedIn && (await isSignedIn());
+  const loggedIn = await isSignedIn();
+  const hasAccount = signedIn && loggedIn;
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-12">
@@ -33,9 +34,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
           <h1 className="text-2xl font-medium tracking-tight">Visão de administrador</h1>
           <p className="text-muted-foreground text-sm">
             {configured
-              ? "Com o código, o painel mostra todos os módulos."
+              ? "Com o código, o painel mostra todos os módulos, até você sair ou trocar de conta."
               : "A visão de administrador ainda não foi configurada neste site."}
           </p>
+          {configured && !loggedIn ? (
+            <p className="text-sm">
+              Para ver o painel ou apresentar,{" "}
+              <Link href={LOGIN_PATH} prefetch={false} className="underline underline-offset-4">
+                entre na sua conta
+              </Link>{" "}
+              e depois digite o código aqui.
+            </p>
+          ) : null}
         </div>
 
         {configured ? (
@@ -79,14 +89,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
                 </Field>
                 <Button type="submit">Começar apresentação</Button>
               </form>
-            ) : (
-              <p className="text-sm">
-                <Link href={LOGIN_PATH} prefetch={false} className="underline underline-offset-4">
-                  Entre na sua conta
-                </Link>{" "}
-                para apresentar.
-              </p>
-            )}
+            ) : null}
             {presenting ? (
               <form action={PRESENTATION_EXIT_PATH} method="post">
                 <Button type="submit" variant="outline" className="w-full">

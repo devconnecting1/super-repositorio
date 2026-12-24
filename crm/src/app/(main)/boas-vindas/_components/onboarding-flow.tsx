@@ -119,7 +119,6 @@ export function OnboardingFlow() {
             <SingleChoice
               name="team"
               legend="Quantas pessoas vão usar?"
-              description="Isso muda os módulos e o que aparece no último passo."
               options={TEAM_SIZES}
               value={answers.teamSize}
               onChange={(teamSize) => update({ teamSize })}

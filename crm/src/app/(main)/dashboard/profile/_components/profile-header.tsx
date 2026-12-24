@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
-
-import { BadgeCheck, Camera, Ellipsis, Eye, Mail, Pencil, UserRoundX } from "lucide-react";
+import { BadgeCheck, Ellipsis, Eye, Mail, UserRoundX } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +17,6 @@ import { useMe } from "@/lib/profile-choice.client";
 import { getInitials } from "@/lib/utils";
 
 import type { ProfileRecord } from "./profile-data";
-import { ProfileEditor } from "./profile-editor";
 
 interface ProfileHeaderProps {
   profile: ProfileRecord;
@@ -27,7 +24,6 @@ interface ProfileHeaderProps {
 
 export function ProfileHeader({ profile }: ProfileHeaderProps) {
   const me = useMe();
-  const [editing, setEditing] = useState(false);
 
   return (
     <div className="flex flex-col gap-5 px-4 lg:flex-row lg:items-end lg:justify-between">
@@ -46,20 +42,10 @@ export function ProfileHeader({ profile }: ProfileHeaderProps) {
               strokeWidth="2.5"
             />
           </svg>
-          <button
-            type="button"
-            className="group focus-visible:ring-ring relative col-start-1 row-start-1 place-self-center rounded-full outline-none focus-visible:ring-2"
-            aria-label="Mudar nome e foto"
-            onClick={() => setEditing(true)}
-          >
-            <Avatar className="size-16 after:border-0 sm:size-20">
-              <AvatarImage alt={me.name} src={me.avatar || undefined} />
-              <AvatarFallback>{getInitials(me.name)}</AvatarFallback>
-            </Avatar>
-            <span className="bg-primary text-primary-foreground ring-background absolute right-0 bottom-0 grid size-6 place-items-center rounded-full ring-2">
-              <Camera aria-hidden="true" className="size-3.5" />
-            </span>
-          </button>
+          <Avatar className="col-start-1 row-start-1 size-16 place-self-center after:border-0 sm:size-20">
+            <AvatarImage alt={me.name} src={me.avatar || undefined} />
+            <AvatarFallback>{getInitials(me.name)}</AvatarFallback>
+          </Avatar>
         </div>
 
         <div className="flex min-w-0 flex-col gap-2">
@@ -102,10 +88,6 @@ export function ProfileHeader({ profile }: ProfileHeaderProps) {
             E-mail
           </a>
         </Button>
-        <Button size="sm" onClick={() => setEditing(true)}>
-          <Pencil data-icon="inline-start" />
-          Editar perfil
-        </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button aria-label="Mais ações do perfil" size="icon-sm" variant="outline">
@@ -129,7 +111,6 @@ export function ProfileHeader({ profile }: ProfileHeaderProps) {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <ProfileEditor open={editing} onOpenChange={setEditing} />
     </div>
   );
 }

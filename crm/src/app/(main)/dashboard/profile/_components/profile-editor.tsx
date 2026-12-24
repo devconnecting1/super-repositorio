@@ -3,6 +3,7 @@
 import { type ChangeEvent, type FormEvent, useRef, useState } from "react";
 
 import { ImagePlus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -84,6 +85,10 @@ function ProfileForm({ saved, onDone }: { readonly saved: ProfileChoice; readonl
     event.preventDefault();
 
     const name = draft.name.trim();
+    if (account?.presentation) {
+      toast.info("Na apresentação nada é salvo.");
+      return onDone();
+    }
     if (!saveProfile({ name: account ? "" : name, photo: draft.photo }, account?.userId)) {
       setError("O navegador não deixou salvar. Verifique se ele não está em modo anônimo ou sem espaço.");
       return;
