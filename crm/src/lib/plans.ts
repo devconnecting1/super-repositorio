@@ -14,7 +14,6 @@ export const PLANS = [
     features: [],
   },
   {
-    // Preço proposto (e o do Avançado): falta confirmar antes de publicar.
     id: "profissional",
     name: "Profissional",
     price: 499.9,
