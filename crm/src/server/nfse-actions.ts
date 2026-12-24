@@ -11,7 +11,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getCompanyAsaas } from "@/server/cobranca/conta";
 
 import { isOwner } from "./billing/page-data";
-import { getOverdueDays } from "./billing/state";
+import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import type { SaveResult } from "./data-actions";
 import { knownCustomer, linkCustomer } from "./nfse/customers";
 import { cancelNote, emitNote } from "./nfse/emit";
@@ -22,7 +22,6 @@ import { getSession } from "./session";
 const NO_SESSION = "Sua sessão terminou. Entre de novo.";
 const INVALID = "Confira os campos e tente de novo.";
 const FAILED = "Não consegui agora. Tente de novo.";
-const READ_ONLY = "A mensalidade está atrasada e a conta está só para leitura. Pague em Assinatura.";
 const NO_CONNECTION = "Ligue a conta do Asaas na tela de cobranças para emitir nota.";
 
 const fail = (error: string) => ({ ok: false, error }) satisfies SaveResult;
@@ -50,7 +49,7 @@ export async function saveNfseSettings(input: z.input<typeof settingsSchema>): P
   const session = await getSession();
   if (!session) return fail(NO_SESSION);
   if (!(await isOwner(session))) return fail("Só quem criou a conta da empresa muda os dados da nota.");
-  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return fail(READ_ONLY);
+  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return fail(await readOnlyMessage());
 
   const data = parsed.data;
   const { error } = await session.supabase.from("nfse_settings").upsert({
@@ -94,7 +93,7 @@ export async function emitChargeNote(input: z.input<typeof emitSchema>): Promise
   if (!parsed.success) return fail("Confira o CPF ou CNPJ, o e-mail e o CEP.");
   const session = await getSession();
   if (!session) return fail(NO_SESSION);
-  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return fail(READ_ONLY);
+  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return fail(await readOnlyMessage());
 
   const conn = await getCompanyAsaas(session.account.companyId);
   const admin = createAdminClient();
@@ -167,7 +166,7 @@ export async function cancelChargeNote(noteId: string): Promise<SaveResult> {
   if (!parsed.success) return fail(INVALID);
   const session = await getSession();
   if (!session) return fail(NO_SESSION);
-  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return fail(READ_ONLY);
+  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return fail(await readOnlyMessage());
 
   const conn = await getCompanyAsaas(session.account.companyId);
   const admin = createAdminClient();

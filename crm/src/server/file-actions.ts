@@ -8,13 +8,12 @@ import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { FILES_BUCKET, fileName, filePath, MAX_FILE_BYTES } from "@/lib/files";
 import { supabaseConfig } from "@/lib/supabase/config";
 
-import { getOverdueDays } from "./billing/state";
+import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import { getSession, type Session } from "./session";
 import { randomUUID } from "node:crypto";
 
 const NO_SESSION = "Sua sessão terminou. Entre de novo.";
 const FAILED = "Não consegui concluir. Tente de novo.";
-const READ_ONLY = "A mensalidade está atrasada e a conta está só para leitura. Pague em Assinatura.";
 const TOO_BIG = "O arquivo passa de 20 MB.";
 
 type Failure = { ok: false; error: string };
@@ -32,7 +31,7 @@ export async function prepareUpload(input: z.input<typeof uploadSchema>): Promis
   const session = await getSession();
   const config = supabaseConfig();
   if (!session || !config) return { ok: false, error: NO_SESSION };
-  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: READ_ONLY };
+  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: await readOnlyMessage() };
 
   const path = filePath(session.account.companyId, randomUUID(), parsed.data.name);
   const { data, error } = await session.supabase.storage.from(FILES_BUCKET).createSignedUploadUrl(path);
@@ -64,7 +63,7 @@ export async function fileLink(path: string): Promise<{ ok: true; url: string } 
 export async function deleteFile(path: string): Promise<{ ok: true } | Failure> {
   const current = await own(path);
   if ("error" in current) return { ok: false, error: current.error };
-  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: READ_ONLY };
+  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: await readOnlyMessage() };
   const { data, error } = await current.session.supabase.storage.from(FILES_BUCKET).remove([path]);
   if (error || data.length === 0) return { ok: false, error: FAILED };
   revalidatePath("/dashboard/file-manager");

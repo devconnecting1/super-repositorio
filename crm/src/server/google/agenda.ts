@@ -43,11 +43,14 @@ export async function syncAgenda({ account }: Session, change: Change) {
 export async function upcomingEvents({ supabase }: Session): Promise<SigraEvent[]> {
   const { data } = await supabase
     .from("events")
-    .select("id, subject, person, starts_at")
+    .select("*")
     .gte("starts_at", new Date().toISOString())
     .order("starts_at")
     .limit(BACKFILL_LIMIT);
-  return (data ?? []).map((row) => ({ id: row.id, subject: row.subject, person: row.person, startsAt: row.starts_at }));
+  // Os compromissos de exemplo do teste grátis não vão para a agenda de verdade de ninguém.
+  return (data ?? [])
+    .filter((row) => !row.sample)
+    .map((row) => ({ id: row.id, subject: row.subject, person: row.person, startsAt: row.starts_at }));
 }
 
 /** Um de cada vez, para não passar do limite de pedidos do Google. */

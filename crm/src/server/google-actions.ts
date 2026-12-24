@@ -8,7 +8,7 @@ import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { type GoogleService, INTEGRATIONS_PATH, isGoogleService } from "@/lib/google";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-import { getOverdueDays } from "./billing/state";
+import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import type { SaveResult } from "./data-actions";
 import { isGoogleReady } from "./google/config";
 import { accessTokenFor, removeConnection, storedConnections } from "./google/connections";
@@ -21,7 +21,6 @@ const INVALID = "Confira o e-mail, o assunto e a mensagem.";
 const NOT_CONNECTED = "Conecte o seu Gmail em Integrações antes de enviar.";
 const BROKEN = "A ligação com o Gmail caiu. Conecte de novo em Integrações.";
 const NOT_SENT = "O Gmail não aceitou o envio. Confira o endereço e tente de novo.";
-const READ_ONLY = "A mensalidade está atrasada e a conta está só para leitura. Pague em Assinatura.";
 
 /** Apaga o acesso guardado de quem entrou. */
 export async function disconnectGoogle(service: GoogleService): Promise<SaveResult> {
@@ -48,7 +47,7 @@ export async function sendEmail(input: z.input<typeof emailSchema>): Promise<Sav
 
   const session = await getSession();
   if (!session) return { ok: false, error: NO_SESSION };
-  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: READ_ONLY };
+  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: await readOnlyMessage() };
   const admin = createAdminClient();
   if (!admin || !isGoogleReady()) return { ok: false, error: FAILED };
 

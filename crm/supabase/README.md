@@ -98,6 +98,12 @@ Os planos e preços ficam em `src/lib/plans.ts`. No Empresarial não há preço 
 lançado em `/admin/assinaturas` e fica em `agreed_prices`, que a empresa só lê. Para trocar quem já assinou
 entre Essencial e Profissional, mude o valor da assinatura no painel do Asaas: a tela segue o valor cobrado.
 
+Teste grátis: com a cobrança ligada, a empresa criada dali em diante tem 14 dias sem cartão (`companies.
+trial_ends_at`, marcado pelo servidor no cadastro). Ao escolher o ramo, ela recebe cadastros de exemplo
+(`sample = true`), que o dono apaga de uma vez; o que for mudado perde a marca e fica. Terminado o teste sem
+assinatura, a conta fica só para leitura, como nos 7 dias de atraso, e nada é apagado. Contas anteriores não
+têm data e seguem com acesso livre.
+
 Para ligar a cobrança:
 
 1. Criar a conta no [Asaas](https://www.asaas.com) (a de testes é separada) e cadastrar uma chave Pix.

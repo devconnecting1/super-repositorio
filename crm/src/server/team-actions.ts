@@ -14,7 +14,7 @@ import { SHORT_SESSION_COOKIE } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { INVITE_PATH } from "@/lib/team";
 
-import { getOverdueDays } from "./billing/state";
+import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import { clearAdminView, clearCompanyCookies, setCompanyCookies } from "./company-cookies";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
@@ -24,7 +24,6 @@ import { randomBytes } from "node:crypto";
 const NO_SESSION = "Sua sessão terminou. Entre de novo.";
 const FAILED = "Não consegui concluir. Tente de novo.";
 const ONLY_OWNER = "Só o dono da conta mexe na equipe.";
-const READ_ONLY = "A mensalidade está atrasada e a conta está só para leitura. Pague em Assinatura.";
 const INVITE_GONE = "Não consegui criar o acesso. O convite pode ter vencido ou já ter sido usado: peça outro.";
 
 export type InviteResult = { ok: true; link: string } | { ok: false; error: string };
@@ -38,7 +37,7 @@ export async function createInvite(name: string): Promise<InviteResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: NO_SESSION };
   if (session.account.role !== "owner") return { ok: false, error: ONLY_OWNER };
-  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: READ_ONLY };
+  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: await readOnlyMessage() };
 
   const token = randomBytes(32).toString("base64url");
   const { error } = await session.supabase
@@ -68,7 +67,7 @@ export async function removeMember(userId: string): Promise<SaveResult> {
   if (!session) return { ok: false, error: NO_SESSION };
   if (session.account.role !== "owner") return { ok: false, error: ONLY_OWNER };
   if (!z.uuid().safeParse(userId).success) return { ok: false, error: FAILED };
-  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: READ_ONLY };
+  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: await readOnlyMessage() };
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "Remover ainda não está liberado neste SIGRA. Fale pelo WhatsApp." };
 

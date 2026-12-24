@@ -2,10 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 
-import { addDays, format, parseISO } from "date-fns";
 import { z } from "zod";
 
-import { BILLING_PATH } from "@/lib/billing";
+import { BILLING_PATH, firstDueDate } from "@/lib/billing";
 import { todayInBrazil } from "@/lib/brazil-date";
 import { CUSTOM_PLAN, PLANS } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -20,6 +19,7 @@ import {
 import { billingConfig } from "./billing/config";
 import { syncInvoices } from "./billing/invoices";
 import { isOwner } from "./billing/page-data";
+import { getTrialState } from "./billing/state";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
 
@@ -59,6 +59,8 @@ export async function subscribe(input: z.input<typeof subscribeSchema>): Promise
 
   const { companyId, email } = session.account;
   const { name, document, phone, plan } = parsed.data;
+  // Lido antes: depois que a assinatura é gravada, o teste deixa de aparecer.
+  const { trial } = await getTrialState();
 
   // O preço sai daqui, nunca do navegador. Com valor combinado, é ele que vale.
   const agreed = await admin.from("agreed_prices").select("value").eq("company_id", companyId).maybeSingle();
@@ -94,8 +96,8 @@ export async function subscribe(input: z.input<typeof subscribeSchema>): Promise
       const mobilePhone = phone || undefined;
       const customer = { name, cpfCnpj: document, email, mobilePhone, externalReference: companyId };
       const { id } = await createCustomer(config, customer);
-      // O primeiro vencimento fica para daqui a 3 dias, para dar tempo de pagar.
-      const nextDueDate = format(addDays(parseISO(todayInBrazil()), 3), "yyyy-MM-dd");
+      // O primeiro vencimento dá tempo de pagar e não cai dentro do teste grátis.
+      const nextDueDate = firstDueDate(todayInBrazil(), trial);
       const order = { customer: id, value: price, nextDueDate, externalReference: companyId, description };
       subscription = await createSubscription(config, order);
     } else if (subscription.value !== price) {

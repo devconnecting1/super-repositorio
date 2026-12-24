@@ -10,13 +10,40 @@ import { TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { accessFor, BILLING_PATH, READ_ONLY_AFTER_DAYS } from "@/lib/billing";
+import { accessFor, BILLING_PATH, READ_ONLY_AFTER_DAYS, type Trial } from "@/lib/billing";
 
-/** Avisa do atraso da mensalidade e, depois do prazo, deixa só a tela de pagamento. */
-export function BillingGate({ overdueDays, children }: { overdueDays: number; children: ReactNode }) {
+/** Avisa do atraso da mensalidade e, depois do prazo, deixa só a tela de pagamento. Avisa do teste que terminou. */
+export function BillingGate({
+  overdueDays,
+  trial,
+  children,
+}: {
+  /** Só o atraso de fatura; o teste terminado vem em `trial`. */
+  overdueDays: number;
+  trial: Trial | null;
+  children: ReactNode;
+}) {
   const pathname = usePathname();
   const access = accessFor(overdueDays);
-  if (access === "em-dia" || pathname === BILLING_PATH) return children;
+  if (pathname === BILLING_PATH) return children;
+  if (access === "em-dia") {
+    if (!trial || trial.daysLeft >= 0) return children;
+    return (
+      <>
+        <Alert className="mb-4">
+          <TriangleAlert aria-hidden />
+          <AlertTitle>Seu teste grátis terminou</AlertTitle>
+          <AlertDescription>
+            Você pode ver tudo, mas não criar nem mudar. Nada foi apagado.{" "}
+            <Link href={BILLING_PATH} prefetch={false}>
+              Ver planos e assinar
+            </Link>
+          </AlertDescription>
+        </Alert>
+        {children}
+      </>
+    );
+  }
 
   const days = overdueDays === 1 ? "1 dia" : `${overdueDays} dias`;
 

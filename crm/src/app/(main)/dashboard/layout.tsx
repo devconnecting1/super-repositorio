@@ -10,7 +10,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { users } from "@/data/users";
 import { AccountProvider } from "@/lib/account-provider";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
-import { getOverdueDays } from "@/server/billing/state";
+import { getInvoiceDays, getTrialState } from "@/server/billing/state";
 import { getPreference } from "@/server/server-actions";
 import { getPresentation, requireAccount } from "@/server/session";
 
@@ -23,6 +23,7 @@ import { SearchDialog } from "./_components/header/search-dialog";
 import { ThemeSwitcher } from "./_components/header/theme-switcher";
 import { PresentationBar } from "./_components/presentation-bar";
 import { SampleNotice } from "./_components/sample-notice";
+import { TrialNotice } from "./_components/trial-notice";
 
 export default async function Layout({ children }: Readonly<{ children: ReactNode }>) {
   const cookieStore = await cookies();
@@ -30,11 +31,12 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
   const presenting = await getPresentation();
   // Na apresentação o menu é o que o cliente veria.
   const isAdmin = !presenting && isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value);
-  const [variant, collapsible, account, overdueDays] = await Promise.all([
+  const [variant, collapsible, account, overdueDays, { trial, samples }] = await Promise.all([
     getPreference("sidebar_variant"),
     getPreference("sidebar_collapsible"),
     requireAccount(),
-    getOverdueDays(),
+    getInvoiceDays(),
+    getTrialState(),
   ]);
 
   // As duas visões especiais têm um aviso fixo no topo.
@@ -91,7 +93,8 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
           </header>
           {/* Pages can set data-content-padding="false" to render full-bleed app layouts. */}
           <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0">
-            <BillingGate overdueDays={overdueDays}>
+            <BillingGate overdueDays={overdueDays} trial={trial}>
+              <TrialNotice trial={trial} samples={samples && account.role === "owner"} />
               <SampleNotice />
               {children}
             </BillingGate>
