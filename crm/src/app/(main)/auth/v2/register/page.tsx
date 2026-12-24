@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default function RegisterV2() {
   return (
     <>
-      <div className="mx-auto flex w-full flex-col justify-center space-y-8 sm:w-[350px]">
+      <div className="short:space-y-5 sm:short:w-[420px] mx-auto flex w-full flex-col justify-center space-y-8 sm:w-[350px]">
         <div className="space-y-2 text-center">
           <h1 className="text-3xl font-medium">Crie sua conta</h1>
           <p className="text-muted-foreground text-sm">Informe seus dados para se cadastrar.</p>

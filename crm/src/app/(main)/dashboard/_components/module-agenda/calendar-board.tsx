@@ -30,7 +30,7 @@ export interface BoardEvent {
   id: string;
   title: string;
   start: Date | string;
-  end?: Date;
+  end?: Date | string;
   allDay?: boolean;
 }
 

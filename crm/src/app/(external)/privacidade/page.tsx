@@ -77,6 +77,52 @@ export default function Page() {
         </p>
       </LegalSection>
 
+      <LegalSection title="Conta Google (Agenda e Gmail)">
+        <p>
+          Ligar a sua conta Google é opcional e feito em Integrações. Cada ligação pede só o acesso dela, e o que o
+          SIGRA usa é isto:
+        </p>
+        <LegalList>
+          <li>
+            <Term>Conta:</Term> o endereço de e-mail e o identificador da sua conta Google, para mostrar qual está
+            conectada.
+          </li>
+          <li>
+            <Term>Google Agenda:</Term> cria, altera e exclui na sua agenda os compromissos da sua empresa marcados no
+            SIGRA, inclusive os que colegas marcarem, com o assunto, o nome da pessoa, o dia e a hora. Lê os seus
+            eventos para mostrá-los só a você na Agenda do SIGRA. Esses eventos são lidos na hora e não são guardados.
+          </li>
+          <li>
+            <Term>Gmail:</Term> envia os e-mails que você escreve e manda enviar. O SIGRA não lê a sua caixa de entrada.
+            O destinatário, o assunto, o texto e a data do que saiu pelo SIGRA ficam guardados para o registro da sua
+            empresa.
+          </li>
+        </LegalList>
+        <p>
+          A chave que dá esse acesso fica cifrada no servidor. Desconectar apaga a chave; você também pode tirar o
+          acesso nas permissões da sua Conta Google. Para apagar o registro de e-mails, peça pelo <WhatsAppLink />.
+        </p>
+        <p>
+          Os dados recebidos do Google servem só para essas funções. Não são vendidos, não são usados para publicidade
+          nem para treinar inteligência artificial, e ninguém do SIGRA os lê, a não ser com a sua autorização, por
+          segurança ou quando a lei obrigar. O uso e a transferência de informações recebidas das APIs do Google pelo
+          SIGRA seguem a{" "}
+          <a
+            href="https://developers.google.com/terms/api-services-user-data-policy"
+            target="_blank"
+            rel="noreferrer"
+            className="text-foreground underline underline-offset-4"
+          >
+            Política de Dados do Usuário dos Serviços de API do Google
+          </a>
+          , incluindo os requisitos de uso limitado.
+        </p>
+        <p lang="en">
+          SIGRA's use and transfer of information received from Google APIs to any other app will adhere to the Google
+          API Services User Data Policy, including the Limited Use requirements.
+        </p>
+      </LegalSection>
+
       <LegalSection title="Com quem os dados passam">
         <LegalList>
           <li>
@@ -84,6 +130,9 @@ export default function Page() {
           </li>
           <li>
             <Term>Vercel:</Term> hospedagem do site.
+          </li>
+          <li>
+            <Term>Gmail (Google):</Term> envia o link para criar uma senha nova, então o seu e-mail passa por ele.
           </li>
           <li>
             <Term>Asaas:</Term> cobrança da mensalidade e, se a sua empresa ligar a conta dela, o Pix, o boleto e a nota
@@ -95,12 +144,16 @@ export default function Page() {
             envia do próprio aparelho, ou recebe um lembrete de vencimento no número informado.
           </li>
           <li>
+            <Term>Google:</Term> se você conectar a sua conta, os compromissos vão para a sua Google Agenda e os e-mails
+            saem pelo seu Gmail.
+          </li>
+          <li>
             <Term>Autoridades:</Term> quando a lei ou uma ordem judicial obrigar.
           </li>
         </LegalList>
         <p>
-          Supabase, Vercel e WhatsApp são de empresas de fora do Brasil, então parte do tratamento pode acontecer em
-          outros países.
+          Supabase, Vercel, WhatsApp e Google são de empresas de fora do Brasil, então parte do tratamento pode
+          acontecer em outros países.
         </p>
       </LegalSection>
 
@@ -121,7 +174,7 @@ export default function Page() {
           A foto de perfil e o visual escolhido ficam só no seu navegador, e somem se você limpar os dados dele. O
           painel só abre para quem tem conta.
         </p>
-        <p>As telas de Chat e E-mail ainda são demonstração: o que você escreve nelas não é enviado nem salvo.</p>
+        <p>A tela de Chat ainda é demonstração: o que você escreve nela não é enviado nem salvo.</p>
       </LegalSection>
 
       <LegalSection title="Por quanto tempo">

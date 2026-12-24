@@ -13,6 +13,44 @@ Para o cadastro funcionar para qualquer pessoa, em Authentication do painel do S
    O envio padrão do Supabase só entrega para a equipe do projeto.
 2. **URL Configuration:** Site URL `https://host-sigra.vercel.app`.
 
+## Recuperar a senha
+
+"Esqueci minha senha" (`/auth/v2/recuperar-senha`) pede ao Supabase o e-mail com o link; a senha nova é criada em
+`/auth/v2/nova-senha`. No painel do Supabase:
+
+1. **Authentication > URL Configuration:** Site URL `https://host-sigra.vercel.app` e, em Redirect URLs,
+   `https://host-sigra.vercel.app/auth/v2/nova-senha`.
+2. **Authentication > Emails > SMTP Settings:** ligar o envio próprio pelo Gmail. O envio padrão do Supabase só
+   entrega para quem é da equipe do projeto, poucas mensagens por hora, e no plano grátis não deixa mudar o texto.
+
+   Antes, na conta Google que vai enviar (de preferência uma só do SIGRA, porque o cliente vê o endereço): ligar a
+   verificação em duas etapas e criar uma senha de app. Depois, no painel:
+
+   | Campo | Valor |
+   | --- | --- |
+   | Sender email | o endereço Gmail |
+   | Sender name | `SIGRA` |
+   | Host | `smtp.gmail.com` |
+   | Port number | `465` |
+   | Username | o endereço Gmail completo |
+   | Password | a senha de app, não a senha da conta |
+
+   A senha de app só entra no painel: nunca no código nem em conversa. Trocar a senha da conta Google apaga a senha
+   de app; aí é criar outra e colar no Supabase. O Gmail comum aceita até 500 e-mails por dia, e o Supabase começa
+   em 30 por hora (Authentication > Rate Limits).
+3. Com o envio próprio ligado, em **Authentication > Emails > Templates > Reset Password**, trocar o assunto para
+   `Crie uma senha nova no SIGRA` e o corpo para:
+
+```html
+<h2>Criar senha nova</h2>
+<p>Recebemos um pedido para trocar a senha da sua conta no SIGRA.</p>
+<p><a href="{{ .SiteURL }}/auth/v2/nova-senha?token_hash={{ .TokenHash }}&type=recovery">Criar senha nova</a></p>
+<p>O link funciona uma vez só e vence depois de um tempo.</p>
+<p>Se não foi você que pediu, ignore este e-mail: a sua senha continua a mesma.</p>
+```
+
+Com esse texto o link abre em qualquer aparelho. Com o texto padrão, só no mesmo navegador em que o pedido foi feito.
+
 ## Arquivos
 
 Os arquivos enviados ficam no balde privado `arquivos`, criado pela migração, numa pasta por empresa. A regra do
@@ -30,6 +68,25 @@ disso usa a conta nem as variáveis da mensalidade do SIGRA.
 
 Para liberar, na Vercel, projeto `crm`, criar `SIGRA_COFRE_KEY` com um texto aleatório de 32 caracteres ou mais.
 Trocar esse texto depois obriga cada empresa a ligar a conta de novo.
+
+## Google Agenda e Gmail
+
+Cada pessoa liga a própria conta Google em Integrações. A Agenda pede `calendar.events.owned` e o envio pede
+`gmail.send` (o SIGRA não lê a caixa). `google_connections` guarda o token cifrado com `SIGRA_COFRE_KEY`, que só o
+servidor lê, e `sent_emails` guarda o que saiu pelo SIGRA. Os eventos lidos do Google não são guardados.
+
+Para liberar:
+
+1. No [Google Cloud](https://console.cloud.google.com), criar um projeto e ativar a Google Calendar API e a Gmail API.
+2. Na tela de consentimento (Google Auth Platform): tipo externo, nome SIGRA, página inicial
+   `https://host-sigra.vercel.app`, privacidade `https://host-sigra.vercel.app/privacidade`, termos
+   `https://host-sigra.vercel.app/termos`, e os acessos `openid`, `email`, `calendar.events.owned` e `gmail.send`.
+3. Criar um cliente OAuth do tipo "Aplicativo da Web" com o redirecionamento
+   `https://host-sigra.vercel.app/api/google/callback`.
+4. Na Vercel, projeto `crm`: `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`, e publicar de novo.
+
+Em "Testing", só entram os usuários de teste e a ligação vence em 7 dias. Publicado sem verificação, aparece o aviso
+de app não verificado e há o limite de 100 pessoas. A verificação dos acessos sensíveis tira os dois.
 
 ## Mensalidade do SIGRA
 

@@ -217,7 +217,7 @@ export const SEGMENTS: Segment[] = [
     icon: Wrench,
     contact: "cliente",
     menu: ["Início", "Clientes", "Orçamentos", "Ordens de serviço", "Caixa"],
-    extras: ["Produtos", "Kanban", "Fatura"],
+    extras: ["Produtos", "Kanban", "Fatura", "E-mail"],
     stages: ["Orçamento", "Aprovado", "Em serviço", "Entregue"],
     channels: channels({ id: "seguradora", name: "Seguradora" }, { id: "porta", name: "Passou na porta" }),
     priorities: {

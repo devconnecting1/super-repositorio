@@ -11,7 +11,8 @@ As outras telas ainda mostram dados de exemplo. O banco está descrito em [`supa
 
 - **Painéis:** CRM, visão geral, finanças, análises, produtividade, e-commerce, escola, logística, infraestrutura,
   arquivos, pacientes, cripto, caixa (PDV) e RH.
-- **Páginas:** produtos, e-mail, chat, calendário, kanban, tarefas, fatura, perfil, usuários e papéis.
+- **Páginas:** produtos, e-mail, chat, calendário, kanban, tarefas, fatura, perfil, integrações, usuários e papéis.
+- **Integrações:** Google Agenda e envio de e-mail pelo Gmail de cada pessoa (ver [`supabase/`](supabase)).
 - **Entrada:** duas versões de login e de cadastro, e um passo a passo depois do cadastro (dá para pular).
 - **Aparência:** tema claro e escuro, cores prontas e ajustes de layout.
 
@@ -30,7 +31,12 @@ Abra http://localhost:3000.
 
 ## Quem vê o quê
 
-O cliente vê só os módulos do ramo que escolheu no cadastro, e o servidor recusa os outros endereços (`src/proxy.ts`). A visão de administrador, com todos os módulos, fica em `/admin` e pede um código lido da variável de ambiente `SIGRA_ADMIN_CODE`. Sem a variável, essa visão fica fechada. Use um código longo e nunca o coloque no repositório.
+O cliente vê só os módulos do ramo que escolheu no cadastro, e o servidor recusa os outros endereços (`src/proxy.ts`). A visão de administrador, com todos os módulos, fica em `/admin`. Há dois jeitos de entrar, e sem nenhum configurado ela fica fechada:
+
+- **Login do GitHub**, liberado só para a conta do desenvolvedor (o número dela está em `src/lib/admin.ts`, em `ADMIN_GITHUB_ID`). No GitHub, criar um OAuth App (Settings > Developer settings > OAuth apps) com o endereço de retorno `https://SEU-DOMÍNIO/admin/github/retorno`, gerar um client secret e criar na Vercel, projeto `crm`, as variáveis `SIGRA_GITHUB_CLIENT_ID` e `SIGRA_GITHUB_CLIENT_SECRET`. Não precisa ligar o GitHub no Supabase. Deixe a verificação em duas etapas ligada na conta.
+- **Código** da variável `SIGRA_ADMIN_CODE`. Fica até o login do GitHub ser testado no ar. Use um código longo.
+
+Nunca coloque o segredo nem o código no repositório.
 
 ## Conferências
 

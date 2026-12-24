@@ -1,22 +1,25 @@
-// Guarda cifrada a chave da conta Asaas de cada empresa. Sem SIGRA_COFRE_KEY (32 caracteres ou mais),
-// a ligação com o Asaas fica fechada. Só o servidor usa.
+// Guarda cifradas a chave da conta Asaas de cada empresa e o acesso à conta Google de cada pessoa. Sem
+// SIGRA_COFRE_KEY (32 caracteres ou mais), as duas ligações ficam fechadas. Só o servidor usa.
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
 
 const VERSION = "v1";
 
-function masterKey() {
+/** Cada uso tem a própria chave, derivada do mesmo segredo. */
+type Purpose = "chave-asaas" | "token-google";
+
+function masterKey(purpose: Purpose) {
   const secret = process.env.SIGRA_COFRE_KEY?.trim() ?? "";
   if (secret.length < 32) return null;
-  return Buffer.from(hkdfSync("sha256", secret, "sigra", "chave-asaas", 32));
+  return Buffer.from(hkdfSync("sha256", secret, "sigra", purpose, 32));
 }
 
 export function isVaultReady() {
-  return masterKey() !== null;
+  return masterKey("chave-asaas") !== null;
 }
 
-/** `owner` amarra o texto cifrado à empresa: copiado para outra linha, não abre. */
-export function seal(text: string, owner: string) {
-  const key = masterKey();
+/** `owner` amarra o texto cifrado ao dono: copiado para outra linha, não abre. */
+export function seal(text: string, owner: string, purpose: Purpose = "chave-asaas") {
+  const key = masterKey(purpose);
   if (!key) throw new Error("SIGRA_COFRE_KEY ausente");
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
@@ -28,8 +31,8 @@ export function seal(text: string, owner: string) {
 }
 
 /** null quando a chave do cofre mudou ou o texto foi alterado. */
-export function open(sealed: string, owner: string) {
-  const key = masterKey();
+export function open(sealed: string, owner: string, purpose: Purpose = "chave-asaas") {
+  const key = masterKey(purpose);
   const [version, iv, tag, data] = sealed.split(".");
   if (!key || version !== VERSION || !iv || !tag || !data) return null;
   try {

@@ -21,6 +21,7 @@ import {
   Mail,
   MessageSquare,
   Package,
+  Plug,
   ReceiptText,
   ScanBarcode,
   Server,
@@ -250,6 +251,12 @@ export const sidebarItems: NavGroup[] = [
         title: "Assinatura",
         url: "/dashboard/assinatura",
         icon: CreditCard,
+      },
+      {
+        id: "integrations",
+        title: "Integrações",
+        url: "/dashboard/integracoes",
+        icon: Plug,
       },
       {
         id: "billing-admin",

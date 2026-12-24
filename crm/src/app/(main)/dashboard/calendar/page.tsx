@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 
 import { modulesOf } from "@/lib/modules-of";
 import { companyData } from "@/server/company-data";
-import { requireAccount } from "@/server/session";
+import { agendaFromGoogle } from "@/server/google/agenda";
+import { getSession, requireAccount } from "@/server/session";
 
 import { AGENDAS } from "../_components/module-agenda/data";
 import { CompanyCalendar } from "./_components/company-calendar";
@@ -24,12 +25,13 @@ export default async function Page() {
   const named = visits || has("/dashboard/atendimentos");
 
   const data = await companyData();
-  const [saved, tasks, deadlines, homes, clients] = await Promise.all([
+  const [saved, tasks, deadlines, homes, clients, google] = await Promise.all([
     data.listEvents(kind),
     data.listTasks(),
     has("/dashboard/prazos") ? data.listRecords("prazos") : null,
     visits ? data.listRecords("imoveis") : null,
     data.listClients(),
+    getSession().then(agendaFromGoogle),
   ]);
 
   return (
@@ -47,6 +49,7 @@ export default async function Page() {
       }}
       saved={saved ?? []}
       tasks={tasks ?? []}
+      google={google}
       deadlines={(deadlines ?? []).flatMap((item) =>
         item.due && item.status === "A cumprir" ? [{ id: item.id, title: item.name, due: item.due }] : [],
       )}
