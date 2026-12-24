@@ -16,5 +16,6 @@
       "path": "expanding-textarea.tsx",
       "type": "registry:component"
     }
-  ]
+  ],
+  "level": "basico"
 }

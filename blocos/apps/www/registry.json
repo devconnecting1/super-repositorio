@@ -760,6 +760,154 @@
       }
     },
     {
+      "name": "file-upload",
+      "type": "registry:component",
+      "title": "Envio de arquivos",
+      "description": "Arraste ou escolha arquivos, com limite de tamanho, andamento, cancelar e tentar de novo.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "@supabase/supabase-js",
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "attachment",
+        "progress",
+        "spinner"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/file-upload/file-upload.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/file-upload/file-upload-supabase.ts",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "FileUpload"
+      }
+    },
+    {
+      "name": "auth-form",
+      "type": "registry:component",
+      "title": "Entrar e criar conta",
+      "description": "Formulário de entrar, criar conta e recuperar a senha, com Google opcional.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "@supabase/supabase-js",
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "field",
+        "input",
+        "spinner"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/auth-form/auth-form.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/auth-form/auth-form-supabase.ts",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "AuthForm"
+      }
+    },
+    {
+      "name": "data-table",
+      "type": "registry:component",
+      "title": "Tabela com busca e ordem",
+      "description": "Tabela com busca sem acento, ordenação por coluna, páginas e seleção de linhas.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "checkbox",
+        "input",
+        "table"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/data-table/data-table.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "DataTable"
+      }
+    },
+    {
+      "name": "online-users",
+      "type": "registry:component",
+      "title": "Quem está online",
+      "description": "Fotos empilhadas de quem está na mesma tela, com a contagem.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "@supabase/supabase-js",
+        "cn"
+      ],
+      "registryDependencies": [
+        "avatar",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/online-users/online-users.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/online-users/online-users-supabase.ts",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "OnlineUsers"
+      }
+    },
+    {
+      "name": "infinite-list",
+      "type": "registry:component",
+      "title": "Lista que carrega mais",
+      "description": "Busca a próxima página quando a pessoa chega ao fim, com erro, repetição e aviso de fim.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "button",
+        "spinner"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/infinite-list/infinite-list.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "InfiniteList"
+      }
+    },
+    {
       "name": "expanding-textarea",
       "type": "registry:component",
       "title": "Área de texto que cresce",
@@ -1497,6 +1645,40 @@
       ],
       "meta": {
         "component": "SkipToContent"
+      }
+    },
+    {
+      "name": "realtime-chat",
+      "type": "registry:component",
+      "title": "Conversa em tempo real",
+      "description": "Janela de conversa com horários, separação por dia, envio pelo Enter e situação da conexão.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "@supabase/supabase-js",
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "bubble",
+        "input-group",
+        "marker",
+        "message",
+        "message-scroller"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/realtime-chat/realtime-chat.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/components/realtime-chat/realtime-chat-supabase.ts",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "RealtimeChat"
       }
     }
   ]

@@ -1,0 +1,12 @@
+{
+  "name": "button-group",
+  "title": "Grupo de botões",
+  "english": "Button Group",
+  "group": "acoes",
+  "description": "Botões colados lado a lado, como uma peça só.",
+  "when": "Ações parecidas sobre a mesma coisa, como o período de um relatório.",
+  "width": 1,
+  "order": 35,
+  "origin": "shadcn",
+  "install": ["button-group"]
+}

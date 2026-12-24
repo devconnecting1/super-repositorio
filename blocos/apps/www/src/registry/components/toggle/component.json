@@ -8,5 +8,11 @@
   "width": 1,
   "order": 20,
   "origin": "shadcn",
-  "install": ["toggle"]
+  "install": ["toggle"],
+  "examples": [
+    {
+      "name": "so-icone",
+      "title": "Só ícone e desativado"
+    }
+  ]
 }

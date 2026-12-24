@@ -16,5 +16,12 @@
       "path": "date-picker.tsx",
       "type": "registry:component"
     }
-  ]
+  ],
+  "examples": [
+    {
+      "name": "visita",
+      "title": "Em um agendamento"
+    }
+  ],
+  "level": "basico"
 }

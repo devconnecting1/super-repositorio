@@ -1,0 +1,12 @@
+{
+  "name": "questionnaire",
+  "title": "Perguntas em etapas",
+  "english": "Questionnaire",
+  "group": "formularios",
+  "description": "Faz uma pergunta por vez, com opções, texto livre e avanço.",
+  "when": "Pedido de orçamento, triagem de atendimento e cadastro guiado.",
+  "width": 2,
+  "order": 205,
+  "origin": "shadcn",
+  "install": ["questionnaire"]
+}

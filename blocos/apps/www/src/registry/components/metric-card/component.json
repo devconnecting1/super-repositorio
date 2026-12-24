@@ -16,5 +16,11 @@
       "path": "metric-card.tsx",
       "type": "registry:component"
     }
+  ],
+  "examples": [
+    {
+      "name": "estados",
+      "title": "Carregando e queda boa"
+    }
   ]
 }

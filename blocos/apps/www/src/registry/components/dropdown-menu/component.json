@@ -8,5 +8,11 @@
   "width": 1,
   "order": 60,
   "origin": "shadcn",
-  "install": ["dropdown-menu"]
+  "install": ["dropdown-menu"],
+  "examples": [
+    {
+      "name": "opcoes",
+      "title": "Com opções para marcar"
+    }
+  ]
 }

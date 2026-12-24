@@ -8,5 +8,11 @@
   "width": 1,
   "order": 150,
   "origin": "shadcn",
-  "install": ["switch"]
+  "install": ["switch"],
+  "examples": [
+    {
+      "name": "preferencias",
+      "title": "Preferências de aviso"
+    }
+  ]
 }

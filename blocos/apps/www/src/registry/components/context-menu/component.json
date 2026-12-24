@@ -8,5 +8,11 @@
   "width": 1,
   "order": 70,
   "origin": "shadcn",
-  "install": ["context-menu"]
+  "install": ["context-menu"],
+  "examples": [
+    {
+      "name": "linha",
+      "title": "Na linha de um cliente"
+    }
+  ]
 }

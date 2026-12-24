@@ -1,0 +1,18 @@
+{
+  "name": "input-group",
+  "title": "Campo com complementos",
+  "english": "Input Group",
+  "group": "formularios",
+  "description": "Campo de texto com ícone, prefixo ou botão dentro dele.",
+  "when": "Valores em reais, busca com contagem e caixas de mensagem com botão de enviar.",
+  "width": 1,
+  "order": 105,
+  "origin": "shadcn",
+  "install": ["input-group"],
+  "examples": [
+    {
+      "name": "estados",
+      "title": "Carregando e com erro"
+    }
+  ]
+}

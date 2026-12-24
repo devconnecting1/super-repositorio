@@ -8,5 +8,11 @@
   "width": 1,
   "order": 230,
   "origin": "shadcn",
-  "install": ["badge"]
+  "install": ["badge"],
+  "examples": [
+    {
+      "name": "situacoes",
+      "title": "Situações de cobrança"
+    }
+  ]
 }

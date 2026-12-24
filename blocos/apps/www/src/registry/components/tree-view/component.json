@@ -16,5 +16,6 @@
       "path": "tree-view.tsx",
       "type": "registry:component"
     }
-  ]
+  ],
+  "level": "basico"
 }

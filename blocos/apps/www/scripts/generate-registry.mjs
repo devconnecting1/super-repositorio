@@ -159,7 +159,7 @@ for (const directory of directories) {
 
 // Componentes: os do Blocos entram no registro; os oficiais do shadcn/ui aparecem só no site.
 const componentsDirectory = "src/registry/components";
-const componentGroups = new Set(["acoes", "formularios", "dados", "avisos", "camadas", "navegacao"]);
+const componentGroups = new Set(["acoes", "formularios", "dados", "conversa", "avisos", "camadas", "navegacao"]);
 const componentImports = [];
 const componentEntries = [];
 const componentPreviews = [];
@@ -173,7 +173,17 @@ for (const directory of await readdir(join(appDirectory, componentsDirectory), {
   if (!componentGroups.has(manifest.group)) throw new Error(`${manifest.name}: unknown component group.`);
   if (!["shadcn", "blocos"].includes(manifest.origin)) throw new Error(`${manifest.name}: unknown origin.`);
   await access(join(appDirectory, path, "example.tsx"));
-  manifests.push({ ...manifest, path });
+  // Básico é uma peça só; composto junta várias. O padrão vem da origem.
+  const level = manifest.level ?? (manifest.origin === "shadcn" ? "basico" : "composto");
+  if (!["basico", "composto"].includes(level)) throw new Error(`${manifest.name}: unknown level.`);
+  const examples = manifest.examples ?? [];
+  const exampleFiles = examples.map((example) => `example-${example.name}.tsx`);
+  const unlisted = (await readdir(join(appDirectory, path))).filter(
+    (file) => file.startsWith("example-") && !exampleFiles.includes(file),
+  );
+  if (unlisted.length > 0) throw new Error(`${manifest.name}: list ${unlisted.join(", ")} in component.json.`);
+  for (const file of exampleFiles) await access(join(appDirectory, path, file));
+  manifests.push({ ...manifest, level, examples, path });
 }
 
 manifests.sort((left, right) => left.order - right.order || left.name.localeCompare(right.name));
@@ -203,6 +213,12 @@ for (const [index, manifest] of manifests.entries()) {
 
   const importPath = `${manifest.path}/example`.replace(/^src\//, "@/");
   componentImports.push(`import Component${index} from ${toCodeLiteral(importPath)};`);
+  const exampleEntries = manifest.examples.map((example, position) => {
+    const local = `Component${index}Example${position}`;
+    const source = `${manifest.path}/example-${example.name}`.replace(/^src\//, "@/");
+    componentImports.push(`import ${local} from ${toCodeLiteral(source)};`);
+    return `{ id: ${toCodeLiteral(example.name)}, title: ${toCodeLiteral(example.title)}, component: ${local} }`;
+  });
   componentPreviews.push(`  ${toCodeLiteral(manifest.name)}: lazy(() => import(${toCodeLiteral(importPath)})),`);
   componentEntries.push(`  {
     id: ${toCodeLiteral(manifest.name)},
@@ -213,7 +229,9 @@ for (const [index, manifest] of manifests.entries()) {
     group: ${toCodeLiteral(manifest.group)},
     origin: ${toCodeLiteral(manifest.origin)},
     width: ${manifest.width === 2 ? 2 : 1},
+    level: ${toCodeLiteral(manifest.level)},
     component: Component${index},
+    examples: [${exampleEntries.join(", ")}],
   },`);
 }
 

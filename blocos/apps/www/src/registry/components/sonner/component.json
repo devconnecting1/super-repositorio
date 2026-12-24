@@ -8,5 +8,11 @@
   "width": 1,
   "order": 340,
   "origin": "shadcn",
-  "install": ["sonner"]
+  "install": ["sonner"],
+  "examples": [
+    {
+      "name": "tipos",
+      "title": "Erro, carregando e desfazer"
+    }
+  ]
 }

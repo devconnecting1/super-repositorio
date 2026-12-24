@@ -8,5 +8,11 @@
   "width": 1,
   "order": 200,
   "origin": "shadcn",
-  "install": ["input-otp"]
+  "install": ["input-otp"],
+  "examples": [
+    {
+      "name": "erro",
+      "title": "Código errado"
+    }
+  ]
 }

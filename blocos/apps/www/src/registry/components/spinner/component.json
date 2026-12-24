@@ -1,0 +1,12 @@
+{
+  "name": "spinner",
+  "title": "Indicador de espera",
+  "english": "Spinner",
+  "group": "avisos",
+  "description": "Roda que gira enquanto algo acontece.",
+  "when": "Esperas curtas, como salvar; para o carregamento de uma tela, prefira o esqueleto.",
+  "width": 1,
+  "order": 355,
+  "origin": "shadcn",
+  "install": ["spinner"]
+}

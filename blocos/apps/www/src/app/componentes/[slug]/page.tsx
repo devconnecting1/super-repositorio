@@ -7,9 +7,15 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteSidebar } from "@/components/site-sidebar";
 import { components } from "@/features/components/catalog";
 import { componentGroups } from "@/features/components/groups";
+import { ExampleSection } from "@/features/docs/example-section";
 import { PreviewFrame } from "@/features/gallery/preview-frame";
 import { BlockInstallation } from "@/features/installation/block-installation";
-import { getExampleExtras, getInstallation, getOfficialInstallation } from "@/features/installation/get-installation";
+import {
+  getExampleExtras,
+  getExampleSource,
+  getInstallation,
+  getOfficialInstallation,
+} from "@/features/installation/get-installation";
 import { site } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -49,6 +55,17 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
   const installation = official ? await getOfficialInstallation(item.id) : await getInstallation(item.id);
   const extras = official ? [] : await getExampleExtras(item.id);
   const group = componentGroups.find((option) => option.value === item.group);
+  const examples = await Promise.all(
+    item.examples.map(async (example) => {
+      const [code, needs] = await Promise.all([
+        getExampleSource(item.id, example.id),
+        getExampleExtras(item.id, `example-${example.id}`),
+      ]);
+      // Num componente oficial, o próprio comando de instalação já traz o nome dele.
+      const extras = needs.filter((name) => !official || name !== item.id);
+      return { ...example, code, note: extras.length > 0 ? `Também usa: shadcn@latest add ${extras.join(" ")}` : "" };
+    }),
+  );
 
   return (
     <main className="mx-auto grid min-h-dvh max-w-480 gap-12 px-6 py-8 sm:px-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-16 lg:p-8 xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-20">
@@ -100,6 +117,22 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
             </section>
           }
         />
+        {examples.length > 0 && (
+          <div className="mt-4 flex min-w-0 flex-col gap-8">
+            <h2 className="text-lg font-light tracking-tight">Mais exemplos</h2>
+            {examples.map((example) => (
+              <ExampleSection
+                key={example.id}
+                id={example.id}
+                title={example.title}
+                component={example.component}
+                code={example.code}
+                note={example.note}
+                wide={item.width === 2}
+              />
+            ))}
+          </div>
+        )}
       </article>
       <SiteFooter className="lg:hidden" />
     </main>

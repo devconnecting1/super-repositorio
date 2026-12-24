@@ -16,5 +16,6 @@
       "path": "success-check.tsx",
       "type": "registry:component"
     }
-  ]
+  ],
+  "level": "basico"
 }

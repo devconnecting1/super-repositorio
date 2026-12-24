@@ -8,5 +8,11 @@
   "width": 1,
   "order": 170,
   "origin": "shadcn",
-  "install": ["select"]
+  "install": ["select"],
+  "examples": [
+    {
+      "name": "grupos",
+      "title": "Em grupos e desativado"
+    }
+  ]
 }

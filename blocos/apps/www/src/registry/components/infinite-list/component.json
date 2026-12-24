@@ -1,0 +1,26 @@
+{
+  "name": "infinite-list",
+  "title": "Lista que carrega mais",
+  "english": "Infinite List",
+  "group": "dados",
+  "description": "Busca a próxima página quando a pessoa chega ao fim, com erro, repetição e aviso de fim.",
+  "when": "Históricos e listas longas, lidas de cima para baixo. Aceita direto uma consulta do Supabase.",
+  "width": 1,
+  "order": 255,
+  "origin": "blocos",
+  "component": "InfiniteList",
+  "dependencies": ["cn"],
+  "registryDependencies": ["button", "spinner"],
+  "files": [
+    {
+      "path": "infinite-list.tsx",
+      "type": "registry:component"
+    }
+  ],
+  "examples": [
+    {
+      "name": "erro",
+      "title": "Erro e tentar de novo"
+    }
+  ]
+}

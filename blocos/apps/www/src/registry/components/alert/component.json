@@ -8,5 +8,11 @@
   "width": 1,
   "order": 330,
   "origin": "shadcn",
-  "install": ["alert"]
+  "install": ["alert"],
+  "examples": [
+    {
+      "name": "erro",
+      "title": "Erro e aviso"
+    }
+  ]
 }

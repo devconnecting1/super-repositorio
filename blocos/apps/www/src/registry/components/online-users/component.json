@@ -1,0 +1,30 @@
+{
+  "name": "online-users",
+  "title": "Quem está online",
+  "english": "Avatar Stack",
+  "group": "dados",
+  "description": "Fotos empilhadas de quem está na mesma tela, com a contagem.",
+  "when": "Atendimento em equipe e telas editadas por mais de uma pessoa. Vem com um arquivo para a presença do Supabase.",
+  "width": 1,
+  "order": 245,
+  "origin": "blocos",
+  "component": "OnlineUsers",
+  "dependencies": ["@supabase/supabase-js", "cn"],
+  "registryDependencies": ["avatar", "tooltip"],
+  "files": [
+    {
+      "path": "online-users.tsx",
+      "type": "registry:component"
+    },
+    {
+      "path": "online-users-supabase.ts",
+      "type": "registry:component"
+    }
+  ],
+  "examples": [
+    {
+      "name": "sozinho",
+      "title": "Uma pessoa e ninguém"
+    }
+  ]
+}

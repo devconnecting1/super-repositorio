@@ -8,5 +8,11 @@
   "width": 1,
   "order": 190,
   "origin": "shadcn",
-  "install": ["calendar"]
+  "install": ["calendar"],
+  "examples": [
+    {
+      "name": "periodo",
+      "title": "Escolha de período"
+    }
+  ]
 }

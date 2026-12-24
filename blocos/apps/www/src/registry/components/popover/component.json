@@ -8,5 +8,11 @@
   "width": 1,
   "order": 420,
   "origin": "shadcn",
-  "install": ["popover"]
+  "install": ["popover"],
+  "examples": [
+    {
+      "name": "filtro",
+      "title": "Um filtro rápido"
+    }
+  ]
 }

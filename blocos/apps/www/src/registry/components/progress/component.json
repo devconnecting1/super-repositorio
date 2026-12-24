@@ -8,5 +8,11 @@
   "width": 1,
   "order": 350,
   "origin": "shadcn",
-  "install": ["progress"]
+  "install": ["progress"],
+  "examples": [
+    {
+      "name": "etapas",
+      "title": "Etapas de um cadastro"
+    }
+  ]
 }

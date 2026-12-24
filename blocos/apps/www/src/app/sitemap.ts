@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 
 import { components } from "@/features/components/catalog";
+import { guides } from "@/features/docs/guides";
+import { patterns } from "@/features/docs/patterns";
 import { blocks } from "@/features/gallery/catalog";
 import { site } from "@/lib/site";
 
@@ -23,6 +25,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${site.url}/componentes/${component.id}`,
       changeFrequency: "monthly" as const,
       priority: 0.6,
+    })),
+    ...["padroes", ...patterns.map((pattern) => `padroes/${pattern.slug}`)].map((path) => ({
+      url: `${site.url}/${path}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+    ...["primeiros-passos", ...guides.map((guide) => `primeiros-passos/${guide.slug}`)].map((path) => ({
+      url: `${site.url}/${path}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
     })),
   ];
 }

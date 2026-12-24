@@ -1,0 +1,30 @@
+{
+  "name": "auth-form",
+  "title": "Entrar e criar conta",
+  "english": "Password Auth",
+  "group": "formularios",
+  "description": "Formulário de entrar, criar conta e recuperar a senha, com Google opcional.",
+  "when": "Telas de acesso de sistemas. Vem com um arquivo para ligar no login do Supabase.",
+  "width": 1,
+  "order": 195,
+  "origin": "blocos",
+  "component": "AuthForm",
+  "dependencies": ["@supabase/supabase-js", "cn", "lucide-react"],
+  "registryDependencies": ["button", "field", "input", "spinner"],
+  "files": [
+    {
+      "path": "auth-form.tsx",
+      "type": "registry:component"
+    },
+    {
+      "path": "auth-form-supabase.ts",
+      "type": "registry:component"
+    }
+  ],
+  "examples": [
+    {
+      "name": "criar",
+      "title": "Criar conta com regras de senha"
+    }
+  ]
+}

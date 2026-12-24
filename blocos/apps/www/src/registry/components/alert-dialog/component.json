@@ -8,5 +8,11 @@
   "width": 1,
   "order": 390,
   "origin": "shadcn",
-  "install": ["alert-dialog"]
+  "install": ["alert-dialog"],
+  "examples": [
+    {
+      "name": "excluir",
+      "title": "Exclusão"
+    }
+  ]
 }

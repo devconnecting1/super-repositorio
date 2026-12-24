@@ -41,8 +41,16 @@ function importedComponents(source: string) {
   ];
 }
 
-async function readExample(id: string) {
-  return readFile(join(process.cwd(), "src/registry/components", id, "example.tsx"), "utf8");
+async function readExample(id: string, name = "example") {
+  return readFile(join(process.cwd(), "src/registry/components", id, `${name}.tsx`), "utf8");
+}
+
+/** O código de um exemplo extra, com os endereços que ele teria no seu projeto. */
+export async function getExampleSource(id: string, example: string) {
+  const source = await readExample(id, `example-${example}`);
+  return source
+    .replace(/(["'])@blocos\/blocks-ui\/components\//g, "$1@/components/ui/")
+    .replace(/(["'])\.\/([\w-]+)\1/g, "$1@/components/blocos/$2$1");
 }
 
 /** Instalação de um componente oficial: o exemplo é o próprio código de uso. */
@@ -57,11 +65,11 @@ export async function getOfficialInstallation(id: string) {
 }
 
 /** Componentes que o exemplo usa além dos que o próprio bloco já instala. */
-export async function getExampleExtras(id: string) {
-  const [example, manifest] = await Promise.all([
-    readExample(id),
+export async function getExampleExtras(id: string, example = "example") {
+  const [source, manifest] = await Promise.all([
+    readExample(id, example),
     readFile(join(process.cwd(), "src/registry/components", id, "component.json"), "utf8"),
   ]);
   const { registryDependencies = [] }: { registryDependencies?: string[] } = JSON.parse(manifest);
-  return importedComponents(example).filter((name) => !registryDependencies.includes(name));
+  return importedComponents(source).filter((name) => !registryDependencies.includes(name));
 }

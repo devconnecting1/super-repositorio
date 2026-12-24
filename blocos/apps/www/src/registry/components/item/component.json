@@ -1,0 +1,18 @@
+{
+  "name": "item",
+  "title": "Item de lista",
+  "english": "Item",
+  "group": "dados",
+  "description": "Linha com ícone, título, descrição e ações.",
+  "when": "Listas de clientes, arquivos e configurações.",
+  "width": 2,
+  "order": 235,
+  "origin": "shadcn",
+  "install": ["item"],
+  "examples": [
+    {
+      "name": "carregando",
+      "title": "Carregando e com foto"
+    }
+  ]
+}

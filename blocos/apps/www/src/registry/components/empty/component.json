@@ -8,5 +8,11 @@
   "width": 1,
   "order": 370,
   "origin": "shadcn",
-  "install": ["empty"]
+  "install": ["empty"],
+  "examples": [
+    {
+      "name": "busca",
+      "title": "Busca sem resultado"
+    }
+  ]
 }

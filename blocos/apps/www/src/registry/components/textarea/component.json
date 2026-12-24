@@ -8,5 +8,11 @@
   "width": 1,
   "order": 100,
   "origin": "shadcn",
-  "install": ["textarea"]
+  "install": ["textarea"],
+  "examples": [
+    {
+      "name": "contador",
+      "title": "Com contador"
+    }
+  ]
 }
