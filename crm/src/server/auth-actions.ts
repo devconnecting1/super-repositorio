@@ -1,7 +1,5 @@
 "use server";
 
-import { createHash } from "node:crypto";
-
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -14,6 +12,7 @@ import { SHORT_SESSION_COOKIE } from "@/lib/supabase/config";
 import { createClient, type SupabaseServer } from "@/lib/supabase/server";
 
 import { clearAdminView, clearCompanyCookies, setCompanyCookies } from "./company-cookies";
+import { createHash } from "node:crypto";
 
 export type AuthResult =
   { ok: true; next: "painel" | "boas-vindas" | "confirmar-email" } | { ok: false; error: string };
