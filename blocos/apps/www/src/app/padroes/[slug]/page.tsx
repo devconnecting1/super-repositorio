@@ -59,7 +59,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               title={example.title}
               component={example.component}
               code={example.code}
-              note={`Instale o que ele usa: ${example.install}`}
+              note="Instale o que ele usa:"
+              add={example.add}
               wide
             />
           ))}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@blocos/blocks-ui/components/button";
 import { CodeBlock, CodeSkeleton } from "./code-block";
+import { CommandCard } from "./command-card";
 
 type RegistrySource = {
   files: { path: string; target?: string; content: string }[];
@@ -14,8 +15,6 @@ type SourceState = { status: "loading" } | { status: "error" } | { status: "read
 
 type BlockSourceProps = {
   registryUrl: string;
-  packageManager: string;
-  componentCommand: string;
 };
 
 const sourceLanguages: Record<string, string> = {
@@ -34,7 +33,7 @@ const sourceLanguages: Record<string, string> = {
   sh: "bash",
 };
 
-export default function BlockSource({ registryUrl, packageManager, componentCommand }: BlockSourceProps) {
+export default function BlockSource({ registryUrl }: BlockSourceProps) {
   const [state, setState] = useState<SourceState>({ status: "loading" });
   const [retry, setRetry] = useState(0);
 
@@ -85,16 +84,16 @@ export default function BlockSource({ registryUrl, packageManager, componentComm
       {registryDependencies.length > 0 && (
         <div className="flex flex-col gap-3">
           <p className="text-sm text-muted-foreground">Adicione os componentes shadcn/ui necessários.</p>
-          <CodeBlock code={`${componentCommand} ${registryDependencies.join(" ")}`} title="Terminal" />
+          <CommandCard
+            label="Comando dos componentes"
+            commands={[{ shadcn: `add ${registryDependencies.join(" ")}` }]}
+          />
         </div>
       )}
       {dependencies.length > 0 && (
         <div className="flex flex-col gap-3">
           <p className="text-sm text-muted-foreground">Instale as dependências.</p>
-          <CodeBlock
-            code={`${packageManager} ${packageManager === "npm" ? "install" : "add"} ${dependencies.join(" ")}`}
-            title="Terminal"
-          />
+          <CommandCard label="Comando das dependências" commands={[{ packages: dependencies }]} />
         </div>
       )}
       <p className="text-sm text-muted-foreground">Copie o código abaixo para o seu projeto.</p>

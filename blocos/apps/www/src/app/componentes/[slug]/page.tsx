@@ -10,6 +10,7 @@ import { componentGroups } from "@/features/components/groups";
 import { ExampleSection } from "@/features/docs/example-section";
 import { PreviewFrame } from "@/features/gallery/preview-frame";
 import { BlockInstallation } from "@/features/installation/block-installation";
+import { CommandCard } from "@/features/installation/command-card";
 import {
   getExampleExtras,
   getExampleSource,
@@ -63,7 +64,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
       ]);
       // Num componente oficial, o próprio comando de instalação já traz o nome dele.
       const extras = needs.filter((name) => !official || name !== item.id);
-      return { ...example, code, note: extras.length > 0 ? `Também usa: shadcn@latest add ${extras.join(" ")}` : "" };
+      return { ...example, code, extras };
     }),
   );
 
@@ -104,9 +105,10 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
           }
           usageNote={
             extras.length > 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Este exemplo também usa: <code className="font-mono">shadcn@latest add {extras.join(" ")}</code>
-              </p>
+              <>
+                <p className="text-sm text-muted-foreground">Este exemplo também usa:</p>
+                <CommandCard commands={[{ shadcn: `add ${extras.join(" ")}` }]} />
+              </>
             ) : undefined
           }
           preview={
@@ -127,7 +129,8 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
                 title={example.title}
                 component={example.component}
                 code={example.code}
-                note={example.note}
+                note="Este exemplo também usa:"
+                add={example.extras}
                 wide={item.width === 2}
               />
             ))}
