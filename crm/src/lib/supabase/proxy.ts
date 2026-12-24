@@ -4,11 +4,14 @@ import { createServerClient } from "@supabase/ssr";
 
 import { hasAuthCookie, SHORT_SESSION_COOKIE, sessionOptions, supabaseConfig } from "./config";
 
-/** Renova a sessão antes da página. Quem não entrou não gera nenhuma chamada ao Supabase. */
-export async function updateSession(request: NextRequest): Promise<NextResponse> {
+/**
+ * Renova a sessão antes da página e diz se há alguém conectado.
+ * Quem não entrou não gera nenhuma chamada ao Supabase.
+ */
+export async function updateSession(request: NextRequest): Promise<{ response: NextResponse; signedIn: boolean }> {
   let response = NextResponse.next({ request });
   const config = supabaseConfig();
-  if (!config || !hasAuthCookie(request.cookies.getAll())) return response;
+  if (!config || !hasAuthCookie(request.cookies.getAll())) return { response, signedIn: false };
 
   const short = request.cookies.has(SHORT_SESSION_COOKIE);
   const supabase = createServerClient(config.url, config.key, {
@@ -26,6 +29,6 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   });
 
   // Não colocar código entre a criação do cliente e esta chamada: é ela que renova a sessão.
-  await supabase.auth.getClaims();
-  return response;
+  const { data } = await supabase.auth.getClaims();
+  return { response, signedIn: Boolean(data?.claims) };
 }

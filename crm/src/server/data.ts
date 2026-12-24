@@ -1,4 +1,4 @@
-// Leitura dos dados da empresa. Cada função devolve null na demonstração, sem conta.
+// Leitura dos dados da empresa. Cada função devolve null quando não há conta; o painel já barra antes.
 import type { BoardKind, Ticket } from "@/app/(main)/dashboard/_components/board/data";
 import type { CatalogItem, CatalogKind } from "@/app/(main)/dashboard/_components/catalog/data";
 import type { AgendaKind, SavedEvent } from "@/app/(main)/dashboard/_components/module-agenda/data";

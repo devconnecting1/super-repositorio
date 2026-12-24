@@ -174,14 +174,15 @@ export async function setRecordStatus(input: z.input<typeof statusSchema>): Prom
 }
 
 const companySchema = z.object({
+  name: name.optional(),
   segment: z.enum(SEGMENTS.map((segment) => segment.id) as [SegmentId, ...SegmentId[]]),
   teamSize: z.enum(TEAM_SIZES.map((size) => size.id) as [string, ...string[]]).nullable(),
 });
 
-/** Ramo e tamanho da equipe da empresa, escolhidos nas boas-vindas ou nas telas de módulo. */
+/** Ramo, equipe e nome da empresa, escolhidos nas boas-vindas, no Perfil ou nas telas de módulo. */
 export async function saveCompany(input: z.input<typeof companySchema>): Promise<SaveResult> {
   const write = (data: z.infer<typeof companySchema>, { supabase, account }: Session) => {
-    const values = { segment: data.segment, team_size: data.teamSize };
+    const values = { segment: data.segment, team_size: data.teamSize, ...(data.name && { name: data.name }) };
     return supabase.from("companies").update(values).eq("id", account.companyId);
   };
   const result = await save(companySchema, input, "/dashboard", write, { evenWhenOverdue: true });

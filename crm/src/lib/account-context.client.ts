@@ -4,7 +4,7 @@ import { createContext, useContext } from "react";
 
 import type { SegmentId } from "@/data/segments";
 
-/** Quem entrou com conta. Sem conta, as telas mostram a demonstração. */
+/** Quem entrou com conta. O painel só abre com uma. */
 export interface Account {
   userId: string;
   email: string;

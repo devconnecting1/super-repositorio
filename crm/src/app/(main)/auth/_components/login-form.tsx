@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldContent, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { RETURN_PARAM, safeReturnPath } from "@/lib/auth-paths";
 import { signIn } from "@/server/auth-actions";
 
 const formSchema = z.object({
@@ -48,7 +49,9 @@ export function LoginForm() {
           toast.error(result.error);
           return;
         }
-        router.push(result.next === "demonstracao" ? "/dashboard/crm" : "/dashboard/clientes");
+        // Volta para a tela que a pessoa queria abrir antes de entrar.
+        const wanted = new URLSearchParams(window.location.search).get(RETURN_PARAM);
+        router.push(safeReturnPath(wanted) ?? "/dashboard/clientes");
       } catch {
         toast.error("Sem conexão com o servidor. Tente de novo.");
       }
