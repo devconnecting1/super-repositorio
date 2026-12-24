@@ -132,6 +132,7 @@ for (const directory of directories) {
   }
   homepageGallery.push(`  {
     id: ${toCodeLiteral(item.name)},
+    title: ${toCodeLiteral(item.title ?? item.name)},
     category: ${toCodeLiteral(category)},
     colSpan: ${preview.colSpan},
     rowSpan: ${preview.rowSpan},
@@ -279,7 +280,7 @@ ${homepageImports.join("\n")}
 
 export const homepageBlocks = [
 ${homepageGallery.join("\n")}
-] satisfies (Pick<GalleryBlock, "id" | "category" | "colSpan" | "rowSpan"> & { preview: ReactNode })[];
+] satisfies (Pick<GalleryBlock, "id" | "title" | "category" | "colSpan" | "rowSpan"> & { preview: ReactNode })[];
 `,
 );
 

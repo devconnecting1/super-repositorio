@@ -18,6 +18,7 @@ import { Kpi10 as Block21 } from "@/registry/blocks/kpi/kpi-10/kpi-10";
 export const homepageBlocks = [
   {
     id: "kpi-01",
+    title: "Receita total",
     category: "kpi",
     colSpan: 1,
     rowSpan: 1,
@@ -25,13 +26,17 @@ export const homepageBlocks = [
   },
   {
     id: "kpi-02",
+    title: "Valor do funil de leads",
     category: "kpi",
     colSpan: 1,
     rowSpan: 1,
-    preview: <BlockPreview id={"kpi-02"} title={"Valor do funil de leads"} colSpan={1} iframe={false} component={Block1} />,
+    preview: (
+      <BlockPreview id={"kpi-02"} title={"Valor do funil de leads"} colSpan={1} iframe={false} component={Block1} />
+    ),
   },
   {
     id: "kpi-03",
+    title: "Patrimônio líquido",
     category: "kpi",
     colSpan: 1,
     rowSpan: 1,
@@ -39,6 +44,7 @@ export const homepageBlocks = [
   },
   {
     id: "chart-01",
+    title: "Fontes de renda",
     category: "charts",
     colSpan: 2,
     rowSpan: 1,
@@ -46,6 +52,7 @@ export const homepageBlocks = [
   },
   {
     id: "kpi-04",
+    title: "Total de pedidos",
     category: "kpi",
     colSpan: 1,
     rowSpan: 1,
@@ -53,6 +60,7 @@ export const homepageBlocks = [
   },
   {
     id: "kpi-05",
+    title: "Visitantes únicos",
     category: "kpi",
     colSpan: 1,
     rowSpan: 1,
@@ -60,6 +68,7 @@ export const homepageBlocks = [
   },
   {
     id: "chart-02",
+    title: "Visitantes em tempo real",
     category: "charts",
     colSpan: 2,
     rowSpan: 2,
@@ -69,6 +78,7 @@ export const homepageBlocks = [
   },
   {
     id: "kpi-06",
+    title: "Uso da API",
     category: "kpi",
     colSpan: 1,
     rowSpan: 1,
@@ -76,29 +86,43 @@ export const homepageBlocks = [
   },
   {
     id: "list-01",
+    title: "Próximas renovações",
     category: "lists",
     colSpan: 2,
     rowSpan: 2,
-    preview: <DeferredBlockPreview id={"list-01"} title={"Próximas renovações"} colSpan={2} iframe={false} rowSpan={2} />,
+    preview: (
+      <DeferredBlockPreview id={"list-01"} title={"Próximas renovações"} colSpan={2} iframe={false} rowSpan={2} />
+    ),
   },
   {
     id: "chart-03",
+    title: "Disponibilidade da API",
     category: "charts",
     colSpan: 1,
     rowSpan: 2,
-    preview: <DeferredBlockPreview id={"chart-03"} title={"Disponibilidade da API"} colSpan={1} iframe={false} rowSpan={2} />,
+    preview: (
+      <DeferredBlockPreview id={"chart-03"} title={"Disponibilidade da API"} colSpan={1} iframe={false} rowSpan={2} />
+    ),
   },
   {
     id: "sidebar-01",
+    title: "Barra lateral de trabalho",
     category: "navigation",
     colSpan: 1,
     rowSpan: 3,
     preview: (
-      <DeferredBlockPreview id={"sidebar-01"} title={"Barra lateral de trabalho"} colSpan={1} iframe={true} rowSpan={3} />
+      <DeferredBlockPreview
+        id={"sidebar-01"}
+        title={"Barra lateral de trabalho"}
+        colSpan={1}
+        iframe={true}
+        rowSpan={3}
+      />
     ),
   },
   {
     id: "chart-04",
+    title: "Uso de recursos",
     category: "charts",
     colSpan: 2,
     rowSpan: 2,
@@ -106,6 +130,7 @@ export const homepageBlocks = [
   },
   {
     id: "kpi-07",
+    title: "Meta mensal de propostas",
     category: "kpi",
     colSpan: 1,
     rowSpan: 1,
@@ -115,13 +140,17 @@ export const homepageBlocks = [
   },
   {
     id: "chart-05",
+    title: "Requisições na borda",
     category: "charts",
     colSpan: 1,
     rowSpan: 1,
-    preview: <DeferredBlockPreview id={"chart-05"} title={"Requisições na borda"} colSpan={1} iframe={false} rowSpan={1} />,
+    preview: (
+      <DeferredBlockPreview id={"chart-05"} title={"Requisições na borda"} colSpan={1} iframe={false} rowSpan={1} />
+    ),
   },
   {
     id: "chart-06",
+    title: "Pontuação de desempenho",
     category: "charts",
     colSpan: 1,
     rowSpan: 2,
@@ -131,6 +160,7 @@ export const homepageBlocks = [
   },
   {
     id: "form-01",
+    title: "Criar projeto",
     category: "forms",
     colSpan: 2,
     rowSpan: 2,
@@ -147,6 +177,7 @@ export const homepageBlocks = [
   },
   {
     id: "chart-07",
+    title: "Uso de tokens",
     category: "charts",
     colSpan: 2,
     rowSpan: 2,
@@ -154,6 +185,7 @@ export const homepageBlocks = [
   },
   {
     id: "table-01",
+    title: "Faturas recentes",
     category: "tables",
     colSpan: 2,
     rowSpan: 2,
@@ -161,6 +193,7 @@ export const homepageBlocks = [
   },
   {
     id: "kpi-08",
+    title: "Custo de API",
     category: "kpi",
     colSpan: 1,
     rowSpan: 1,
@@ -168,6 +201,7 @@ export const homepageBlocks = [
   },
   {
     id: "chart-08",
+    title: "Divisão do armazenamento",
     category: "charts",
     colSpan: 2,
     rowSpan: 1,
@@ -177,15 +211,15 @@ export const homepageBlocks = [
   },
   {
     id: "kpi-09",
+    title: "Conversa iniciada",
     category: "kpi",
     colSpan: 1,
     rowSpan: 1,
-    preview: (
-      <BlockPreview id={"kpi-09"} title={"Conversa iniciada"} colSpan={1} iframe={false} component={Block20} />
-    ),
+    preview: <BlockPreview id={"kpi-09"} title={"Conversa iniciada"} colSpan={1} iframe={false} component={Block20} />,
   },
   {
     id: "kpi-10",
+    title: "Contratos ativos",
     category: "kpi",
     colSpan: 1,
     rowSpan: 1,
@@ -193,6 +227,7 @@ export const homepageBlocks = [
   },
   {
     id: "sidebar-02",
+    title: "Barra lateral para desenvolvedores",
     category: "navigation",
     colSpan: 1,
     rowSpan: 3,
@@ -206,4 +241,4 @@ export const homepageBlocks = [
       />
     ),
   },
-] satisfies (Pick<GalleryBlock, "id" | "category" | "colSpan" | "rowSpan"> & { preview: ReactNode })[];
+] satisfies (Pick<GalleryBlock, "id" | "title" | "category" | "colSpan" | "rowSpan"> & { preview: ReactNode })[];
