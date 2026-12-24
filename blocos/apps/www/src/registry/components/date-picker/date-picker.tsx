@@ -40,7 +40,7 @@ export function DatePicker({
             className={cn("w-64 justify-start bg-card font-normal", !date && "text-muted-foreground", className)}
           />
         }
-        aria-label={date ? `${label}: ${format(date, "d 'de' MMMM 'de' yyyy", { locale: ptBR })}` : label}
+        aria-label={`${label}: ${date ? format(date, "d 'de' MMMM 'de' yyyy", { locale: ptBR }) : placeholder}`}
       >
         <CalendarIcon aria-hidden="true" />
         {date ? format(date, "d 'de' MMMM 'de' yyyy", { locale: ptBR }) : placeholder}

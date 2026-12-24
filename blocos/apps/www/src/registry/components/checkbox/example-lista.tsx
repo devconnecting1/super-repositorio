@@ -17,23 +17,27 @@ export default function Example() {
       <Field orientation="horizontal">
         <Checkbox
           id={`${id}-todas`}
+          aria-labelledby={`${id}-todas-nome`}
           checked={todas}
           onCheckedChange={(marcar) => setMarcadas(marcar ? permissoes : [])}
         />
-        <FieldLabel htmlFor={`${id}-todas`} className="font-medium">
+        <FieldLabel id={`${id}-todas-nome`} htmlFor={`${id}-todas`} className="font-medium">
           Marcar todas
         </FieldLabel>
       </Field>
-      {permissoes.map((permissao) => (
+      {permissoes.map((permissao, indice) => (
         <Field key={permissao} orientation="horizontal" className="pl-6">
           <Checkbox
-            id={`${id}-${permissao}`}
+            id={`${id}-${indice}`}
+            aria-labelledby={`${id}-${indice}-nome`}
             checked={marcadas.includes(permissao)}
             onCheckedChange={(marcar) =>
               setMarcadas((atuais) => (marcar ? [...atuais, permissao] : atuais.filter((item) => item !== permissao)))
             }
           />
-          <FieldLabel htmlFor={`${id}-${permissao}`}>{permissao}</FieldLabel>
+          <FieldLabel id={`${id}-${indice}-nome`} htmlFor={`${id}-${indice}`}>
+            {permissao}
+          </FieldLabel>
         </Field>
       ))}
     </FieldSet>

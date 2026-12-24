@@ -24,7 +24,7 @@ export default function Example() {
   return (
     <form onSubmit={enviar} className="flex flex-col gap-3">
       <Combobox items={clientes} name="cliente">
-        <ComboboxInput placeholder="Para qual cliente?" aria-label="Cliente" />
+        <ComboboxInput placeholder="Para qual cliente?" aria-label="Cliente" showTrigger={false} />
         <ComboboxContent>
           <ComboboxEmpty>Ninguém com esse nome.</ComboboxEmpty>
           <ComboboxList>

@@ -11,6 +11,15 @@ function safeName(name: string) {
     .slice(-100);
 }
 
+/** As mensagens do Storage vêm em inglês; a pessoa vê uma em português. */
+function friendly(message: string) {
+  if (/row-level security|unauthorized|not authorized/i.test(message))
+    return "Você não tem permissão para enviar aqui.";
+  if (/maximum allowed size|too large/i.test(message)) return "O arquivo passa do tamanho permitido.";
+  if (/mime type/i.test(message)) return "Este tipo de arquivo não é aceito.";
+  return "O envio falhou. Tente de novo.";
+}
+
 /**
  * Envia para um bucket do Supabase Storage. O bucket precisa de uma política que permita o envio.
  * O Supabase não informa a porcentagem do envio, então a barra fica sem andamento.
@@ -23,11 +32,12 @@ export function supabaseUpload(
   { folder = "", onStored }: { folder?: string; onStored?: (path: string, file: File) => void } = {},
 ): UploadHandler {
   return async (file, { signal }) => {
+    if (signal.aborted) return;
     const path = [folder, `${crypto.randomUUID()}-${safeName(file.name)}`].filter(Boolean).join("/");
     const { error } = await client.storage
       .from(bucket)
       .upload(path, file, { contentType: file.type || "application/octet-stream" });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(friendly(error.message), { cause: error });
     // Cancelado durante o envio: apaga o que acabou de subir (pede política de exclusão no bucket).
     if (signal.aborted) {
       await client.storage.from(bucket).remove([path]);

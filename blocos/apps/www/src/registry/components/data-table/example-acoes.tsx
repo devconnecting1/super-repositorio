@@ -41,7 +41,7 @@ export default function Example() {
         <Button
           variant="outline"
           size="sm"
-          aria-label={`Marcar como paga a cobrança de ${item.cliente}`}
+          aria-label={`Recebi: marcar como paga a cobrança de ${item.cliente}`}
           onClick={() => setCobrancas((atuais) => atuais.filter((outra) => outra.id !== item.id))}
         >
           Recebi

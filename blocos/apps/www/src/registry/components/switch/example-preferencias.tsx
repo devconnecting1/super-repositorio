@@ -15,13 +15,15 @@ export default function Example() {
 
   return (
     <div className="flex flex-col divide-y rounded-xl border bg-card">
-      {avisos.map((aviso) => (
+      {avisos.map((aviso, indice) => (
         <Field key={aviso.nome} orientation="horizontal" className="p-4">
           <FieldContent>
-            <FieldLabel htmlFor={`${id}-${aviso.nome}`}>{aviso.nome}</FieldLabel>
+            <FieldLabel id={`${id}-${indice}-nome`} htmlFor={`${id}-${indice}`}>
+              {aviso.nome}
+            </FieldLabel>
             <FieldDescription>{aviso.detalhe}</FieldDescription>
           </FieldContent>
-          <Switch id={`${id}-${aviso.nome}`} defaultChecked={aviso.ligado} />
+          <Switch id={`${id}-${indice}`} aria-labelledby={`${id}-${indice}-nome`} defaultChecked={aviso.ligado} />
         </Field>
       ))}
     </div>
