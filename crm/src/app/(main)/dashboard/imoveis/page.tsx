@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { listRecords } from "@/server/data";
+import { listCovers } from "@/server/photos";
 
 import { Records } from "../_components/records/records";
 
@@ -11,5 +12,6 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  return <Records kind="imoveis" saved={await listRecords("imoveis")} />;
+  const [saved, covers] = await Promise.all([listRecords("imoveis"), listCovers()]);
+  return <Records kind="imoveis" saved={saved} covers={covers} />;
 }

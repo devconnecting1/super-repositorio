@@ -7,6 +7,7 @@ import { z } from "zod";
 import { SEGMENTS, type SegmentId, TEAM_SIZES } from "@/data/segments";
 import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { todayInBrazil } from "@/lib/brazil-date";
+import { PHOTOS_BUCKET } from "@/lib/photos";
 
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import { settleOutsideAsaas } from "./cobranca/settle";
@@ -348,9 +349,15 @@ export async function updateRecord(input: z.input<typeof recordUpdateSchema>): P
 const removeRecordSchema = z.object({ kind: recordKind, id });
 
 export async function deleteRecord(input: z.input<typeof removeRecordSchema>): Promise<SaveResult> {
-  return save(removeRecordSchema, input, `/dashboard/${input.kind}`, (data, { supabase }) =>
-    supabase.from("records").delete().eq("id", data.id).eq("kind", data.kind),
-  );
+  return save(removeRecordSchema, input, `/dashboard/${input.kind}`, async (data, { supabase }) => {
+    // As linhas das fotos saem junto com o imóvel no banco; os arquivos precisam sair daqui.
+    const photos = await supabase.from("record_photos").select("path").eq("record_id", data.id);
+    const removed = await supabase.from("records").delete().eq("id", data.id).eq("kind", data.kind);
+    if (!removed.error && photos.data?.length) {
+      await supabase.storage.from(PHOTOS_BUCKET).remove(photos.data.map((photo) => photo.path));
+    }
+    return removed;
+  });
 }
 
 const statusSchema = z.object({ kind: recordKind, id, status: z.string().trim().min(1).max(40) });

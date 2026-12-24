@@ -57,6 +57,13 @@ Os arquivos enviados ficam no balde privado `arquivos`, criado pela migração, 
 armazenamento é a mesma das tabelas: cada empresa só lê, envia e apaga o que está na própria pasta. Cada arquivo tem
 no máximo 20 MB. O plano grátis do Supabase dá 1 GB no total, para todas as empresas juntas.
 
+## Fotos dos imóveis
+
+Em Imóveis, cada cadastro guarda até 30 fotos (`MAX_PHOTOS`, em `src/lib/photos.ts`), no balde privado `fotos`,
+numa pasta por empresa e outra por imóvel (tabela `record_photos`). Antes de enviar, o navegador reduz a foto para
+até 1600 px em JPEG, o que também tira os dados escondidos da câmera, como o lugar onde ela foi tirada. A primeira
+é a capa e os links para ver as fotos valem por uma hora. O espaço conta no mesmo 1 GB do plano grátis.
+
 ## Cobrança dos clientes de cada empresa
 
 Cada empresa liga a própria conta do Asaas em Cobranças, colando uma chave de API. O SIGRA cria o boleto (com Pix)

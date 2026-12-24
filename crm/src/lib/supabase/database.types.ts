@@ -142,6 +142,12 @@ type RecordRow = Owned & {
   sample: boolean;
 };
 
+type PhotoRow = Owned & {
+  record_id: string;
+  path: string;
+  position: number;
+};
+
 type TaskRow = Owned & {
   title: string;
   due_date: string | null;
@@ -254,6 +260,7 @@ export type Database = {
       events: Table<EventRow, "company_id" | "kind" | "subject" | "person" | "starts_at">;
       records: Table<RecordRow, "company_id" | "kind" | "name" | "status">;
       tasks: Table<TaskRow, "company_id" | "title">;
+      record_photos: Table<PhotoRow, "company_id" | "record_id" | "path">;
       subscriptions: Table<SubscriptionRow, "company_id" | "value">;
       invoices: Table<InvoiceRow, "asaas_payment_id" | "company_id" | "value" | "due_date" | "status">;
       agreed_prices: Table<AgreedPriceRow, "company_id" | "value">;
