@@ -17,7 +17,8 @@ export function SiteSidebar({
 }: {
   title?: string;
   description?: string;
-  section?: (typeof sections)[number]["id"];
+  /** `null` quando a página não é de nenhuma seção. */
+  section?: (typeof sections)[number]["id"] | null;
 }) {
   return (
     <aside className="flex flex-col gap-12 lg:sticky lg:top-8 lg:h-[calc(100dvh-4rem)] lg:self-start">

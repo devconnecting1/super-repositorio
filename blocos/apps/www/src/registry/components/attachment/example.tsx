@@ -14,7 +14,7 @@ import { FileArchiveIcon, FileTextIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 
 const arquivos = [
-  { nome: "proposta-estudio-ipe.pdf", detalhe: "240 KB", situacao: "done" },
+  { nome: "proposta-ipe.pdf", detalhe: "240 KB", situacao: "done" },
   { nome: "contrato-locacao.pdf", detalhe: "Enviando", situacao: "uploading" },
   { nome: "fotos-do-imovel.zip", detalhe: "Passou de 10 MB", situacao: "error" },
 ] as const;

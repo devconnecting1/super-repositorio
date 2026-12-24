@@ -39,7 +39,7 @@ export function Chart05({ data, previousTotal, periodLabel = "24 h", className, 
       : null;
   const TrendIcon = change === null || change === 0 ? Minus : change < 0 ? ArrowDownRight : ArrowUpRight;
   const changeLabel = !change ? "de variação" : change < 0 ? "de queda" : "de aumento";
-  const changeColor = !change ? "text-muted-foreground" : change < 0 ? "text-red-600" : "text-green-600";
+  const changeColor = !change ? "text-muted-foreground" : change < 0 ? "text-red-600" : "text-green-700";
   const formattedChange = `${Math.abs(change ?? 0)
     .toFixed(1)
     .replace(".", ",")}%`;

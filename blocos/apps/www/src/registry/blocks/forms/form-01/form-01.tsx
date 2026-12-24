@@ -91,7 +91,7 @@ export function Form01() {
                       {...field}
                       id={`${id}-link`}
                       type="url"
-                      placeholder="https://example.com"
+                      placeholder="https://estudioipe.example"
                       autoComplete="url"
                       aria-invalid={fieldState.invalid}
                       aria-describedby={fieldState.invalid ? `${id}-link-error` : undefined}

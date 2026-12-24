@@ -80,10 +80,22 @@ function InstallationTabsList({ hasPreview, hasCode }: { hasPreview: boolean; ha
       aria-label="Instruções do bloco"
       className="gap-6 px-0 *:data-[slot=tabs-trigger]:flex-none *:data-[slot=tabs-trigger]:border-0 *:data-[slot=tabs-trigger]:px-0 *:data-[slot=tabs-trigger]:after:-inset-x-0.5"
     >
-      {hasPreview && <TabsTrigger value="preview">Prévia</TabsTrigger>}
-      <TabsTrigger value="installation">Instalação</TabsTrigger>
-      <TabsTrigger value="usage">Uso</TabsTrigger>
-      {hasCode && <TabsTrigger value="code">Código</TabsTrigger>}
+      {hasPreview && (
+        <TabsTrigger value="preview" className="text-muted-foreground">
+          Prévia
+        </TabsTrigger>
+      )}
+      <TabsTrigger value="installation" className="text-muted-foreground">
+        Instalação
+      </TabsTrigger>
+      <TabsTrigger value="usage" className="text-muted-foreground">
+        Uso
+      </TabsTrigger>
+      {hasCode && (
+        <TabsTrigger value="code" className="text-muted-foreground">
+          Código
+        </TabsTrigger>
+      )}
     </TabsList>
   );
 }

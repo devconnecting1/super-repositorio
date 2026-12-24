@@ -99,7 +99,7 @@ export function RealtimeChat({
       <div className="min-h-0 flex-1">
         <MessageScrollerProvider>
           <MessageScroller>
-            <MessageScrollerViewport>
+            <MessageScrollerViewport aria-label={`Mensagens: ${title}`}>
               <MessageScrollerContent className="gap-3 p-4">
                 {messages.length === 0 && (
                   <p className="m-auto text-sm text-muted-foreground">Nenhuma mensagem ainda.</p>

@@ -22,7 +22,7 @@ export function Kpi01() {
             +12,5%
           </Badge>
         </div>
-        <p className="text-sm text-muted-foreground">Visitantes nos últimos 6 meses</p>
+        <p className="text-sm text-muted-foreground">Receita dos últimos 6 meses</p>
       </CardContent>
     </Card>
   );

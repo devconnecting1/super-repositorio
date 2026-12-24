@@ -12,7 +12,7 @@ const abas = [
 export default function Example() {
   return (
     <Tabs defaultValue="abertas" className="w-full">
-      <TabsList variant="line">
+      <TabsList variant="line" className="max-w-full overflow-x-auto">
         {abas.map((aba) => (
           <TabsTrigger key={aba.valor} value={aba.valor}>
             {aba.nome} <Badge variant="secondary">{aba.total}</Badge>

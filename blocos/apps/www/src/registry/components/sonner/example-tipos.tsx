@@ -30,7 +30,7 @@ export default function Example() {
       >
         Desfazer
       </Button>
-      <Toaster />
+      <Toaster containerAriaLabel="Avisos" />
     </div>
   );
 }

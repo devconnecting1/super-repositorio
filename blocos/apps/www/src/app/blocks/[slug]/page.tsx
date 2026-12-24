@@ -57,8 +57,8 @@ export default async function BlockPage({ params }: { params: Promise<{ slug: st
     <main className="mx-auto grid min-h-dvh max-w-480 gap-12 px-6 py-8 sm:px-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-16 lg:p-8 xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-20">
       <SiteSidebar title={block.title} description={block.description} />
       <article className="flex min-w-0 flex-col gap-6">
-        <div className="flex min-h-8 flex-wrap items-center justify-between gap-4">
-          <nav aria-label="Trilha de navegação">
+        <div className="flex min-h-8 items-center justify-between gap-4">
+          <nav aria-label="Você está em" className="min-w-0">
             <ol className="flex items-center gap-2 text-sm text-muted-foreground">
               <li>
                 <Link
@@ -78,10 +78,11 @@ export default async function BlockPage({ params }: { params: Promise<{ slug: st
           </nav>
           <Link
             href="/"
-            className="ml-auto flex h-8 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            aria-label="Voltar aos blocos"
+            className="ml-auto flex h-8 shrink-0 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
-            Voltar aos blocos
+            Voltar<span className="hidden sm:inline"> aos blocos</span>
           </Link>
         </div>
         <BlockInstallation

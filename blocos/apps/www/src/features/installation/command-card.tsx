@@ -44,14 +44,18 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** Cada palavra fica inteira: a linha quebra nos espaços, e só parte um endereço que não cabe sozinho. */
+/** A linha quebra nos espaços; um endereço comprido quebra depois de uma barra, nunca no meio de um nome. */
 function Line({ text }: { text: string }) {
   return (
     <span className="block">
       {text.split(" ").map((word, index) => (
         <Fragment key={index}>
           {index > 0 && " "}
-          <span className="inline-block max-w-full wrap-anywhere">{word}</span>
+          {word.split(/(?<=\/)(?!\/)/).map((part, position) => (
+            <span key={position} className="inline-block max-w-full wrap-anywhere">
+              {part}
+            </span>
+          ))}
         </Fragment>
       ))}
     </span>
@@ -69,7 +73,11 @@ export function CommandCard({ commands, label = "Comando de instalação" }: { c
         <CodeBlockHeader className="pt-0">
           <TabsList aria-label={`Gerenciador de pacotes: ${label}`} variant="line" className="gap-4 p-0">
             {packageManagers.map((option) => (
-              <TabsTrigger key={option} value={option} className="flex-none border-0 px-0 after:bottom-0">
+              <TabsTrigger
+                key={option}
+                value={option}
+                className="flex-none border-0 px-0 text-muted-foreground after:bottom-0"
+              >
                 {option}
               </TabsTrigger>
             ))}
