@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_CONFIG } from "@/config/app-config";
-import type { Trial } from "@/lib/billing";
+import { firstDueDate, type Trial } from "@/lib/billing";
 import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
 import { CUSTOM_PLAN, SAME_SCREENS_NOTE } from "@/lib/plans";
 import { formatCurrency } from "@/lib/utils";
@@ -117,7 +117,13 @@ function Content({ data, presenting }: { data: BillingPage; presenting: boolean 
           </CardHeader>
           <CardContent>
             {data.isOwner ? (
-              <SubscribeForm company={data.company} agreed={data.agreed} />
+              <SubscribeForm
+                company={data.company}
+                agreed={data.agreed}
+                afterTrial={
+                  data.trial && data.trial.daysLeft >= 0 ? day(firstDueDate(todayInBrazil(), data.trial)) : undefined
+                }
+              />
             ) : (
               <p className="text-muted-foreground text-sm">Só o dono da conta pode assinar.</p>
             )}

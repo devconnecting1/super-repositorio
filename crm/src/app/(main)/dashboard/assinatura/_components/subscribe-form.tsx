@@ -50,7 +50,16 @@ function PlanChoice({ value, onChange }: { value: PlanId; onChange: (value: Plan
 }
 
 /** agreed é o valor combinado com a empresa: com ele, não há plano para escolher. */
-export function SubscribeForm({ company, agreed }: { company: string; agreed: number | null }) {
+export function SubscribeForm({
+  company,
+  agreed,
+  afterTrial,
+}: {
+  company: string;
+  agreed: number | null;
+  /** Assinando durante o teste grátis, o dia do primeiro vencimento, "06/01/2027". */
+  afterTrial?: string;
+}) {
   const { saving, run } = useSave();
   const [plan, setPlan] = useState<PlanId>(PLANS[0].id);
   const chosen = PLANS.find((item) => item.id === plan) ?? PLANS[0];
@@ -88,7 +97,8 @@ export function SubscribeForm({ company, agreed }: { company: string; agreed: nu
           </Field>
         </FieldGroup>
         <p className="text-muted-foreground text-sm">
-          A primeira fatura vence em 3 dias. Depois, uma por mês, e você escolhe como pagar cada uma.
+          A primeira fatura vence {afterTrial ? `em ${afterTrial}, depois do teste` : "em 3 dias"}. Depois, uma por mês,
+          e você escolhe como pagar cada uma.
         </p>
         <Button type="submit" disabled={saving} className="self-start">
           {saving ? "Criando..." : label}
