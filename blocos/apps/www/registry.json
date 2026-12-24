@@ -8,9 +8,16 @@
       "type": "registry:block",
       "title": "Receita total",
       "description": "Cartão de KPI de receita com valor, tendência e descrição.",
-      "categories": ["kpi"],
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["card", "badge"],
+      "categories": [
+        "kpi"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "card",
+        "badge"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/kpi/kpi-01/kpi-01.tsx",
@@ -32,9 +39,16 @@
       "type": "registry:block",
       "title": "Valor do funil de leads",
       "description": "Cartão de KPI do funil de leads com comparação mensal e indicador de crescimento.",
-      "categories": ["kpi"],
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["card", "badge"],
+      "categories": [
+        "kpi"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "card",
+        "badge"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/kpi/kpi-02/kpi-02.tsx",
@@ -56,8 +70,13 @@
       "type": "registry:block",
       "title": "Patrimônio líquido",
       "description": "Cartão de KPI de patrimônio líquido com comparação mensal e selo de crescimento.",
-      "categories": ["kpi"],
-      "registryDependencies": ["card", "badge"],
+      "categories": [
+        "kpi"
+      ],
+      "registryDependencies": [
+        "card",
+        "badge"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/kpi/kpi-03/kpi-03.tsx",
@@ -79,9 +98,15 @@
       "type": "registry:block",
       "title": "Fontes de renda",
       "description": "Cartão com a divisão da renda entre salário, projetos freelance e dividendos.",
-      "categories": ["charts"],
-      "dependencies": ["cn"],
-      "registryDependencies": ["card"],
+      "categories": [
+        "charts"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "card"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/charts/chart-01/chart-01.tsx",
@@ -103,9 +128,15 @@
       "type": "registry:block",
       "title": "Total de pedidos",
       "description": "Cartão de KPI de pedidos com ícone e comparação semanal.",
-      "categories": ["kpi"],
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["card"],
+      "categories": [
+        "kpi"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "card"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/kpi/kpi-04/kpi-04.tsx",
@@ -127,9 +158,16 @@
       "type": "registry:block",
       "title": "Visitantes únicos",
       "description": "Cartão de KPI de visitantes com comparação ao período anterior e selo de crescimento.",
-      "categories": ["kpi"],
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["card", "badge"],
+      "categories": [
+        "kpi"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "card",
+        "badge"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/kpi/kpi-05/kpi-05.tsx",
@@ -151,9 +189,17 @@
       "type": "registry:block",
       "title": "Visitantes em tempo real",
       "description": "Gráfico de atividade de visitantes com indicador ao vivo e divisão por país.",
-      "categories": ["charts"],
-      "dependencies": ["cn", "recharts@^3.8.0"],
-      "registryDependencies": ["card", "chart"],
+      "categories": [
+        "charts"
+      ],
+      "dependencies": [
+        "cn",
+        "recharts@^3.8.0"
+      ],
+      "registryDependencies": [
+        "card",
+        "chart"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/charts/chart-02/chart-02.tsx",
@@ -180,9 +226,16 @@
       "type": "registry:block",
       "title": "Uso da API",
       "description": "Cartão de KPI de uso da API com contagem de requisições e progresso da cota.",
-      "categories": ["kpi"],
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["card", "progress"],
+      "categories": [
+        "kpi"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "card",
+        "progress"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/kpi/kpi-06/kpi-06.tsx",
@@ -204,9 +257,21 @@
       "type": "registry:block",
       "title": "Próximas renovações",
       "description": "Cartão de renovações de assinaturas com seletor de sete dias, totais da semana e logotipo de cada serviço.",
-      "categories": ["lists"],
-      "dependencies": ["cn", "date-fns@^4.4.0", "@thesvg/react@^4.0.0", "lucide-react"],
-      "registryDependencies": ["card", "toggle-group", "separator", "empty"],
+      "categories": [
+        "lists"
+      ],
+      "dependencies": [
+        "cn",
+        "date-fns@^4.4.0",
+        "@thesvg/react@^4.0.0",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "card",
+        "toggle-group",
+        "separator",
+        "empty"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/lists/list-01/list-01.tsx",
@@ -228,9 +293,15 @@
       "type": "registry:block",
       "title": "Disponibilidade da API",
       "description": "Cartão de disponibilidade da API com histórico diário, situação do serviço e detalhes por dia.",
-      "categories": ["charts"],
-      "dependencies": ["cn"],
-      "registryDependencies": ["card"],
+      "categories": [
+        "charts"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "card"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/charts/chart-03/chart-03.tsx",
@@ -252,9 +323,16 @@
       "type": "registry:block",
       "title": "Barra lateral de trabalho",
       "description": "Barra lateral compacta com navegação em grupos, link ativo, ícones Keyline e ajustes da organização.",
-      "categories": ["navigation"],
-      "dependencies": ["cn", "@keyline-icons/react@^3.8.0"],
-      "registryDependencies": ["sidebar"],
+      "categories": [
+        "navigation"
+      ],
+      "dependencies": [
+        "cn",
+        "@keyline-icons/react@^3.8.0"
+      ],
+      "registryDependencies": [
+        "sidebar"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/navigation/sidebar-01/sidebar-01.tsx",
@@ -277,9 +355,18 @@
       "type": "registry:block",
       "title": "Uso de recursos",
       "description": "Cartão de uso de recursos com medidores em semicírculo para CPU, memória e disco.",
-      "categories": ["charts"],
-      "dependencies": ["cn", "recharts@^3.8.0"],
-      "registryDependencies": ["card", "chart", "toggle-group"],
+      "categories": [
+        "charts"
+      ],
+      "dependencies": [
+        "cn",
+        "recharts@^3.8.0"
+      ],
+      "registryDependencies": [
+        "card",
+        "chart",
+        "toggle-group"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/charts/chart-04/chart-04.tsx",
@@ -301,9 +388,15 @@
       "type": "registry:block",
       "title": "Meta mensal de propostas",
       "description": "Cartão de KPI de progresso de meta com segmentos verdes e alvo configurável.",
-      "categories": ["kpi"],
-      "dependencies": ["cn"],
-      "registryDependencies": ["card"],
+      "categories": [
+        "kpi"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "card"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/kpi/kpi-07/kpi-07.tsx",
@@ -325,9 +418,18 @@
       "type": "registry:block",
       "title": "Requisições na borda",
       "description": "Cartão compacto de requisições na borda com tráfego de 24 horas, comparação de período e minigráfico de área.",
-      "categories": ["charts"],
-      "dependencies": ["cn", "lucide-react", "recharts@^3.8.0"],
-      "registryDependencies": ["card", "chart"],
+      "categories": [
+        "charts"
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react",
+        "recharts@^3.8.0"
+      ],
+      "registryDependencies": [
+        "card",
+        "chart"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/charts/chart-05/chart-05.tsx",
@@ -349,7 +451,9 @@
       "type": "registry:block",
       "title": "Pontuação de desempenho",
       "description": "Pontuação de desempenho circular com cinco métricas avaliadas separadamente.",
-      "categories": ["charts"],
+      "categories": [
+        "charts"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/charts/chart-06/chart-06.tsx",
@@ -365,17 +469,37 @@
           "lazy": true
         }
       },
-      "registryDependencies": ["chart"],
-      "dependencies": ["cn", "recharts@^3.8.0"]
+      "registryDependencies": [
+        "chart"
+      ],
+      "dependencies": [
+        "cn",
+        "recharts@^3.8.0"
+      ]
     },
     {
       "name": "form-01",
       "type": "registry:block",
       "title": "Criar projeto",
       "description": "Formulário compacto de projeto com detalhes opcionais e controle de visibilidade.",
-      "categories": ["forms"],
-      "dependencies": ["lucide-react", "react-hook-form@^7.91.0", "@hookform/resolvers@^7.0.20", "zod@^4.6.7"],
-      "registryDependencies": ["button", "card", "field", "input", "textarea", "toggle-group", "alert"],
+      "categories": [
+        "forms"
+      ],
+      "dependencies": [
+        "lucide-react",
+        "react-hook-form@^7.91.0",
+        "@hookform/resolvers@^7.0.20",
+        "zod@^4.6.7"
+      ],
+      "registryDependencies": [
+        "button",
+        "card",
+        "field",
+        "input",
+        "textarea",
+        "toggle-group",
+        "alert"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/forms/form-01/form-01.tsx",
@@ -398,9 +522,17 @@
       "type": "registry:block",
       "title": "Uso de tokens",
       "description": "Gráfico em degraus do uso de tokens por hora nas últimas 24 horas, com linha verde, preenchimento em degradê e dicas com a contagem.",
-      "categories": ["charts"],
-      "dependencies": ["recharts@^3.8.0"],
-      "registryDependencies": ["card", "chart", "empty"],
+      "categories": [
+        "charts"
+      ],
+      "dependencies": [
+        "recharts@^3.8.0"
+      ],
+      "registryDependencies": [
+        "card",
+        "chart",
+        "empty"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/charts/chart-07/chart-07.tsx",
@@ -422,9 +554,24 @@
       "type": "registry:block",
       "title": "Faturas recentes",
       "description": "Tabela de faturas com filtro por status, busca, ordenação e paginação.",
-      "categories": ["tables"],
-      "dependencies": ["@tanstack/react-table@^9.3.1", "cn", "date-fns@^4.4.0", "lucide-react"],
-      "registryDependencies": ["badge", "button", "empty", "input", "pagination", "select", "table"],
+      "categories": [
+        "tables"
+      ],
+      "dependencies": [
+        "@tanstack/react-table@^9.3.1",
+        "cn",
+        "date-fns@^4.4.0",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "badge",
+        "button",
+        "empty",
+        "input",
+        "pagination",
+        "select",
+        "table"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/tables/table-01/table-01.tsx",
@@ -457,9 +604,15 @@
       "type": "registry:block",
       "title": "Custo de API",
       "description": "KPI compacto de custo de API com minigráfico de barras laranja e comparação diária.",
-      "categories": ["kpi"],
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["card"],
+      "categories": [
+        "kpi"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "card"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/kpi/kpi-08/kpi-08.tsx",
@@ -481,9 +634,17 @@
       "type": "registry:block",
       "title": "Divisão do armazenamento",
       "description": "Cartão horizontal de armazenamento com barra segmentada, legenda das categorias e espaço livre indicado na barra.",
-      "categories": ["charts"],
-      "dependencies": ["recharts@^3.8.0"],
-      "registryDependencies": ["card", "chart", "empty"],
+      "categories": [
+        "charts"
+      ],
+      "dependencies": [
+        "recharts@^3.8.0"
+      ],
+      "registryDependencies": [
+        "card",
+        "chart",
+        "empty"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/charts/chart-08/chart-08.tsx",
@@ -505,9 +666,15 @@
       "type": "registry:block",
       "title": "Conversa iniciada",
       "description": "Cartão compacto que mostra quando a primeira mensagem de hoje foi enviada a um agente, com horário em destaque e ícone de relógio.",
-      "categories": ["kpi"],
-      "dependencies": ["@keyline-icons/react@^3.8.0"],
-      "registryDependencies": ["card"],
+      "categories": [
+        "kpi"
+      ],
+      "dependencies": [
+        "@keyline-icons/react@^3.8.0"
+      ],
+      "registryDependencies": [
+        "card"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/kpi/kpi-09/kpi-09.tsx",
@@ -529,9 +696,15 @@
       "type": "registry:block",
       "title": "Contratos ativos",
       "description": "Cartão de KPI compacto com ícone ao lado do rótulo e do valor, e link de detalhes no rodapé.",
-      "categories": ["kpi"],
-      "dependencies": ["@keyline-icons/react@^3.8.0"],
-      "registryDependencies": ["card"],
+      "categories": [
+        "kpi"
+      ],
+      "dependencies": [
+        "@keyline-icons/react@^3.8.0"
+      ],
+      "registryDependencies": [
+        "card"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/kpi/kpi-10/kpi-10.tsx",
@@ -553,9 +726,22 @@
       "type": "registry:block",
       "title": "Barra lateral para desenvolvedores",
       "description": "Barra lateral com troca de espaço de trabalho, busca no menu, links diretos e rodapé fixo da conta.",
-      "categories": ["navigation"],
-      "dependencies": ["cn", "@keyline-icons/react@^3.8.0"],
-      "registryDependencies": ["sidebar", "avatar", "badge", "button", "dropdown-menu", "empty", "tooltip"],
+      "categories": [
+        "navigation"
+      ],
+      "dependencies": [
+        "cn",
+        "@keyline-icons/react@^3.8.0"
+      ],
+      "registryDependencies": [
+        "sidebar",
+        "avatar",
+        "badge",
+        "button",
+        "dropdown-menu",
+        "empty",
+        "tooltip"
+      ],
       "files": [
         {
           "path": "src/registry/blocks/navigation/sidebar-02/sidebar-02.tsx",
@@ -571,6 +757,746 @@
           "lazy": true,
           "iframe": true
         }
+      }
+    },
+    {
+      "name": "expanding-textarea",
+      "type": "registry:component",
+      "title": "Área de texto que cresce",
+      "description": "Começa com poucas linhas, cresce com o texto até um limite e conta os caracteres.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "textarea"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/expanding-textarea/expanding-textarea.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "ExpandingTextarea"
+      }
+    },
+    {
+      "name": "radio-group-card",
+      "type": "registry:component",
+      "title": "Escolha em cartões",
+      "description": "Opções de escolha única apresentadas em cartões lado a lado.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "radio-group"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/radio-group-card/radio-group-card.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "RadioGroupCard"
+      }
+    },
+    {
+      "name": "radio-group-stacked",
+      "type": "registry:component",
+      "title": "Escolha empilhada",
+      "description": "Opções de escolha única numa lista unida, cada uma com descrição.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "radio-group"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/radio-group-stacked/radio-group-stacked.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "RadioGroupStacked"
+      }
+    },
+    {
+      "name": "multi-select",
+      "type": "registry:component",
+      "title": "Seleção múltipla",
+      "description": "Escolhe vários itens com busca, mostrando cada escolha como selo.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "combobox"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/multi-select/multi-select.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "MultiSelect"
+      }
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:component",
+      "title": "Seletor de data",
+      "description": "Botão que abre um calendário em português.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react",
+        "date-fns",
+        "react-day-picker"
+      ],
+      "registryDependencies": [
+        "button",
+        "calendar",
+        "popover"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/date-picker/date-picker.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "DatePicker"
+      }
+    },
+    {
+      "name": "data-input",
+      "type": "registry:component",
+      "title": "Campo para copiar",
+      "description": "Mostra um valor com botões de copiar e de mostrar ou esconder.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "input-group"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/data-input/data-input.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "DataInput"
+      }
+    },
+    {
+      "name": "key-value-fields",
+      "type": "registry:component",
+      "title": "Pares de campos",
+      "description": "Adiciona e remove linhas de nome e valor, avisando a linha incompleta.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/key-value-fields/key-value-fields.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "KeyValueFields"
+      }
+    },
+    {
+      "name": "value-list-fields",
+      "type": "registry:component",
+      "title": "Lista de campos",
+      "description": "Adiciona e remove linhas com um único valor.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/value-list-fields/value-list-fields.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "ValueListFields"
+      }
+    },
+    {
+      "name": "filter-bar",
+      "type": "registry:component",
+      "title": "Barra de filtros",
+      "description": "Busca por texto e filtros por campo, mostrados como etiquetas removíveis.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "badge",
+        "button",
+        "input",
+        "popover",
+        "select"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/filter-bar/filter-bar.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "FilterBar"
+      }
+    },
+    {
+      "name": "assistant-chat",
+      "type": "registry:component",
+      "title": "Caixa de conversa com IA",
+      "description": "Campo de mensagem com envio pelo Enter e atalhos de comando ao digitar barra.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "textarea"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/assistant-chat/assistant-chat.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "AssistantChat"
+      }
+    },
+    {
+      "name": "metric-card",
+      "type": "registry:component",
+      "title": "Cartão de métrica",
+      "description": "Número principal com variação, mini gráfico e estado de carregamento.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "card",
+        "skeleton"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/metric-card/metric-card.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "MetricCard"
+      }
+    },
+    {
+      "name": "logs-chart",
+      "type": "registry:component",
+      "title": "Gráfico de registros",
+      "description": "Barras empilhadas de sucesso, aviso e erro ao longo do tempo.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "recharts"
+      ],
+      "registryDependencies": [
+        "chart"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/logs-chart/logs-chart.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "LogsChart"
+      }
+    },
+    {
+      "name": "status-code",
+      "type": "registry:component",
+      "title": "Código de resposta",
+      "description": "Selo para códigos HTTP, com cor conforme o resultado.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "badge"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/status-code/status-code.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "StatusCode"
+      }
+    },
+    {
+      "name": "tree-view",
+      "type": "registry:component",
+      "title": "Árvore de pastas",
+      "description": "Lista em níveis que abre e fecha, usável pelo teclado.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/components/tree-view/tree-view.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "TreeView"
+      }
+    },
+    {
+      "name": "collapsible-card-section",
+      "type": "registry:component",
+      "title": "Seção recolhível de cartão",
+      "description": "Esconde campos avançados dentro de um cartão até a pessoa abrir.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "collapsible"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/collapsible-card-section/collapsible-card-section.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "CollapsibleCardSection"
+      }
+    },
+    {
+      "name": "admonition",
+      "type": "registry:component",
+      "title": "Aviso com ações",
+      "description": "Aviso padrão em quatro tons, com título, texto e botões.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "alert"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/admonition/admonition.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "Admonition"
+      }
+    },
+    {
+      "name": "banner",
+      "type": "registry:component",
+      "title": "Faixa de aviso",
+      "description": "Faixa no topo para avisos que valem em várias páginas, com opção de fechar.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/banner/banner.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "Banner"
+      }
+    },
+    {
+      "name": "error-display",
+      "type": "registry:component",
+      "title": "Quadro de erro",
+      "description": "Mostra o erro, o que tentar, o detalhe técnico para copiar e o contato do suporte.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "card"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/error-display/error-display.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "ErrorDisplay"
+      }
+    },
+    {
+      "name": "success-check",
+      "type": "registry:component",
+      "title": "Confirmação animada",
+      "description": "Círculo com o visto que se desenha, respeitando o ajuste de menos movimento.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/components/success-check/success-check.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "SuccessCheck"
+      }
+    },
+    {
+      "name": "confirmation-modal",
+      "type": "registry:component",
+      "title": "Janela de confirmação",
+      "description": "Confirmação com mais contexto, estado de envio e tom de perigo ou atenção.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "button",
+        "dialog"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/confirmation-modal/confirmation-modal.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "ConfirmationModal"
+      }
+    },
+    {
+      "name": "text-confirm-dialog",
+      "type": "registry:component",
+      "title": "Confirmação digitando",
+      "description": "Só libera a ação depois que a pessoa digita o texto pedido.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "dialog",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/text-confirm-dialog/text-confirm-dialog.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "TextConfirmDialog"
+      }
+    },
+    {
+      "name": "info-tooltip",
+      "type": "registry:component",
+      "title": "Dica de informação",
+      "description": "Ícone de informação que abre uma explicação curta, também no toque.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "popover"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/info-tooltip/info-tooltip.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "InfoTooltip"
+      }
+    },
+    {
+      "name": "page-breadcrumbs",
+      "type": "registry:component",
+      "title": "Barra de caminho da página",
+      "description": "Trilha de navegação em faixa, com ações à direita.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "breadcrumb"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/page-breadcrumbs/page-breadcrumbs.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "PageBreadcrumbs"
+      }
+    },
+    {
+      "name": "page-nav",
+      "type": "registry:component",
+      "title": "Submenu da página",
+      "description": "Abas em forma de links logo abaixo do cabeçalho.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/components/page-nav/page-nav.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "PageNav"
+      }
+    },
+    {
+      "name": "page-header",
+      "type": "registry:component",
+      "title": "Cabeçalho da página",
+      "description": "Título, descrição, ícone e botões no topo da página.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/components/page-header/page-header.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "PageHeader"
+      }
+    },
+    {
+      "name": "page-section",
+      "type": "registry:component",
+      "title": "Seção da página",
+      "description": "Título e descrição de uma parte, ao lado ou acima do conteúdo.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/components/page-section/page-section.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "PageSection"
+      }
+    },
+    {
+      "name": "page-container",
+      "type": "registry:component",
+      "title": "Largura da página",
+      "description": "Centraliza o conteúdo com larguras padrão e margens iguais.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/components/page-container/page-container.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "PageContainer"
+      }
+    },
+    {
+      "name": "inner-side-menu",
+      "type": "registry:component",
+      "title": "Menu lateral de seção",
+      "description": "Menu secundário com grupos que abrem e fecham.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "collapsible"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/inner-side-menu/inner-side-menu.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "InnerSideMenu"
+      }
+    },
+    {
+      "name": "table-of-contents",
+      "type": "registry:component",
+      "title": "Nesta página",
+      "description": "Lista os títulos da página e marca onde a pessoa está.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/components/table-of-contents/table-of-contents.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "TableOfContents"
+      }
+    },
+    {
+      "name": "skip-to-content",
+      "type": "registry:component",
+      "title": "Pular para o conteúdo",
+      "description": "Link que só aparece no teclado e leva direto ao conteúdo.",
+      "categories": [
+        "components"
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/skip-to-content/skip-to-content.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "meta": {
+        "component": "SkipToContent"
       }
     }
   ]

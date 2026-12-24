@@ -1,0 +1,20 @@
+{
+  "name": "table-of-contents",
+  "title": "Nesta página",
+  "english": "Table of Contents",
+  "group": "navegacao",
+  "description": "Lista os títulos da página e marca onde a pessoa está.",
+  "when": "Textos longos, ajuda e termos.",
+  "width": 2,
+  "order": 780,
+  "origin": "blocos",
+  "component": "TableOfContents",
+  "dependencies": ["cn"],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "table-of-contents.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

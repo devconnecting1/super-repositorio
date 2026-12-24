@@ -1,0 +1,20 @@
+{
+  "name": "status-code",
+  "title": "Código de resposta",
+  "english": "Status Codes",
+  "group": "dados",
+  "description": "Selo para códigos HTTP, com cor conforme o resultado.",
+  "when": "Painéis de integrações e registros de chamadas.",
+  "width": 1,
+  "order": 620,
+  "origin": "blocos",
+  "component": "StatusCode",
+  "dependencies": ["cn"],
+  "registryDependencies": ["badge"],
+  "files": [
+    {
+      "path": "status-code.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

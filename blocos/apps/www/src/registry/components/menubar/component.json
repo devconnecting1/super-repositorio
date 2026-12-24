@@ -1,0 +1,12 @@
+{
+  "name": "menubar",
+  "title": "Barra de menus",
+  "english": "Menubar",
+  "group": "acoes",
+  "description": "Barra com menus no estilo de programa de computador.",
+  "when": "Em editores e ferramentas com muitos comandos.",
+  "width": 2,
+  "order": 80,
+  "origin": "shadcn",
+  "install": ["menubar"]
+}

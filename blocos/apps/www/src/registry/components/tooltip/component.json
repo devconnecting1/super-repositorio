@@ -1,0 +1,12 @@
+{
+  "name": "tooltip",
+  "title": "Dica",
+  "english": "Tooltip",
+  "group": "camadas",
+  "description": "Texto curto que explica um botão ou ícone.",
+  "when": "Botões só com ícone.",
+  "width": 1,
+  "order": 440,
+  "origin": "shadcn",
+  "install": ["tooltip"]
+}

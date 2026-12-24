@@ -1,0 +1,20 @@
+{
+  "name": "filter-bar",
+  "title": "Barra de filtros",
+  "english": "Filter Bar",
+  "group": "formularios",
+  "description": "Busca por texto e filtros por campo, mostrados como etiquetas removíveis.",
+  "when": "Tabelas e listas com muitos registros.",
+  "width": 2,
+  "order": 580,
+  "origin": "blocos",
+  "component": "FilterBar",
+  "dependencies": ["cn", "lucide-react"],
+  "registryDependencies": ["badge", "button", "input", "popover", "select"],
+  "files": [
+    {
+      "path": "filter-bar.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

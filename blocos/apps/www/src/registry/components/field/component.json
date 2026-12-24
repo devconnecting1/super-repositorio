@@ -1,0 +1,12 @@
+{
+  "name": "field",
+  "title": "Campo de formulário",
+  "english": "Field / Form / Form Item Layout",
+  "group": "formularios",
+  "description": "Organiza rótulo, campo, ajuda e erro, na vertical ou na horizontal.",
+  "when": "Base de qualquer formulário; combina com react-hook-form e zod.",
+  "width": 1,
+  "order": 120,
+  "origin": "shadcn",
+  "install": ["field"]
+}

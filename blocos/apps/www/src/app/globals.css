@@ -124,6 +124,14 @@
   --sidebar-ring: oklch(0.439 0 0);
 }
 
+/* Sobre o fundo cinza das prévias de componentes, as bordas claras do tema somem. */
+.component-preview {
+  --border: oklch(0.86 0 0);
+  --input: oklch(0.83 0 0);
+  --muted-foreground: oklch(0.44 0 0);
+  --destructive: oklch(0.49 0.2 27.3);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

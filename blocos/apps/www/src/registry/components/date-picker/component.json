@@ -1,0 +1,20 @@
+{
+  "name": "date-picker",
+  "title": "Seletor de data",
+  "english": "Date Picker",
+  "group": "formularios",
+  "description": "Botão que abre um calendário em português.",
+  "when": "Datas perto de hoje; para data de nascimento, um campo de texto é mais rápido.",
+  "width": 1,
+  "order": 540,
+  "origin": "blocos",
+  "component": "DatePicker",
+  "dependencies": ["cn", "lucide-react", "date-fns", "react-day-picker"],
+  "registryDependencies": ["button", "calendar", "popover"],
+  "files": [
+    {
+      "path": "date-picker.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

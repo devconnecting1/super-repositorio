@@ -1,0 +1,12 @@
+{
+  "name": "context-menu",
+  "title": "Menu de contexto",
+  "english": "Context Menu",
+  "group": "acoes",
+  "description": "Menu que abre com o botão direito ou com o toque longo.",
+  "when": "Como atalho: a mesma ação também precisa existir num botão visível.",
+  "width": 1,
+  "order": 70,
+  "origin": "shadcn",
+  "install": ["context-menu"]
+}

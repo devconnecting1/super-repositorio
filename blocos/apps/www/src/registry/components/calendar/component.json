@@ -1,0 +1,12 @@
+{
+  "name": "calendar",
+  "title": "Calendário",
+  "english": "Calendar",
+  "group": "formularios",
+  "description": "Calendário para escolher um dia ou um período.",
+  "when": "Quando ver o mês inteiro ajuda na escolha.",
+  "width": 1,
+  "order": 190,
+  "origin": "shadcn",
+  "install": ["calendar"]
+}

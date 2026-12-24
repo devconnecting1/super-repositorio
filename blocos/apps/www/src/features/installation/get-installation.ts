@@ -33,3 +33,35 @@ export async function getInstallation(id: string) {
     usage,
   };
 }
+
+/** Componentes do shadcn/ui usados por um exemplo, na ordem em que aparecem. */
+function importedComponents(source: string) {
+  return [
+    ...new Set([...source.matchAll(/["']@blocos\/blocks-ui\/components\/([\w-]+)["']/g)].map((match) => match[1])),
+  ];
+}
+
+async function readExample(id: string) {
+  return readFile(join(process.cwd(), "src/registry/components", id, "example.tsx"), "utf8");
+}
+
+/** Instalação de um componente oficial: o exemplo é o próprio código de uso. */
+export async function getOfficialInstallation(id: string) {
+  const example = await readExample(id);
+  const names = [...new Set([id, ...importedComponents(example)])];
+
+  return {
+    registryItem: names.join(" "),
+    usage: example.replace(/(["'])@blocos\/blocks-ui\/components\//g, "$1@/components/ui/"),
+  };
+}
+
+/** Componentes que o exemplo usa além dos que o próprio bloco já instala. */
+export async function getExampleExtras(id: string) {
+  const [example, manifest] = await Promise.all([
+    readExample(id),
+    readFile(join(process.cwd(), "src/registry/components", id, "component.json"), "utf8"),
+  ]);
+  const { registryDependencies = [] }: { registryDependencies?: string[] } = JSON.parse(manifest);
+  return importedComponents(example).filter((name) => !registryDependencies.includes(name));
+}

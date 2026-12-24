@@ -1,0 +1,12 @@
+{
+  "name": "collapsible",
+  "title": "Recolhível",
+  "english": "Collapsible",
+  "group": "dados",
+  "description": "Mostra ou esconde um trecho.",
+  "when": "Para um único bloco de detalhes.",
+  "width": 1,
+  "order": 260,
+  "origin": "shadcn",
+  "install": ["collapsible"]
+}

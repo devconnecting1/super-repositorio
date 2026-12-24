@@ -1,0 +1,12 @@
+{
+  "name": "radio-group",
+  "title": "Escolha única",
+  "english": "Radio Group",
+  "group": "formularios",
+  "description": "Lista em que só uma opção fica marcada.",
+  "when": "De duas a cinco opções que precisam ficar visíveis.",
+  "width": 1,
+  "order": 140,
+  "origin": "shadcn",
+  "install": ["radio-group"]
+}

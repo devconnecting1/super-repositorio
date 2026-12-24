@@ -1,0 +1,20 @@
+{
+  "name": "expanding-textarea",
+  "title": "Área de texto que cresce",
+  "english": "Expanding Textarea",
+  "group": "formularios",
+  "description": "Começa com poucas linhas, cresce com o texto até um limite e conta os caracteres.",
+  "when": "Mensagens e comentários de tamanho imprevisível.",
+  "width": 1,
+  "order": 500,
+  "origin": "blocos",
+  "component": "ExpandingTextarea",
+  "dependencies": ["cn"],
+  "registryDependencies": ["textarea"],
+  "files": [
+    {
+      "path": "expanding-textarea.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "page-container",
+  "title": "Largura da página",
+  "english": "Page Container",
+  "group": "navegacao",
+  "description": "Centraliza o conteúdo com larguras padrão e margens iguais.",
+  "when": "Em volta de todo conteúdo, para as páginas se alinharem.",
+  "width": 2,
+  "order": 760,
+  "origin": "blocos",
+  "component": "PageContainer",
+  "dependencies": ["cn", "class-variance-authority"],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "page-container.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

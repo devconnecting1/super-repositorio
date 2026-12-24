@@ -1,0 +1,12 @@
+{
+  "name": "card",
+  "title": "Cartão",
+  "english": "Card",
+  "group": "dados",
+  "description": "Caixa que agrupa um assunto com título, conteúdo e rodapé.",
+  "when": "Para separar blocos de informação num painel.",
+  "width": 2,
+  "order": 210,
+  "origin": "shadcn",
+  "install": ["card"]
+}

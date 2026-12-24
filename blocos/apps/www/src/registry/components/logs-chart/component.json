@@ -1,0 +1,20 @@
+{
+  "name": "logs-chart",
+  "title": "Gráfico de registros",
+  "english": "Logs Bar Chart",
+  "group": "dados",
+  "description": "Barras empilhadas de sucesso, aviso e erro ao longo do tempo.",
+  "when": "Telas de acompanhamento de envios, acessos ou integrações.",
+  "width": 2,
+  "order": 610,
+  "origin": "blocos",
+  "component": "LogsChart",
+  "dependencies": ["cn", "recharts"],
+  "registryDependencies": ["chart"],
+  "files": [
+    {
+      "path": "logs-chart.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "alert",
+  "title": "Alerta simples",
+  "english": "Alert",
+  "group": "avisos",
+  "description": "Caixa de aviso com título e texto.",
+  "when": "Base para avisos sob medida; para o padrão, use o Aviso com ações.",
+  "width": 1,
+  "order": 330,
+  "origin": "shadcn",
+  "install": ["alert"]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "avatar",
+  "title": "Avatar",
+  "english": "Avatar",
+  "group": "dados",
+  "description": "Foto ou iniciais de uma pessoa.",
+  "when": "Ao lado de nomes, em listas e comentários.",
+  "width": 1,
+  "order": 240,
+  "origin": "shadcn",
+  "install": ["avatar"]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "skip-to-content",
+  "title": "Pular para o conteúdo",
+  "english": "Skip to Content",
+  "group": "navegacao",
+  "description": "Link que só aparece no teclado e leva direto ao conteúdo.",
+  "when": "Em todo site ou painel com menu antes do conteúdo.",
+  "width": 1,
+  "order": 790,
+  "origin": "blocos",
+  "component": "SkipToContent",
+  "dependencies": ["cn"],
+  "registryDependencies": ["button"],
+  "files": [
+    {
+      "path": "skip-to-content.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

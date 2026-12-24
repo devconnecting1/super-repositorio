@@ -1,0 +1,12 @@
+{
+  "name": "table",
+  "title": "Tabela",
+  "english": "Table",
+  "group": "dados",
+  "description": "Linhas e colunas de dados.",
+  "when": "Para comparar vários itens com os mesmos campos.",
+  "width": 2,
+  "order": 220,
+  "origin": "shadcn",
+  "install": ["table"]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "drawer",
+  "title": "Gaveta",
+  "english": "Drawer",
+  "group": "camadas",
+  "description": "Painel que sobe de baixo e se arrasta para fechar.",
+  "when": "Ações no celular.",
+  "width": 1,
+  "order": 410,
+  "origin": "shadcn",
+  "install": ["drawer"]
+}

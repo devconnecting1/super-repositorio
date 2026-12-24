@@ -1,0 +1,12 @@
+{
+  "name": "pagination",
+  "title": "Paginação",
+  "english": "Pagination",
+  "group": "navegacao",
+  "description": "Divide uma lista em páginas.",
+  "when": "Quando a pessoa precisa voltar a uma posição da lista.",
+  "width": 1,
+  "order": 490,
+  "origin": "shadcn",
+  "install": ["pagination"]
+}

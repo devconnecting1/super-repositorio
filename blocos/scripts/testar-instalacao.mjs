@@ -1,4 +1,4 @@
-// Instala todos os blocos num projeto novo, como uma pessoa faria, e compila esse projeto.
+// Instala todos os blocos e componentes num projeto novo, como uma pessoa faria, e compila esse projeto.
 // Uso: node scripts/testar-instalacao.mjs <endereço do registro>
 // Precisa de internet: o projeto novo e os componentes base vêm do shadcn/ui e do npm.
 import { execFileSync } from "node:child_process";
@@ -8,6 +8,7 @@ import { join, posix } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const pastaDosBlocos = fileURLToPath(new URL("../apps/www/src/registry/blocks/", import.meta.url));
+const pastaDosComponentes = fileURLToPath(new URL("../apps/www/src/registry/components/", import.meta.url));
 
 /** Mostra o erro como anotação no GitHub Actions. */
 function anotar(tipo, titulo, mensagem) {
@@ -48,9 +49,11 @@ export function destino(arquivo) {
 }
 
 async function lerExemplo(nome) {
-  for (const categoria of await readdir(pastaDosBlocos)) {
+  const categorias = await readdir(pastaDosBlocos);
+  const pastas = [...categorias.map((categoria) => join(pastaDosBlocos, categoria)), pastaDosComponentes];
+  for (const pasta of pastas) {
     try {
-      return await readFile(join(pastaDosBlocos, categoria, nome, "example.tsx"), "utf8");
+      return await readFile(join(pasta, nome, "example.tsx"), "utf8");
     } catch (error) {
       if (error.code !== "ENOENT" && error.code !== "ENOTDIR") throw error;
     }
@@ -77,11 +80,34 @@ export async function codigoDeUso(item) {
     .replace(/(["'])@blocos\/blocks-ui\/(lib|hooks)\//g, "$1@/$2/");
 }
 
-/** Uma página por bloco: o build confere os tipos e desenha cada uma. */
+/** Componentes oficiais mostrados no site: o nome de cada um e os que os exemplos importam. */
+export async function componentesOficiais() {
+  const proprios = [];
+  const importados = new Set();
+
+  for (const nome of await readdir(pastaDosComponentes)) {
+    const manifesto = JSON.parse(await readFile(join(pastaDosComponentes, nome, "component.json"), "utf8"));
+    const exemplo = await readFile(join(pastaDosComponentes, nome, "example.tsx"), "utf8");
+    for (const [, componente] of exemplo.matchAll(/["']@blocos\/blocks-ui\/components\/([\w-]+)["']/g)) {
+      importados.add(componente);
+    }
+    if (manifesto.origin === "shadcn") {
+      importados.add(nome);
+      proprios.push({
+        name: nome,
+        uso: exemplo.replace(/(["'])@blocos\/blocks-ui\/components\//g, "$1@/components/ui/"),
+      });
+    }
+  }
+
+  return { exemplos: proprios, nomes: [...importados].sort() };
+}
+
+/** Uma página por bloco ou componente: o build confere os tipos e desenha cada uma. */
 export async function escreverPaginas(raiz, itens) {
   await mkdir(join(raiz, "demos"), { recursive: true });
   for (const item of itens) {
-    await writeFile(join(raiz, "demos", `${item.name}.tsx`), await codigoDeUso(item));
+    await writeFile(join(raiz, "demos", `${item.name}.tsx`), item.uso ?? (await codigoDeUso(item)));
     const pagina = join(raiz, "app", "blocos", item.name);
     await mkdir(pagina, { recursive: true });
     await writeFile(
@@ -153,6 +179,15 @@ async function testar(registro) {
     }
   }
 
+  // Os componentes oficiais vêm do shadcn/ui, pelo mesmo comando que o site mostra.
+  const oficiaisDoSite = await componentesOficiais();
+  try {
+    adicionar(oficiaisDoSite.nomes);
+  } catch (error) {
+    falhas.push("componentes do shadcn/ui");
+    anotar("error", "Instalação dos componentes do shadcn/ui", error.message);
+  }
+
   // Instalação pelo nome, como o README ensina.
   const caminhoDaConfiguracao = join(projeto, "components.json");
   const configuracao = JSON.parse(await readFile(caminhoDaConfiguracao, "utf8"));
@@ -165,7 +200,7 @@ async function testar(registro) {
     anotar("error", "Instalação pelo nome (@blocos)", error.message);
   }
 
-  await escreverPaginas(raiz, instalados);
+  await escreverPaginas(raiz, [...instalados, ...oficiaisDoSite.exemplos]);
   try {
     rodar("pnpm", ["build"], projeto);
   } catch (error) {
@@ -177,7 +212,8 @@ async function testar(registro) {
   const doNpm = [...new Set(itens.flatMap((item) => item.dependencies ?? []))].sort();
   const resumo = [
     `Registro testado: ${registro}`,
-    `Blocos instalados: ${instalados.length} de ${itens.length}`,
+    `Blocos e componentes instalados: ${instalados.length} de ${itens.length}`,
+    `Exemplos oficiais compilados: ${oficiaisDoSite.exemplos.length}`,
     `Componentes do shadcn/ui oficial: ${oficiais.join(", ")}`,
     `Bibliotecas do npm: ${doNpm.join(", ")}`,
   ].join("\n");

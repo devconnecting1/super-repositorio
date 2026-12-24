@@ -1,0 +1,12 @@
+{
+  "name": "slider",
+  "title": "Controle deslizante",
+  "english": "Slider",
+  "group": "formularios",
+  "description": "Escolhe um número ou uma faixa arrastando.",
+  "when": "Quando o valor aproximado basta, como um filtro de preço.",
+  "width": 1,
+  "order": 160,
+  "origin": "shadcn",
+  "install": ["slider"]
+}

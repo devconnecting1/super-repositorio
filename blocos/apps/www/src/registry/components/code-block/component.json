@@ -1,0 +1,12 @@
+{
+  "name": "code-block",
+  "title": "Bloco de código",
+  "english": "Code Block",
+  "group": "dados",
+  "description": "Código com destaque de sintaxe e botão de copiar.",
+  "when": "Comandos e trechos que a pessoa vai copiar.",
+  "width": 2,
+  "order": 290,
+  "origin": "shadcn",
+  "install": ["code-block"]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "kbd",
+  "title": "Atalho de teclado",
+  "english": "Keyboard Shortcut",
+  "group": "acoes",
+  "description": "Mostra as teclas de um atalho.",
+  "when": "Ao lado de ações que têm atalho, em menus e dicas.",
+  "width": 1,
+  "order": 40,
+  "origin": "shadcn",
+  "install": ["kbd"]
+}

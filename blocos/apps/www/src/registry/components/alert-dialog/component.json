@@ -1,0 +1,12 @@
+{
+  "name": "alert-dialog",
+  "title": "Janela de confirmação curta",
+  "english": "Alert Dialog",
+  "group": "camadas",
+  "description": "Pede uma decisão antes de continuar.",
+  "when": "Ações importantes com uma pergunta de uma linha.",
+  "width": 1,
+  "order": 390,
+  "origin": "shadcn",
+  "install": ["alert-dialog"]
+}

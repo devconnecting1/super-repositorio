@@ -1,0 +1,12 @@
+{
+  "name": "tabs",
+  "title": "Abas",
+  "english": "Tabs",
+  "group": "navegacao",
+  "description": "Alterna entre visões do mesmo assunto.",
+  "when": "De duas a seis visões que não precisam ser comparadas.",
+  "width": 1,
+  "order": 460,
+  "origin": "shadcn",
+  "install": ["tabs"]
+}

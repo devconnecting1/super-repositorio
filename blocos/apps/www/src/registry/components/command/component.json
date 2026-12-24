@@ -1,0 +1,12 @@
+{
+  "name": "command",
+  "title": "Menu de comandos",
+  "english": "Command / Command Menu",
+  "group": "acoes",
+  "description": "Busca de ações e páginas pelo teclado, também em janela.",
+  "when": "Quando o app tem muitas telas e a pessoa quer ir direto por Ctrl+K.",
+  "width": 2,
+  "order": 50,
+  "origin": "shadcn",
+  "install": ["command"]
+}

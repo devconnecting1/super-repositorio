@@ -1,0 +1,12 @@
+{
+  "name": "checkbox",
+  "title": "Caixa de seleção",
+  "english": "Checkbox",
+  "group": "formularios",
+  "description": "Marca uma ou mais opções.",
+  "when": "Quando a pessoa pode escolher várias coisas, ou confirmar uma.",
+  "width": 1,
+  "order": 130,
+  "origin": "shadcn",
+  "install": ["checkbox"]
+}

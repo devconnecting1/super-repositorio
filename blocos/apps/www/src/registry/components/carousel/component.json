@@ -1,0 +1,12 @@
+{
+  "name": "carousel",
+  "title": "Carrossel",
+  "english": "Carousel",
+  "group": "dados",
+  "description": "Itens lado a lado que passam um a um.",
+  "when": "Fotos de um produto ou imóvel; evite para conteúdo essencial.",
+  "width": 1,
+  "order": 270,
+  "origin": "shadcn",
+  "install": ["carousel"]
+}

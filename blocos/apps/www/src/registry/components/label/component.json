@@ -1,0 +1,12 @@
+{
+  "name": "label",
+  "title": "Rótulo",
+  "english": "Label",
+  "group": "formularios",
+  "description": "Nome de um campo, ligado a ele para clique e leitor de tela.",
+  "when": "Em todo campo de formulário.",
+  "width": 1,
+  "order": 110,
+  "origin": "shadcn",
+  "install": ["label"]
+}

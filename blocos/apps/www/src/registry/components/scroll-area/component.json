@@ -1,0 +1,12 @@
+{
+  "name": "scroll-area",
+  "title": "Área com rolagem",
+  "english": "Scroll Area",
+  "group": "dados",
+  "description": "Rolagem com barra discreta dentro de um espaço fixo.",
+  "when": "Listas longas dentro de um cartão ou menu.",
+  "width": 1,
+  "order": 300,
+  "origin": "shadcn",
+  "install": ["scroll-area"]
+}

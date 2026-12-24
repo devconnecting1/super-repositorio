@@ -1,4 +1,4 @@
-# Instala os 23 blocos num projeto novo e compila, para saber se o registro funciona de verdade.
+# Instala os blocos e componentes num projeto novo e compila, para saber se o registro funciona de verdade.
 name: Blocos (instalação)
 
 on:

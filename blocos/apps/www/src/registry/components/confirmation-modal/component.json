@@ -1,0 +1,20 @@
+{
+  "name": "confirmation-modal",
+  "title": "Janela de confirmação",
+  "english": "Confirmation Modal",
+  "group": "camadas",
+  "description": "Confirmação com mais contexto, estado de envio e tom de perigo ou atenção.",
+  "when": "Quando a pessoa precisa ler algo antes de decidir.",
+  "width": 1,
+  "order": 690,
+  "origin": "blocos",
+  "component": "ConfirmationModal",
+  "dependencies": ["cn"],
+  "registryDependencies": ["button", "dialog"],
+  "files": [
+    {
+      "path": "confirmation-modal.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

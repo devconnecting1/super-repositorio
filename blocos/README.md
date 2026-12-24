@@ -16,6 +16,12 @@
 
 Monte painéis e aplicações com blocos que você pode instalar, editar e combinar. O catálogo tem cartões de KPI, gráficos, formulários, tabelas, listas e barras laterais, com prévia ao vivo, instruções de instalação, exemplos de uso e código-fonte na página de cada bloco.
 
+A seção [Componentes](https://host-blocos.vercel.app/componentes) reúne as peças menores, de botões e campos a avisos, janelas e navegação, cada uma com prévia e quando usar. As que já existem no shadcn/ui são instaladas pelo nome oficial; as que são do Blocos são instaladas pelo endereço, como os blocos:
+
+```bash
+pnpm dlx shadcn@latest add https://host-blocos.vercel.app/r/filter-bar.json
+```
+
 - **O código é seu.** Os blocos são copiados para o seu projeto, então você pode mudar o que precisar.
 - **Usa a sua configuração do shadcn.** Os componentes base necessários são instalados pela configuração do shadcn do seu projeto.
 - **Comece com um exemplo que funciona.** Os blocos vêm com dados de amostra; os configuráveis aceitam seus próprios valores e funções.
@@ -75,6 +81,6 @@ Correções de erros, melhorias de acessibilidade, documentação e blocos novos
 
 ## Licença
 
-O código do projeto é distribuído sob a [licença MIT](LICENSE).
+O código do projeto é distribuído sob a [licença MIT](LICENSE). Os componentes em `packages/blocks-ui` são do [shadcn/ui](https://ui.shadcn.com), também sob a licença MIT.
 
 O site usa a fonte [Geist](https://fonts.google.com/specimen/Geist), distribuída sob a SIL Open Font License e carregada na hora do build.

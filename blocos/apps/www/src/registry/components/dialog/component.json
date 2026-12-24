@@ -1,0 +1,12 @@
+{
+  "name": "dialog",
+  "title": "Janela",
+  "english": "Dialog",
+  "group": "camadas",
+  "description": "Janela sobre a página para uma tarefa curta.",
+  "when": "Formulários pequenos sem sair da tela atual.",
+  "width": 1,
+  "order": 380,
+  "origin": "shadcn",
+  "install": ["dialog"]
+}

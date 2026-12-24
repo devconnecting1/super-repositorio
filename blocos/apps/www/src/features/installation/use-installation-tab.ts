@@ -6,11 +6,15 @@ import { useEffect } from "react";
 const tabs = ["preview", "installation", "usage", "code"] as const;
 type InstallationTab = (typeof tabs)[number];
 
-function parseTab(params: Pick<URLSearchParams, "getAll">, hasPreview: boolean): InstallationTab {
+function isAvailable(tab: InstallationTab, hasPreview: boolean, hasCode: boolean) {
+  return (hasPreview || tab !== "preview") && (hasCode || tab !== "code");
+}
+
+function parseTab(params: Pick<URLSearchParams, "getAll">, hasPreview: boolean, hasCode: boolean): InstallationTab {
   const values = params.getAll("tab");
   const fallback = hasPreview ? "preview" : "installation";
   if (values.length !== 1) return fallback;
-  return tabs.find((tab) => tab === values[0] && (hasPreview || tab !== "preview")) ?? fallback;
+  return tabs.find((tab) => tab === values[0] && isAvailable(tab, hasPreview, hasCode)) ?? fallback;
 }
 
 function updateTab(tab: InstallationTab, defaultTab: InstallationTab, replace = false) {
@@ -24,20 +28,20 @@ function updateTab(tab: InstallationTab, defaultTab: InstallationTab, replace = 
   else window.history.pushState(null, "", href);
 }
 
-export function useInstallationTab(hasPreview: boolean) {
+export function useInstallationTab(hasPreview: boolean, hasCode = true) {
   const searchParams = useSearchParams();
   const defaultTab = hasPreview ? "preview" : "installation";
-  const tab = parseTab(searchParams, hasPreview);
+  const tab = parseTab(searchParams, hasPreview, hasCode);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.has("tab") && parseTab(params, hasPreview) === defaultTab) {
+    if (params.has("tab") && parseTab(params, hasPreview, hasCode) === defaultTab) {
       updateTab(defaultTab, defaultTab, true);
     }
-  }, [searchParams, hasPreview, defaultTab]);
+  }, [searchParams, hasPreview, hasCode, defaultTab]);
 
   function setTab(value: string) {
-    if (tabs.some((tab) => tab === value && (hasPreview || tab !== "preview"))) {
+    if (tabs.some((tab) => tab === value && isAvailable(tab, hasPreview, hasCode))) {
       updateTab(value as InstallationTab, defaultTab);
     }
   }
