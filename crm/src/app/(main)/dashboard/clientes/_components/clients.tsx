@@ -1,6 +1,8 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
+
+import Link from "next/link";
 
 import { cn } from "cn";
 import { Plus, Search } from "lucide-react";
@@ -8,18 +10,11 @@ import { Plus, Search } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { SAMPLE_NAMES } from "@/data/sample-names";
 import type { Segment } from "@/data/segments";
+import { todayInBrazil } from "@/lib/brazil-date";
+import { situation } from "@/lib/follow-up";
 import { useSegment } from "@/lib/segment-choice.client";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { useSave } from "@/lib/use-save.client";
@@ -28,7 +23,9 @@ import { addClient, deleteClient, updateClient } from "@/server/data-actions";
 
 import { ModuleHeader } from "../../_components/module-header";
 import { RowActions } from "../../_components/row-actions";
+import { ClientDialog } from "./client-dialog";
 import { type Client, DETAILS, sampleClients } from "./data";
+import { FollowUpBadge } from "./follow-up-badge";
 
 export function Clients({ saved }: { saved: Client[] | null }) {
   const segment = useSegment();
@@ -53,15 +50,22 @@ function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | nu
   const { saving, run } = useSave();
   const [query, setQuery] = useState("");
   const [stage, setStage] = useState<string | null>(null);
+  const [onlyPending, setOnlyPending] = useState(false);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Client | null>(null);
   const detailLabel = DETAILS[segment.id].label;
   useQuickCreate(() => setAdding(true));
 
+  const today = todayInBrazil();
+  const statusOf = (client: Client) => situation(client, segment.stages.at(-1), today);
+  const pending = (client: Client) => ["late", "stale"].includes(statusOf(client).kind);
+  const pendingCount = clients.filter(pending).length;
+
   const term = searchable(query);
   const visible = clients.filter(
     (client) =>
       (!stage || client.stage === stage) &&
+      (!onlyPending || pending(client)) &&
       searchable(`${client.name} ${client.detail} ${client.origin}`).includes(term),
   );
 
@@ -97,6 +101,16 @@ function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | nu
             className="pl-8"
           />
         </div>
+        {(pendingCount > 0 || onlyPending) && (
+          <Button
+            variant={onlyPending ? "default" : "outline"}
+            aria-pressed={onlyPending}
+            onClick={() => setOnlyPending((current) => !current)}
+          >
+            Atrasados e parados
+            <span className="tabular-nums">{pendingCount}</span>
+          </Button>
+        )}
         <Button onClick={() => setAdding(true)}>
           <Plus aria-hidden data-icon="inline-start" />
           Novo {segment.contact}
@@ -106,17 +120,25 @@ function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | nu
           onOpenChange={setAdding}
           title={`Novo ${segment.contact}`}
           segment={segment}
-          detailLabel={detailLabel}
           saved={saved !== null}
           saving={saving}
           onSubmit={(client) => {
             const finish = () => {
               setStage(null);
+              setOnlyPending(false);
               setQuery("");
               setAdding(false);
             };
             if (saved) return run(() => addClient(client), finish);
-            setSamples((current) => [{ ...client, id: String(current.length + 1), lastContact: "Hoje" }, ...current]);
+            const { nextStep, nextDue, ...person } = client;
+            const added: Client = {
+              ...person,
+              id: String(clients.length + 1),
+              lastContact: "Hoje",
+              lastContactDay: today,
+              next: nextStep ? { title: nextStep, due: nextDue } : undefined,
+            };
+            setSamples((current) => [added, ...current]);
             finish();
           }}
         />
@@ -128,7 +150,6 @@ function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | nu
             title={`Editar ${segment.contact}`}
             client={editing}
             segment={segment}
-            detailLabel={detailLabel}
             saved
             saving={saving}
             onSubmit={(client) =>
@@ -147,172 +168,64 @@ function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | nu
         </p>
       ) : (
         <ul className="bg-card divide-y rounded-lg border">
-          {visible.map((client) => (
-            <li key={client.id} className="flex items-start gap-3 p-3">
-              <Avatar>
-                <AvatarFallback>{getInitials(client.name)}</AvatarFallback>
-              </Avatar>
-              <div className="grid min-w-0 flex-1 gap-2 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_9rem] md:items-center md:gap-4">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{client.name}</p>
-                  <p className="text-muted-foreground truncate text-xs">
-                    {client.phone || "Sem WhatsApp"} · {client.lastContact}
+          {visible.map((client) => {
+            // Um cadastro novo da demonstração só existe nesta tela: não tem ficha para abrir.
+            const hasFicha = saved !== null || Number(client.id) <= SAMPLE_NAMES.length;
+            const content = (
+              <>
+                <Avatar>
+                  <AvatarFallback>{getInitials(client.name)}</AvatarFallback>
+                </Avatar>
+                <div className="grid min-w-0 flex-1 gap-2 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_9rem] md:items-center md:gap-4">
+                  <div className="min-w-0">
+                    <p className={cn("truncate text-sm font-medium", hasFicha && "group-hover:underline")}>
+                      {client.name}
+                    </p>
+                    <p className="text-muted-foreground truncate text-xs">
+                      {client.phone || "Sem WhatsApp"} · {client.lastContact}
+                    </p>
+                    <FollowUpBadge situation={statusOf(client)} className="mt-1" />
+                  </div>
+                  <p className="min-w-0 truncate text-sm">
+                    <span className="text-muted-foreground">{detailLabel}: </span>
+                    {client.detail || "Não informado"}
                   </p>
+                  <p className="min-w-0 truncate text-sm">
+                    <span className="text-muted-foreground">Origem: </span>
+                    {client.origin}
+                  </p>
+                  <Badge variant="secondary" className="justify-self-start md:justify-self-end">
+                    {client.stage}
+                  </Badge>
                 </div>
-                <p className="min-w-0 truncate text-sm">
-                  <span className="text-muted-foreground">{detailLabel}: </span>
-                  {client.detail || "Não informado"}
-                </p>
-                <p className="min-w-0 truncate text-sm">
-                  <span className="text-muted-foreground">Origem: </span>
-                  {client.origin}
-                </p>
-                <Badge variant="secondary" className="justify-self-start md:justify-self-end">
-                  {client.stage}
-                </Badge>
-              </div>
-              {saved && (
-                <RowActions
-                  label={client.name}
-                  disabled={saving}
-                  onEdit={() => setEditing(client)}
-                  onDelete={() => run(() => deleteClient(client.id))}
-                />
-              )}
-            </li>
-          ))}
+              </>
+            );
+            return (
+              <li key={client.id} className="flex items-start gap-3 p-3">
+                {hasFicha ? (
+                  <Link
+                    href={`/dashboard/clientes/${client.id}`}
+                    prefetch={false}
+                    className="group focus-visible:ring-ring/50 flex min-w-0 flex-1 items-start gap-3 rounded-md outline-none focus-visible:ring-3"
+                  >
+                    {content}
+                  </Link>
+                ) : (
+                  <div className="flex min-w-0 flex-1 items-start gap-3">{content}</div>
+                )}
+                {saved && (
+                  <RowActions
+                    label={client.name}
+                    disabled={saving}
+                    onEdit={() => setEditing(client)}
+                    onDelete={() => run(() => deleteClient(client.id))}
+                  />
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </>
   );
-}
-
-type ClientValues = Omit<Client, "id" | "lastContact" | "createdAt">;
-
-function ClientDialog({
-  open,
-  onOpenChange,
-  title,
-  client,
-  segment,
-  detailLabel,
-  saved,
-  saving,
-  onSubmit,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  title: string;
-  /** Presente quando é uma edição. */
-  client?: Client;
-  segment: Segment;
-  detailLabel: string;
-  saved: boolean;
-  saving: boolean;
-  onSubmit: (client: ClientValues) => void;
-}) {
-  const [nameError, setNameError] = useState(false);
-  const submitLabel = client ? "Salvar" : "Adicionar";
-  // Etapa e origem antigas, de outro ramo, continuam como opção para não sumirem ao salvar.
-  const stages = withCurrent(segment.stages, client?.stage);
-  const origins = withCurrent(
-    segment.channels.map((channel) => channel.name),
-    client?.origin,
-  );
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const value = (key: string) => String(data.get(key) ?? "").trim();
-    if (!value("name")) {
-      setNameError(true);
-      return;
-    }
-    setNameError(false);
-    onSubmit({
-      name: value("name"),
-      phone: value("phone"),
-      detail: value("detail"),
-      stage: value("stage"),
-      origin: value("origin"),
-    });
-  }
-
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={(value) => {
-        setNameError(false);
-        onOpenChange(value);
-      }}
-    >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>
-            {saved ? "Fica salvo na conta da sua empresa." : "Fica na lista até você sair da tela. Nada é salvo."}
-          </DialogDescription>
-        </DialogHeader>
-        <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-          <FieldGroup className="gap-3">
-            <Field className="gap-1.5" data-invalid={nameError}>
-              <FieldLabel htmlFor="client-name">Nome</FieldLabel>
-              <Input
-                id="client-name"
-                name="name"
-                autoComplete="off"
-                defaultValue={client?.name}
-                aria-invalid={nameError}
-              />
-              {nameError && <FieldError>Digite o nome.</FieldError>}
-            </Field>
-            <Field className="gap-1.5">
-              <FieldLabel htmlFor="client-phone">WhatsApp</FieldLabel>
-              <Input
-                id="client-phone"
-                name="phone"
-                type="tel"
-                autoComplete="off"
-                placeholder="(00) 00000-0000"
-                defaultValue={client?.phone}
-              />
-            </Field>
-            <Field className="gap-1.5">
-              <FieldLabel htmlFor="client-detail">{detailLabel}</FieldLabel>
-              <Input id="client-detail" name="detail" autoComplete="off" defaultValue={client?.detail} />
-            </Field>
-            <Field className="gap-1.5">
-              <FieldLabel htmlFor="client-stage">Etapa</FieldLabel>
-              <NativeSelect id="client-stage" name="stage" defaultValue={client?.stage ?? stages[0]}>
-                {stages.map((item) => (
-                  <NativeSelectOption key={item} value={item}>
-                    {item}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </Field>
-            <Field className="gap-1.5">
-              <FieldLabel htmlFor="client-origin">Origem</FieldLabel>
-              <NativeSelect id="client-origin" name="origin" defaultValue={client?.origin ?? origins[0]}>
-                {origins.map((item) => (
-                  <NativeSelectOption key={item} value={item}>
-                    {item || "Não informada"}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </Field>
-          </FieldGroup>
-          <DialogFooter>
-            <Button type="submit" disabled={saving}>
-              {saving ? "Salvando..." : submitLabel}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function withCurrent(options: string[], current: string | undefined) {
-  return current === undefined || options.includes(current) ? options : [...options, current];
 }

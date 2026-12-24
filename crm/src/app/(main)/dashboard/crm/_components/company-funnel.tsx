@@ -10,6 +10,8 @@ import { MessageCircle, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { findSegment, type SegmentId } from "@/data/segments";
+import { todayInBrazil } from "@/lib/brazil-date";
+import { situation } from "@/lib/follow-up";
 import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useSave } from "@/lib/use-save.client";
 import { brazilWhatsApp, whatsappLink } from "@/lib/whatsapp";
@@ -17,6 +19,7 @@ import { moveClient } from "@/server/data-actions";
 
 import { EmptyList, PageTitle, StatCard } from "../../_components/stats";
 import type { Client } from "../../clientes/_components/data";
+import { FollowUpBadge } from "../../clientes/_components/follow-up-badge";
 
 /** As pessoas em colunas, pela etapa em que estão. Mudar a etapa salva na conta. */
 export function CompanyFunnel({
@@ -79,10 +82,17 @@ export function CompanyFunnel({
                 {people.map((client) => (
                   <li key={client.id} className="bg-card flex flex-col gap-2 rounded-md border p-3">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{client.name}</p>
+                      <Link
+                        href={`/dashboard/clientes/${client.id}`}
+                        prefetch={false}
+                        className="block truncate text-sm font-medium hover:underline"
+                      >
+                        {client.name}
+                      </Link>
                       <p className="text-muted-foreground truncate text-xs">
                         {[client.detail, client.origin].filter(Boolean).join(" · ") || "Sem detalhes"}
                       </p>
+                      <FollowUpBadge situation={situation(client, last, todayInBrazil())} className="mt-1" />
                     </div>
                     <div className="flex items-center gap-2">
                       <NativeSelect

@@ -5,6 +5,11 @@ export function todayInBrazil() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
 }
 
+/** O dia no Brasil de um momento gravado, como "2026-01-31". */
+export function brazilDay(value: string | Date) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(value));
+}
+
 /** Quantos dias vão de um dia a outro, os dois no formato "2026-01-31". */
 export function daysBetween(from: string, to: string) {
   return differenceInCalendarDays(parseISO(to), parseISO(from));

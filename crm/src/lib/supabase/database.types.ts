@@ -49,6 +49,13 @@ type ClientRow = Owned & {
   last_contact: string;
 };
 
+type ClientNoteRow = Owned & {
+  client_id: string;
+  kind: "whatsapp" | "ligacao" | "pessoalmente" | "email" | "anotacao";
+  body: string;
+  happened_on: string;
+};
+
 type ChargeRow = Owned & {
   person: string;
   description: string;
@@ -120,6 +127,7 @@ type TaskRow = Owned & {
   title: string;
   due_date: string | null;
   done_at: string | null;
+  client_id: string | null;
 };
 
 type SubscriptionRow = {
@@ -218,6 +226,7 @@ export type Database = {
       companies: Table<CompanyRow, "name", false>;
       company_members: Table<MemberRow, "company_id" | "user_id">;
       clients: Table<ClientRow, "company_id" | "name" | "stage">;
+      client_notes: Table<ClientNoteRow, "company_id" | "client_id" | "kind">;
       charges: Table<ChargeRow, "company_id" | "person" | "value" | "due_date">;
       catalog_items: Table<CatalogRow, "company_id" | "kind" | "name" | "price">;
       tickets: Table<TicketRow, "company_id" | "kind" | "person">;

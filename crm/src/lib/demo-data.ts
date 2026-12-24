@@ -1,7 +1,5 @@
 // Os exemplos do ramo para as telas que somam os cadastros, no modo apresentação. Saem dos mesmos
 // exemplos das listas, para a apresentação bater de uma tela para a outra. Datas contam de hoje.
-import { addDays, format, parseISO } from "date-fns";
-
 import { type BoardKind, sampleTickets, type Ticket } from "@/app/(main)/dashboard/_components/board/data";
 import {
   AGENDAS,
@@ -10,17 +8,16 @@ import {
   SLOTS,
 } from "@/app/(main)/dashboard/_components/module-agenda/data";
 import { RECORDS, type RecordItem, type RecordKind } from "@/app/(main)/dashboard/_components/records/data";
-import { type Client, sampleClients } from "@/app/(main)/dashboard/clientes/_components/data";
+import { type Client, dayFromToday, sampleClients } from "@/app/(main)/dashboard/clientes/_components/data";
+import type { FichaData, PersonEvent } from "@/app/(main)/dashboard/clientes/[id]/_components/data";
 import { type Charge, sampleCharges } from "@/app/(main)/dashboard/cobrancas/_components/data";
 import type { CompanyFile } from "@/app/(main)/dashboard/file-manager/_components/company-data";
 import type { Task } from "@/app/(main)/dashboard/tasks/_components/company-data";
 import { SAMPLE_NAMES } from "@/data/sample-names";
 import { findSegment, type SegmentId } from "@/data/segments";
-import { todayInBrazil } from "@/lib/brazil-date";
 
 const DAY = 86_400_000;
 const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString();
-const dayFromToday = (days: number) => format(addDays(parseISO(todayInBrazil()), days), "yyyy-MM-dd");
 const two = (value: number) => String(value).padStart(2, "0");
 
 /** Assuntos dos compromissos nos ramos que não têm tela de visitas nem de atendimentos próprios. */
@@ -150,13 +147,35 @@ function events(segment: SegmentId, kind: AgendaKind): SavedEvent[] {
   }));
 }
 
+/** A ficha de uma pessoa de exemplo, coerente com a linha dela na lista. */
+function ficha(people: Client[], id: string): FichaData | null {
+  const person = people.find((item) => item.id === id);
+  if (!person) return null;
+  const contactDay = person.lastContactDay ?? dayFromToday(0);
+  const events: PersonEvent[] = [];
+  return {
+    // Cadastrado antes dos contatos de exemplo, para o histórico fazer sentido.
+    person: { ...person, createdAt: ago(20) },
+    notes: [
+      { id: "n1", kind: "whatsapp", body: "Respondeu e pediu mais opções.", day: contactDay, createdAt: ago(0) },
+      { id: "n2", kind: "anotacao", body: "Prefere ser chamado no fim da tarde.", day: contactDay, createdAt: ago(0) },
+    ],
+    tasks: person.next ? [{ id: "t1", title: person.next.title, due: person.next.due, clientId: id }] : [],
+    events,
+    sharedName: false,
+  };
+}
+
 /** As mesmas leituras de server/data.ts, respondidas com os exemplos do ramo. */
 export function demoData(segmentId: SegmentId) {
   const segment = findSegment(segmentId);
+  const people = async (): Promise<Client[]> =>
+    sampleClients(segment).map((client, index) => ({ ...client, createdAt: ago(index * 13 + 1) }));
 
   return {
-    listClients: async (): Promise<Client[]> =>
-      sampleClients(segment).map((client, index) => ({ ...client, createdAt: ago(index * 13 + 1) })),
+    listClients: people,
+    listPeople: people,
+    getFicha: async (id: string): Promise<FichaData | null> => ficha(await people(), id),
 
     listCharges: async (): Promise<Charge[]> =>
       sampleCharges(segmentId).map((charge) => ({

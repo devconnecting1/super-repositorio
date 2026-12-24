@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { listClients } from "@/server/data";
+import { listPeople } from "@/server/data";
 
 import { Clients } from "./_components/clients";
 
@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  return <Clients saved={await listClients()} />;
+  return <Clients saved={await listPeople()} />;
 }

@@ -10,7 +10,9 @@ export function SampleNotice() {
   const pathname = usePathname();
   // Na apresentação o aviso fixo do topo já diz que tudo é exemplo.
   const presenting = useAccount()?.presentation;
-  if (presenting || READY_SCREENS.has(pathname)) return null;
+  // Uma tela pronta vale também para o que abre dentro dela, como a ficha em Clientes.
+  const ready = [...READY_SCREENS].some((url) => pathname === url || pathname.startsWith(`${url}/`));
+  if (presenting || ready) return null;
 
   return (
     <p className="bg-muted/50 mb-4 rounded-lg border p-3 text-sm">
