@@ -98,7 +98,7 @@ function unzip(bytes: Uint8Array) {
     offset += 46 + nameLength + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
   }
 
-  return async function read(name: string) {
+  async function read(name: string) {
     const entry = entries.get(name);
     if (!entry) return null;
     const start = entry.local + 30 + view.getUint16(entry.local + 26, true) + view.getUint16(entry.local + 28, true);
@@ -107,7 +107,9 @@ function unzip(bytes: Uint8Array) {
     if (entry.method !== 8) throw new SpreadsheetError(BROKEN);
     const inflated = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
     return new Response(inflated).text();
-  };
+  }
+
+  return { names: [...entries.keys()], read };
 }
 
 // Sem olhar o prefixo ("x:row" ou "row"): cada programa escreve de um jeito.
@@ -135,7 +137,7 @@ export function numberText(raw: string) {
   return Number.isInteger(value) ? String(value) : String(Math.round(value * 100) / 100);
 }
 
-async function firstSheetPath(read: (name: string) => Promise<string | null>) {
+async function firstSheetPath({ names, read }: ReturnType<typeof unzip>) {
   const workbook = await read("xl/workbook.xml");
   const relations = await read("xl/_rels/workbook.xml.rels");
   if (!workbook || !relations) throw new SpreadsheetError(BROKEN);
@@ -144,13 +146,17 @@ async function firstSheetPath(read: (name: string) => Promise<string | null>) {
   const target = all(parseXml(relations), "Relationship")
     .find((item) => item.getAttribute("Id") === id)
     ?.getAttribute("Target");
-  if (!target) throw new SpreadsheetError(BROKEN);
-  return target.startsWith("/") ? target.slice(1) : `xl/${target}`;
+  const wanted = target?.startsWith("/") ? target.slice(1) : `xl/${target}`;
+  // O nome usado para abrir a aba vem do índice do próprio zip, e não do texto lido do XML.
+  const path = names.find((name) => name === wanted);
+  if (!target || !path) throw new SpreadsheetError(BROKEN);
+  return path;
 }
 
 async function readXlsx(bytes: Uint8Array): Promise<string[][]> {
-  const read = unzip(bytes);
-  const sheet = await read(await firstSheetPath(read));
+  const zip = unzip(bytes);
+  const { read } = zip;
+  const sheet = await read(await firstSheetPath(zip));
   if (!sheet) throw new SpreadsheetError(BROKEN);
   const strings = await read("xl/sharedStrings.xml");
   const shared = strings ? all(parseXml(strings), "si").map(textOf) : [];
