@@ -29,24 +29,31 @@ export type Situation =
   | { kind: "none" }
   | { kind: "closed" };
 
+/** O dia mais recente entre os que existem. */
+export function latestDay(...days: (string | undefined)[]) {
+  return days.reduce((latest, day) => (day && (!latest || day > latest) ? day : latest), undefined);
+}
+
 /** O passo mais próximo: primeiro o de prazo mais antigo (um atrasado ganha), por último os sem prazo. */
 export function firstStep(steps: NextStep[]): NextStep | undefined {
   return [...steps].sort((a, b) => (a.due ?? "9999").localeCompare(b.due ?? "9999"))[0];
 }
 
 export function situation(
-  person: { stage: string; next?: NextStep; lastContactDay?: string },
+  person: { stage: string; next?: NextStep; lastContactDay?: string; lastStepDay?: string },
   finalStage: string | undefined,
   today: string,
 ): Situation {
-  const { next, lastContactDay } = person;
+  const { next, lastContactDay, lastStepDay } = person;
   if (next) {
     if (next.due && next.due < today) return { kind: "late", title: next.title, due: next.due };
     return { kind: "next", title: next.title, due: next.due };
   }
   // Quem já chegou à última etapa não precisa de retorno.
   if (person.stage === finalStage) return { kind: "closed" };
-  const days = lastContactDay ? daysBetween(lastContactDay, today) : 0;
+  // Parado é sem movimento: um passo concluído também tira da lista, mesmo sem contato registrado.
+  const moved = latestDay(lastContactDay, lastStepDay);
+  const days = moved ? daysBetween(moved, today) : 0;
   return days >= STALE_DAYS ? { kind: "stale", days } : { kind: "none" };
 }
 

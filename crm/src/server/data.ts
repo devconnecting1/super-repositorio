@@ -12,7 +12,7 @@ import type { CompanyFile } from "@/app/(main)/dashboard/file-manager/_component
 import type { Task } from "@/app/(main)/dashboard/tasks/_components/company-data";
 import { brazilDay, daysBetween, sinceLabel, todayInBrazil } from "@/lib/brazil-date";
 import { FILES_BUCKET, fileName } from "@/lib/files";
-import { firstStep, type NextStep } from "@/lib/follow-up";
+import { firstStep, latestDay, type NextStep } from "@/lib/follow-up";
 import { findByName } from "@/lib/people";
 import type { Database } from "@/lib/supabase/database.types";
 import { searchable } from "@/lib/utils";
@@ -80,7 +80,8 @@ function withFollowUp(person: Client, events: PersonEvent[], tasks: Task[]): Cli
     if (new Date(event.start).getTime() >= now) steps.push(eventStep(event));
     else if (brazilDay(event.start) > lastContactDay) lastContactDay = brazilDay(event.start);
   }
-  return { ...person, lastContactDay, lastContact: sinceLabel(lastContactDay), next: firstStep(steps) };
+  const lastStepDay = latestDay(...tasks.map((task) => (task.doneAt ? brazilDay(task.doneAt) : undefined)));
+  return { ...person, lastContactDay, lastStepDay, lastContact: sinceLabel(lastContactDay), next: firstStep(steps) };
 }
 
 export async function listClients(): Promise<Client[] | null> {
@@ -98,7 +99,7 @@ export async function listPeople(): Promise<Client[] | null> {
 
   const [people, tasks, events] = await Promise.all([
     listClients(),
-    session.supabase.from("tasks").select("*").is("done_at", null),
+    session.supabase.from("tasks").select("*").order("created_at", { ascending: false }),
     appointments(session),
   ]);
   if (!people) return null;

@@ -12,8 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { findSegment, type SegmentId } from "@/data/segments";
-import { brazilDay, formatDay, sinceLabel, todayInBrazil } from "@/lib/brazil-date";
-import { firstStep, situation } from "@/lib/follow-up";
+import { brazilDay, daysBetween, formatDay, todayInBrazil } from "@/lib/brazil-date";
+import { firstStep, latestDay, situation } from "@/lib/follow-up";
 import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useSave } from "@/lib/use-save.client";
 import { getInitials } from "@/lib/utils";
@@ -37,6 +37,13 @@ import { FollowUpBadge } from "../../_components/follow-up-badge";
 import { eventStep, type FichaData, type Note } from "./data";
 import { History } from "./history";
 import { NextStepCard } from "./next-step";
+
+/** "31/01/2026 · há 12 dias", com o número exato, igual ao aviso de parado. */
+function contactLabel(day: string) {
+  const days = daysBetween(day, todayInBrazil());
+  const since = days <= 0 ? "hoje" : days === 1 ? "ontem" : `há ${days} dias`;
+  return `${formatDay(day)} · ${since}`;
+}
 
 export interface Agenda {
   kind: AgendaKind;
@@ -75,7 +82,8 @@ export function Ficha({
     .filter((event) => new Date(event.start).getTime() >= now)
     .sort((a, b) => a.start.localeCompare(b.start));
   const next = firstStep([...open.map(({ title, due }) => ({ title, due })), ...upcoming.map(eventStep)]);
-  const status = situation({ ...person, next }, segment.stages.at(-1), todayInBrazil());
+  const lastStepDay = latestDay(...tasks.map((task) => (task.doneAt ? brazilDay(task.doneAt) : undefined)));
+  const status = situation({ ...person, next, lastStepDay }, segment.stages.at(-1), todayInBrazil());
   const stages = segment.stages.includes(person.stage) ? segment.stages : [person.stage, ...segment.stages];
   const lastDay = person.lastContactDay;
   const registered = person.createdAt ? formatDay(brazilDay(person.createdAt)) : "Não informado";
@@ -157,7 +165,7 @@ export function Ficha({
     ["WhatsApp", person.phone || "Não informado"],
     [DETAILS[segment.id].label, person.detail || "Não informado"],
     ["Origem", person.origin || "Não informada"],
-    ["Último contato", lastDay ? `${sinceLabel(lastDay)} · ${formatDay(lastDay)}` : person.lastContact],
+    ["Último contato", lastDay ? contactLabel(lastDay) : person.lastContact],
     ["Cadastrado em", registered],
   ];
 

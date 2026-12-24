@@ -15,6 +15,8 @@ export interface Client {
   lastContact: string;
   /** O dia do último contato, "2026-01-31". */
   lastContactDay?: string;
+  /** O dia do último passo concluído. */
+  lastStepDay?: string;
   /** A tarefa ou a visita que vem primeiro. */
   next?: NextStep;
   /** Quando foi cadastrado. Os exemplos não têm. */
