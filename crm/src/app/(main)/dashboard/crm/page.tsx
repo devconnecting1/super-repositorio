@@ -17,6 +17,6 @@ export default async function Page() {
   const account = await requireAccount();
   const data = await companyData();
   return (
-    <CompanyFunnel segmentId={account.segment} clients={(await data.listClients()) ?? []} demo={account.presentation} />
+    <CompanyFunnel segmentId={account.segment} clients={(await data.listPeople()) ?? []} demo={account.presentation} />
   );
 }

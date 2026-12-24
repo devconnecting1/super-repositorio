@@ -31,6 +31,7 @@ export function NewEvent({
   options,
   suggestions = [],
   people = [],
+  person,
   saved,
   saving,
   onAdd,
@@ -41,6 +42,8 @@ export function NewEvent({
   options?: string[];
   suggestions?: string[];
   people?: string[];
+  /** Nome que já vem preenchido, quando se marca pela ficha da pessoa. */
+  person?: string;
   saved: boolean;
   saving: boolean;
   onAdd: (subject: string, person: string, start: Date, done: () => void) => void;
@@ -93,6 +96,7 @@ export function NewEvent({
                 autoComplete="off"
                 list="event-people"
                 maxLength={120}
+                defaultValue={person}
                 aria-invalid={errors.person}
               />
               <datalist id="event-people">

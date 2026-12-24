@@ -17,5 +17,13 @@ export const metadata: Metadata = {
 export default async function Page() {
   const data = await companyData();
   const demo = (await getPresentation()) !== null;
-  return <CompanyTasks tasks={(await data.listTasks()) ?? []} today={todayInBrazil()} demo={demo} />;
+  const [tasks, clients] = await Promise.all([data.listTasks(), data.listClients()]);
+  return (
+    <CompanyTasks
+      tasks={tasks ?? []}
+      people={Object.fromEntries((clients ?? []).map((client) => [client.id, client.name]))}
+      today={todayInBrazil()}
+      demo={demo}
+    />
+  );
 }

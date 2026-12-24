@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { SEGMENTS, type SegmentId, TEAM_SIZES } from "@/data/segments";
 import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
+import { todayInBrazil } from "@/lib/brazil-date";
 
 import { getOverdueDays } from "./billing/state";
 import { settleOutsideAsaas } from "./cobranca/settle";
@@ -26,6 +27,8 @@ const long = z.string().trim().max(200);
 const money = z.number().positive().max(9_999_999_999);
 const amount = z.number().min(0).max(9_999_999_999);
 const day = z.iso.date();
+/** Toda ficha, seja de quem for. */
+const FICHA = "/(main)/dashboard/clientes/[id]";
 
 const catalogKind = z.enum(["cardapio", "servicos", "planos"]);
 const boardKind = z.enum(["pedidos", "orcamentos", "ordens", "chamados"]);
@@ -57,6 +60,8 @@ async function save<T>(
   if (error) return { ok: false, error: error.show ? error.message : FAILED } satisfies SaveResult;
 
   revalidatePath(path);
+  // Quase toda gravação muda algo que a ficha mostra: a pessoa, o passo, o histórico.
+  revalidatePath(FICHA, "page");
   return { ok: true } satisfies SaveResult;
 }
 
@@ -68,10 +73,25 @@ const clientSchema = z.object({
   origin: short,
 });
 
-export async function addClient(input: z.input<typeof clientSchema>): Promise<SaveResult> {
-  return save(clientSchema, input, "/dashboard/clientes", (data, { supabase, account }) =>
-    supabase.from("clients").insert({ ...data, company_id: account.companyId }),
-  );
+const newClientSchema = clientSchema.extend({
+  nextStep: z.string().trim().max(160).optional(),
+  nextDue: day.optional(),
+});
+
+export async function addClient(input: z.input<typeof newClientSchema>): Promise<SaveResult> {
+  return save(newClientSchema, input, "/dashboard/clientes", async (data, { supabase, account }) => {
+    const { nextStep, nextDue, ...person } = data;
+    const row = { ...person, company_id: account.companyId };
+    if (!nextStep) return supabase.from("clients").insert(row);
+
+    const added = await supabase.from("clients").insert(row).select("id").single();
+    if (added.error) return added;
+    const task = { title: nextStep, due_date: nextDue, client_id: added.data.id, company_id: account.companyId };
+    const step = await supabase.from("tasks").insert(task);
+    // Sem o passo, desfaz o cadastro: tentar de novo não pode criar a pessoa duas vezes.
+    if (step.error) await supabase.from("clients").delete().eq("id", added.data.id);
+    return step;
+  });
 }
 
 const clientUpdateSchema = clientSchema.extend({ id });
@@ -251,12 +271,20 @@ export async function saveDisplayName(value: string): Promise<SaveResult> {
   return save(profileSchema, value, "/dashboard/profile", write, { evenWhenOverdue: true });
 }
 
-const taskSchema = z.object({ title: z.string().trim().min(1).max(160), due: day.optional() });
+const taskSchema = z.object({
+  title: z.string().trim().min(1).max(160),
+  due: day.optional(),
+  /** A pessoa de quem a tarefa é o próximo passo. */
+  clientId: id.optional(),
+});
 
 export async function addTask(input: z.input<typeof taskSchema>): Promise<SaveResult> {
-  return save(taskSchema, input, "/dashboard/tasks", (data, { supabase, account }) =>
-    supabase.from("tasks").insert({ title: data.title, due_date: data.due, company_id: account.companyId }),
-  );
+  return save(taskSchema, input, "/dashboard/tasks", (data, { supabase, account }) => {
+    const { title, due, clientId } = data;
+    // Sem pessoa, a coluna nem vai no pedido.
+    const row = { title, due_date: due, client_id: clientId, company_id: account.companyId };
+    return supabase.from("tasks").insert(row);
+  });
 }
 
 const doneSchema = z.object({ id, done: z.boolean() });
@@ -272,4 +300,33 @@ export async function setTaskDone(input: z.input<typeof doneSchema>): Promise<Sa
 
 export async function deleteTask(taskId: string): Promise<SaveResult> {
   return save(id, taskId, "/dashboard/tasks", (data, { supabase }) => supabase.from("tasks").delete().eq("id", data));
+}
+
+const noteSchema = z
+  .object({
+    clientId: id,
+    kind: z.enum(["whatsapp", "ligacao", "pessoalmente", "email", "anotacao"]),
+    body: z.string().trim().max(1000),
+    day,
+  })
+  .refine((note) => note.kind !== "anotacao" || note.body.length > 0)
+  .refine((note) => note.day <= todayInBrazil());
+
+/** Registra um contato ou uma anotação na ficha. O banco atualiza o último contato. */
+export async function addNote(input: z.input<typeof noteSchema>): Promise<SaveResult> {
+  return save(noteSchema, input, "/dashboard/clientes", (data, { supabase, account }) =>
+    supabase.from("client_notes").insert({
+      client_id: data.clientId,
+      kind: data.kind,
+      body: data.body,
+      happened_on: data.day,
+      company_id: account.companyId,
+    }),
+  );
+}
+
+export async function deleteNote(noteId: string): Promise<SaveResult> {
+  return save(id, noteId, "/dashboard/clientes", (data, { supabase }) =>
+    supabase.from("client_notes").delete().eq("id", data),
+  );
 }

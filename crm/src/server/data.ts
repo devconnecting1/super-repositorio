@@ -1,15 +1,21 @@
 // Leitura dos dados da empresa. Cada função devolve null quando não há conta; o painel já barra antes.
+import { z } from "zod";
+
 import type { BoardKind, Ticket } from "@/app/(main)/dashboard/_components/board/data";
 import type { CatalogItem, CatalogKind } from "@/app/(main)/dashboard/_components/catalog/data";
 import type { AgendaKind, SavedEvent } from "@/app/(main)/dashboard/_components/module-agenda/data";
 import type { RecordItem, RecordKind } from "@/app/(main)/dashboard/_components/records/data";
 import type { Client } from "@/app/(main)/dashboard/clientes/_components/data";
+import { eventStep, type FichaData, type PersonEvent } from "@/app/(main)/dashboard/clientes/[id]/_components/data";
 import type { Charge } from "@/app/(main)/dashboard/cobrancas/_components/data";
 import type { CompanyFile } from "@/app/(main)/dashboard/file-manager/_components/company-data";
 import type { Task } from "@/app/(main)/dashboard/tasks/_components/company-data";
-import { daysBetween, sinceLabel, todayInBrazil } from "@/lib/brazil-date";
+import { brazilDay, daysBetween, sinceLabel, todayInBrazil } from "@/lib/brazil-date";
 import { FILES_BUCKET, fileName } from "@/lib/files";
+import { firstStep, type NextStep } from "@/lib/follow-up";
 import { findByName } from "@/lib/people";
+import type { Database } from "@/lib/supabase/database.types";
+import { searchable } from "@/lib/utils";
 
 import { getSession, type Session } from "./session";
 
@@ -24,12 +30,10 @@ async function contacts(session: Session) {
   return rows(await session.supabase.from("clients").select("name, phone"));
 }
 
-export async function listClients(): Promise<Client[] | null> {
-  const session = await getSession();
-  if (!session) return null;
+type Tables = Database["public"]["Tables"];
 
-  const result = await session.supabase.from("clients").select("*").order("created_at", { ascending: false });
-  return rows(result).map((row) => ({
+function toClient(row: Tables["clients"]["Row"]): Client {
+  return {
     id: row.id,
     name: row.name,
     phone: row.phone,
@@ -37,8 +41,121 @@ export async function listClients(): Promise<Client[] | null> {
     origin: row.origin,
     detail: row.detail,
     lastContact: sinceLabel(row.last_contact),
+    lastContactDay: row.last_contact,
     createdAt: row.created_at,
-  }));
+  };
+}
+
+function toTask(row: Tables["tasks"]["Row"]): Task {
+  return {
+    id: row.id,
+    title: row.title,
+    due: row.due_date ?? undefined,
+    doneAt: row.done_at ?? undefined,
+    clientId: row.client_id ?? undefined,
+  };
+}
+
+/** Visitas e atendimentos, os mais novos primeiro. */
+async function appointments(session: Session) {
+  return rows(await session.supabase.from("events").select("*").order("starts_at", { ascending: false }));
+}
+
+function toPersonEvent(row: Tables["events"]["Row"]): PersonEvent {
+  return {
+    id: row.id,
+    subject: row.subject,
+    person: row.person,
+    start: row.starts_at,
+    agenda: row.kind === "visitas" ? "visitas" : "atendimentos",
+  };
+}
+
+/** O compromisso que já passou também conta como contato. */
+function withFollowUp(person: Client, events: PersonEvent[], tasks: Task[]): Client {
+  const now = Date.now();
+  const steps: NextStep[] = tasks.filter((task) => !task.doneAt).map(({ title, due }) => ({ title, due }));
+  let lastContactDay = person.lastContactDay ?? todayInBrazil();
+  for (const event of events) {
+    if (new Date(event.start).getTime() >= now) steps.push(eventStep(event));
+    else if (brazilDay(event.start) > lastContactDay) lastContactDay = brazilDay(event.start);
+  }
+  return { ...person, lastContactDay, lastContact: sinceLabel(lastContactDay), next: firstStep(steps) };
+}
+
+export async function listClients(): Promise<Client[] | null> {
+  const session = await getSession();
+  if (!session) return null;
+
+  const result = await session.supabase.from("clients").select("*").order("created_at", { ascending: false });
+  return rows(result).map(toClient);
+}
+
+/** Os cadastros com o último contato e o próximo passo de cada um. */
+export async function listPeople(): Promise<Client[] | null> {
+  const session = await getSession();
+  if (!session) return null;
+
+  const [people, tasks, events] = await Promise.all([
+    listClients(),
+    session.supabase.from("tasks").select("*").is("done_at", null),
+    appointments(session),
+  ]);
+  if (!people) return null;
+
+  // Compromissos guardam só o nome. Com dois cadastros iguais, não dá para saber de quem é.
+  const byName = new Map<string, string | null>();
+  for (const person of people) {
+    const name = searchable(person.name);
+    byName.set(name, byName.has(name) ? null : person.id);
+  }
+  const eventsOf = new Map<string, PersonEvent[]>();
+  for (const row of events) {
+    const id = byName.get(searchable(row.person));
+    if (id) eventsOf.set(id, [...(eventsOf.get(id) ?? []), toPersonEvent(row)]);
+  }
+  const tasksOf = new Map<string, Task[]>();
+  for (const task of rows(tasks).map(toTask)) {
+    if (task.clientId) tasksOf.set(task.clientId, [...(tasksOf.get(task.clientId) ?? []), task]);
+  }
+
+  return people.map((person) => withFollowUp(person, eventsOf.get(person.id) ?? [], tasksOf.get(person.id) ?? []));
+}
+
+/** A ficha de uma pessoa da empresa, ou null se ela não existe. */
+export async function getFicha(id: string): Promise<FichaData | null> {
+  const session = await getSession();
+  if (!session || !z.uuid().safeParse(id).success) return null;
+
+  const [found, everyone, notes, tasks, events] = await Promise.all([
+    session.supabase.from("clients").select("*").eq("id", id).maybeSingle(),
+    contacts(session),
+    session.supabase.from("client_notes").select("*").eq("client_id", id),
+    session.supabase.from("tasks").select("*").eq("client_id", id).order("created_at"),
+    appointments(session),
+  ]);
+  if (found.error) throw new Error(found.error.message);
+  if (!found.data) return null;
+
+  const person = toClient(found.data);
+  const name = searchable(person.name);
+  const sharedName = everyone.filter((other) => searchable(other.name) === name).length > 1;
+  const own = sharedName ? [] : events.filter((row) => searchable(row.person) === name).map(toPersonEvent);
+  const personTasks = rows(tasks).map(toTask);
+
+  return {
+    person: withFollowUp(person, own, personTasks),
+    notes: rows(notes).map((row) => ({
+      id: row.id,
+      kind: row.kind,
+      body: row.body,
+      day: row.happened_on,
+      createdAt: row.created_at,
+    })),
+    tasks: personTasks,
+    events: own,
+    sharedName,
+  };
 }
 
 export async function listCharges(): Promise<Charge[] | null> {
@@ -150,12 +267,7 @@ export async function listTasks(): Promise<Task[] | null> {
   if (!session) return null;
 
   const result = await session.supabase.from("tasks").select("*").order("created_at", { ascending: false });
-  return rows(result).map((row) => ({
-    id: row.id,
-    title: row.title,
-    due: row.due_date ?? undefined,
-    doneAt: row.done_at ?? undefined,
-  }));
+  return rows(result).map(toTask);
 }
 
 /** Os arquivos da empresa. O nome original vai codificado no caminho, porque o armazenamento não aceita acentos. */

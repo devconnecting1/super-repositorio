@@ -2,8 +2,12 @@
 
 import { type FormEvent, useRef, useState } from "react";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
 import { cn } from "cn";
 import { Plus } from "lucide-react";
+import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,10 +40,13 @@ function sorted(tasks: Task[], filter: Filter) {
 
 export function CompanyTasks({
   tasks: saved,
+  people = {},
   today,
   demo = false,
 }: {
   tasks: Task[];
+  /** Nome de cada pessoa, para as tarefas que são o próximo passo de alguém. */
+  people?: Record<string, string>;
   today: string;
   /** Modo apresentação: as mudanças ficam só na tela. */
   demo?: boolean;
@@ -49,9 +56,24 @@ export function CompanyTasks({
   const [samples, setSamples] = useState(saved);
   const tasks = demo ? samples : saved;
   const visible = sorted(tasks, filter);
+  const router = useRouter();
+
+  /** Concluiu o passo de alguém: é a hora de marcar o seguinte. */
+  function askNext(task: Task) {
+    const name = task.clientId ? people[task.clientId] : undefined;
+    if (!name) return;
+    toast.success(`Feito. Qual é o próximo passo com ${name}?`, {
+      action: { label: "Abrir ficha", onClick: () => router.push(`/dashboard/clientes/${task.clientId}`) },
+    });
+  }
 
   function toggle(task: Task, done: boolean) {
-    if (!demo) return run(() => setTaskDone({ id: task.id, done }));
+    if (!demo) {
+      return run(
+        () => setTaskDone({ id: task.id, done }),
+        () => done && askNext(task),
+      );
+    }
     const doneAt = done ? new Date().toISOString() : undefined;
     setSamples((list) => list.map((item) => (item.id === task.id ? { ...item, doneAt } : item)));
   }
@@ -102,9 +124,18 @@ export function CompanyTasks({
                 aria-label={task.doneAt ? `Reabrir ${task.title}` : `Concluir ${task.title}`}
                 onCheckedChange={(checked) => toggle(task, checked === true)}
               />
-              <p className={cn("min-w-0 flex-1 text-sm", task.doneAt && "text-muted-foreground line-through")}>
-                {task.title}
-              </p>
+              <div className="min-w-0 flex-1">
+                <p className={cn("text-sm", task.doneAt && "text-muted-foreground line-through")}>{task.title}</p>
+                {task.clientId && people[task.clientId] && (
+                  <Link
+                    href={`/dashboard/clientes/${task.clientId}`}
+                    prefetch={false}
+                    className="text-muted-foreground text-xs underline underline-offset-4"
+                  >
+                    {people[task.clientId]}
+                  </Link>
+                )}
+              </div>
               {task.due && <Due due={task.due} today={today} done={Boolean(task.doneAt)} />}
               <RowActions label={task.title} disabled={saving} onDelete={() => remove(task)} />
             </li>
