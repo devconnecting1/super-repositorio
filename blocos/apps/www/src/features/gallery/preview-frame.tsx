@@ -13,7 +13,13 @@ type PreviewFrameProps = {
 
 export function PreviewFrame({ children, colSpan, interactive = false, iframeSrc, className }: PreviewFrameProps) {
   return (
-    <div className={cn("grid min-w-0 place-items-center bg-preview p-4 sm:p-6", !interactive && "overflow-hidden", className)}>
+    <div
+      className={cn(
+        "grid min-w-0 place-items-center bg-preview p-4 sm:p-6",
+        !interactive && "overflow-hidden",
+        className,
+      )}
+    >
       <div
         className={cn("w-full min-w-0", interactive && iframeSrc ? "max-w-none" : previewWidths[colSpan])}
         inert={!interactive}

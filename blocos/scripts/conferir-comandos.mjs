@@ -16,12 +16,12 @@ async function arquivos(pasta, extensoes) {
     .map((item) => join(item.parentPath, item.name));
 }
 
+/** Comentários, scripts, estilos, blocos de código e marcas: tudo o que não é texto lido na página. */
+const marcas = /<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<pre\b[\s\S]*?<\/pre>|<[^>]+>/g;
+
 /** O texto que se lê na página, sem o que está em blocos de código. */
 export function textoCorrido(html) {
-  return html
-    .replace(/<!--.*?-->/gs, "")
-    .replace(/<(script|style|pre)\b[^>]*>.*?<\/\1>/gs, " ")
-    .replace(/<[^>]+>/g, " ");
+  return html.split(marcas).join(" ");
 }
 
 const achados = [];
