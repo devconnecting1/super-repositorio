@@ -12,6 +12,9 @@ Para o cadastro funcionar para qualquer pessoa, em Authentication do painel do S
 1. **Sign In / Providers > Email:** deixar "Confirm email" desligado sem um servidor de e-mail próprio (o envio
    padrão do Supabase só entrega para a equipe do projeto). Com o envio próprio, ver "Modelos de e-mail".
 2. **URL Configuration:** Site URL `https://host-sigra.vercel.app`.
+3. **Sign In / Providers > Email, regra da senha:** mínimo de 8 caracteres, com minúscula, maiúscula, número e
+   símbolo. O código repete a regra em `src/lib/password.ts` (barra de força e conferência no servidor): se mudar no
+   painel, mude lá também. Quem já tem senha mais curta continua entrando.
 
 ## Recuperar a senha
 

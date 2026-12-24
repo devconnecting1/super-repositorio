@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import { APP_CONFIG } from "@/config/app-config";
 import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
+import { newPassword, weakPasswordMessage } from "@/lib/password";
 import { PRESENTATION_COOKIE } from "@/lib/presentation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SHORT_SESSION_COOKIE } from "@/lib/supabase/config";
@@ -93,7 +94,7 @@ const acceptSchema = z.object({
   token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
   name: nameSchema,
   email: z.email(),
-  password: z.string().min(6).max(72),
+  password: newPassword,
 });
 
 export type AcceptResult = { ok: true; next: "painel" | "confirmar-email" } | { ok: false; error: string };
@@ -101,7 +102,6 @@ export type AcceptResult = { ok: true; next: "painel" | "confirmar-email" } | { 
 const ERRORS: Record<string, string> = {
   user_already_exists: "Já existe uma conta com este e-mail. Use outro e-mail neste convite.",
   email_exists: "Já existe uma conta com este e-mail. Use outro e-mail neste convite.",
-  weak_password: "Escolha uma senha mais forte.",
   over_email_send_rate_limit: "Muitas tentativas. Espere um pouco e tente de novo.",
   over_request_rate_limit: "Muitas tentativas. Espere um pouco e tente de novo.",
   email_address_not_authorized: "O cadastro por e-mail ainda não está liberado. Fale pelo WhatsApp.",
@@ -128,6 +128,7 @@ export async function acceptInvite(input: z.input<typeof acceptSchema>): Promise
   });
   if (error) {
     if (error.message.includes(REFUSED_BY_DATABASE)) return { ok: false, error: INVITE_GONE };
+    if (error.code === "weak_password") return { ok: false, error: weakPasswordMessage(error) };
     return { ok: false, error: ERRORS[error.code ?? ""] ?? "Não deu certo agora. Tente de novo." };
   }
   if (!data.session) return { ok: true, next: "confirmar-email" };
