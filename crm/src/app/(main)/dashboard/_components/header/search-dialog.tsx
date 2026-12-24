@@ -81,6 +81,7 @@ function getClientItems(segment: Segment, teamSize: string | null): SearchItem[]
     ...toItems(menu.core, "Seu ramo"),
     ...toItems(menu.extras, "Também inclui"),
     { id: "profile", group: "Conta", label: "Perfil", url: "/dashboard/profile" },
+    { id: "integrations", group: "Conta", label: "Integrações", url: "/dashboard/integracoes" },
   ];
 }
 

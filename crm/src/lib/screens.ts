@@ -1,6 +1,9 @@
 /** Telas que já leem e gravam os dados da empresa. As outras só têm exemplos e ficam com o administrador. */
 export const READY_SCREENS: ReadonlySet<string> = new Set(
   [
+    // O E-mail só envia de verdade com as chaves do Google no servidor (ver next.config.mjs).
+    ...(process.env.SIGRA_GOOGLE ? ["mail"] : []),
+    "integracoes",
     "clientes",
     "cobrancas",
     "cardapio",
