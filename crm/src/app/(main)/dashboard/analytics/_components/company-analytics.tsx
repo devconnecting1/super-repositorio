@@ -5,7 +5,7 @@ import { findSegment } from "@/data/segments";
 import type { Account } from "@/lib/account-context.client";
 import { lastMonths, monthKey } from "@/lib/brazil-date";
 import { modulesOf } from "@/lib/modules-of";
-import { listClients, listEvents } from "@/server/data";
+import { companyData } from "@/server/company-data";
 
 import { type Bar, Bars, EmptyList, PageTitle, StatCard } from "../../_components/stats";
 
@@ -36,9 +36,10 @@ export async function CompanyAnalytics({ account }: { account: Account }) {
   const visits = has("/dashboard/visitas");
   const agenda = visits || has("/dashboard/atendimentos");
 
+  const data = await companyData();
   const [clients, events] = await Promise.all([
-    listClients(),
-    agenda ? listEvents(visits ? "visitas" : "atendimentos") : null,
+    data.listClients(),
+    agenda ? data.listEvents(visits ? "visitas" : "atendimentos") : null,
   ]);
   const people = clients ?? [];
   const many = `${segment.contact}s`;

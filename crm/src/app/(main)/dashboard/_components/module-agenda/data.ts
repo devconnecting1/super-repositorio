@@ -75,7 +75,7 @@ export function reminderText(kind: AgendaKind, event: AgendaEvent, company: stri
 }
 
 // Dias a partir de hoje e hora, para sempre haver compromissos nos próximos dias.
-const SLOTS: [day: number, hour: number, minute: number][] = [
+export const SLOTS: [day: number, hour: number, minute: number][] = [
   [0, 9, 0],
   [0, 14, 30],
   [1, 10, 0],

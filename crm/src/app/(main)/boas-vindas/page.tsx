@@ -1,7 +1,9 @@
+import { redirect } from "next/navigation";
+
 import type { Metadata } from "next";
 
 import { AccountProvider } from "@/lib/account-provider";
-import { requireAccount } from "@/server/session";
+import { getPresentation, requireAccount } from "@/server/session";
 
 import { OnboardingFlow } from "./_components/onboarding-flow";
 
@@ -14,6 +16,9 @@ export const metadata: Metadata = {
 };
 
 export default async function BoasVindas() {
+  // As boas-vindas gravam o ramo na empresa: não fazem parte da apresentação.
+  if (await getPresentation()) redirect("/dashboard/default");
+
   return (
     <AccountProvider account={await requireAccount()}>
       <OnboardingFlow />

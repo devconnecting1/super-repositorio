@@ -7,7 +7,7 @@ import type { Account } from "@/lib/account-context.client";
 import { lastMonths, monthKey } from "@/lib/brazil-date";
 import { modulesOf } from "@/lib/modules-of";
 import { formatCurrency } from "@/lib/utils";
-import { listCharges, listRecords, listTickets } from "@/server/data";
+import { companyData } from "@/server/company-data";
 
 import { BOARDS, type BoardKind, type Ticket } from "../../_components/board/data";
 import type { RecordItem } from "../../_components/records/data";
@@ -45,19 +45,27 @@ export async function CompanyFinance({ account }: { account: Account }) {
   const has = modulesOf(account.segment, account.teamSize);
   const board = KINDS.find((kind) => has(`/dashboard/${kind}`));
 
+  const data = await companyData();
   const [contracts, homes, enrollments, charges, tickets] = await Promise.all([
-    has("/dashboard/contratos") ? listRecords("contratos") : null,
-    has("/dashboard/imoveis") ? listRecords("imoveis") : null,
-    has("/dashboard/matriculas") ? listRecords("matriculas") : null,
-    has("/dashboard/cobrancas") ? listCharges() : null,
-    board ? listTickets(board) : null,
+    has("/dashboard/contratos") ? data.listRecords("contratos") : null,
+    has("/dashboard/imoveis") ? data.listRecords("imoveis") : null,
+    has("/dashboard/matriculas") ? data.listRecords("matriculas") : null,
+    has("/dashboard/cobrancas") ? data.listCharges() : null,
+    board ? data.listTickets(board) : null,
   ]);
 
   const empty = [contracts, enrollments, charges, tickets].every((list) => !list || list.length === 0);
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <PageTitle title="Finanças" description="Calculado com o que a sua empresa cadastrou no SIGRA." />
+      <PageTitle
+        title="Finanças"
+        description={
+          account.presentation
+            ? "Calculado com os cadastros de exemplo."
+            : "Calculado com o que a sua empresa cadastrou no SIGRA."
+        }
+      />
 
       {contracts && contracts.length > 0 && <Contracts contracts={contracts} homes={homes ?? []} />}
       {enrollments && enrollments.length > 0 && <Enrollments items={enrollments} />}

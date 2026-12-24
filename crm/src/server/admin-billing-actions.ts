@@ -14,6 +14,7 @@ import { updateSubscriptionValue } from "./billing/asaas";
 import { billingConfig } from "./billing/config";
 import { syncInvoices } from "./billing/invoices";
 import type { SaveResult } from "./data-actions";
+import { getPresentation } from "./session";
 
 const schema = z.object({ companyId: z.uuid(), value: z.string().trim().max(20) });
 const FAILED = "Não consegui salvar. Tente de novo.";
@@ -25,6 +26,7 @@ const FAILED = "Não consegui salvar. Tente de novo.";
 export async function setAgreedPrice(input: z.input<typeof schema>): Promise<SaveResult> {
   const cookieStore = await cookies();
   if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) return { ok: false, error: "Entre de novo em /admin." };
+  if (await getPresentation()) return { ok: false, error: "Saia da apresentação para mudar valores." };
 
   const parsed = schema.safeParse(input);
   const admin = createAdminClient();

@@ -6,7 +6,12 @@ import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { SEGMENTS } from "@/data/segments";
 import { ADMIN_COOKIE, isAdminConfigured, isAdminToken } from "@/lib/admin";
+import { LOGIN_PATH } from "@/lib/auth-paths";
+import { PRESENTATION_EXIT_PATH, PRESENTATION_PATH } from "@/lib/presentation";
+import { getPresentation, isSignedIn } from "@/server/session";
 
 export const metadata: Metadata = {
   title: "Administrador",
@@ -18,6 +23,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const configured = isAdminConfigured();
   const cookieStore = await cookies();
   const signedIn = isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value);
+  const presenting = await getPresentation();
+  const hasAccount = signedIn && (await isSignedIn());
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-12">
@@ -49,6 +56,49 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
         ) : null}
 
         {signedIn ? (
+          <section aria-labelledby="apresentar" className="flex flex-col gap-3 rounded-lg border p-4">
+            <div className="flex flex-col gap-1">
+              <h2 id="apresentar" className="font-medium">
+                Apresentar a um cliente
+              </h2>
+              <p className="text-muted-foreground text-sm">
+                As telas mostram exemplos do ramo dele. Os seus dados ficam escondidos e nada é salvo.
+              </p>
+            </div>
+            {hasAccount ? (
+              <form action={PRESENTATION_PATH} method="post" className="flex flex-col gap-3">
+                <Field className="gap-1.5">
+                  <FieldLabel htmlFor="ramo">Ramo do cliente</FieldLabel>
+                  <NativeSelect id="ramo" name="ramo" defaultValue={presenting ?? "imobiliaria"} className="w-full">
+                    {SEGMENTS.map((item) => (
+                      <NativeSelectOption key={item.id} value={item.id}>
+                        {item.name}
+                      </NativeSelectOption>
+                    ))}
+                  </NativeSelect>
+                </Field>
+                <Button type="submit">Começar apresentação</Button>
+              </form>
+            ) : (
+              <p className="text-sm">
+                <Link href={LOGIN_PATH} prefetch={false} className="underline underline-offset-4">
+                  Entre na sua conta
+                </Link>{" "}
+                para apresentar.
+              </p>
+            )}
+            {presenting ? (
+              <form action={PRESENTATION_EXIT_PATH} method="post">
+                <Button type="submit" variant="outline" className="w-full">
+                  Sair da apresentação
+                </Button>
+              </form>
+            ) : null}
+          </section>
+        ) : null}
+
+        {/* A lista de quem pagou é de clientes de verdade: não aparece com um cliente ao lado. */}
+        {signedIn && !presenting ? (
           <Link href="/admin/assinaturas" prefetch={false} className="text-sm underline underline-offset-4">
             Ver quem pagou e quem deve
           </Link>

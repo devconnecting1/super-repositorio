@@ -9,7 +9,7 @@ import type { Account } from "@/lib/account-context.client";
 import { formatDay, formatWhen, todayInBrazil } from "@/lib/brazil-date";
 import { modulesOf } from "@/lib/modules-of";
 import { formatCurrency } from "@/lib/utils";
-import { listCharges, listClients, listEvents, listRecords, listTasks, listTickets } from "@/server/data";
+import { companyData } from "@/server/company-data";
 
 import type { BoardKind } from "../../_components/board/data";
 import { Bars, PageTitle, StatCard } from "../../_components/stats";
@@ -29,14 +29,15 @@ export async function CompanyHome({ account }: { account: Account }) {
   const agenda = has("/dashboard/visitas") ? "visitas" : "atendimentos";
   const board = BOARDS.find((kind) => has(`/dashboard/${kind}`));
 
+  const data = await companyData();
   const [clients, events, tasks, homes, contracts, charges, tickets] = await Promise.all([
-    listClients(),
-    listEvents(agenda),
-    listTasks(),
-    has("/dashboard/imoveis") ? listRecords("imoveis") : null,
-    has("/dashboard/contratos") ? listRecords("contratos") : null,
-    has("/dashboard/cobrancas") ? listCharges() : null,
-    board ? listTickets(board) : null,
+    data.listClients(),
+    data.listEvents(agenda),
+    data.listTasks(),
+    has("/dashboard/imoveis") ? data.listRecords("imoveis") : null,
+    has("/dashboard/contratos") ? data.listRecords("contratos") : null,
+    has("/dashboard/cobrancas") ? data.listCharges() : null,
+    board ? data.listTickets(board) : null,
   ]);
 
   const today = todayInBrazil();
@@ -71,7 +72,7 @@ export async function CompanyHome({ account }: { account: Account }) {
     <div className="flex flex-col gap-4 md:gap-6">
       <PageTitle
         title={account.company}
-        description={`Hoje é ${formatDay(today)}. Tudo aqui vem dos seus cadastros.`}
+        description={`Hoje é ${formatDay(today)}. ${account.presentation ? "Dados de exemplo." : "Tudo aqui vem dos seus cadastros."}`}
       />
 
       {startHere.some((step) => !step.done) && (

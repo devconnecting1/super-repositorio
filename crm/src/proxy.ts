@@ -10,6 +10,9 @@ export async function proxy(request: NextRequest) {
   const { response, signedIn } = await updateSession(request);
   const { pathname, searchParams } = request.nextUrl;
 
+  // O código de administrador vale sem conta; aqui a passagem só renova a sessão de quem entrou.
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return response;
+
   if (!signedIn) {
     // Uma gravação com a sessão vencida segue: ela mesma responde pedindo para entrar de novo.
     if (request.method === "POST" && request.headers.has("next-action")) return response;
@@ -38,5 +41,5 @@ function redirectTo(url: URL, response: NextResponse) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/mail/:path*", "/chat/:path*", "/boas-vindas"],
+  matcher: ["/dashboard/:path*", "/mail/:path*", "/chat/:path*", "/boas-vindas", "/admin/:path*"],
 };

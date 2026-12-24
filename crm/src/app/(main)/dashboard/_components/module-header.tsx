@@ -41,7 +41,8 @@ export function ModuleHeader({
         <p className="text-muted-foreground text-sm">{description}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {chooseSegment && (
+        {/* Na apresentação o ramo é trocado no aviso do topo. */}
+        {chooseSegment && !account?.presentation && (
           <>
             <Label htmlFor="ramo" className="text-muted-foreground">
               Ramo

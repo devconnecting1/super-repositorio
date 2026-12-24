@@ -26,6 +26,7 @@ import type { Segment } from "@/data/segments";
 import { useAccount } from "@/lib/account-context.client";
 import { NFSE_PATH } from "@/lib/nfse";
 import { useSegment } from "@/lib/segment-choice.client";
+import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { useSave } from "@/lib/use-save.client";
 import { formatCurrency, getInitials, parseAmount } from "@/lib/utils";
@@ -240,6 +241,7 @@ function ChargeActions({
   onBoleto: () => void;
 }) {
   const account = useAccount();
+  const guard = useWhatsAppGuard();
 
   return (
     <div className="flex flex-wrap items-center gap-2 md:col-span-3">
@@ -264,6 +266,7 @@ function ChargeActions({
             href={whatsappLink(reminderText(charge, account?.company ?? null, new Date()), charge.phone)}
             target="_blank"
             rel="noreferrer"
+            onClick={guard}
             suppressHydrationWarning
           >
             <MessageCircle aria-hidden data-icon="inline-start" />
