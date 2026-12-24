@@ -51,7 +51,7 @@ export function LoginForm() {
         }
         // Volta para a tela que a pessoa queria abrir antes de entrar.
         const wanted = new URLSearchParams(window.location.search).get(RETURN_PARAM);
-        router.push(safeReturnPath(wanted) ?? "/dashboard/clientes");
+        router.push(safeReturnPath(wanted) ?? "/dashboard/default");
       } catch {
         toast.error("Sem conexão com o servidor. Tente de novo.");
       }

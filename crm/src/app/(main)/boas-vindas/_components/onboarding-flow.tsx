@@ -74,8 +74,8 @@ export function OnboardingFlow() {
   const title = step === 2 ? `De onde vêm os seus ${segment.contact}s?` : STEPS[step].title;
   const isQuestion = step < CLEARED.length;
   const isLast = step === STEPS.length - 1;
-  // O primeiro lugar é a lista de clientes, que já grava de verdade.
-  const panelUrl = "/dashboard/clientes";
+  // O primeiro lugar é o Início, que mostra o que falta cadastrar.
+  const panelUrl = "/dashboard/default";
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-8 px-4 py-6 sm:py-10">

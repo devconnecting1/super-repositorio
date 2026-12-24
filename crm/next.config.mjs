@@ -13,7 +13,7 @@ const nextConfig = {
       },
       {
         source: "/dashboard",
-        destination: "/dashboard/crm",
+        destination: "/dashboard/default",
         permanent: false,
       },
     ];

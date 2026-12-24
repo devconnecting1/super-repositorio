@@ -9,6 +9,7 @@ export interface Ticket {
   description: string;
   value: number;
   stage: number;
+  createdAt?: string;
 }
 
 interface BoardConfig {
@@ -18,6 +19,8 @@ interface BoardConfig {
   noun: string;
   article: "Novo" | "Nova";
   stages: string[];
+  /** Posição, em stages, do que deu certo. */
+  done: number;
   examples: [description: string, value: number][];
 }
 
@@ -28,6 +31,7 @@ export const BOARDS: Record<BoardKind, BoardConfig> = {
     noun: "pedido",
     article: "Novo",
     stages: ["Novo", "Preparando", "A caminho", "Entregue"],
+    done: 3,
     examples: [
       ["2 pratos feitos e 1 suco", 66],
       ["Marmita grande", 24],
@@ -41,6 +45,7 @@ export const BOARDS: Record<BoardKind, BoardConfig> = {
     noun: "orçamento",
     article: "Novo",
     stages: ["A preparar", "Enviado", "Aprovado", "Recusado"],
+    done: 2,
     examples: [
       ["Revisão completa", 650],
       ["Troca de tela", 280],
@@ -54,6 +59,7 @@ export const BOARDS: Record<BoardKind, BoardConfig> = {
     noun: "ordem",
     article: "Nova",
     stages: ["Aguardando", "Em serviço", "Pronta", "Entregue"],
+    done: 3,
     examples: [
       ["Troca de óleo, hatch 2018", 180],
       ["Revisão, sedã 2020", 650],
@@ -67,6 +73,7 @@ export const BOARDS: Record<BoardKind, BoardConfig> = {
     noun: "chamado",
     article: "Novo",
     stages: ["Aberto", "Em análise", "Em reparo", "Resolvido"],
+    done: 3,
     examples: [
       ["Notebook não liga", 320],
       ["Impressora sem imprimir", 150],

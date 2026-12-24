@@ -13,6 +13,12 @@ Para o cadastro funcionar para qualquer pessoa, em Authentication do painel do S
    O envio padrão do Supabase só entrega para a equipe do projeto.
 2. **URL Configuration:** Site URL `https://host-sigra.vercel.app`.
 
+## Arquivos
+
+Os arquivos enviados ficam no balde privado `arquivos`, criado pela migração, numa pasta por empresa. A regra do
+armazenamento é a mesma das tabelas: cada empresa só lê, envia e apaga o que está na própria pasta. Cada arquivo tem
+no máximo 20 MB. O plano grátis do Supabase dá 1 GB no total, para todas as empresas juntas.
+
 ## Cobrança dos clientes de cada empresa
 
 Cada empresa liga a própria conta do Asaas em Cobranças, colando uma chave de API. O SIGRA cria o boleto (com Pix)

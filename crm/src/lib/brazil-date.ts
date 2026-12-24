@@ -20,3 +20,39 @@ export function sinceLabel(day: string) {
   if (days < 60) return `Há ${Math.floor(days / 7)} semanas`;
   return `Há ${Math.floor(days / 30)} meses`;
 }
+
+const BRAZIL = "America/Sao_Paulo";
+
+/** O mês de um momento no Brasil, como "2026-01". Datas sem hora ("2026-01-31") não mudam de fuso. */
+export function monthKey(value: string | Date) {
+  if (typeof value === "string" && value.length === 10) return value.slice(0, 7);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: BRAZIL }).format(new Date(value)).slice(0, 7);
+}
+
+/** Os últimos meses até este, do mais antigo para o atual: "jul", "ago"... */
+export function lastMonths(count: number) {
+  const [year, month] = todayInBrazil().split("-").map(Number);
+  return Array.from({ length: count }, (_, index) => {
+    const date = new Date(Date.UTC(year, month - count + index, 1));
+    const label = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" }).format(date);
+    return { key: date.toISOString().slice(0, 7), label: label.replace(".", "") };
+  });
+}
+
+/** "qui, 24/12 às 10:00", no horário do Brasil, igual no servidor e no navegador. */
+export function formatWhen(value: string) {
+  const date = new Date(value);
+  const day = new Intl.DateTimeFormat("pt-BR", {
+    weekday: "short",
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: BRAZIL,
+  }).format(date);
+  const time = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: BRAZIL }).format(date);
+  return `${day.replace(".", "")} às ${time}`;
+}
+
+/** "31/01/2026" de um dia "2026-01-31". */
+export function formatDay(value: string) {
+  return value.split("-").reverse().join("/");
+}

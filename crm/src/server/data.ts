@@ -5,7 +5,10 @@ import type { AgendaKind, SavedEvent } from "@/app/(main)/dashboard/_components/
 import type { RecordItem, RecordKind } from "@/app/(main)/dashboard/_components/records/data";
 import type { Client } from "@/app/(main)/dashboard/clientes/_components/data";
 import type { Charge } from "@/app/(main)/dashboard/cobrancas/_components/data";
+import type { CompanyFile } from "@/app/(main)/dashboard/file-manager/_components/company-data";
+import type { Task } from "@/app/(main)/dashboard/tasks/_components/company-data";
 import { daysBetween, sinceLabel, todayInBrazil } from "@/lib/brazil-date";
+import { FILES_BUCKET, fileName } from "@/lib/files";
 import { findByName } from "@/lib/people";
 
 import { getSession, type Session } from "./session";
@@ -34,6 +37,7 @@ export async function listClients(): Promise<Client[] | null> {
     origin: row.origin,
     detail: row.detail,
     lastContact: sinceLabel(row.last_contact),
+    createdAt: row.created_at,
   }));
 }
 
@@ -54,6 +58,7 @@ export async function listCharges(): Promise<Charge[] | null> {
     dueInDays: daysBetween(today, row.due_date),
     due: row.due_date,
     paid: row.paid_at !== null,
+    paidAt: row.paid_at ?? undefined,
     phone: findByName(people, row.person)?.phone,
     // Antes da migração da cobrança estas colunas não existem.
     paymentUrl: row.payment_url || undefined,
@@ -96,6 +101,7 @@ export async function listTickets(kind: BoardKind): Promise<Ticket[] | null> {
     description: row.description,
     value: row.value,
     stage: row.stage,
+    createdAt: row.created_at,
   }));
 }
 
@@ -132,6 +138,40 @@ export async function listRecords(kind: RecordKind): Promise<RecordItem[] | null
     detail: row.detail,
     status: row.status,
     value: row.value ?? undefined,
+    deal: row.deal ?? undefined,
+    due: row.due_date ?? undefined,
     dueInDays: row.due_date ? daysBetween(today, row.due_date) : undefined,
+    createdAt: row.created_at,
+  }));
+}
+
+export async function listTasks(): Promise<Task[] | null> {
+  const session = await getSession();
+  if (!session) return null;
+
+  const result = await session.supabase.from("tasks").select("*").order("created_at", { ascending: false });
+  return rows(result).map((row) => ({
+    id: row.id,
+    title: row.title,
+    due: row.due_date ?? undefined,
+    doneAt: row.done_at ?? undefined,
+  }));
+}
+
+/** Os arquivos da empresa. O nome original vai codificado no caminho, porque o armazenamento não aceita acentos. */
+export async function listFiles(): Promise<CompanyFile[] | null> {
+  const session = await getSession();
+  if (!session) return null;
+
+  const { companyId } = session.account;
+  const result = await session.supabase.storage
+    .from(FILES_BUCKET)
+    .list(companyId, { limit: 500, sortBy: { column: "created_at", order: "desc" } });
+  if (result.error) throw new Error(result.error.message);
+  return result.data.map((item) => ({
+    path: `${companyId}/${item.name}`,
+    name: fileName(item.name),
+    size: Number(item.metadata?.size ?? 0),
+    createdAt: item.created_at ?? "",
   }));
 }

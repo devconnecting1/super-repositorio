@@ -113,6 +113,13 @@ type RecordRow = Owned & {
   status: string;
   value: number | null;
   due_date: string | null;
+  deal: "venda" | "aluguel" | null;
+};
+
+type TaskRow = Owned & {
+  title: string;
+  due_date: string | null;
+  done_at: string | null;
 };
 
 type SubscriptionRow = {
@@ -194,6 +201,7 @@ export type Database = {
       tickets: Table<TicketRow, "company_id" | "kind" | "person">;
       events: Table<EventRow, "company_id" | "kind" | "subject" | "person" | "starts_at">;
       records: Table<RecordRow, "company_id" | "kind" | "name" | "status">;
+      tasks: Table<TaskRow, "company_id" | "title">;
       subscriptions: Table<SubscriptionRow, "company_id" | "value">;
       invoices: Table<InvoiceRow, "asaas_payment_id" | "company_id" | "value" | "due_date" | "status">;
       agreed_prices: Table<AgreedPriceRow, "company_id" | "value">;

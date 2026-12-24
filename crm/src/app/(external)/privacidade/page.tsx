@@ -47,7 +47,8 @@ export default function Page() {
           </li>
           <li>
             <Term>O que você registra:</Term> clientes (nome, telefone e anotações), cobranças, cardápio, serviços,
-            planos, pedidos, agenda e os outros registros do seu ramo, para o sistema funcionar.
+            planos, pedidos, agenda, tarefas, imóveis, contratos e os outros registros do seu ramo, além dos arquivos
+            que você enviar, para o sistema funcionar.
           </li>
           <li>
             <Term>Assinatura:</Term> nome ou razão social, CPF ou CNPJ, e-mail e WhatsApp (opcional). O CPF ou CNPJ vai

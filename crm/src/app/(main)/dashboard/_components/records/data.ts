@@ -1,11 +1,23 @@
 export type RecordKind = "matriculas" | "turmas" | "processos" | "prazos" | "imoveis" | "contratos";
 
+export type Deal = "venda" | "aluguel";
+
+export const DEALS: { id: Deal; name: string }[] = [
+  { id: "venda", name: "Venda" },
+  { id: "aluguel", name: "Aluguel por mês" },
+];
+
 export interface RecordItem {
   id: string;
   name: string;
   detail: string;
   status: string;
   value?: number;
+  /** Só em imóveis e contratos. */
+  deal?: Deal;
+  /** "2026-01-31", só nos prazos. */
+  due?: string;
+  createdAt?: string;
   /** Só nos prazos: dias até vencer; negativo quando já venceu. */
   dueInDays?: number;
 }
@@ -20,6 +32,7 @@ interface RecordConfig {
   detailLabel: string;
   valueLabel?: string;
   hasDue?: boolean;
+  hasDeal?: boolean;
   statuses: string[];
   items: Omit<RecordItem, "id">[];
 }
@@ -100,8 +113,9 @@ export const RECORDS: Record<RecordKind, RecordConfig> = {
     noun: "imóvel",
     article: "Novo",
     nameLabel: "Imóvel",
-    detailLabel: "Bairro e tipo de negócio",
+    detailLabel: "Bairro e detalhes",
     valueLabel: "Preço ou aluguel (R$)",
+    hasDeal: true,
     statuses: ["Disponível", "Reservado", "Alugado", "Vendido"],
     items: [
       { name: "Apartamento de 2 quartos", detail: "Vila Serena · venda", status: "Disponível", value: 285000 },
@@ -117,8 +131,9 @@ export const RECORDS: Record<RecordKind, RecordConfig> = {
     noun: "contrato",
     article: "Novo",
     nameLabel: "Cliente",
-    detailLabel: "Imóvel e tipo de contrato",
+    detailLabel: "Imóvel",
     valueLabel: "Valor (R$)",
+    hasDeal: true,
     statuses: ["Em assinatura", "Ativo", "Encerrado"],
     items: [
       { name: "Diego Farias", detail: "Kitnet mobiliada · aluguel por mês", status: "Ativo", value: 900 },

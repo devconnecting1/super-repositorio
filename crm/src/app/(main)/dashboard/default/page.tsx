@@ -1,23 +1,17 @@
 import type { Metadata } from "next";
 
-import { MetricCards } from "./_components/metric-cards";
-import { PerformanceOverview } from "./_components/performance-overview";
-import { SubscriberOverview } from "./_components/subscriber-overview";
+import { requireAccount } from "@/server/session";
+
+import { CompanyHome } from "./_components/company-home";
 
 export const metadata: Metadata = {
-  title: "Painel de negócios",
-  description: "Conheça um painel com indicadores do negócio, atividade dos clientes, gráficos e cadastros.",
+  title: "Início",
+  description: "O resumo da sua empresa: interessados, imóveis, visitas, contratos e tarefas.",
   alternates: {
     canonical: "/dashboard/default",
   },
 };
 
-export default function Page() {
-  return (
-    <div className="@container/main flex flex-col gap-4 md:gap-6">
-      <MetricCards />
-      <PerformanceOverview />
-      <SubscriberOverview />
-    </div>
-  );
+export default async function Page() {
+  return <CompanyHome account={await requireAccount()} />;
 }

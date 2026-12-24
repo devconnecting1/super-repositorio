@@ -15,6 +15,8 @@ export interface Charge {
   paid: boolean;
   /** "2026-01-31". Os exemplos não têm: a data sai de dueInDays. */
   due?: string;
+  /** Quando foi marcada como paga. */
+  paidAt?: string;
   /** Telefone do cadastro com o mesmo nome em Clientes. */
   phone?: string;
   /** Página do boleto no Asaas da empresa. */
