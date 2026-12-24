@@ -4,6 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export SUPABASE_URL="$1" SUPABASE_PUBLISHABLE_KEY=sb_publishable_test
+export SIGRA_ADMIN_CODE="previa-$(cat /proc/sys/kernel/random/uuid)"
 sudo apt-get update -qq >/dev/null
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql >/dev/null
 export PATH="$(ls -d /usr/lib/postgresql/*/bin | tail -1):$PATH"

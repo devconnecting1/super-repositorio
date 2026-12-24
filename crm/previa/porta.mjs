@@ -1,4 +1,5 @@
 // Porta da prévia: /entrar-previa abre a conta fictícia sem senha; o resto vai para o Next.
+import { createHmac } from "node:crypto";
 import http from "node:http";
 
 const ref = new URL(process.env.SUPABASE_URL).hostname.split(".")[0];
@@ -14,7 +15,10 @@ http
       const value = `base64-${Buffer.from(JSON.stringify(await r.json())).toString("base64url")}`;
       const chunks =
         value.length > 3180 ? value.match(/.{1,3180}/g).map((c, i) => `${name}.${i}=${c}`) : [`${name}=${value}`];
-      const cookies = [...chunks, "sigra-ramo=imobiliaria"].map((c) => `${c}; Path=/; SameSite=Lax; Secure`);
+      // Código de administrador só desta prévia, sorteado pelo preview.sh; ninguém o digita.
+      const admin = createHmac("sha256", process.env.SIGRA_ADMIN_CODE).update("sigra-admin-v1").digest("hex");
+      const extra = ["sigra-ramo=imobiliaria", `sigra-admin=${admin}`, "sigra-visao=admin"];
+      const cookies = [...chunks, ...extra].map((c) => `${c}; Path=/; SameSite=Lax; Secure`);
       res.writeHead(302, { location: "/dashboard/default", "set-cookie": cookies });
       return res.end();
     }
