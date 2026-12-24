@@ -10,7 +10,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { PasswordStrength } from "@/components/password-strength";
+import { PasswordStrength, usePasswordBox } from "@/components/password-strength";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -55,6 +55,8 @@ export function InviteForm({ token, name }: { token: string; name: string }) {
 
   const [yourName, email, password] = useWatch({ control: form.control, name: ["name", "email", "password"] });
 
+  const box = usePasswordBox();
+
   function onSubmit({ confirmPassword: _, ...data }: Values) {
     startTransition(async () => {
       try {
@@ -98,6 +100,7 @@ export function InviteForm({ token, name }: { token: string; name: string }) {
                     autoComplete={item.autoComplete}
                     aria-invalid={fieldState.invalid}
                     aria-describedby={item.name === "password" ? "invite-strength" : undefined}
+                    {...(item.name === "password" ? box.field(field.onBlur) : {})}
                   />
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
@@ -106,6 +109,7 @@ export function InviteForm({ token, name }: { token: string; name: string }) {
             {item.name === "password" && (
               <PasswordStrength
                 id="invite-strength"
+                open={box.open}
                 password={password}
                 personal={[yourName, email.split("@")[0]]}
                 className="-mt-2"

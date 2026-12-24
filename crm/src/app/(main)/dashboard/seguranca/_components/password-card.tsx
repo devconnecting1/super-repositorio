@@ -9,7 +9,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { PasswordStrength } from "@/components/password-strength";
+import { PasswordStrength, usePasswordBox } from "@/components/password-strength";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -46,6 +46,7 @@ export function PasswordCard() {
   const [failure, setFailure] = useState("");
   const form = useForm<Values>({ resolver: zodResolver(formSchema), defaultValues: EMPTY });
   const password = useWatch({ control: form.control, name: "password" });
+  const box = usePasswordBox();
   if (!account) return null;
 
   function onSubmit({ current, password }: Values) {
@@ -88,11 +89,13 @@ export function PasswordCard() {
                       autoComplete={item.autoComplete}
                       aria-invalid={fieldState.invalid}
                       aria-describedby={item.name === "password" ? "password-strength" : undefined}
+                      {...(item.name === "password" ? box.field(field.onBlur) : {})}
                     />
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                     {item.name === "password" && (
                       <PasswordStrength
                         id="password-strength"
+                        open={box.open}
                         password={password}
                         personal={[account.name, account.company, account.email.split("@")[0]]}
                       />
