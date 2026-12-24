@@ -104,6 +104,9 @@ function dataRows(rows: string[][], mapping: Mapping) {
 const count = (total: number, one: string, many: string) => `${total} ${total === 1 ? one : many}`;
 const lines = (total: number) => count(total, "linha", "linhas");
 
+const repeated = (name: string, saved: boolean) =>
+  saved ? `${name} já tem cadastro` : `${name} aparece mais de uma vez na planilha`;
+
 // ---------- Pessoas ----------
 
 export function personFields(detailLabel: string): ImportField[] {
@@ -158,7 +161,8 @@ export function readPeople(
 ): Preview<ImportedPerson> {
   const items: ImportedPerson[] = [];
   const skipped: Preview<ImportedPerson>["skipped"] = [];
-  const seen = new Set(existing.map(personKey));
+  const saved = new Set(existing.map(personKey));
+  const seen = new Set<string>();
   const fixes = { stage: 0, phone: 0, responsible: 0, long: 0 };
   const cut = (text: string, max: number) => {
     if (text.length > max) fixes.long += 1;
@@ -178,8 +182,8 @@ export function readPeople(
     }
     phone = phone.slice(0, 40);
     const key = personKey({ name, phone });
-    if (seen.has(key)) {
-      skipped.push({ line, reason: `${name} já está cadastrado` });
+    if (saved.has(key) || seen.has(key)) {
+      skipped.push({ line, reason: repeated(name, saved.has(key)) });
       continue;
     }
     seen.add(key);
@@ -263,7 +267,8 @@ export function readProperties(
 ): Preview<ImportedProperty> {
   const items: ImportedProperty[] = [];
   const skipped: Preview<ImportedProperty>["skipped"] = [];
-  const seen = new Set(existing.map(propertyKey));
+  const saved = new Set(existing.map(propertyKey));
+  const seen = new Set<string>();
   const fixes = { value: 0, status: 0, long: 0 };
   const cut = (text: string, max: number) => {
     if (text.length > max) fixes.long += 1;
@@ -297,8 +302,8 @@ export function readProperties(
 
     const item = { name, detail, status: status ?? "Disponível", value, deal } as const;
     const key = propertyKey(item);
-    if (seen.has(key)) {
-      skipped.push({ line, reason: `${name} já está cadastrado` });
+    if (saved.has(key) || seen.has(key)) {
+      skipped.push({ line, reason: repeated(name, saved.has(key)) });
       continue;
     }
     seen.add(key);
