@@ -9,8 +9,8 @@ await db.query("update public.companies set segment = 'imobiliaria', team_size =
 await db.query(
   `insert into public.clients (company_id, name, phone, stage, origin, detail, responsible_id)
    select $1, n, p, s, o, d, $2 from (values
-     ('Camila Rocha', '(00) 90000-0001', 'Novo contato', 'Instagram', 'Apartamento de 2 quartos'),
-     ('Bruno Teixeira', '(00) 90000-0002', 'Visita marcada', 'Portal de imóveis', 'Casa com quintal'),
+     ('Camila Rocha', '(00) 90000-0001', 'Interesse', 'Instagram', 'Apartamento de 2 quartos'),
+     ('Bruno Teixeira', '(00) 90000-0002', 'Visita', 'Portal de imóveis', 'Casa com quintal'),
      ('Larissa Nogueira', '(00) 90000-0003', 'Proposta', 'Indicação', 'Sala comercial')
    ) as v(n, p, s, o, d)`,
   [company, owner],
