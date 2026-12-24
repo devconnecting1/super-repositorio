@@ -2,6 +2,7 @@
 
 import { useEffect, useTransition } from "react";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldContent, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { RETURN_PARAM, safeReturnPath } from "@/lib/auth-paths";
+import { FORGOT_PASSWORD_PATH, RETURN_PARAM, safeReturnPath } from "@/lib/auth-paths";
 import { signIn } from "@/server/auth-actions";
 
 const formSchema = z.object({
@@ -34,11 +35,11 @@ export function LoginForm() {
     },
   });
 
-  // Quem chega pelo link do e-mail de confirmação.
+  // Quem chega pelo link do e-mail de confirmação, ou acabou de criar uma senha nova.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has("confirmado")) {
-      toast("E-mail confirmado. Entre com a sua senha.", { id: "confirmado" });
-    }
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("confirmado")) toast("E-mail confirmado. Entre com a sua senha.", { id: "confirmado" });
+    if (params.get("senha") === "nova") toast("Senha nova salva. Entre com ela.", { id: "senha-nova" });
   }, []);
 
   function onSubmit(data: z.infer<typeof formSchema>) {
@@ -94,6 +95,15 @@ export function LoginForm() {
                 aria-invalid={fieldState.invalid}
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              <div className="text-right text-sm">
+                <Link
+                  href={FORGOT_PASSWORD_PATH}
+                  prefetch={false}
+                  className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
+                >
+                  Esqueci minha senha
+                </Link>
+              </div>
             </Field>
           )}
         />

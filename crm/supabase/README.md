@@ -13,6 +13,28 @@ Para o cadastro funcionar para qualquer pessoa, em Authentication do painel do S
    O envio padrão do Supabase só entrega para a equipe do projeto.
 2. **URL Configuration:** Site URL `https://host-sigra.vercel.app`.
 
+## Recuperar a senha
+
+"Esqueci minha senha" (`/auth/v2/recuperar-senha`) pede ao Supabase o e-mail com o link; a senha nova é criada em
+`/auth/v2/nova-senha`. No painel do Supabase:
+
+1. **Authentication > URL Configuration:** Site URL `https://host-sigra.vercel.app` e, em Redirect URLs,
+   `https://host-sigra.vercel.app/auth/v2/nova-senha`.
+2. **Authentication > Emails > SMTP Settings:** ligar um envio de e-mail próprio. O envio padrão do Supabase só
+   entrega para quem é da equipe do projeto, poucas mensagens por hora, e no plano grátis não deixa mudar o texto.
+3. Com o envio próprio ligado, em **Authentication > Emails > Templates > Reset Password**, trocar o assunto para
+   `Crie uma senha nova no SIGRA` e o corpo para:
+
+```html
+<h2>Criar senha nova</h2>
+<p>Recebemos um pedido para trocar a senha da sua conta no SIGRA.</p>
+<p><a href="{{ .SiteURL }}/auth/v2/nova-senha?token_hash={{ .TokenHash }}&type=recovery">Criar senha nova</a></p>
+<p>O link funciona uma vez só e vence depois de um tempo.</p>
+<p>Se não foi você que pediu, ignore este e-mail: a sua senha continua a mesma.</p>
+```
+
+Com esse texto o link abre em qualquer aparelho. Com o texto padrão, só no mesmo navegador em que o pedido foi feito.
+
 ## Arquivos
 
 Os arquivos enviados ficam no balde privado `arquivos`, criado pela migração, numa pasta por empresa. A regra do
