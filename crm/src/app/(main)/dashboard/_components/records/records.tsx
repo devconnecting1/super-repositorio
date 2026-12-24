@@ -4,7 +4,7 @@ import { type FormEvent, useState } from "react";
 
 import { cn } from "cn";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Upload } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,11 +19,13 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { PROPERTY_FIELDS, PROPERTY_TEMPLATE, readProperties, template } from "@/lib/import";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { useSave } from "@/lib/use-save.client";
 import { formatCurrency, parseAmount, searchable } from "@/lib/utils";
-import { addRecord, deleteRecord, setRecordStatus, updateRecord } from "@/server/data-actions";
+import { addRecord, deleteRecord, importProperties, setRecordStatus, updateRecord } from "@/server/data-actions";
 
+import { ImportDialog } from "../import/import-dialog";
 import { ModuleHeader } from "../module-header";
 import { RowActions } from "../row-actions";
 import { DEALS, type Deal, dueText, RECORDS, type RecordItem, type RecordKind } from "./data";
@@ -50,6 +52,7 @@ export function Records({
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [editing, setEditing] = useState<RecordItem | null>(null);
   useQuickCreate(() => setAdding(true));
 
@@ -74,6 +77,38 @@ export function Records({
           <Plus aria-hidden data-icon="inline-start" />
           {config.article} {config.noun}
         </Button>
+        {saved && kind === "imoveis" && (
+          <>
+            <Button variant="outline" onClick={() => setImporting(true)}>
+              <Upload aria-hidden data-icon="inline-start" />
+              Importar planilha
+            </Button>
+            <ImportDialog
+              open={importing}
+              onOpenChange={setImporting}
+              noun={["imóvel", "imóveis"]}
+              fields={PROPERTY_FIELDS}
+              template={{ fileName: "modelo-imoveis.csv", content: template(PROPERTY_TEMPLATE) }}
+              preview={(rows, mapping) => readProperties(rows, mapping, { existing: saved })}
+              describe={(item) => ({
+                title: item.name,
+                detail: [
+                  item.detail,
+                  item.deal === "venda" ? "Venda" : "Aluguel",
+                  item.value && formatCurrency(item.value),
+                  item.status,
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
+              })}
+              send={importProperties}
+              onImported={() => {
+                setStatus(null);
+                setQuery("");
+              }}
+            />
+          </>
+        )}
         <RecordDialog
           kind={kind}
           suggestions={suggestions}

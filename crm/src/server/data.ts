@@ -25,9 +25,21 @@ function rows<T>(result: { data: T[] | null; error: { message: string } | null }
   return result.data ?? [];
 }
 
+const PAGE = 1000;
+
+/** O Supabase entrega no máximo 1.000 linhas por pedido, e uma planilha importada passa disso. */
+async function allRows<T>(page: (from: number, to: number) => PromiseLike<Parameters<typeof rows<T>>[0]>) {
+  const all: T[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const found = rows(await page(from, from + PAGE - 1));
+    all.push(...found);
+    if (found.length < PAGE) return all;
+  }
+}
+
 /** Nome e telefone de cada cadastro, para os lembretes no WhatsApp. */
 async function contacts(session: Session) {
-  return rows(await session.supabase.from("clients").select("name, phone"));
+  return allRows((from, to) => session.supabase.from("clients").select("name, phone").order("id").range(from, to));
 }
 
 type Tables = Database["public"]["Tables"];
@@ -89,8 +101,11 @@ export async function listClients(): Promise<Client[] | null> {
   const session = await getSession();
   if (!session) return null;
 
-  const result = await session.supabase.from("clients").select("*").order("created_at", { ascending: false });
-  return rows(result).map(toClient);
+  // O id desempata quem chegou no mesmo instante, para a virada de página não repetir nem pular ninguém.
+  const people = await allRows((from, to) =>
+    session.supabase.from("clients").select("*").order("created_at", { ascending: false }).order("id").range(from, to),
+  );
+  return people.map(toClient);
 }
 
 /** Os cadastros com o último contato e o próximo passo de cada um. */
@@ -245,13 +260,17 @@ export async function listRecords(kind: RecordKind): Promise<RecordItem[] | null
   const session = await getSession();
   if (!session) return null;
 
-  const result = await session.supabase
-    .from("records")
-    .select("*")
-    .eq("kind", kind)
-    .order("created_at", { ascending: false });
+  const records = await allRows((from, to) =>
+    session.supabase
+      .from("records")
+      .select("*")
+      .eq("kind", kind)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+  );
   const today = todayInBrazil();
-  return rows(result).map((row) => ({
+  return records.map((row) => ({
     id: row.id,
     name: row.name,
     detail: row.detail,

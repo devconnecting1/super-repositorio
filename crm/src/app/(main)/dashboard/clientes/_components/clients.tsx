@@ -5,7 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 
 import { cn } from "cn";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Upload } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -17,13 +17,15 @@ import type { Segment } from "@/data/segments";
 import { useAccount } from "@/lib/account-context.client";
 import { todayInBrazil } from "@/lib/brazil-date";
 import { situation } from "@/lib/follow-up";
+import { peopleTemplate, personFields, readPeople } from "@/lib/import";
 import { useSegment } from "@/lib/segment-choice.client";
 import { shortResponsibleName, type TeamMember } from "@/lib/team";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { useSave } from "@/lib/use-save.client";
 import { getInitials, searchable } from "@/lib/utils";
-import { addClient, deleteClient, updateClient } from "@/server/data-actions";
+import { addClient, deleteClient, importClients, updateClient } from "@/server/data-actions";
 
+import { ImportDialog } from "../../_components/import/import-dialog";
 import { ModuleHeader } from "../../_components/module-header";
 import { RowActions } from "../../_components/row-actions";
 import { ClientDialog } from "./client-dialog";
@@ -60,8 +62,11 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
   const [stage, setStage] = useState<string | null>(null);
   const [onlyPending, setOnlyPending] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [editing, setEditing] = useState<Client | null>(null);
   const detailLabel = DETAILS[segment.id].label;
+  const plural = segment.menu[1].toLowerCase();
+  const origins = segment.channels.map((channel) => channel.name);
   useQuickCreate(() => setAdding(true));
 
   const today = todayInBrazil();
@@ -140,6 +145,45 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
           <Plus aria-hidden data-icon="inline-start" />
           Novo {segment.contact}
         </Button>
+        {saved && (
+          <>
+            <Button variant="outline" onClick={() => setImporting(true)}>
+              <Upload aria-hidden data-icon="inline-start" />
+              Importar planilha
+            </Button>
+            <ImportDialog
+              open={importing}
+              onOpenChange={setImporting}
+              noun={[segment.contact, plural]}
+              fields={personFields(detailLabel)}
+              template={{
+                fileName: `modelo-${searchable(plural)}.csv`,
+                content: peopleTemplate(detailLabel, segment.stages, origins, DETAILS[segment.id].values),
+              }}
+              preview={(rows, mapping) =>
+                readPeople(rows, mapping, { stages: segment.stages, origins, team, existing: saved })
+              }
+              describe={(person) => ({
+                title: person.name,
+                detail: [
+                  person.phone || "Sem WhatsApp",
+                  person.detail,
+                  person.stage,
+                  shared && shortResponsibleName(team, person.responsibleId ?? me),
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
+              })}
+              send={importClients}
+              onImported={() => {
+                setStage(null);
+                setResponsible("");
+                setOnlyPending(false);
+                setQuery("");
+              }}
+            />
+          </>
+        )}
         <ClientDialog
           open={adding}
           onOpenChange={setAdding}
@@ -222,7 +266,7 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
                   <div className="min-w-0 text-sm">
                     <p className="truncate">
                       <span className="text-muted-foreground">Origem: </span>
-                      {client.origin}
+                      {client.origin || "Não informada"}
                     </p>
                     {shared && (
                       <p className="truncate">
