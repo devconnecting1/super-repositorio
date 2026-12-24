@@ -11,7 +11,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { PasswordStrength } from "@/components/password-strength";
+import { PasswordStrength, usePasswordBox } from "@/components/password-strength";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -86,6 +86,8 @@ export function RegisterForm() {
     name: ["name", "company", "email", "password"],
   });
 
+  const box = usePasswordBox();
+
   function onSubmit({ confirmPassword: _, ...data }: Values) {
     startTransition(async () => {
       try {
@@ -131,6 +133,7 @@ export function RegisterForm() {
                     autoComplete={item.autoComplete}
                     aria-invalid={fieldState.invalid}
                     aria-describedby={item.name === "password" ? "register-strength" : undefined}
+                    {...(item.name === "password" ? box.field(field.onBlur) : {})}
                   />
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
@@ -139,6 +142,7 @@ export function RegisterForm() {
             {item.name === "password" && (
               <PasswordStrength
                 id="register-strength"
+                open={box.open}
                 password={password}
                 personal={[name, company, email.split("@")[0]]}
                 className="short:-mt-1 sm:short:order-last sm:short:col-span-2 -mt-2"
