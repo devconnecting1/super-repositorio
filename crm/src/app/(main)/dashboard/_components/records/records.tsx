@@ -115,7 +115,7 @@ export function Records({
         )}
       </ModuleHeader>
 
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
         {config.statuses.map((option) => (
           <button
             key={option}

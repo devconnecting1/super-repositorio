@@ -139,7 +139,7 @@ function Contracts({ contracts, homes }: { contracts: RecordItem[]; homes: Recor
       )}
 
       {(bars ?? rents.length > 0) && (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2 lg:[&>:last-child:nth-child(odd)]:col-span-2">
           {bars && (
             <Panel title="Vendas por mês">
               <Bars items={bars} />
@@ -169,7 +169,7 @@ function Contracts({ contracts, homes }: { contracts: RecordItem[]; homes: Recor
 function Enrollments({ items }: { items: RecordItem[] }) {
   const confirmed = items.filter((item) => item.status === "Confirmada");
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
       <StatCard
         label="Mensalidades por mês"
         value={formatCurrency(total(confirmed.map((item) => item.value)))}
@@ -189,7 +189,7 @@ function Charges({ charges }: { charges: Charge[] }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
         <StatCard
           label="Recebido neste mês"
           value={formatCurrency(total(received.map((charge) => charge.value)))}
@@ -227,7 +227,7 @@ function Tickets({ kind, tickets }: { kind: BoardKind; tickets: Ticket[] }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
         <StatCard
           label={`${title}: concluídos`}
           value={formatCurrency(total(finished.map((ticket) => ticket.value)))}
