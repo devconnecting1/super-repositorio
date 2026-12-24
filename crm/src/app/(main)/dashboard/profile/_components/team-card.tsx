@@ -69,8 +69,14 @@ export function TeamCard({ account, team, invites }: { account: Account; team: T
                   {member.id === account.userId && " (você)"}
                 </p>
                 <p className="text-muted-foreground truncate text-xs">{member.email}</p>
+                {/* No celular o papel vai para baixo do e-mail, para o nome não cortar. */}
+                <Badge variant="secondary" className="mt-1 sm:hidden">
+                  {roleName(member.role, account.segment)}
+                </Badge>
               </div>
-              <Badge variant="secondary">{roleName(member.role, account.segment)}</Badge>
+              <Badge variant="secondary" className="hidden sm:inline-flex">
+                {roleName(member.role, account.segment)}
+              </Badge>
               {isOwner && member.role === "member" && (
                 <Button variant="ghost" size="sm" disabled={saving} onClick={() => setRemoving(member)}>
                   Remover

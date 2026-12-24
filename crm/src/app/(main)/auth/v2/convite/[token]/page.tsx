@@ -25,8 +25,8 @@ export default async function Page({ params }: { params: Promise<{ token: string
   const gone = invite.state === "invalid";
 
   let title = "Crie seu acesso";
-  let description = "Você foi convidado para uma equipe no SIGRA.";
-  if (invite.state === "valid") description = `Você foi convidado para a equipe ${invite.company}.`;
+  let description = "Este convite é para uma equipe no SIGRA.";
+  if (invite.state === "valid") description = `Este convite é para a equipe ${invite.company}.`;
   if (signedIn) {
     title = "Você já está conectado";
     description = "Para criar o acesso deste convite, saia da conta aberta neste aparelho.";
