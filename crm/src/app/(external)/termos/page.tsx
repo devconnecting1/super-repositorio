@@ -33,7 +33,8 @@ export default function Page() {
           <li>Para criar uma conta, você precisa ter 18 anos ou mais e poder agir pela empresa.</li>
           <li>Informe dados verdadeiros e não divida a sua senha.</li>
           <li>
-            O SIGRA ainda não recupera senha esquecida. Guarde a sua; se perder o acesso, fale pelo <WhatsAppLink />.
+            Se esquecer a senha, crie outra por "Esqueci minha senha", na tela de entrar. Se o e-mail não chegar, fale
+            pelo <WhatsAppLink />.
           </li>
         </LegalList>
       </LegalSection>

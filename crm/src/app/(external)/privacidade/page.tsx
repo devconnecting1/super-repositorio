@@ -132,6 +132,9 @@ export default function Page() {
             <Term>Vercel:</Term> hospedagem do site.
           </li>
           <li>
+            <Term>Gmail (Google):</Term> envia o link para criar uma senha nova, então o seu e-mail passa por ele.
+          </li>
+          <li>
             <Term>Asaas:</Term> cobrança da mensalidade e, se a sua empresa ligar a conta dela, o Pix, o boleto e a nota
             fiscal dos clientes dela. É o Asaas que envia os avisos de vencimento por e-mail, SMS ou WhatsApp que a
             empresa escolher. Os dados do cartão são digitados na página do Asaas, e o SIGRA não os recebe.
