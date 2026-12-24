@@ -8,8 +8,9 @@ import { APP_CONFIG } from "@/config/app-config";
 export default function Layout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <main>
-      <div className="grid min-h-dvh grid-cols-1 p-2 lg:grid-cols-2">
-        <div className="bg-primary relative order-2 hidden h-full rounded-3xl lg:flex">
+      <div className="mx-auto grid min-h-dvh max-w-[120rem] grid-cols-1 p-2 lg:grid-cols-2">
+        {/* O painel tem sempre a altura da tela e acompanha a rolagem, em vez de esticar com o formulário. */}
+        <div className="bg-primary order-2 hidden rounded-3xl lg:sticky lg:top-2 lg:flex lg:h-[calc(100dvh-1rem)] lg:self-start">
           <div className="text-primary-foreground absolute top-10 space-y-1 px-10">
             <Command className="size-10" />
             <h1 className="text-2xl font-medium">{APP_CONFIG.name}</h1>
@@ -33,7 +34,7 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
             </div>
           </div>
         </div>
-        <div className="relative order-1 flex h-full px-4 py-16">{children}</div>
+        <div className="short:py-12 relative order-1 flex h-full px-4 py-16">{children}</div>
       </div>
     </main>
   );

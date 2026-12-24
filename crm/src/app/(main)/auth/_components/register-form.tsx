@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { cn } from "cn";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -37,10 +38,25 @@ const formSchema = z
 
 type Values = z.infer<typeof formSchema>;
 
-const FIELDS: { name: keyof Values; label: string; type: string; placeholder: string; autoComplete: string }[] = [
+const FIELDS: {
+  name: keyof Values;
+  label: string;
+  type: string;
+  placeholder: string;
+  autoComplete: string;
+  /** Ocupa a linha inteira quando os campos ficam em duas colunas. */
+  wide?: boolean;
+}[] = [
   { name: "name", label: "Seu nome", type: "text", placeholder: "Marina Duarte", autoComplete: "name" },
   { name: "company", label: "Empresa", type: "text", placeholder: "Estúdio Ipê", autoComplete: "organization" },
-  { name: "email", label: "E-mail", type: "email", placeholder: "voce@empresa.example", autoComplete: "email" },
+  {
+    name: "email",
+    label: "E-mail",
+    type: "email",
+    placeholder: "voce@empresa.example",
+    autoComplete: "email",
+    wide: true,
+  },
   { name: "password", label: "Senha", type: "password", placeholder: "••••••••", autoComplete: "new-password" },
   {
     name: "confirmPassword",
@@ -93,14 +109,15 @@ export function RegisterForm() {
 
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
-      <FieldGroup className="gap-4">
+      {/* Tela larga e baixa: nome/empresa e senha/confirmação lado a lado, para caber sem rolar. */}
+      <FieldGroup className="short:gap-3 sm:short:grid sm:short:grid-cols-2 gap-4">
         {FIELDS.map((item) => (
           <Controller
             key={item.name}
             control={form.control}
             name={item.name}
             render={({ field, fieldState }) => (
-              <Field className="gap-1.5" data-invalid={fieldState.invalid}>
+              <Field className={cn("gap-1.5", item.wide && "sm:short:col-span-2")} data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor={`register-${item.name}`}>{item.label}</FieldLabel>
                 <Input
                   {...field}
