@@ -10,7 +10,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { PasswordStrength } from "@/components/password-strength";
+import { PasswordStrength, usePasswordBox } from "@/components/password-strength";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -65,6 +65,8 @@ export function NewPasswordForm({ link }: { link: RecoveryLink }) {
 
   const password = useWatch({ control: form.control, name: "password" });
 
+  const box = usePasswordBox();
+
   function onSubmit({ password }: Values) {
     startTransition(async () => {
       try {
@@ -102,12 +104,15 @@ export function NewPasswordForm({ link }: { link: RecoveryLink }) {
                     autoComplete="new-password"
                     aria-invalid={fieldState.invalid}
                     aria-describedby={item.name === "password" ? "new-strength" : undefined}
+                    {...(item.name === "password" ? box.field(field.onBlur) : {})}
                   />
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
             />
-            {item.name === "password" && <PasswordStrength id="new-strength" password={password} className="-mt-2" />}
+            {item.name === "password" && (
+              <PasswordStrength id="new-strength" open={box.open} password={password} className="-mt-2" />
+            )}
           </Fragment>
         ))}
       </FieldGroup>
