@@ -173,7 +173,7 @@ export function EventDetails({ event, onClose }: { event: EventSummary | null; o
         onClose();
       }}
     >
-      <DialogContent>
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{event?.title}</DialogTitle>
           <DialogDescription>{event?.when}</DialogDescription>
