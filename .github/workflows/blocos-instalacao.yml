@@ -53,6 +53,8 @@ jobs:
             next-instalacao-${{ hashFiles('blocos/pnpm-lock.yaml') }}-
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - name: Conferir que comando só aparece no cartão
+        run: node scripts/conferir-comandos.mjs
       - name: Instalar pelo registro gerado agora
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 --directory apps/www/out > /dev/null 2>&1 &

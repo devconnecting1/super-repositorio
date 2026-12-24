@@ -10,6 +10,7 @@ import { componentGroups } from "@/features/components/groups";
 import { ExampleSection } from "@/features/docs/example-section";
 import { PreviewFrame } from "@/features/gallery/preview-frame";
 import { BlockInstallation } from "@/features/installation/block-installation";
+import { CommandCard } from "@/features/installation/command-card";
 import {
   getExampleExtras,
   getExampleSource,
@@ -63,7 +64,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
       ]);
       // Num componente oficial, o próprio comando de instalação já traz o nome dele.
       const extras = needs.filter((name) => !official || name !== item.id);
-      return { ...example, code, note: extras.length > 0 ? `Também usa: shadcn@latest add ${extras.join(" ")}` : "" };
+      return { ...example, code, extras };
     }),
   );
 
@@ -71,22 +72,25 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
     <main className="mx-auto grid min-h-dvh max-w-480 gap-12 px-6 py-8 sm:px-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-16 lg:p-8 xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-20">
       <SiteSidebar title={item.title} description={item.description} section="componentes" />
       <article className="flex min-w-0 flex-col gap-6">
-        <div className="flex min-h-8 flex-wrap items-center justify-between gap-4">
-          <nav aria-label="Trilha de navegação">
-            <ol className="flex items-center gap-2 text-sm text-muted-foreground">
-              <li>{group?.label}</li>
+        <div className="flex min-h-8 items-center justify-between gap-4">
+          <nav aria-label="Você está em" className="min-w-0">
+            <ol className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+              <li className="whitespace-nowrap">{group?.label}</li>
               <li aria-hidden="true" className="text-foreground/25">
                 /
               </li>
-              <li aria-current="page">{item.english}</li>
+              <li aria-current="page" className="truncate">
+                {item.english}
+              </li>
             </ol>
           </nav>
           <Link
             href="/componentes"
-            className="ml-auto flex h-8 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            aria-label="Voltar aos componentes"
+            className="ml-auto flex h-8 shrink-0 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
-            Voltar aos componentes
+            Voltar<span className="hidden sm:inline"> aos componentes</span>
           </Link>
         </div>
         <p className="text-sm">
@@ -104,9 +108,10 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
           }
           usageNote={
             extras.length > 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Este exemplo também usa: <code className="font-mono">shadcn@latest add {extras.join(" ")}</code>
-              </p>
+              <>
+                <p className="text-sm text-muted-foreground">Este exemplo também usa:</p>
+                <CommandCard commands={[{ shadcn: `add ${extras.join(" ")}` }]} />
+              </>
             ) : undefined
           }
           preview={
@@ -127,7 +132,8 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
                 title={example.title}
                 component={example.component}
                 code={example.code}
-                note={example.note}
+                note="Este exemplo também usa:"
+                add={example.extras}
                 wide={item.width === 2}
               />
             ))}

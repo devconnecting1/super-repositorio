@@ -13,7 +13,13 @@ type PreviewFrameProps = {
 
 export function PreviewFrame({ children, colSpan, interactive = false, iframeSrc, className }: PreviewFrameProps) {
   return (
-    <div className={cn("grid min-w-0 place-items-center bg-preview p-6", !interactive && "overflow-hidden", className)}>
+    <div
+      className={cn(
+        "grid min-w-0 place-items-center bg-preview p-4 sm:p-6",
+        !interactive && "overflow-hidden",
+        className,
+      )}
+    >
       <div
         className={cn("w-full min-w-0", interactive && iframeSrc ? "max-w-none" : previewWidths[colSpan])}
         inert={!interactive}
@@ -27,7 +33,7 @@ export function PreviewFrame({ children, colSpan, interactive = false, iframeSrc
               tabIndex={interactive ? undefined : -1}
               className={cn(
                 "absolute top-0 left-1/2 h-full -translate-x-1/2 border-0",
-                interactive ? "w-full" : "w-3xl",
+                interactive ? "w-full min-w-3xl" : "w-3xl",
                 !interactive && "pointer-events-none",
               )}
             />

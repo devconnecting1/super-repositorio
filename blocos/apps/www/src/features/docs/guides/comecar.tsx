@@ -1,4 +1,5 @@
 import { CodeBlock } from "@/features/installation/code-block";
+import { CommandCard } from "@/features/installation/command-card";
 import { site } from "@/lib/site";
 
 import { Lista, Texto, Titulo } from "../prose";
@@ -18,14 +19,14 @@ export default function Guia() {
         ]}
       />
       <Titulo>1. Preparar o projeto</Titulo>
-      <CodeBlock code="pnpm dlx shadcn@latest init -b base -p nova" language="bash" />
+      <CommandCard label="Comando para preparar o projeto" commands={[{ shadcn: "init -b base -p nova" }]} />
       <Titulo>2. Ligar o registro do Blocos</Titulo>
       <Texto>No arquivo components.json, uma vez só:</Texto>
       <CodeBlock code={`"registries": {\n  "@blocos": "${site.url}/r/{name}.json"\n}`} language="json" />
       <Titulo>3. Adicionar o que precisar</Titulo>
-      <CodeBlock
-        code={"pnpm dlx shadcn@latest add @blocos/data-table\npnpm dlx shadcn@latest add dialog"}
-        language="bash"
+      <CommandCard
+        label="Comando para adicionar peças"
+        commands={[{ shadcn: "add @blocos/data-table" }, { shadcn: "add dialog" }]}
       />
       <Texto>
         Peças do Blocos vêm com @blocos/ na frente. As do shadcn/ui vêm só pelo nome. A página de cada componente mostra

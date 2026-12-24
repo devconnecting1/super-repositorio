@@ -46,7 +46,7 @@ export function Kpi08() {
       <CardFooter className="flex-wrap justify-between gap-x-3 gap-y-1 py-2 text-xs">
         <span className="text-muted-foreground">O custo caiu</span>
         <span className="inline-flex items-center gap-1">
-          <span className="inline-flex items-center gap-0.5 font-medium text-green-600 tabular-nums">
+          <span className="inline-flex items-center gap-0.5 font-medium text-green-700 tabular-nums">
             <ArrowDownRight aria-hidden="true" className="size-3" />
             R$ 12,00
           </span>

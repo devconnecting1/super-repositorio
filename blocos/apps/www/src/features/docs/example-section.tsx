@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 
 import { PreviewFrame } from "@/features/gallery/preview-frame";
 import { CodeBlock } from "@/features/installation/code-block";
+import { CommandCard } from "@/features/installation/command-card";
 
 /** Um exemplo com a prévia e, se quiser, o código dele. */
 export function ExampleSection({
@@ -11,6 +12,7 @@ export function ExampleSection({
   code,
   wide = false,
   note,
+  add,
 }: {
   id: string;
   title: string;
@@ -18,13 +20,20 @@ export function ExampleSection({
   code: string;
   wide?: boolean;
   note?: string;
+  /** Itens que o `shadcn add` instala para este exemplo: nomes ou endereços do registro. */
+  add?: string[];
 }) {
   return (
     <section aria-labelledby={`${id}-titulo`} className="flex min-w-0 flex-col gap-2">
       <h3 id={`${id}-titulo`} className="text-sm font-medium">
         {title}
       </h3>
-      {note && <p className="text-sm text-muted-foreground">{note}</p>}
+      {add && add.length > 0 && (
+        <>
+          {note && <p className="text-sm text-muted-foreground">{note}</p>}
+          <CommandCard label={`Comando do exemplo ${title}`} commands={[{ shadcn: `add ${add.join(" ")}` }]} />
+        </>
+      )}
       <PreviewFrame colSpan={wide ? 2 : 1} interactive className="component-preview min-h-64">
         <Component />
       </PreviewFrame>

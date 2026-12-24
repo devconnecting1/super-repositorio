@@ -33,7 +33,7 @@ export default function Example() {
       <div className="h-72 rounded-lg border bg-card">
         <MessageScrollerProvider>
           <MessageScroller>
-            <MessageScrollerViewport>
+            <MessageScrollerViewport aria-label="Mensagens">
               <MessageScrollerContent aria-label="Conversa com Marina Duarte" className="gap-3 p-4">
                 {mensagens.map((mensagem, indice) => (
                   <MessageScrollerItem key={indice} messageId={String(indice)} scrollAnchor={mensagem.minha}>

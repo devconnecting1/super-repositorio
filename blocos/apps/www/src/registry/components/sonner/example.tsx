@@ -10,7 +10,7 @@ export default function Example() {
       <Button variant="outline" onClick={() => toast.success("Cobrança enviada para Marina Duarte")}>
         Enviar cobrança
       </Button>
-      <Toaster />
+      <Toaster containerAriaLabel="Avisos" />
     </div>
   );
 }

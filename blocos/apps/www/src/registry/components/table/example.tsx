@@ -7,7 +7,7 @@ export default function Example() {
         <TableHeader>
           <TableRow>
             <TableHead>Cliente</TableHead>
-            <TableHead>Vencimento</TableHead>
+            <TableHead>Vence</TableHead>
             <TableHead className="text-right">Valor</TableHead>
           </TableRow>
         </TableHeader>

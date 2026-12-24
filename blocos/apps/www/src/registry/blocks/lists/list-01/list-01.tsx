@@ -85,7 +85,10 @@ export function List01({ data, currency = "BRL", className, ...props }: List01Pr
               aria-label={`${formatDate(day.date, "EEEE, d 'de' MMM 'de' yyyy")}, ${day.items.length} ${day.items.length === 1 ? "renovação" : "renovações"}`}
               className="h-auto min-w-0 flex-col gap-1 px-0 py-2"
             >
-              <span className="text-xs text-muted-foreground capitalize">{formatDate(day.date, "EEE")}</span>
+              {/* Três letras: com o nome inteiro, os sete dias se sobrepõem no celular. */}
+              <span className="text-xs text-muted-foreground capitalize">
+                {formatDate(day.date, "EEE").slice(0, 3)}
+              </span>
               <span className="tabular-nums">{formatDate(day.date, "d")}</span>
               <span
                 aria-hidden="true"
