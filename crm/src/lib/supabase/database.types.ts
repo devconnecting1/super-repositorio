@@ -279,7 +279,7 @@ export type Database = {
       sent_emails: Table<SentEmailRow, "company_id" | "from_email" | "to_email" | "subject" | "body">;
     };
     Views: { [name: string]: never };
-    Functions: { [name: string]: never };
+    Functions: { delete_account: { Args: { target: string }; Returns: undefined } };
     Enums: { [name: string]: never };
     CompositeTypes: { [name: string]: never };
   };

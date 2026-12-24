@@ -374,7 +374,7 @@ const companySchema = z.object({
   teamSize: z.enum(TEAM_SIZES.map((size) => size.id) as [string, ...string[]]).nullable(),
 });
 
-/** Ramo, equipe e nome da empresa, escolhidos nas boas-vindas, no Perfil ou nas telas de módulo. */
+/** Ramo, equipe e nome da empresa, escolhidos nas boas-vindas, em Configurações ou nas telas de módulo. */
 export async function saveCompany(input: z.input<typeof companySchema>): Promise<SaveResult> {
   const write = async (data: z.infer<typeof companySchema>, { supabase, account }: Session) => {
     // O banco já recusa quem não é dono, mas sem avisar: a tela diria que salvou.

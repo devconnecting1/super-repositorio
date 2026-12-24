@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -41,6 +43,8 @@ import { QuickCreate } from "./quick-create";
 
 interface NavMainProps {
   readonly items: readonly NavGroup[];
+  /** O que fica no topo do menu. Sem isto, o "Criar rápido". */
+  readonly action?: ReactNode;
 }
 interface NavItemProps {
   readonly item: NavMainItem;
@@ -85,7 +89,7 @@ function hasSubItems(item: NavMainItem): item is NavMainParentItem {
   return Boolean(item.subItems?.length);
 }
 
-export function NavMain({ items }: NavMainProps) {
+export function NavMain({ items, action }: NavMainProps) {
   const path = usePathname();
   const adminView = useAdminView();
 
@@ -110,21 +114,23 @@ export function NavMain({ items }: NavMainProps) {
     <>
       <SidebarGroup>
         <SidebarGroupContent className="flex flex-col gap-2">
-          <SidebarMenu>
-            <SidebarMenuItem className="flex items-center gap-2">
-              <QuickCreate />
-              {adminView && (
-                <Button
-                  size="icon"
-                  className="h-9 w-9 shrink-0 group-data-[collapsible=icon]:opacity-0"
-                  variant="outline"
-                >
-                  <MailIcon />
-                  <span className="sr-only">Caixa de entrada</span>
-                </Button>
-              )}
-            </SidebarMenuItem>
-          </SidebarMenu>
+          {action ?? (
+            <SidebarMenu>
+              <SidebarMenuItem className="flex items-center gap-2">
+                <QuickCreate />
+                {adminView && (
+                  <Button
+                    size="icon"
+                    className="h-9 w-9 shrink-0 group-data-[collapsible=icon]:opacity-0"
+                    variant="outline"
+                  >
+                    <MailIcon />
+                    <span className="sr-only">Caixa de entrada</span>
+                  </Button>
+                )}
+              </SidebarMenuItem>
+            </SidebarMenu>
+          )}
         </SidebarGroupContent>
       </SidebarGroup>
       {items.map((group) => (
@@ -176,6 +182,8 @@ function NavItem({ item, isItemActive, isSubItemActive, isSubmenuOpen }: NavItem
 }
 
 function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
+  const { setOpenMobile } = useSidebar();
+
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild aria-disabled={item.disabled} tooltip={item.title} isActive={isActive}>
@@ -184,6 +192,8 @@ function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
           href={item.url}
           target={item.newTab ? "_blank" : undefined}
           rel={item.newTab ? "noreferrer" : undefined}
+          // No celular o menu fecha ao escolher a tela.
+          onClick={() => setOpenMobile(false)}
         >
           <NavLinkIcon item={item} showFallback={showIconFallback} />
           <span>{item.title}</span>

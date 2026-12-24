@@ -3,17 +3,18 @@ import { cookies } from "next/headers";
 import type { Metadata } from "next";
 
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
+import { PROFILE_PATH } from "@/lib/settings";
 import { getPresentation } from "@/server/session";
-import { listInvites, listTeam } from "@/server/team";
 
-import { AccountSettings } from "./_components/account-settings";
+import { PageTitle } from "../_components/stats";
+import { ProfileCard } from "./_components/profile-card";
 import { SampleProfile } from "./_components/sample-profile";
 
 export const metadata: Metadata = {
-  title: "Perfil e empresa",
-  description: "Seu nome e foto, o nome da empresa, o ramo e o tamanho da equipe.",
+  title: "Perfil",
+  description: "Seu nome e foto no SIGRA.",
   alternates: {
-    canonical: "/dashboard/profile",
+    canonical: PROFILE_PATH,
   },
 };
 
@@ -22,11 +23,10 @@ export default async function Page() {
   // Na apresentação a tela é a do cliente, com a conta de exemplo (ver server/session.ts).
   const isAdmin = !(await getPresentation()) && isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value);
 
-  const [team, invites] = await Promise.all([listTeam(), listInvites()]);
-
   return (
-    <div className="flex flex-col gap-6">
-      <AccountSettings team={team} invites={invites} />
+    <div className="flex flex-col gap-4 md:gap-6">
+      <PageTitle title="Perfil" description="Como você aparece no SIGRA." />
+      <ProfileCard />
       {isAdmin && <SampleProfile />}
     </div>
   );

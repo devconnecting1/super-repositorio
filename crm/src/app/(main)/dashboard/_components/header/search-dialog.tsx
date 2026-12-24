@@ -21,6 +21,7 @@ import { MODULES } from "@/data/modules";
 import type { Segment } from "@/data/segments";
 import { clientMenu } from "@/lib/access";
 import { useSegment, useTeamSize } from "@/lib/segment-choice.client";
+import { settingsItems } from "@/navigation/sidebar/settings-items";
 import type { NavMainItem } from "@/navigation/sidebar/sidebar-items";
 import { sidebarItems } from "@/navigation/sidebar/sidebar-items";
 
@@ -80,8 +81,9 @@ function getClientItems(segment: Segment, teamSize: string | null): SearchItem[]
   return [
     ...toItems(menu.core, "Seu ramo"),
     ...toItems(menu.extras, "Também inclui"),
-    { id: "profile", group: "Conta", label: "Perfil", url: "/dashboard/profile" },
-    { id: "integrations", group: "Conta", label: "Integrações", url: "/dashboard/integracoes" },
+    ...settingsItems
+      .flatMap((group) => group.items)
+      .map(({ id, title, url, icon }) => ({ id, group: "Configurações", label: title, url, icon })),
   ];
 }
 

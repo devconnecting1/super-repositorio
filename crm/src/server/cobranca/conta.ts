@@ -1,4 +1,5 @@
 // A conta Asaas que cada empresa ligou. A chave só é aberta no servidor.
+import { APP_CONFIG } from "@/config/app-config";
 import { open } from "@/lib/cofre";
 import { createAdminClient, type SupabaseAdmin } from "@/lib/supabase/admin";
 import { type AsaasAuth, asaasBaseUrl } from "@/server/billing/asaas";
@@ -10,6 +11,9 @@ export interface CompanyAsaas extends AsaasAuth {
   test: boolean;
   notify: Notify;
 }
+
+/** O endereço que o Asaas da empresa avisa quando um boleto muda. */
+export const webhookUrl = (companyId: string) => new URL(`/api/cobrancas/asaas/${companyId}`, APP_CONFIG.url).href;
 
 export function companyAuth(apiKey: string) {
   return { apiKey, baseUrl: asaasBaseUrl(apiKey) };

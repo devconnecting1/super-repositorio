@@ -40,6 +40,7 @@ export function LoginForm() {
     const params = new URLSearchParams(window.location.search);
     if (params.has("confirmado")) toast("E-mail confirmado. Entre com a sua senha.", { id: "confirmado" });
     if (params.get("senha") === "nova") toast("Senha nova salva. Entre com ela.", { id: "senha-nova" });
+    if (params.get("conta") === "excluida") toast("A conta foi excluída.", { id: "conta-excluida" });
   }, []);
 
   function onSubmit(data: z.infer<typeof formSchema>) {

@@ -5,7 +5,7 @@ import { startTransition, useState } from "react";
 import Link from "next/link";
 
 import { cn } from "cn";
-import { BadgeCheck, Bell, Check, CreditCard, LogIn, LogOut } from "lucide-react";
+import { Bell, Check, CreditCard, LogIn, LogOut, Settings } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -20,6 +20,7 @@ import { rootUser } from "@/data/users";
 import { useAccount, useAdminView } from "@/lib/account-context.client";
 import { BILLING_PATH } from "@/lib/billing";
 import { useMe } from "@/lib/profile-choice.client";
+import { PROFILE_PATH } from "@/lib/settings";
 import { getInitials } from "@/lib/utils";
 import { signOut } from "@/server/auth-actions";
 
@@ -97,9 +98,9 @@ export function AccountSwitcher({
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
-            <Link href="/dashboard/profile" prefetch={false}>
-              <BadgeCheck />
-              Conta
+            <Link href={PROFILE_PATH} prefetch={false}>
+              <Settings />
+              Configurações
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>

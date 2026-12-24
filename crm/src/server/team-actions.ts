@@ -10,6 +10,7 @@ import { APP_CONFIG } from "@/config/app-config";
 import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { newPassword, weakPasswordMessage } from "@/lib/password";
 import { PRESENTATION_COOKIE } from "@/lib/presentation";
+import { TEAM_PATH } from "@/lib/settings";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SHORT_SESSION_COOKIE } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -46,7 +47,7 @@ export async function createInvite(name: string): Promise<InviteResult> {
     .insert({ company_id: session.account.companyId, token_hash: inviteHash(token), name: parsed.data });
   if (error) return { ok: false, error: FAILED };
 
-  revalidatePath("/dashboard/profile");
+  revalidatePath(TEAM_PATH);
   return { ok: true, link: new URL(`${INVITE_PATH}/${token}`, APP_CONFIG.url).href };
 }
 
@@ -58,7 +59,7 @@ export async function cancelInvite(inviteId: string): Promise<SaveResult> {
   }
   const { error } = await session.supabase.from("invites").delete().eq("id", inviteId);
   if (error) return { ok: false, error: FAILED };
-  revalidatePath("/dashboard/profile");
+  revalidatePath(TEAM_PATH);
   return { ok: true };
 }
 

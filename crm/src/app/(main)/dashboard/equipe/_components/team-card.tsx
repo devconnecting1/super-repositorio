@@ -49,7 +49,7 @@ export function TeamCard({ account, team, invites }: { account: Account; team: T
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Equipe</CardTitle>
+        <CardTitle>Pessoas com acesso</CardTitle>
         <CardDescription>
           {isOwner
             ? "Cada pessoa entra com o próprio e-mail e senha. Quem você convida vê os cadastros da empresa."

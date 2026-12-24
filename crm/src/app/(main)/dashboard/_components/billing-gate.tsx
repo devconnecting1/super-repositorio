@@ -11,8 +11,9 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { accessFor, BILLING_PATH, READ_ONLY_AFTER_DAYS, type Trial } from "@/lib/billing";
+import { SECURITY_PATH } from "@/lib/settings";
 
-/** Avisa do atraso da mensalidade e, depois do prazo, deixa só a tela de pagamento. Avisa do teste que terminou. */
+/** Avisa do atraso da mensalidade e, depois do prazo, deixa só pagamento e segurança. Avisa do teste que terminou. */
 export function BillingGate({
   overdueDays,
   trial,
@@ -25,7 +26,8 @@ export function BillingGate({
 }) {
   const pathname = usePathname();
   const access = accessFor(overdueDays);
-  if (pathname === BILLING_PATH) return children;
+  // Pagar, trocar a senha e excluir a conta continuam possíveis com qualquer atraso.
+  if (pathname === BILLING_PATH || pathname === SECURITY_PATH) return children;
   if (access === "em-dia") {
     if (!trial || trial.daysLeft >= 0) return children;
     return (

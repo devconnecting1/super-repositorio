@@ -107,7 +107,25 @@ export async function accessTokenFor(admin: SupabaseAdmin, row: StoredConnection
   return null;
 }
 
-/** Apaga a conexão. Só tira o acesso no Google quando nenhuma outra usa a mesma conta. */
+/** Uma conexão que está para ser apagada: o suficiente para tirar o acesso no Google. */
+export interface RevocableConnection {
+  user_id: string;
+  service: GoogleService;
+  google_sub: string;
+  refresh_token_cipher: string;
+}
+
+/**
+ * Chamado depois de apagar a linha. No Google, cancelar um token derruba todos os acessos daquela conta a
+ * este app, então só cancela quando nenhuma outra conexão usa a mesma conta.
+ */
+export async function revokeIfUnused(admin: SupabaseAdmin, row: RevocableConnection) {
+  const others = await admin.from("google_connections").select("service").eq("google_sub", row.google_sub).limit(1);
+  const token = open(row.refresh_token_cipher, vaultOwner(row.user_id, row.service), "token-google");
+  if (token && !others.error && others.data.length === 0) await revokeAccess(token);
+}
+
+/** Apaga a conexão e tira o acesso no Google. */
 export async function removeConnection(admin: SupabaseAdmin, userId: string, service: GoogleService) {
   const found = await admin
     .from("google_connections")
@@ -121,13 +139,6 @@ export async function removeConnection(admin: SupabaseAdmin, userId: string, ser
   const removed = await admin.from("google_connections").delete().eq("user_id", userId).eq("service", service);
   if (removed.error) return false;
 
-  // No Google, cancelar um token derruba todos os acessos daquela conta a este app.
-  const others = await admin
-    .from("google_connections")
-    .select("service")
-    .eq("google_sub", found.data.google_sub)
-    .limit(1);
-  const token = open(found.data.refresh_token_cipher, vaultOwner(userId, service), "token-google");
-  if (token && !others.error && others.data.length === 0) await revokeAccess(token);
+  await revokeIfUnused(admin, { ...found.data, user_id: userId, service });
   return true;
 }
