@@ -25,7 +25,14 @@ export interface GoogleEvent {
 }
 
 /** O mesmo compromisso tem sempre o mesmo código no Google, então nunca se repete lá. */
-const googleEventId = (eventId: string) => `${OWN_PREFIX}${eventId.replaceAll("-", "").toLowerCase()}`;
+function googleEventId(eventId: string) {
+  const id = `${OWN_PREFIX}${eventId.replaceAll("-", "").toLowerCase()}`;
+  // O código entra no endereço do pedido: só passa o formato esperado.
+  if (!/^sigra[0-9a-f]{32}$/.test(id)) throw new GoogleError("agenda: código inválido");
+  return id;
+}
+
+const eventUrl = (id: string) => `${EVENTS_URL}/${encodeURIComponent(id)}`;
 
 function call(token: string, url: string, method: string, body?: unknown) {
   return fetch(url, {
@@ -53,7 +60,7 @@ export async function putGoogleEvent(token: string, event: SigraEvent) {
   if (created.ok) return;
   // 409: o código já existe na agenda, mesmo que o evento tenha sido apagado por lá.
   if (created.status === 409) {
-    const updated = await call(token, `${EVENTS_URL}/${id}`, "PATCH", body);
+    const updated = await call(token, eventUrl(id), "PATCH", body);
     if (updated.ok) return;
     throw new GoogleError(`agenda: ${updated.status}`);
   }
@@ -61,7 +68,7 @@ export async function putGoogleEvent(token: string, event: SigraEvent) {
 }
 
 export async function removeGoogleEvent(token: string, eventId: string) {
-  const response = await call(token, `${EVENTS_URL}/${googleEventId(eventId)}`, "DELETE");
+  const response = await call(token, eventUrl(googleEventId(eventId)), "DELETE");
   // 404 e 410: já não estava lá.
   if (!response.ok && response.status !== 404 && response.status !== 410) {
     throw new GoogleError(`agenda: ${response.status}`);
