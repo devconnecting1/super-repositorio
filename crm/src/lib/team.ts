@@ -1,5 +1,6 @@
 // A equipe da empresa: o dono da conta e quem entrou por convite dele.
 import type { SegmentId } from "@/data/segments";
+import { firstName } from "@/lib/whatsapp";
 
 export type Role = "owner" | "member";
 
@@ -34,6 +35,14 @@ export function memberName(name: string, email: string) {
 /** O nome do responsável, ou o que mostrar quando não há. */
 export function responsibleName(team: TeamMember[], id: string | undefined) {
   return team.find((member) => member.id === id)?.name ?? "Sem responsável";
+}
+
+/** Só o primeiro nome, para caber na lista. Com dois iguais na equipe, o nome inteiro. */
+export function shortResponsibleName(team: TeamMember[], id: string | undefined) {
+  const member = team.find((item) => item.id === id);
+  if (!member) return "Sem responsável";
+  const first = firstName(member.name);
+  return team.some((other) => other.id !== id && firstName(other.name) === first) ? member.name : first;
 }
 
 /** Equipe fictícia do modo apresentação. A primeira é quem está usando. */

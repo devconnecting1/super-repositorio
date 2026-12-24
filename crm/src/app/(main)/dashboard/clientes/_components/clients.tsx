@@ -18,7 +18,7 @@ import { useAccount } from "@/lib/account-context.client";
 import { todayInBrazil } from "@/lib/brazil-date";
 import { situation } from "@/lib/follow-up";
 import { useSegment } from "@/lib/segment-choice.client";
-import { responsibleName, type TeamMember } from "@/lib/team";
+import { shortResponsibleName, type TeamMember } from "@/lib/team";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { useSave } from "@/lib/use-save.client";
 import { getInitials, searchable } from "@/lib/utils";
@@ -226,7 +226,7 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
                     {shared && (
                       <p className="truncate">
                         <span className="text-muted-foreground">Responsável: </span>
-                        {responsibleName(team, client.responsibleId)}
+                        {shortResponsibleName(team, client.responsibleId)}
                       </p>
                     )}
                   </div>
