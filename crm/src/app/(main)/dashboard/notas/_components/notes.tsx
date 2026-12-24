@@ -25,9 +25,18 @@ export function Notes({ data }: { data: NfsePage }) {
         <NoteList notes={SAMPLE_NOTES} demo />
       ) : (
         <>
-          <Connection data={data} />
-          {data.connection !== "none" && (
-            <SettingsForm settings={data.settings} services={data.services} isOwner={data.isOwner} />
+          {data.locked ? (
+            <Alert>
+              <AlertTitle>Fora do seu plano</AlertTitle>
+              <AlertDescription>{data.locked}</AlertDescription>
+            </Alert>
+          ) : (
+            <>
+              <Connection data={data} />
+              {data.connection !== "none" && (
+                <SettingsForm settings={data.settings} services={data.services} isOwner={data.isOwner} />
+              )}
+            </>
           )}
           <NoteList notes={data.notes} />
         </>

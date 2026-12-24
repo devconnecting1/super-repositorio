@@ -3,19 +3,19 @@ import Link from "next/link";
 import { cn } from "cn";
 import { format, parseISO } from "date-fns";
 
+import { PlanCards } from "@/components/plan-cards";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_CONFIG } from "@/config/app-config";
 import { firstDueDate, type Trial } from "@/lib/billing";
 import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
-import { CUSTOM_PLAN, SAME_SCREENS_NOTE } from "@/lib/plans";
+import { CUSTOM_PLAN } from "@/lib/plans";
 import { formatCurrency } from "@/lib/utils";
 import type { BillingPage, InvoiceItem } from "@/server/billing/page-data";
 
 import { ModuleHeader } from "../../_components/module-header";
 import { PaymentMethods } from "./payment-methods";
-import { PlanCards } from "./plan-cards";
 import { RefreshButton } from "./refresh-button";
 import { SubscribeForm } from "./subscribe-form";
 
@@ -60,7 +60,6 @@ function Content({ data, presenting }: { data: BillingPage; presenting: boolean 
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <PlanCards />
-          <p className="text-muted-foreground text-sm">{SAME_SCREENS_NOTE}</p>
           <div className="@3xl:mx-auto @3xl:w-full @3xl:max-w-lg">
             <PaymentMethods invoice={null} />
           </div>
@@ -78,22 +77,21 @@ function Content({ data, presenting }: { data: BillingPage; presenting: boolean 
 
   if (data.state === "closed") {
     return (
-      <Card className="w-full">
-        <CardHeader>
-          <CardTitle>A assinatura ainda não está aberta</CardTitle>
-          <CardDescription>
-            Nada é cobrado por enquanto. Se tiver alguma dúvida,{" "}
-            <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-              fale pelo WhatsApp
-            </a>
-            .
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <PlanCards />
-          <p className="text-muted-foreground text-sm">{SAME_SCREENS_NOTE}</p>
-        </CardContent>
-      </Card>
+      <>
+        <Card className="w-full">
+          <CardHeader>
+            <CardTitle>A assinatura ainda não está aberta</CardTitle>
+            <CardDescription>
+              Nada é cobrado por enquanto. Se tiver alguma dúvida,{" "}
+              <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                fale pelo WhatsApp
+              </a>
+              .
+            </CardDescription>
+          </CardHeader>
+        </Card>
+        <PlanCards />
+      </>
     );
   }
 
@@ -107,6 +105,12 @@ function Content({ data, presenting }: { data: BillingPage; presenting: boolean 
     return (
       <>
         {testNotice}
+        {data.agreed === null && <PlanCards />}
+        {data.agreed === null && data.noCharges && (
+          <p className="bg-muted/50 rounded-lg border p-3 text-sm">
+            No seu ramo não há a tela Cobranças: entre os planos, o que muda para você é o número de pessoas.
+          </p>
+        )}
         <Card className="w-full">
           <CardHeader>
             <CardDescription>Mensalidade</CardDescription>

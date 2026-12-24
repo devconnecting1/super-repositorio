@@ -16,17 +16,19 @@ import { SHORT_SESSION_COOKIE } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { INVITE_PATH } from "@/lib/team";
 
+import { getPlan } from "./billing/plan";
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import { clearAdminView, clearCompanyCookies, setCompanyCookies } from "./company-cookies";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
-import { inviteHash } from "./team";
+import { inviteHash, listInvites, listTeam } from "./team";
 import { randomBytes } from "node:crypto";
 
 const NO_SESSION = "Sua sessão terminou. Entre de novo.";
 const FAILED = "Não consegui concluir. Tente de novo.";
 const ONLY_OWNER = "Só o dono da conta mexe na equipe.";
-const INVITE_GONE = "Não consegui criar o acesso. O convite pode ter vencido ou já ter sido usado: peça outro.";
+const INVITE_GONE =
+  "Não consegui criar o acesso. O convite pode ter vencido ou já ter sido usado, ou a equipe da empresa está cheia.";
 
 export type InviteResult = { ok: true; link: string } | { ok: false; error: string };
 
@@ -40,6 +42,14 @@ export async function createInvite(name: string): Promise<InviteResult> {
   if (!session) return { ok: false, error: NO_SESSION };
   if (session.account.role !== "owner") return { ok: false, error: ONLY_OWNER };
   if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: await readOnlyMessage() };
+  const plan = await getPlan();
+  if (plan?.seats) {
+    const [members, invites] = await Promise.all([listTeam(), listInvites()]);
+    if (members.length + invites.length >= plan.seats) {
+      const error = `O plano ${plan.name} tem até ${plan.seats} pessoas, contando convites abertos. Para mudar, fale pelo WhatsApp.`;
+      return { ok: false, error };
+    }
+  }
 
   const token = randomBytes(32).toString("base64url");
   const { error } = await session.supabase

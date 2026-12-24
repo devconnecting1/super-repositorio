@@ -17,12 +17,10 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { PLANS, type PlanId, SAME_SCREENS_NOTE } from "@/lib/plans";
+import { PLANS, type PlanId } from "@/lib/plans";
 import { useSave } from "@/lib/use-save.client";
 import { formatCurrency } from "@/lib/utils";
 import { subscribe } from "@/server/billing-actions";
-
-import { CustomPlanCard } from "./plan-cards";
 
 function PlanChoice({ value, onChange }: { value: PlanId; onChange: (value: PlanId) => void }) {
   return (
@@ -43,8 +41,6 @@ function PlanChoice({ value, onChange }: { value: PlanId; onChange: (value: Plan
           </FieldLabel>
         ))}
       </RadioGroup>
-      <CustomPlanCard />
-      <FieldDescription>{SAME_SCREENS_NOTE}</FieldDescription>
     </FieldSet>
   );
 }

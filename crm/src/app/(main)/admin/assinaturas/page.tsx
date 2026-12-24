@@ -11,12 +11,13 @@ import { APP_CONFIG } from "@/config/app-config";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { BILLING_PATH } from "@/lib/billing";
 import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
-import { CUSTOM_PLAN, planName } from "@/lib/plans";
+import { CUSTOM_PLAN, findPlan, planName } from "@/lib/plans";
 import { formatCurrency } from "@/lib/utils";
 import { type CompanyBilling, listCompanyBilling } from "@/server/billing/admin-list";
 import { getPresentation } from "@/server/session";
 
 import { AgreedPriceForm } from "./_components/agreed-price-form";
+import { PlanSelect } from "./_components/plan-select";
 
 export const metadata: Metadata = {
   title: "Quem pagou",
@@ -43,11 +44,11 @@ function reminderLink({ name, phone, open }: CompanyBilling) {
   return `https://wa.me/55${phone}?text=${encodeURIComponent(text)}`;
 }
 
-function payingLabel({ value, agreed }: CompanyBilling) {
+function payingLabel({ value, agreed, plan: contracted }: CompanyBilling) {
   if (value === null) {
     return agreed === null ? "Ainda não paga nada" : `Combinado: ${formatCurrency(agreed)}, falta assinar`;
   }
-  const plan = planName(value, agreed);
+  const plan = findPlan(contracted)?.name ?? planName(value, agreed);
   return `${plan ? `${plan} · ` : ""}${formatCurrency(value)} por mês`;
 }
 
@@ -79,6 +80,7 @@ function Companies({ companies }: { companies: CompanyBilling[] | null }) {
                 </Button>
               )}
             </div>
+            {company.value !== null && <PlanSelect companyId={company.id} name={company.name} plan={company.plan} />}
             <AgreedPriceForm companyId={company.id} name={company.name} agreed={company.agreed} />
           </li>
         );

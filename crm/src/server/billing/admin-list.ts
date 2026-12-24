@@ -1,4 +1,5 @@
 // Quem pagou e quem deve. Só a visão de administrador chama: lê todas as empresas com a chave secreta.
+import type { AnyPlanId } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export interface CompanyBilling {
@@ -8,6 +9,8 @@ export interface CompanyBilling {
   value: number | null;
   /** Valor combinado (plano Empresarial), quando houver. */
   agreed: number | null;
+  /** O plano de quem assinou. */
+  plan: AnyPlanId | null;
   phone: string;
   open: { value: number; due: string } | null;
   lastPaid: string | null;
@@ -19,7 +22,7 @@ export async function listCompanyBilling(): Promise<CompanyBilling[] | null> {
 
   const [companies, subscriptions, invoices, agreedPrices] = await Promise.all([
     admin.from("companies").select("id, name").order("created_at", { ascending: false }),
-    admin.from("subscriptions").select("company_id, value, contact_phone, asaas_subscription_id"),
+    admin.from("subscriptions").select("company_id, value, contact_phone, asaas_subscription_id, plan"),
     admin.from("invoices").select("company_id, value, due_date, status, paid_at").order("due_date"),
     admin.from("agreed_prices").select("company_id, value"),
   ]);
@@ -40,6 +43,7 @@ export async function listCompanyBilling(): Promise<CompanyBilling[] | null> {
       name: company.name,
       value: subscription ? (billed ?? null) : null,
       agreed: agreedPrices.data?.find((item) => item.company_id === company.id)?.value ?? null,
+      plan: subscription?.plan ?? null,
       phone: subscription?.contact_phone ?? "",
       open: open ? { value: open.value, due: open.due_date } : null,
       lastPaid: own.findLast((invoice) => invoice.status === "paga")?.paid_at ?? null,

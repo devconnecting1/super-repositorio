@@ -113,9 +113,10 @@ de app não verificado e há o limite de 100 pessoas. A verificação dos acesso
 da empresa aos clientes dela). A empresa só lê; quem grava é o servidor. Com 7 dias de atraso ela só lê os
 próprios dados e, com 30, só a tela de pagamento. Nada é apagado.
 
-Os planos e preços ficam em `src/lib/plans.ts`. No Empresarial não há preço na tela: o valor combinado é
-lançado em `/admin/assinaturas` e fica em `agreed_prices`, que a empresa só lê. Para trocar quem já assinou
-entre Essencial e Profissional, mude o valor da assinatura no painel do Asaas: a tela segue o valor cobrado.
+Os planos, preços e o que cada um inclui ficam em `src/lib/plans.ts`, e a página pública é `/precos`.
+O plano e o número de pessoas contratados ficam em `subscriptions`; o banco recusa convite acima do limite. No Empresarial não há preço na tela: o valor combinado é
+lançado em `/admin/assinaturas` e fica em `agreed_prices`, que a empresa só lê. Para trocar o plano de
+quem já assinou, use a lista em `/admin/assinaturas`: ela muda o valor no Asaas e o que a conta libera.
 
 Teste grátis: com a cobrança ligada, a empresa criada dali em diante tem 14 dias sem cartão (`companies.
 trial_ends_at`, marcado pelo servidor no cadastro). Ao escolher o ramo, ela recebe cadastros de exemplo
