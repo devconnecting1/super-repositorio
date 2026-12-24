@@ -31,15 +31,6 @@ disso usa a conta nem as variáveis da mensalidade do SIGRA.
 Para liberar, na Vercel, projeto `crm`, criar `SIGRA_COFRE_KEY` com um texto aleatório de 32 caracteres ou mais.
 Trocar esse texto depois obriga cada empresa a ligar a conta de novo.
 
-## Equipe
-
-O dono convida em Perfil e empresa: o SIGRA cria um link que serve uma vez e vale 7 dias, para mandar pelo
-WhatsApp. Quem abre o link cria o próprio e-mail e senha e entra na empresa de quem convidou (tabela
-`invites` e gatilho em `auth.users`). Cada pessoa de Clientes tem um responsável (`clients.responsible_id`).
-
-Todos da equipe veem e mexem nos cadastros. Só o dono muda a empresa, a equipe, a assinatura e o Asaas.
-Remover alguém apaga a conta da pessoa e precisa de `SUPABASE_SECRET_KEY` na Vercel.
-
 ## Mensalidade do SIGRA
 
 `subscriptions` e `invoices` guardam o que cada empresa paga pelo sistema (`charges` é outra coisa: as cobranças
@@ -73,3 +64,12 @@ Cada empresa precisa de:
    contabilidade informar.
 
 Só há NFS-e (serviço). Nota de produto (NF-e e NFC-e) não está feita.
+
+## Equipe
+
+O dono convida em Perfil e empresa: o SIGRA cria um link que serve uma vez e vale 7 dias, para mandar pelo
+WhatsApp. Quem abre o link cria o próprio e-mail e senha e entra na empresa de quem convidou (tabela
+`invites` e gatilho em `auth.users`). Cada pessoa de Clientes tem um responsável (`clients.responsible_id`).
+
+Todos da equipe veem e mexem nos cadastros. Só o dono muda a empresa, a equipe, a assinatura e o Asaas.
+Remover alguém apaga a conta da pessoa e precisa de `SUPABASE_SECRET_KEY` na Vercel.
