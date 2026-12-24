@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 
-import { ADMIN_VIEW_COOKIE } from "@/lib/access";
-import { ADMIN_COOKIE, adminToken, isAdminCode } from "@/lib/admin";
+import { adminToken, isAdminCode } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { grantAdminView } from "@/server/admin-view";
 import { isSignedIn } from "@/server/session";
 
-const THIRTY_DAYS = 60 * 60 * 24 * 30;
 const MAX_ATTEMPTS = 5;
 const WINDOW_MS = 15 * 60 * 1000;
 
@@ -43,13 +42,6 @@ export async function POST(request: Request) {
 
   // Sem conta, o painel pediria o login, e entrar apaga esta visão: fica nesta página.
   const response = goTo((await isSignedIn()) ? "/dashboard/crm" : "/admin");
-  const options = {
-    path: "/",
-    maxAge: THIRTY_DAYS,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-  } as const;
-  response.cookies.set(ADMIN_COOKIE, token, { ...options, httpOnly: true });
-  response.cookies.set(ADMIN_VIEW_COOKIE, "admin", options);
+  grantAdminView(response, token);
   return response;
 }
