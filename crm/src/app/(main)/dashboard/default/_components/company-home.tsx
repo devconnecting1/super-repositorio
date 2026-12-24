@@ -102,7 +102,7 @@ export async function CompanyHome({ account }: { account: Account }) {
         </Card>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
         <StatCard
           label={`${segment.contact[0].toUpperCase()}${segment.contact.slice(1)}s em andamento`}
           value={String(people.filter((person) => person.stage !== last).length)}
@@ -121,7 +121,7 @@ export async function CompanyHome({ account }: { account: Account }) {
           <StatCard
             label={has("/dashboard/visitas") ? "Visitas em 7 dias" : "Atendimentos em 7 dias"}
             value={String(nextWeek.length)}
-            hint={upcoming[0] ? `Próximo: ${formatWhen(upcoming[0].start)}` : "Nada marcado"}
+            hint={upcoming[0] ? `A seguir: ${formatWhen(upcoming[0].start)}` : "Nada marcado"}
             href={`/dashboard/${agenda}`}
           />
         )}
