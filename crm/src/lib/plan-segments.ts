@@ -18,7 +18,12 @@ const OWN_LINE = new Set(
 );
 
 /** "Planos" é o que a academia vende: numa página de preços, o nome sozinho confunde. */
-const RECORD_NAMES: Record<string, string> = { Imóveis: "imóveis com fotos", Planos: "os planos que você vende" };
+const RECORD_NAMES: Record<string, string> = {
+  Imóveis: "imóveis com fotos",
+  Planos: "os planos que você vende",
+  Serviços: "cadastro de serviços",
+  Atendimentos: "registro de atendimentos",
+};
 
 const list = new Intl.ListFormat("pt-BR");
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -34,7 +39,7 @@ function describe(segment: Segment): PlanSegment {
   const extras = [
     ["finance", "finanças"],
     ["file-manager", "arquivos"],
-    ["analytics", "análises"],
+    ["analytics", "análise de onde vêm os contatos"],
   ]
     .filter(([screen]) => has(screen))
     .map(([, word]) => word);
