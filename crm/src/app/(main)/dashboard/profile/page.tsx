@@ -17,11 +17,9 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  // Na apresentação o perfil de quem apresenta fica escondido: aparece só o de exemplo.
-  if (await getPresentation()) return <SampleProfile presenting />;
-
   const cookieStore = await cookies();
-  const isAdmin = isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value);
+  // Na apresentação a tela é a do cliente, com a conta de exemplo (ver server/session.ts).
+  const isAdmin = !(await getPresentation()) && isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value);
 
   return (
     <div className="flex flex-col gap-6">

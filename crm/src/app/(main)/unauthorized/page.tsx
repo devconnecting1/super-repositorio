@@ -15,13 +15,13 @@ export default function page() {
     <div className="bg-background flex min-h-dvh flex-col items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-md text-center">
         <Lock className="text-primary mx-auto size-12" />
-        <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">Essa tela não faz parte do seu ramo</h1>
+        <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">Essa tela não está disponível</h1>
         <p className="text-muted-foreground mt-4">
-          O painel mostra os módulos do ramo escolhido no cadastro. Volte ao início ou escolha outro ramo.
+          O painel mostra o que já funciona para o ramo da empresa. O ramo é trocado no Perfil.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
-          <Link href="/boas-vindas" className="text-sm font-medium underline underline-offset-4" prefetch={false}>
-            Trocar de ramo
+          <Link href="/dashboard/profile" className="text-sm font-medium underline underline-offset-4" prefetch={false}>
+            Abrir o Perfil
           </Link>
           <Link
             href="/dashboard/default"

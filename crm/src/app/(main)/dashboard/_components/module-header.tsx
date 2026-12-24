@@ -5,12 +5,12 @@ import type { ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { SEGMENTS, type SegmentId } from "@/data/segments";
-import { useAccount } from "@/lib/account-context.client";
+import { useAccount, useAdminView } from "@/lib/account-context.client";
 import { saveSegment, useSegment, useTeamSize } from "@/lib/segment-choice.client";
 import { useSave } from "@/lib/use-save.client";
 import { saveCompany } from "@/server/data-actions";
 
-/** Cabeçalho das telas de módulo, com a troca de ramo para ver como cada um fica. */
+/** Cabeçalho das telas de módulo. O administrador troca de ramo aqui; o cliente, no Perfil. */
 export function ModuleHeader({
   title,
   description,
@@ -26,6 +26,7 @@ export function ModuleHeader({
   const segment = useSegment();
   const teamSize = useTeamSize();
   const account = useAccount();
+  const adminView = useAdminView();
   const { saving, run } = useSave();
 
   function choose(id: SegmentId) {
@@ -41,8 +42,7 @@ export function ModuleHeader({
         <p className="text-muted-foreground text-sm">{description}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {/* Na apresentação o ramo é trocado no aviso do topo. */}
-        {chooseSegment && !account?.presentation && (
+        {chooseSegment && adminView && (
           <>
             <Label htmlFor="ramo" className="text-muted-foreground">
               Ramo

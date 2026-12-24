@@ -10,7 +10,7 @@ import { PRESENTATION_COOKIE } from "@/lib/presentation";
 import { SHORT_SESSION_COOKIE } from "@/lib/supabase/config";
 import { createClient, type SupabaseServer } from "@/lib/supabase/server";
 
-import { clearCompanyCookies, setCompanyCookies } from "./company-cookies";
+import { clearAdminView, clearCompanyCookies, setCompanyCookies } from "./company-cookies";
 
 export type AuthResult =
   { ok: true; next: "painel" | "boas-vindas" | "confirmar-email" } | { ok: false; error: string };
@@ -76,6 +76,7 @@ export async function signUp(input: z.input<typeof signUpSchema>): Promise<AuthR
   const cookieStore = await cookies();
   cookieStore.delete(SHORT_SESSION_COOKIE);
   cookieStore.delete(PRESENTATION_COOKIE);
+  await clearAdminView();
   await rememberCompany(supabase);
   return { ok: true, next: "boas-vindas" };
 }
@@ -95,6 +96,7 @@ export async function signIn(input: z.input<typeof signInSchema>): Promise<AuthR
   if (remember) cookieStore.delete(SHORT_SESSION_COOKIE);
   else cookieStore.set(SHORT_SESSION_COOKIE, "1", { path: "/", sameSite: "lax", httpOnly: true });
   cookieStore.delete(PRESENTATION_COOKIE);
+  await clearAdminView();
   await rememberCompany(supabase);
   return { ok: true, next: "painel" };
 }
@@ -106,6 +108,7 @@ export async function signOut() {
   const cookieStore = await cookies();
   cookieStore.delete(SHORT_SESSION_COOKIE);
   cookieStore.delete(PRESENTATION_COOKIE);
+  await clearAdminView();
   await clearCompanyCookies();
   redirect("/auth/v2/login");
 }

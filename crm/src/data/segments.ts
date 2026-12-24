@@ -78,7 +78,7 @@ export const SEGMENTS: Segment[] = [
   {
     id: "loja",
     name: "Loja",
-    hint: "Balcão, pedidos e estoque",
+    hint: "Clientes e vendas",
     icon: Store,
     contact: "cliente",
     menu: ["Início", "Clientes", "Vendas", "Produtos", "Caixa"],
@@ -164,7 +164,7 @@ export const SEGMENTS: Segment[] = [
   {
     id: "salao",
     name: "Salão e barbearia",
-    hint: "Horários, serviços e caixa",
+    hint: "Horários e serviços",
     icon: Scissors,
     contact: "cliente",
     menu: ["Início", "Clientes", "Agenda", "Serviços", "Caixa"],
@@ -178,7 +178,7 @@ export const SEGMENTS: Segment[] = [
   {
     id: "restaurante",
     name: "Restaurante",
-    hint: "Pedidos, cardápio e caixa",
+    hint: "Pedidos e cardápio",
     icon: UtensilsCrossed,
     contact: "cliente",
     menu: ["Início", "Clientes", "Pedidos", "Cardápio", "Caixa"],
@@ -192,7 +192,7 @@ export const SEGMENTS: Segment[] = [
   {
     id: "academia",
     name: "Academia",
-    hint: "Alunos, planos e aulas",
+    hint: "Alunos, planos e mensalidades",
     icon: Dumbbell,
     contact: "aluno",
     menu: ["Início", "Alunos", "Planos", "Aulas", "Mensalidades"],

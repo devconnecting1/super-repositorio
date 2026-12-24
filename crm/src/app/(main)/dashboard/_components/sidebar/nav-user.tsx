@@ -29,13 +29,9 @@ import {
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
 import { useAccount } from "@/lib/account-context.client";
 import { BILLING_PATH } from "@/lib/billing";
+import { leaveAdminView } from "@/lib/leave-admin-view.client";
 import { getInitials } from "@/lib/utils";
 import { signOut } from "@/server/auth-actions";
-
-async function leaveAdminView() {
-  await fetch("/admin/sair", { method: "POST" });
-  window.location.assign("/dashboard/default");
-}
 
 export function NavUser({
   user,
@@ -103,10 +99,12 @@ export function NavUser({
                   Assinatura
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                <MessageSquareDot />
-                Notificações
-              </DropdownMenuItem>
+              {isAdmin && (
+                <DropdownMenuItem>
+                  <MessageSquareDot />
+                  Notificações
+                </DropdownMenuItem>
+              )}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             {isAdmin ? (

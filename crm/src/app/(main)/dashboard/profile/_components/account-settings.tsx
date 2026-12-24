@@ -89,6 +89,7 @@ function CompanyForm({ account }: { account: Account }) {
       return;
     }
     setNameError(false);
+    if (account.presentation) return void toast.info("Na apresentação nada é salvo.");
     const values = {
       name: text("company"),
       segment: text("segment") as SegmentId,

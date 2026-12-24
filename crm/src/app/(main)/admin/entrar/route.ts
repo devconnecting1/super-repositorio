@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { ADMIN_VIEW_COOKIE } from "@/lib/access";
 import { ADMIN_COOKIE, adminToken, isAdminCode } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isSignedIn } from "@/server/session";
 
 const THIRTY_DAYS = 60 * 60 * 24 * 30;
 const MAX_ATTEMPTS = 5;
@@ -40,7 +41,8 @@ export async function POST(request: Request) {
     return goTo("/admin?erro=1");
   }
 
-  const response = goTo("/dashboard/crm");
+  // Sem conta, o painel pediria o login, e entrar apaga esta visão: fica nesta página.
+  const response = goTo((await isSignedIn()) ? "/dashboard/crm" : "/admin");
   const options = {
     path: "/",
     maxAge: THIRTY_DAYS,

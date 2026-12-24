@@ -28,6 +28,7 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { useAdminView } from "@/lib/account-context.client";
 import type {
   NavBadge,
   NavGroup,
@@ -86,6 +87,7 @@ function hasSubItems(item: NavMainItem): item is NavMainParentItem {
 
 export function NavMain({ items }: NavMainProps) {
   const path = usePathname();
+  const adminView = useAdminView();
 
   const isItemActive = (item: NavMainItem) => {
     if (hasSubItems(item)) {
@@ -110,14 +112,16 @@ export function NavMain({ items }: NavMainProps) {
           <SidebarMenu>
             <SidebarMenuItem className="flex items-center gap-2">
               <QuickCreate />
-              <Button
-                size="icon"
-                className="h-9 w-9 shrink-0 group-data-[collapsible=icon]:opacity-0"
-                variant="outline"
-              >
-                <MailIcon />
-                <span className="sr-only">Caixa de entrada</span>
-              </Button>
+              {adminView && (
+                <Button
+                  size="icon"
+                  className="h-9 w-9 shrink-0 group-data-[collapsible=icon]:opacity-0"
+                  variant="outline"
+                >
+                  <MailIcon />
+                  <span className="sr-only">Caixa de entrada</span>
+                </Button>
+              )}
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroupContent>

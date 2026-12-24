@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/sidebar";
 import { APP_CONFIG } from "@/config/app-config";
 import { MODULES } from "@/data/modules";
-import { clientMenu } from "@/lib/access";
+import { clientMenu, segmentMenu } from "@/lib/access";
 import { BILLING_PATH } from "@/lib/billing";
 import { useMe } from "@/lib/profile-choice.client";
 import { useSegment, useTeamSize } from "@/lib/segment-choice.client";
@@ -56,8 +56,8 @@ export function AppSidebar({
   const teamSize = useTeamSize();
   const me = useMe();
 
-  // Cliente vê só o que é do ramo; o administrador vê os módulos do ramo e o menu completo.
-  const menu = clientMenu(segment, teamSize);
+  // Cliente vê só o que é do ramo e funciona; o administrador vê os módulos do ramo e o menu completo.
+  const menu = (isAdmin ? segmentMenu : clientMenu)(segment, teamSize);
   const segmentGroup: NavGroup = {
     id: 0,
     label: segment.id === "outro" ? "Seu negócio" : `Seu ramo: ${segment.name}`,

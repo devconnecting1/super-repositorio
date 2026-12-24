@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { rootUser } from "@/data/users";
-import { useAccount } from "@/lib/account-context.client";
+import { useAccount, useAdminView } from "@/lib/account-context.client";
 import { BILLING_PATH } from "@/lib/billing";
 import { useMe } from "@/lib/profile-choice.client";
 import { getInitials } from "@/lib/utils";
@@ -38,6 +38,7 @@ export function AccountSwitcher({
 }) {
   const me = useMe();
   const account = useAccount();
+  const adminView = useAdminView();
   const [activeId, setActiveId] = useState(users[0]?.id);
   // Com conta aparece só ela; sem conta, o usuário de exemplo leva o nome e a foto de quem está usando.
   const people = account
@@ -107,10 +108,12 @@ export function AccountSwitcher({
               Assinatura
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem>
-            <Bell />
-            Notificações
-          </DropdownMenuItem>
+          {adminView && (
+            <DropdownMenuItem>
+              <Bell />
+              Notificações
+            </DropdownMenuItem>
+          )}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         {account ? (
