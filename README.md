@@ -15,6 +15,12 @@ Os comandos de cada projeto rodam dentro da pasta dele.
 
 Cada pasta é um projeto separado na Vercel, com o **Root Directory** igual ao nome da pasta. O `vercel.json`
 de cada uma tem um `ignoreCommand`, então um envio para a `main` só publica o projeto que mudou.
+A regra compara com a última publicação que deu certo daquele projeto e busca esse commit quando ele não
+veio na cópia rasa da Vercel (que traz só os 10 últimos).
+
+Para publicar vários pull requests de uma vez, junte todos numa branch local, um commit de merge para cada,
+teste o conjunto e mande para a `main` num envio só: a Vercel publica uma vez só. Os projetos que não
+mudaram aparecem como cancelados, sem construir. As prévias de branch ficam desligadas nos três projetos.
 
 ## Conferências automáticas
 

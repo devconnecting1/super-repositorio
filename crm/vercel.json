@@ -8,5 +8,5 @@
       "sigra/**": false
     }
   },
-  "ignoreCommand": "[ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && [ \"$VERCEL_GIT_PREVIOUS_SHA\" != \"$VERCEL_GIT_COMMIT_SHA\" ] && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . || exit 1"
+  "ignoreCommand": "p=$VERCEL_GIT_PREVIOUS_SHA; [ -n \"$p\" ] && [ \"$p\" != \"$VERCEL_GIT_COMMIT_SHA\" ] && { git cat-file -e \"$p\" 2>/dev/null || git fetch -q --depth=1 https://github.com/devconnecting1/super-repositorio \"$p\"; } && git diff --quiet \"$p\" HEAD -- . || exit 1"
 }
