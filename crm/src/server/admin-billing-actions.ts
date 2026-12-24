@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 
 import { z } from "zod";
 
+import { SEGMENTS, type SegmentId } from "@/data/segments";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { CUSTOM_PLAN, PLANS } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -13,6 +14,7 @@ import { parseAmount } from "@/lib/utils";
 import { updateSubscriptionValue } from "./billing/asaas";
 import { billingConfig } from "./billing/config";
 import { syncInvoices } from "./billing/invoices";
+import { seatsRefusal } from "./billing/plan";
 import type { SaveResult } from "./data-actions";
 import { getPresentation } from "./session";
 
@@ -108,6 +110,8 @@ export async function setCompanyPlan(input: z.input<typeof planSchema>): Promise
     .maybeSingle();
   const subscriptionId = current.data?.asaas_subscription_id;
   if (current.error || !subscriptionId) return { ok: false, error: FAILED };
+  const refusal = await seatsRefusal(admin, companyId, plan);
+  if (refusal) return { ok: false, error: refusal };
 
   try {
     const description = `Mensalidade do SIGRA, plano ${plan.name}`;
@@ -128,6 +132,28 @@ export async function setCompanyPlan(input: z.input<typeof planSchema>): Promise
   await syncInvoices(admin, config, companyId, subscriptionId).catch((error) =>
     console.error("plano: não consegui atualizar as faturas", error),
   );
+
+  revalidatePath("/admin/assinaturas");
+  return { ok: true };
+}
+
+const segmentSchema = z.object({
+  companyId: z.uuid(),
+  segment: z.enum(SEGMENTS.map((segment) => segment.id) as [SegmentId, ...SegmentId[]]),
+});
+
+/** A conta usa um segmento só; a troca, pedida pelo WhatsApp, é feita aqui. */
+export async function setCompanySegment(input: z.input<typeof segmentSchema>): Promise<SaveResult> {
+  const cookieStore = await cookies();
+  if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) return { ok: false, error: "Entre de novo em /admin." };
+  if (await getPresentation()) return { ok: false, error: "Saia da apresentação para mudar uma empresa." };
+
+  const parsed = segmentSchema.safeParse(input);
+  const admin = createAdminClient();
+  if (!parsed.success || !admin) return { ok: false, error: FAILED };
+  const { companyId, segment } = parsed.data;
+  const saved = await admin.from("companies").update({ segment }).eq("id", companyId);
+  if (saved.error) return { ok: false, error: FAILED };
 
   revalidatePath("/admin/assinaturas");
   return { ok: true };

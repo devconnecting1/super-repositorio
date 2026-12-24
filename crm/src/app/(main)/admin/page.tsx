@@ -89,14 +89,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
                 Apresentar a um cliente
               </h2>
               <p className="text-muted-foreground text-sm">
-                As telas mostram exemplos do ramo dele. Os seus dados ficam escondidos e nada é salvo.
+                As telas mostram exemplos do segmento dele. Os seus dados ficam escondidos e nada é salvo.
               </p>
             </div>
             {hasAccount ? (
               <form action={PRESENTATION_PATH} method="post" className="flex flex-col gap-3">
                 <Field className="gap-1.5">
-                  <FieldLabel htmlFor="ramo">Ramo do cliente</FieldLabel>
-                  <NativeSelect id="ramo" name="ramo" defaultValue={presenting ?? "imobiliaria"} className="w-full">
+                  <FieldLabel htmlFor="segmento">Segmento do cliente</FieldLabel>
+                  <NativeSelect
+                    id="segmento"
+                    name="segmento"
+                    defaultValue={presenting ?? "imobiliaria"}
+                    className="w-full"
+                  >
                     {SEGMENTS.map((item) => (
                       <NativeSelectOption key={item.id} value={item.id}>
                         {item.name}

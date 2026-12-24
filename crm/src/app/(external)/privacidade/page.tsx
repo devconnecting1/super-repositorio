@@ -43,12 +43,12 @@ export default function Page() {
             é guardada embaralhada e ninguém consegue lê-la.
           </li>
           <li>
-            <Term>Empresa:</Term> ramo e tamanho da equipe, para mostrar os módulos certos.
+            <Term>Empresa:</Term> segmento e tamanho da equipe, para mostrar os módulos certos.
           </li>
           <li>
             <Term>O que você registra:</Term> clientes (nome, telefone e anotações), cobranças, cardápio, serviços,
-            planos, pedidos, agenda, tarefas, imóveis, contratos e os outros registros do seu ramo, além dos arquivos
-            que você enviar, para o sistema funcionar.
+            planos, pedidos, agenda, tarefas, imóveis, contratos e os outros registros do seu segmento, além dos
+            arquivos que você enviar, para o sistema funcionar.
           </li>
           <li>
             <Term>Assinatura:</Term> nome ou razão social, CPF ou CNPJ, e-mail e WhatsApp (opcional). O CPF ou CNPJ vai
@@ -167,7 +167,7 @@ export default function Page() {
 
       <LegalSection title="Cookies e o que fica no seu navegador">
         <p>
-          O SIGRA usa cookies para funcionar: manter você conectado e lembrar o ramo escolhido e o visual. Não usa
+          O SIGRA usa cookies para funcionar: manter você conectado e lembrar o segmento escolhido e o visual. Não usa
           cookies de publicidade nem ferramentas que acompanham visitantes.
         </p>
         <p>

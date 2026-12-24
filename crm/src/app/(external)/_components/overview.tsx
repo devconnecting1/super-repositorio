@@ -1,6 +1,6 @@
 import { APP_CONFIG } from "@/config/app-config";
 
-// Só telas que todo ramo tem: as outras dependem do ramo escolhido no cadastro.
+// Só telas que todo segmento tem: as outras dependem do segmento escolhido no cadastro.
 const includedScreens = ["Início", "CRM", "Calendário", "Tarefas", "Perfil"];
 
 const technologies = [
@@ -19,7 +19,7 @@ export function Overview() {
           <div className="flex flex-col gap-4">
             <p className="text-muted-foreground text-xs font-medium">Sobre</p>
             <h2 className="text-xl leading-7 tracking-tight text-pretty" id="overview-title">
-              O SIGRA reúne clientes, agenda, tarefas e os módulos do seu ramo num só lugar.
+              O SIGRA reúne clientes, agenda, tarefas e os módulos do seu segmento num só lugar.
             </h2>
             {process.env.SIGRA_GOOGLE && (
               <p className="text-muted-foreground text-sm leading-6">

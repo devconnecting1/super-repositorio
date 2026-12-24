@@ -33,7 +33,7 @@ export type BillingPage =
       company: string;
       isOwner: boolean;
       agreed: number | null;
-      /** O ramo não tem a tela Cobranças: Pix, boleto e nota não mudam nada para esta empresa. */
+      /** O segmento não tem a tela Cobranças: Pix, boleto e nota não mudam nada para esta empresa. */
       noCharges: boolean;
       test: boolean;
       trial: Trial | null;

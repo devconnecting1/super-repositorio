@@ -7,7 +7,7 @@ import { CompanyCard } from "./_components/company-card";
 
 export const metadata: Metadata = {
   title: "Empresa",
-  description: "O nome, o ramo e o tamanho da equipe da sua empresa no SIGRA.",
+  description: "O nome, o segmento e o tamanho da equipe da sua empresa no SIGRA.",
   alternates: {
     canonical: COMPANY_PATH,
   },

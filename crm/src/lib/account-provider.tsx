@@ -14,7 +14,7 @@ export function AccountProvider({
   adminView?: boolean;
   children: ReactNode;
 }) {
-  // Com conta, vale o ramo da empresa; sem conta, o que está guardado neste navegador.
+  // Com conta, vale o segmento da empresa; sem conta, o que está guardado neste navegador.
   useEffect(() => {
     if (account) rememberChoice(account.segment, account.teamSize);
     else syncChoiceCookies();

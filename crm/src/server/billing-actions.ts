@@ -19,6 +19,7 @@ import {
 import { billingConfig } from "./billing/config";
 import { syncInvoices } from "./billing/invoices";
 import { isOwner } from "./billing/page-data";
+import { seatsRefusal } from "./billing/plan";
 import { getTrialState } from "./billing/state";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
@@ -69,6 +70,8 @@ export async function subscribe(input: z.input<typeof subscribeSchema>): Promise
   const chosen = agreed.data ? CUSTOM_PLAN : listed;
   const price = agreed.data?.value ?? listed.price;
   const description = `Mensalidade do SIGRA, plano ${chosen.name}`;
+  const refusal = await seatsRefusal(admin, companyId, chosen);
+  if (refusal) return { ok: false, error: refusal };
 
   // Uma linha por empresa antes de falar com o Asaas: dois cliques não viram duas assinaturas.
   const contracted = { plan: chosen.id, seats: chosen.seats };

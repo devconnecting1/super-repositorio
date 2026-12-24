@@ -44,7 +44,7 @@ export interface Module {
   url?: string;
 }
 
-/** Cada nome de módulo usado nos ramos, com a tela do painel que o atende. */
+/** Cada nome de módulo usado nos segmentos, com a tela do painel que o atende. */
 export const MODULES: Record<string, Module> = {
   Clientes: { icon: UsersRound, url: "/dashboard/clientes" },
   Alunos: { icon: UsersRound, url: "/dashboard/clientes" },

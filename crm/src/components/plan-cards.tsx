@@ -9,19 +9,15 @@ import { formatCurrency } from "@/lib/utils";
 const CUSTOM_LINK = `${APP_CONFIG.whatsapp}?text=${encodeURIComponent("Olá! Quero saber do plano Empresarial do SIGRA.")}`;
 
 function Items({ plan }: { plan: AnyPlanId }) {
-  const { after, items } = planItems(plan);
   return (
-    <div className="flex flex-col gap-2 border-t pt-3">
-      {after && <p className="text-sm font-medium">Tudo do {after}, e mais:</p>}
-      <ul className="flex flex-col gap-2">
-        {items.map((item) => (
-          <li key={item} className="flex gap-2 text-sm">
-            <Check aria-hidden className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="flex flex-col gap-2 border-t pt-3">
+      {planItems(plan).map((item) => (
+        <li key={item.text} className="flex gap-2 text-sm">
+          <Check aria-hidden className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+          <span className={item.highlight ? "font-medium" : "text-muted-foreground"}>{item.text}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -70,7 +66,7 @@ export function PlanCards() {
         </PlanCard>
       </ul>
       <p className="text-muted-foreground text-xs">
-        * Saem da tela Cobranças, que existe em {segmentsWithCharges()}. O Asaas cobra à parte as taxas dele.
+        * Só nos segmentos com a tela Cobranças: {segmentsWithCharges()}. O Asaas cobra à parte as taxas dele.
       </p>
     </div>
   );

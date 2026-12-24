@@ -64,7 +64,7 @@ interface Props {
 
 export function Charges({ saved, gateway, clientNames, noted }: Props) {
   const segment = useSegment();
-  // Cada ramo chama a cobrança de um jeito.
+  // Cada segmento chama a cobrança de um jeito.
   const title = segment.menu.find((name) => name === "Mensalidades" || name === "Honorários") ?? "Cobranças";
 
   return (

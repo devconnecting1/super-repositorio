@@ -14,12 +14,15 @@ import { APP_CONFIG } from "@/config/app-config";
 import {
   type Answers,
   findSegment,
+  isSegmentFixed,
   type PriorityId,
+  SEGMENT_FIXED,
   SEGMENTS,
   type SegmentId,
   segmentPriorities,
   TEAM_SIZES,
 } from "@/data/segments";
+import { useAccount } from "@/lib/account-context.client";
 import { useSave } from "@/lib/use-save.client";
 import { addClient, saveCompany } from "@/server/data-actions";
 
@@ -29,7 +32,7 @@ import { PanelPreview } from "./panel-preview";
 import { SegmentModules } from "./segment-modules";
 
 const STEPS = [
-  { title: "Conte sobre o seu negócio", description: "Assim o SIGRA mostra os módulos e os nomes do seu ramo." },
+  { title: "Conte sobre o seu negócio", description: "Assim o SIGRA mostra os módulos e os nomes do seu segmento." },
   { title: "O que você quer resolver primeiro?", description: "Isso decide o que aparece primeiro no painel." },
   { title: "De onde vêm os seus clientes?", description: "Pode marcar mais de um." },
   { title: "Seu painel está pronto", description: "Uma prévia do que aparece no menu da sua empresa." },
@@ -41,7 +44,15 @@ const CLEARED: Partial<Answers>[] = [{ segment: null, teamSize: null }, { priori
 
 export function OnboardingFlow() {
   const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<Answers>({ segment: null, teamSize: null, priority: null, channels: [] });
+  const account = useAccount();
+  // Cada conta usa um segmento: quem já escolheu não vê os outros para marcar.
+  const [fixed, setFixed] = useState(account && isSegmentFixed(account.segment) ? account.segment : null);
+  const [answers, setAnswers] = useState<Answers>({
+    segment: fixed,
+    teamSize: account?.teamSize ?? null,
+    priority: null,
+    channels: [],
+  });
   const [contacts, setContacts] = useState<Contact[]>([]);
   const { saving, run } = useSave();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -57,20 +68,26 @@ export function OnboardingFlow() {
 
   const update = (changes: Partial<Answers>) => setAnswers((current) => ({ ...current, ...changes }));
   const advance = () => setStep((current) => Math.min(current + 1, STEPS.length - 1));
-  // O ramo e o tamanho da equipe ficam salvos na empresa assim que são respondidos.
+  // O segmento e o tamanho da equipe ficam salvos na empresa assim que são respondidos.
   const next = () => {
     if (step !== 0 || !answers.segment) return advance();
     const choice = { segment: answers.segment, teamSize: answers.teamSize };
-    run(() => saveCompany(choice), advance);
+    run(
+      () => saveCompany(choice),
+      () => {
+        if (isSegmentFixed(choice.segment)) setFixed(choice.segment);
+        advance();
+      },
+    );
   };
   const back = () => setStep((current) => Math.max(current - 1, 0));
   const skip = () => {
-    update(CLEARED[step]);
+    update(step === 0 && fixed ? { teamSize: null } : CLEARED[step]);
     advance();
   };
 
   const segment = findSegment(answers.segment);
-  // A pergunta sobre a origem usa o nome que o ramo dá a quem atende.
+  // A pergunta sobre a origem usa o nome que o segmento dá a quem atende.
   const title = step === 2 ? `De onde vêm os seus ${segment.contact}s?` : STEPS[step].title;
   const isQuestion = step < CLEARED.length;
   const isLast = step === STEPS.length - 1;
@@ -108,14 +125,22 @@ export function OnboardingFlow() {
 
         {step === 0 && (
           <div className="flex flex-col gap-6">
-            <SingleChoice
-              name="segment"
-              legend="Qual é o ramo?"
-              options={SEGMENTS}
-              value={answers.segment}
-              onChange={(value) => update({ segment: value as SegmentId })}
-              compact
-            />
+            {fixed ? (
+              <p className="text-sm">
+                <span className="font-medium">{segment.name}.</span>{" "}
+                <span className="text-muted-foreground">{SEGMENT_FIXED}</span>
+              </p>
+            ) : (
+              <SingleChoice
+                name="segment"
+                legend="Qual é o segmento?"
+                description="Cada conta usa um. Confira antes de continuar: depois, a troca é pelo WhatsApp."
+                options={SEGMENTS}
+                value={answers.segment}
+                onChange={(value) => update({ segment: value as SegmentId })}
+                compact
+              />
+            )}
             <SingleChoice
               name="team"
               legend="Quantas pessoas vão usar?"

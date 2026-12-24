@@ -33,7 +33,7 @@ export default function Page() {
         <div className="flex flex-col gap-3">
           <h1 className="text-2xl leading-snug font-medium tracking-tight text-balance sm:text-3xl">Planos e preços</h1>
           <p className="text-muted-foreground text-sm leading-6 sm:text-base">
-            Um valor por mês para a empresa toda.{" "}
+            Um valor por mês, uma conta, um segmento (Imobiliária, Clínica, Escola e outros).{" "}
             {open
               ? `Contas novas têm ${TRIAL_DAYS} dias grátis, sem cartão.`
               : "A assinatura ainda não abriu: por enquanto, nada é cobrado."}

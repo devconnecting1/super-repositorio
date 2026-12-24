@@ -72,14 +72,14 @@ function getAvailableItems(items: SearchItem[]) {
   return items.filter((item) => !item.disabled && !item.url.includes("coming-soon"));
 }
 
-/** Na visão de cliente, a busca lista só as telas do ramo. */
+/** Na visão de cliente, a busca lista só as telas do segmento. */
 function getClientItems(segment: Segment, teamSize: string | null): SearchItem[] {
   const menu = clientMenu(segment, teamSize);
   const toItems = (names: string[], group: string) =>
     names.map((name) => ({ id: name, group, label: name, url: MODULES[name]?.url ?? "", icon: MODULES[name]?.icon }));
 
   return [
-    ...toItems(menu.core, "Seu ramo"),
+    ...toItems(menu.core, "Seu segmento"),
     ...toItems(menu.extras, "Também inclui"),
     ...settingsItems
       .flatMap((group) => group.items)

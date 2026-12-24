@@ -16,7 +16,7 @@ import { MODULES } from "@/data/modules";
 import { clientMenu } from "@/lib/access";
 import { useSegment, useTeamSize } from "@/lib/segment-choice.client";
 
-/** O que dá para criar em cada tela de módulo. O de clientes leva o nome que o ramo usa. */
+/** O que dá para criar em cada tela de módulo. O de clientes leva o nome que o segmento usa. */
 const CREATE_LABELS: Record<string, string> = {
   "/dashboard/cobrancas": "Nova cobrança",
   "/dashboard/cardapio": "Novo item do cardápio",
@@ -44,7 +44,7 @@ export function QuickCreate() {
   const menu = clientMenu(segment, teamSize);
   const labels: Record<string, string> = { ...CREATE_LABELS, "/dashboard/clientes": `Novo ${segment.contact}` };
 
-  // Só o que o ramo usa, na ordem do menu.
+  // Só o que o segmento usa, na ordem do menu.
   const urls = [...menu.core, ...menu.extras].map((item) => MODULES[item]?.url ?? "");
   const options = urls.filter((url) => url in labels);
 

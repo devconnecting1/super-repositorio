@@ -16,7 +16,7 @@ export interface Session {
   account: Account;
 }
 
-/** O ramo que o administrador está apresentando, ou null. Só vale com o cookie assinado dele. */
+/** O segmento que o administrador está apresentando, ou null. Só vale com o cookie assinado dele. */
 export const getPresentation = cache(async (): Promise<SegmentId | null> => {
   const cookieStore = await cookies();
   const chosen = cookieStore.get(PRESENTATION_COOKIE)?.value;

@@ -108,7 +108,7 @@ function Content({ data, presenting }: { data: BillingPage; presenting: boolean 
         {data.agreed === null && <PlanCards />}
         {data.agreed === null && data.noCharges && (
           <p className="bg-muted/50 rounded-lg border p-3 text-sm">
-            No seu ramo não há a tela Cobranças: entre os planos, o que muda para você é o número de pessoas.
+            No seu segmento não há a tela Cobranças: entre os planos, o que muda para você é o número de pessoas.
           </p>
         )}
         <Card className="w-full">

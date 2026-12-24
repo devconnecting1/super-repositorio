@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { PLANS, type PlanId } from "@/lib/plans";
+import { PLANS, type PlanId, seatsText } from "@/lib/plans";
 import { useSave } from "@/lib/use-save.client";
 import { formatCurrency } from "@/lib/utils";
 import { subscribe } from "@/server/billing-actions";
@@ -34,7 +34,9 @@ function PlanChoice({ value, onChange }: { value: PlanId; onChange: (value: Plan
                 <FieldTitle>
                   {plan.name}: {formatCurrency(plan.price)} por mês
                 </FieldTitle>
-                <FieldDescription>{plan.summary}</FieldDescription>
+                <FieldDescription>
+                  {seatsText(plan.seats)}. {plan.summary}
+                </FieldDescription>
               </FieldContent>
               <RadioGroupItem value={plan.id} id={`plan-${plan.id}`} />
             </Field>

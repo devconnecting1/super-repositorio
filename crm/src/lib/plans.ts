@@ -7,26 +7,26 @@ export const PLANS = [
   {
     id: "essencial",
     name: "Essencial",
-    price: 199,
-    summary: "Para quem está começando.",
-    seats: 2,
+    price: 249.9,
+    summary: "Para quem trabalha sozinho.",
+    seats: 1,
     features: [],
   },
   {
+    // Preço proposto (e o do Avançado): falta confirmar antes de publicar.
     id: "profissional",
     name: "Profissional",
-    price: 399,
-    summary: "Para quem recebe dos clientes todo mês.",
-    seats: 5,
+    price: 499.9,
+    summary: "Para equipes pequenas que recebem todo mês.",
+    seats: 3,
     features: ["pix"],
   },
   {
-    // Nome e preço propostos: falta confirmar antes de publicar.
     id: "avancado",
     name: "Avançado",
-    price: 599,
+    price: 749.9,
     summary: "Para equipes que emitem nota de serviço.",
-    seats: 15,
+    seats: 6,
     features: ["pix", "notas"],
   },
 ] as const satisfies readonly Plan[];
@@ -35,7 +35,7 @@ export const PLANS = [
 export const CUSTOM_PLAN = {
   id: "empresarial",
   name: "Empresarial",
-  summary: "Valor combinado conforme a empresa.",
+  summary: "Para empresas com mais de 6 pessoas.",
   seats: null,
   features: ["pix", "notas"],
 } as const satisfies Omit<Plan, "price">;
@@ -53,30 +53,42 @@ export interface Plan {
 
 export type PlanId = (typeof PLANS)[number]["id"];
 export type AnyPlanId = PlanId | typeof CUSTOM_PLAN.id;
-export const ALL_PLAN_IDS: readonly AnyPlanId[] = [...PLANS.map((plan) => plan.id), CUSTOM_PLAN.id];
 
 const FEATURE_TEXT: Record<Feature, string> = {
-  pix: "Pix e boleto com baixa automática*",
-  notas: "Nota fiscal de serviço*",
+  pix: "Receba por Pix e boleto, com baixa automática*",
+  notas: "Emita nota fiscal de serviço pelo SIGRA*",
 };
 
-/** O que todo plano tem, em qualquer ramo. */
-const EVERY_PLAN = ["Clientes, funil de vendas, agenda e tarefas", "Os cadastros do seu ramo", "Importar planilha"];
+/** O que todo plano tem. Só entra aqui o que existe e funciona hoje. */
+const EVERY_PLAN = [
+  "1 segmento, com os cadastros e os nomes dele",
+  "Clientes com ficha e atalho para o WhatsApp",
+  "Funil de vendas para acompanhar cada negócio",
+  "Agenda com lembrete pronto para o WhatsApp, e tarefas",
+  "Importar planilha, sem digitar tudo de novo",
+  "Controle do que vence e do que atrasou*",
+  "Finanças, arquivos e análises, conforme o segmento",
+  "Suporte pelo WhatsApp",
+];
 
 export function seatsText(seats: number | null) {
-  return seats === null ? "Pessoas sem limite" : `Até ${seats} pessoas`;
+  if (seats === null) return "Pessoas sem limite";
+  return seats === 1 ? "1 pessoa" : `Até ${seats} pessoas`;
 }
 
-/** As linhas de cada cartão. A partir do segundo, só o que ele soma ao anterior. */
-export function planItems(id: AnyPlanId): { after: string | null; items: string[] } {
+/** A lista inteira de cada cartão. Em destaque, o número de pessoas e o que o plano soma ao anterior. */
+export function planItems(id: AnyPlanId): { text: string; highlight: boolean }[] {
   const all = [...PLANS, CUSTOM_PLAN];
   const index = all.findIndex((plan) => plan.id === id);
   const plan = all[index];
-  const previous = index > 0 ? all[index - 1] : null;
-  const had: readonly Feature[] = previous?.features ?? [];
-  const added = plan.features.filter((feature) => !had.includes(feature)).map((feature) => FEATURE_TEXT[feature]);
-  const items = [seatsText(plan.seats), ...(previous ? [] : EVERY_PLAN), ...added];
-  return { after: previous?.name ?? null, items };
+  const had: readonly Feature[] = all[index - 1]?.features ?? [];
+  const seats = plan.seats && plan.seats > 1 ? `${seatsText(plan.seats)}, cada uma com o seu acesso` : null;
+
+  return [
+    { text: seats ?? seatsText(plan.seats), highlight: true },
+    ...plan.features.map((feature) => ({ text: FEATURE_TEXT[feature], highlight: !had.includes(feature) })),
+    ...EVERY_PLAN.map((text) => ({ text, highlight: false })),
+  ];
 }
 
 export function findPlan(id: string | null | undefined) {

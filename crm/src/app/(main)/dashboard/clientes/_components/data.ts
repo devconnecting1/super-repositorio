@@ -26,7 +26,7 @@ export interface Client {
   createdAt?: string;
 }
 
-/** O que mais importa saber de cada pessoa, conforme o ramo. */
+/** O que mais importa saber de cada pessoa, conforme o segmento. */
 export const DETAILS: Record<SegmentId, { label: string; values: string[] }> = {
   loja: { label: "Última compra", values: ["Tênis de corrida", "Mochila", "Jaqueta", "Relógio"] },
   escola: { label: "Curso", values: ["Inglês", "Informática", "Reforço escolar", "Música"] },
@@ -58,7 +58,7 @@ export function dayFromToday(days: number) {
   return format(addDays(parseISO(todayInBrazil()), days), "yyyy-MM-dd");
 }
 
-/** Pessoas fictícias, com etapas e origens do próprio ramo. O DDD 00 não existe. */
+/** Pessoas fictícias, com etapas e origens do próprio segmento. O DDD 00 não existe. */
 export function sampleClients(segment: Segment): Client[] {
   const { values } = DETAILS[segment.id];
   return SAMPLE_NAMES.map((name, index) => {

@@ -1,4 +1,4 @@
-// Telas de Configurações. Nelas o menu lateral troca os módulos do ramo por estas seções.
+// Telas de Configurações. Nelas o menu lateral troca os módulos do segmento por estas seções.
 import { BILLING_PATH } from "@/lib/billing";
 import { INTEGRATIONS_PATH } from "@/lib/google";
 

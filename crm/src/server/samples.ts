@@ -26,7 +26,7 @@ export async function deleteSamples({ supabase }: Session) {
   return null;
 }
 
-/** Grava os exemplos das telas que o ramo tem. */
+/** Grava os exemplos das telas que o segmento tem. */
 async function insertSamples({ supabase, account }: Session, segment: SegmentId, teamSize: string | null) {
   const demo = demoData(segment);
   const has = modulesOf(segment, teamSize);
@@ -144,8 +144,8 @@ async function insertSamples({ supabase, account }: Session, segment: SegmentId,
 }
 
 /**
- * Na conta em teste, coloca os exemplos do ramo escolhido. Uma vez só; se o ramo mudar antes de a pessoa
- * apagar os exemplos, eles são trocados pelos do novo ramo. O que ela criou ou mudou fica.
+ * Na conta em teste, coloca os exemplos do segmento escolhido. Uma vez só; se o segmento mudar antes de a pessoa
+ * apagar os exemplos, eles são trocados pelos do novo segmento. O que ela criou ou mudou fica.
  */
 export async function prepareSamples(session: Session, segment: SegmentId, teamSize: string | null) {
   const admin = createAdminClient();
@@ -178,7 +178,7 @@ export async function prepareSamples(session: Session, segment: SegmentId, teamS
   const error = await insertSamples(session, segment, teamSize);
   if (error) {
     console.error("teste grátis: não consegui gravar os exemplos", error.message);
-    // Sem exemplos pela metade: a próxima escolha de ramo tenta de novo.
+    // Sem exemplos pela metade: a próxima escolha de segmento tenta de novo.
     await deleteSamples(session);
     await companies().update({ samples_seeded_at: null }).eq("id", companyId);
   }

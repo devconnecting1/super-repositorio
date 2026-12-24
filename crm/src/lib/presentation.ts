@@ -1,4 +1,4 @@
-// Modo apresentação: o administrador mostra o SIGRA a um cliente, com exemplos do ramo dele.
+// Modo apresentação: o administrador mostra o SIGRA a um cliente, com exemplos do segmento dele.
 // Só vale junto do cookie assinado de administrador. Em apresentação, nada da empresa de quem
 // apresenta é lido nem gravado (ver server/session.ts).
 import type { SegmentId } from "@/data/segments";
@@ -8,7 +8,7 @@ export const PRESENTATION_COOKIE = "sigra-apresentacao";
 export const PRESENTATION_PATH = "/admin/apresentacao";
 export const PRESENTATION_EXIT_PATH = "/admin/apresentacao/sair";
 
-/** Empresas fictícias, uma por ramo. */
+/** Empresas fictícias, uma por segmento. */
 const COMPANIES: Record<SegmentId, string> = {
   loja: "Loja Ipê",
   escola: "Escola Aroeira",

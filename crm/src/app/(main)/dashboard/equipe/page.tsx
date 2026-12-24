@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { seatsText } from "@/lib/plans";
 import { TEAM_PATH } from "@/lib/settings";
 import { getPlan } from "@/server/billing/plan";
 import { listInvites, listTeam } from "@/server/team";
@@ -23,7 +24,7 @@ export default async function Page() {
       <PageTitle title="Equipe" description="Quem usa o SIGRA na sua empresa." />
       {plan?.seats && (
         <p className="text-muted-foreground text-sm">
-          Plano {plan.name}: até {plan.seats} pessoas.
+          Plano {plan.name}: {seatsText(plan.seats).toLowerCase()}.
         </p>
       )}
       <Team team={team} invites={invites} />

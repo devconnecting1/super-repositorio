@@ -114,12 +114,14 @@ da empresa aos clientes dela). A empresa só lê; quem grava é o servidor. Com 
 próprios dados e, com 30, só a tela de pagamento. Nada é apagado.
 
 Os planos, preços e o que cada um inclui ficam em `src/lib/plans.ts`, e a página pública é `/precos`.
-O plano e o número de pessoas contratados ficam em `subscriptions`; o banco recusa convite acima do limite. No Empresarial não há preço na tela: o valor combinado é
-lançado em `/admin/assinaturas` e fica em `agreed_prices`, que a empresa só lê. Para trocar o plano de
-quem já assinou, use a lista em `/admin/assinaturas`: ela muda o valor no Asaas e o que a conta libera.
+O plano e o número de pessoas contratados ficam em `subscriptions`; o banco recusa convite acima do limite.
+Cada conta usa um segmento: o dono escolhe uma vez, e a troca é feita em `/admin/assinaturas`. No Empresarial não
+há preço na tela: o valor combinado é lançado em `/admin/assinaturas` e fica em `agreed_prices`, que a empresa só
+lê. Para trocar o plano de quem já assinou, use a lista na mesma página: ela muda o valor no Asaas e o que a conta
+libera.
 
 Teste grátis: com a cobrança ligada, a empresa criada dali em diante tem 14 dias sem cartão (`companies.
-trial_ends_at`, marcado pelo servidor no cadastro). Ao escolher o ramo, ela recebe cadastros de exemplo
+trial_ends_at`, marcado pelo servidor no cadastro). Ao escolher o segmento, ela recebe cadastros de exemplo
 (`sample = true`), que o dono apaga de uma vez; o que for mudado perde a marca e fica. Terminado o teste sem
 assinatura, a conta fica só para leitura, como nos 7 dias de atraso, e nada é apagado. Contas anteriores não
 têm data e seguem com acesso livre.

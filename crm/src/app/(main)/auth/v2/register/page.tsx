@@ -10,7 +10,7 @@ import { GoogleButton } from "../../_components/social-auth/google-button";
 
 export const metadata: Metadata = {
   title: "Criar conta da empresa",
-  description: "Cadastre a sua empresa no SIGRA para salvar clientes, cobranças e os módulos do seu ramo.",
+  description: "Cadastre a sua empresa no SIGRA para salvar clientes, cobranças e os módulos do seu segmento.",
   alternates: {
     canonical: "/auth/v2/register",
   },

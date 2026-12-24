@@ -1,13 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 
 import { z } from "zod";
 
-import { SEGMENTS, type SegmentId, TEAM_SIZES } from "@/data/segments";
+import { isSegmentFixed, SEGMENT_FIXED, SEGMENTS, type SegmentId, TEAM_SIZES } from "@/data/segments";
+import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { todayInBrazil } from "@/lib/brazil-date";
 import { PHOTOS_BUCKET } from "@/lib/photos";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import { settleOutsideAsaas } from "./cobranca/settle";
@@ -22,7 +25,7 @@ export type SaveResult = { ok: true; warning?: string } | { ok: false; error: st
 const NO_SESSION = "Sua sessão terminou. Entre de novo para salvar.";
 const INVALID = "Confira os campos e tente de novo.";
 const FAILED = "Não consegui salvar. Tente de novo.";
-const ONLY_OWNER_COMPANY = "Só o dono da conta muda o nome, o ramo e o tamanho da equipe.";
+const ONLY_OWNER_COMPANY = "Só o dono da conta muda o nome, o segmento e o tamanho da equipe.";
 
 const id = z.uuid();
 const name = z.string().trim().min(1).max(120);
@@ -374,15 +377,23 @@ const companySchema = z.object({
   teamSize: z.enum(TEAM_SIZES.map((size) => size.id) as [string, ...string[]]).nullable(),
 });
 
-/** Ramo, equipe e nome da empresa, escolhidos nas boas-vindas, em Configurações ou nas telas de módulo. */
+/** Segmento, equipe e nome da empresa, escolhidos nas boas-vindas, em Configurações ou nas telas de módulo. */
 export async function saveCompany(input: z.input<typeof companySchema>): Promise<SaveResult> {
   const write = async (data: z.infer<typeof companySchema>, { supabase, account }: Session) => {
     // O banco já recusa quem não é dono, mas sem avisar: a tela diria que salvou.
     if (account.role !== "owner") return { error: { message: ONLY_OWNER_COMPANY, show: true } };
+    if (data.segment !== account.segment && isSegmentFixed(account.segment)) {
+      const cookieStore = await cookies();
+      const admin = isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value) ? createAdminClient() : null;
+      if (!admin) return { error: { message: SEGMENT_FIXED, show: true } };
+      // O administrador troca com a chave do servidor: o banco não deixa o dono.
+      const moved = await admin.from("companies").update({ segment: data.segment }).eq("id", account.companyId);
+      if (moved.error) return moved;
+    }
     const values = { segment: data.segment, team_size: data.teamSize, ...(data.name && { name: data.name }) };
     return supabase.from("companies").update(values).eq("id", account.companyId);
   };
-  // Lido antes de gravar, para saber se o ramo mudou.
+  // Lido antes de gravar, para saber se o segmento mudou.
   const before = await getSession();
   const result = await save(companySchema, input, "/dashboard", write, { evenWhenOverdue: true });
   if (result.ok) {

@@ -7,7 +7,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { SEGMENTS, type SegmentId } from "@/data/segments";
 import { PRESENTATION_EXIT_PATH, PRESENTATION_PATH } from "@/lib/presentation";
 
-/** Aviso fixo do modo apresentação, com a troca de ramo e a saída num toque. */
+/** Aviso fixo do modo apresentação, com a troca de segmento e a saída num toque. */
 export function PresentationBar({ segment }: { segment: SegmentId }) {
   const pathname = usePathname();
 
@@ -20,11 +20,11 @@ export function PresentationBar({ segment }: { segment: SegmentId }) {
       <form action={PRESENTATION_PATH} method="post">
         <input type="hidden" name="voltar" value={pathname} />
         <NativeSelect
-          // A tela recarrega ao trocar; a chave mantém a lista com o ramo em uso.
+          // A tela recarrega ao trocar; a chave mantém a lista com o segmento em uso.
           key={segment}
-          name="ramo"
+          name="segmento"
           size="sm"
-          aria-label="Ramo apresentado"
+          aria-label="Segmento apresentado"
           defaultValue={segment}
           className="bg-background text-foreground"
           onChange={(event) => event.currentTarget.form?.requestSubmit()}

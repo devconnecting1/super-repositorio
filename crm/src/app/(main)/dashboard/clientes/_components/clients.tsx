@@ -34,7 +34,7 @@ import { FollowUpBadge } from "./follow-up-badge";
 
 export function Clients({ saved, team }: { saved: Client[] | null; team: TeamMember[] }) {
   const segment = useSegment();
-  // O primeiro módulo de todo ramo é o das pessoas: clientes, alunos, pacientes ou interessados.
+  // O primeiro módulo de todo segmento é o das pessoas: clientes, alunos, pacientes ou interessados.
   const title = segment.menu[1];
 
   return (
@@ -43,7 +43,7 @@ export function Clients({ saved, team }: { saved: Client[] | null; team: TeamMem
         title={title}
         description={saved ? "Salvo na conta da sua empresa." : "Dados de exemplo: nada é salvo."}
       />
-      {/* Trocar de ramo recomeça a lista com as etapas do novo. */}
+      {/* Trocar de segmento recomeça a lista com as etapas do novo. */}
       <ClientList key={segment.id} segment={segment} saved={saved} team={team} />
     </div>
   );

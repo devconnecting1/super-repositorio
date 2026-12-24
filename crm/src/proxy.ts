@@ -6,7 +6,7 @@ import { LOGIN_PATH, RETURN_PARAM } from "@/lib/auth-paths";
 import { PRESENTATION_COOKIE } from "@/lib/presentation";
 import { updateSession } from "@/lib/supabase/proxy";
 
-/** Deixa o painel só para quem entrou e bloqueia no servidor os módulos que não são do ramo. */
+/** Deixa o painel só para quem entrou e bloqueia no servidor os módulos que não são do segmento. */
 export async function proxy(request: NextRequest) {
   const { response, signedIn } = await updateSession(request);
   const { pathname, searchParams } = request.nextUrl;
@@ -25,9 +25,9 @@ export async function proxy(request: NextRequest) {
   }
 
   const admin = isAdminToken(request.cookies.get(ADMIN_COOKIE)?.value);
-  // Na apresentação valem as regras do cliente, com o ramo apresentado.
+  // Na apresentação valem as regras do cliente, com o segmento apresentado.
   const presented = admin ? request.cookies.get(PRESENTATION_COOKIE)?.value : undefined;
-  // As boas-vindas servem para todos os ramos: é nelas que o ramo é escolhido.
+  // As boas-vindas servem para todos os segmentos: é nelas que o segmento é escolhido.
   if (pathname === "/boas-vindas" || (admin && !presented)) return response;
 
   const segment = presented ?? request.cookies.get(SEGMENT_COOKIE)?.value;

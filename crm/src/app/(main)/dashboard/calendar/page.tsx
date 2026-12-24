@@ -20,7 +20,7 @@ export default async function Page() {
   const account = await requireAccount();
   const has = modulesOf(account.segment, account.teamSize);
   const visits = has("/dashboard/visitas");
-  // Ramo sem tela de visitas nem de atendimentos usa o mesmo cadastro, com o assunto livre.
+  // Segmento sem tela de visitas nem de atendimentos usa o mesmo cadastro, com o assunto livre.
   const kind = visits ? "visitas" : "atendimentos";
   const named = visits || has("/dashboard/atendimentos");
 

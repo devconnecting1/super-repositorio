@@ -8,7 +8,7 @@ import { useAccount } from "@/lib/account-context.client";
 import { deleteClientCookie, setClientCookie } from "@/lib/cookie.client";
 import { getLocalStorageValue, setLocalStorageValue } from "@/lib/local-storage.client";
 
-// Sem conta, o ramo e o tamanho da equipe ficam só no navegador; com conta, valem os da empresa.
+// Sem conta, o segmento e o tamanho da equipe ficam só no navegador; com conta, valem os da empresa.
 // A cópia em cookie é para o servidor saber quais módulos liberar.
 const KEY = "sigra-ramo";
 const TEAM_KEY = "sigra-equipe";
@@ -42,13 +42,13 @@ export function saveTeamSize(teamSize: string | null) {
   save(TEAM_KEY, TEAM_COOKIE, teamSize ?? "");
 }
 
-/** Copia para o navegador o ramo da empresa de quem entrou. */
+/** Copia para o navegador o segmento da empresa de quem entrou. */
 export function rememberChoice(segment: SegmentId, teamSize: string | null) {
   saveSegment(segment);
   saveTeamSize(teamSize);
 }
 
-/** Quem escolheu o ramo antes de existir o cookie passa a ter os dois iguais. */
+/** Quem escolheu o segmento antes de existir o cookie passa a ter os dois iguais. */
 export function syncChoiceCookies() {
   writeCookie(SEGMENT_COOKIE, getLocalStorageValue(KEY) ?? "");
   writeCookie(TEAM_COOKIE, getLocalStorageValue(TEAM_KEY) ?? "");
@@ -62,7 +62,7 @@ function useStored(key: string) {
   );
 }
 
-/** O ramo da empresa; sem conta, o deste navegador. Sem escolha vale "Outro". */
+/** O segmento da empresa; sem conta, o deste navegador. Sem escolha vale "Outro". */
 export function useSegment(): Segment {
   const account = useAccount();
   const stored = useStored(KEY);

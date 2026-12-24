@@ -1,4 +1,4 @@
-// Quem vê o quê: o cliente vê, do ramo dele, só o que funciona; o administrador vê tudo.
+// Quem vê o quê: o cliente vê, do segmento dele, só o que funciona; o administrador vê tudo.
 // Vale no menu, na busca e no servidor (src/proxy.ts).
 import { MODULES } from "@/data/modules";
 import { findSegment, type Segment, type SegmentId, teamModules } from "@/data/segments";
@@ -10,10 +10,10 @@ export const TEAM_COOKIE = "sigra-equipe";
 /** Só diz à tela que mostre a visão completa. Quem libera o acesso é o cookie assinado. */
 export const ADMIN_VIEW_COOKIE = "sigra-visao";
 
-/** O que todo ramo tem além dos módulos principais e do funil. */
+/** O que todo segmento tem além dos módulos principais e do funil. */
 const COMMON = ["Notas fiscais", "Agenda", "Tarefas", "Chat", "Finanças"];
 
-/** Telas que só têm o que mostrar quando o ramo tem pelo menos uma destas outras. */
+/** Telas que só têm o que mostrar quando o segmento tem pelo menos uma destas outras. */
 const NEEDS: Record<string, string[]> = {
   // A nota é emitida a partir de uma cobrança.
   "/dashboard/notas": ["/dashboard/cobrancas"],
@@ -23,7 +23,7 @@ const NEEDS: Record<string, string[]> = {
   ),
 };
 
-/** Tudo o que o ramo tem, com as telas que ainda são só exemplo. */
+/** Tudo o que o segmento tem, com as telas que ainda são só exemplo. */
 export function segmentMenu(segment: Segment, teamSize: string | null) {
   const used = new Set(segment.menu.map((name) => MODULES[name]?.url));
   const wanted = [segment.funnel ?? "Funil de vendas", ...COMMON, ...segment.extras, ...teamModules(teamSize)];
@@ -39,7 +39,7 @@ export function segmentMenu(segment: Segment, teamSize: string | null) {
   return { core: segment.menu, extras };
 }
 
-/** O menu do cliente: sai o que é só exemplo e o que, no ramo dele, nunca teria o que mostrar. */
+/** O menu do cliente: sai o que é só exemplo e o que, no segmento dele, nunca teria o que mostrar. */
 export function clientMenu(segment: Segment, teamSize: string | null) {
   const { core, extras } = segmentMenu(segment, teamSize);
   const urls = new Set([...core, ...extras].map((name) => MODULES[name]?.url));
@@ -56,7 +56,7 @@ export function clientMenu(segment: Segment, teamSize: string | null) {
 export function isClientPath(pathname: string, segmentId: string | undefined, teamSize: string | undefined) {
   const menu = clientMenu(findSegment((segmentId ?? null) as SegmentId | null), teamSize ?? null);
   const urls = [...menu.core, ...menu.extras].map((name) => MODULES[name]?.url);
-  // Configurações valem para qualquer ramo.
+  // Configurações valem para qualquer segmento.
   urls.push(...SETTINGS_PATHS);
 
   // /chat é a mesma tela aberta fora do painel. /mail ficou só como demonstração: o cliente usa /dashboard/mail.

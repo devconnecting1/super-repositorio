@@ -18,6 +18,7 @@ import { getPresentation } from "@/server/session";
 
 import { AgreedPriceForm } from "./_components/agreed-price-form";
 import { PlanSelect } from "./_components/plan-select";
+import { SegmentSelect } from "./_components/segment-select";
 
 export const metadata: Metadata = {
   title: "Quem pagou",
@@ -80,6 +81,7 @@ function Companies({ companies }: { companies: CompanyBilling[] | null }) {
                 </Button>
               )}
             </div>
+            <SegmentSelect companyId={company.id} name={company.name} segment={company.segment} />
             {company.value !== null && <PlanSelect companyId={company.id} name={company.name} plan={company.plan} />}
             <AgreedPriceForm companyId={company.id} name={company.name} agreed={company.agreed} />
           </li>
@@ -105,6 +107,7 @@ export default async function Page() {
           O valor combinado é o plano {CUSTOM_PLAN.name}. Em quem já assinou, vale para a fatura em aberto e as
           próximas. Salvar o campo vazio só apaga o registro: o que a empresa já paga não muda.
         </p>
+        <p className="text-muted-foreground text-sm">Cada conta usa um segmento; a troca, a pedido dela, é aqui.</p>
       </div>
       <Companies companies={await listCompanyBilling()} />
       <Link href="/dashboard/crm" prefetch={false} className="text-sm underline underline-offset-4">

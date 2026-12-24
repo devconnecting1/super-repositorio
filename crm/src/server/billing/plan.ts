@@ -1,7 +1,8 @@
 // O plano de quem entrou e o que ele libera. Sem assinatura, nada é limitado.
 import { cache } from "react";
 
-import { type Feature, findPlan, firstPlanWith } from "@/lib/plans";
+import { type Feature, findPlan, firstPlanWith, seatsText } from "@/lib/plans";
+import type { SupabaseAdmin } from "@/lib/supabase/admin";
 
 import { getSession } from "../session";
 
@@ -23,4 +24,19 @@ export async function planRefusal(feature: Feature) {
   if (!plan || plan.features.includes(feature)) return null;
   const what = feature === "pix" ? "Pix e boleto automáticos vêm" : "A nota fiscal de serviço vem";
   return `${what} a partir do plano ${firstPlanWith(feature)}. Para mudar de plano, fale pelo WhatsApp.`;
+}
+
+/** A frase para recusar um plano onde a equipe de hoje não cabe, ou null quando cabe. */
+export async function seatsRefusal(
+  admin: SupabaseAdmin,
+  companyId: string,
+  plan: { name: string; seats: number | null },
+) {
+  if (plan.seats === null) return null;
+  const members = admin.from("company_members").select("user_id", { count: "exact", head: true });
+  const { count, error } = await members.eq("company_id", companyId);
+  if (error || count === null) return "Não consegui conferir a equipe. Tente de novo em instantes.";
+  if (count <= plan.seats) return null;
+  const limit = seatsText(plan.seats).toLowerCase();
+  return `A conta tem ${count} pessoas, e o plano ${plan.name} é para ${limit}. Escolha um plano maior ou tire alguém em Equipe.`;
 }

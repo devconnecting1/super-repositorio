@@ -7,8 +7,9 @@ alter table public.subscriptions
 -- Quem já tinha assinado: o plano sai do valor combinado ou do preço.
 update public.subscriptions s set plan = 'empresarial'
 where exists (select 1 from public.agreed_prices a where a.company_id = s.company_id);
-update public.subscriptions set plan = 'essencial', seats = 2 where plan is null and value = 199;
-update public.subscriptions set plan = 'profissional', seats = 5 where plan is null and value = 399;
+-- Os preços antigos não tinham limite de pessoas: quem contratou assim continua sem.
+update public.subscriptions set plan = 'essencial' where plan is null and value = 199;
+update public.subscriptions set plan = 'profissional' where plan is null and value = 399;
 
 -- O convite não entra quando o plano da empresa já está cheio.
 create or replace function private.handle_new_user() returns trigger
@@ -48,3 +49,19 @@ begin
   return new;
 end;
 $$;
+
+-- Cada conta usa um segmento. O dono escolhe uma vez, a partir de "outro"; depois, só o servidor troca.
+create function private.keep_segment() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if current_user = 'authenticated' and old.segment <> 'outro' and new.segment is distinct from old.segment then
+    raise exception 'segmento já escolhido';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger keep_segment before update of segment on public.companies
+for each row execute function private.keep_segment();
+
+grant update (segment) on public.companies to service_role;

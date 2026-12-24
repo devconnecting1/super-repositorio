@@ -46,7 +46,10 @@ export async function createInvite(name: string): Promise<InviteResult> {
   if (plan?.seats) {
     const [members, invites] = await Promise.all([listTeam(), listInvites()]);
     if (members.length + invites.length >= plan.seats) {
-      const error = `O plano ${plan.name} tem até ${plan.seats} pessoas, contando convites abertos. Para mudar, fale pelo WhatsApp.`;
+      const error =
+        plan.seats === 1
+          ? `O plano ${plan.name} é para 1 pessoa. Para chamar a equipe, mude de plano pelo WhatsApp.`
+          : `O plano ${plan.name} tem até ${plan.seats} pessoas, contando convites abertos. Para mudar, fale pelo WhatsApp.`;
       return { ok: false, error };
     }
   }

@@ -132,9 +132,9 @@ export default function Page() {
 
       <LegalSection title="Responsabilidade">
         <p>
-          O SIGRA ajuda a organizar. As decisões do negócio e o cumprimento das leis do seu ramo são da sua empresa. Na
-          medida em que a lei permitir, o SIGRA não responde por lucro que se deixou de ganhar nem por dano causado por
-          uso contrário a estes termos. Nada aqui tira um direito garantido por lei.
+          O SIGRA ajuda a organizar. As decisões do negócio e o cumprimento das leis do seu segmento são da sua empresa.
+          Na medida em que a lei permitir, o SIGRA não responde por lucro que se deixou de ganhar nem por dano causado
+          por uso contrário a estes termos. Nada aqui tira um direito garantido por lei.
         </p>
       </LegalSection>
 
