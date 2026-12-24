@@ -27,7 +27,7 @@ export function SettingsTabs() {
 
   return (
     <nav aria-label="Seções de Configurações" className="relative mb-4 md:hidden">
-      <div className="relative flex gap-1.5 overflow-x-auto pb-1">
+      <div className="no-scrollbar scroll-fade-x relative flex gap-1.5 overflow-x-auto pb-1">
         {settingsItems
           .flatMap((group) => group.items)
           .map((item) => {
