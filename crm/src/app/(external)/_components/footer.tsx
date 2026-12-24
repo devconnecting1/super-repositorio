@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { APP_CONFIG } from "@/config/app-config";
 
 const DOCUMENTS = [
+  { href: "/precos", label: "Planos e preços" },
   { href: "/privacidade", label: "Política de Privacidade" },
   { href: "/termos", label: "Termos de Uso" },
 ];
@@ -14,7 +15,7 @@ const DOCUMENTS = [
 export function Footer() {
   return (
     <footer className="text-muted-foreground flex flex-col gap-3 text-sm">
-      <nav aria-label="Documentos">
+      <nav aria-label="Planos e documentos">
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
           {DOCUMENTS.map((document) => (
             <li key={document.href}>

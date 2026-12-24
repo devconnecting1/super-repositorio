@@ -17,12 +17,10 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { PLANS, type PlanId, SAME_SCREENS_NOTE } from "@/lib/plans";
+import { PLANS, type PlanId, seatsText } from "@/lib/plans";
 import { useSave } from "@/lib/use-save.client";
 import { formatCurrency } from "@/lib/utils";
 import { subscribe } from "@/server/billing-actions";
-
-import { CustomPlanCard } from "./plan-cards";
 
 function PlanChoice({ value, onChange }: { value: PlanId; onChange: (value: PlanId) => void }) {
   return (
@@ -36,15 +34,15 @@ function PlanChoice({ value, onChange }: { value: PlanId; onChange: (value: Plan
                 <FieldTitle>
                   {plan.name}: {formatCurrency(plan.price)} por mês
                 </FieldTitle>
-                <FieldDescription>{plan.summary}</FieldDescription>
+                <FieldDescription>
+                  {seatsText(plan.seats)}. {plan.summary}
+                </FieldDescription>
               </FieldContent>
               <RadioGroupItem value={plan.id} id={`plan-${plan.id}`} />
             </Field>
           </FieldLabel>
         ))}
       </RadioGroup>
-      <CustomPlanCard />
-      <FieldDescription>{SAME_SCREENS_NOTE}</FieldDescription>
     </FieldSet>
   );
 }
@@ -54,14 +52,17 @@ export function SubscribeForm({
   company,
   agreed,
   afterTrial,
+  initial = PLANS[0].id,
 }: {
   company: string;
   agreed: number | null;
+  /** O plano já marcado, quando a pessoa veio de um cartão. */
+  initial?: PlanId;
   /** Assinando durante o teste grátis, o dia do primeiro vencimento, "06/01/2027". */
   afterTrial?: string;
 }) {
   const { saving, run } = useSave();
-  const [plan, setPlan] = useState<PlanId>(PLANS[0].id);
+  const [plan, setPlan] = useState<PlanId>(initial);
   const chosen = PLANS.find((item) => item.id === plan) ?? PLANS[0];
   const label = agreed === null ? `Assinar o ${chosen.name}` : "Assinar";
 

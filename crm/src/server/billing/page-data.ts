@@ -1,6 +1,6 @@
 // O que a tela Assinatura mostra.
 import type { Trial } from "@/lib/billing";
-import { planName } from "@/lib/plans";
+import { findPlan, planName } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { getSession, type Session } from "../session";
@@ -27,7 +27,14 @@ export type BillingPage =
   | { state: "demo" }
   | { state: "closed" }
   /** agreed: valor combinado com a empresa (plano Empresarial), quando houver. trial: o teste grátis, se houver. */
-  | { state: "new"; company: string; isOwner: boolean; agreed: number | null; test: boolean; trial: Trial | null }
+  | {
+      state: "new";
+      company: string;
+      isOwner: boolean;
+      agreed: number | null;
+      test: boolean;
+      trial: Trial | null;
+    }
   | { state: "active"; plan: string | null; test: boolean; open: OpenInvoice | null; history: InvoiceItem[] };
 
 export async function isOwner({ supabase, account }: Session) {
@@ -56,7 +63,7 @@ export async function getBillingPage(): Promise<BillingPage> {
   if (!config || !admin) return { state: "closed" };
 
   const [subscription, agreedPrice] = await Promise.all([
-    session.supabase.from("subscriptions").select("asaas_subscription_id, value").maybeSingle(),
+    session.supabase.from("subscriptions").select("asaas_subscription_id, value, plan").maybeSingle(),
     session.supabase.from("agreed_prices").select("value").maybeSingle(),
   ]);
   const failed = subscription.error ?? agreedPrice.error;
@@ -99,9 +106,9 @@ export async function getBillingPage(): Promise<BillingPage> {
       }
     : null;
 
-  // O valor da fatura mais nova é o que o Asaas está cobrando hoje.
+  // Vale o plano contratado; sem ele, o do valor da fatura mais nova.
   const billed = history.find((invoice) => invoice.status !== "cancelada")?.value ?? subscription.data?.value;
-  const plan = billed === undefined ? null : planName(billed, agreed);
+  const plan = findPlan(subscription.data?.plan)?.name ?? (billed === undefined ? null : planName(billed, agreed));
 
   return { state: "active", plan, test: config.test, open, history };
 }

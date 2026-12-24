@@ -13,6 +13,7 @@ import { createAdminClient, type SupabaseAdmin } from "@/lib/supabase/admin";
 import { AsaasError, getPayment } from "./billing/asaas";
 import { asaasUrl } from "./billing/invoices";
 import { isOwner } from "./billing/page-data";
+import { planRefusal } from "./billing/plan";
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import {
   accountStatus,
@@ -68,6 +69,8 @@ export async function connectAsaas(input: z.input<typeof connectSchema>): Promis
   if (!parsed.success) return { ok: false, error: 'Cole a chave inteira. Ela começa com "$aact_".' };
   const current = await context({ ownerOnly: true });
   if ("error" in current) return { ok: false, error: current.error };
+  const refusal = await planRefusal("pix");
+  if (refusal) return { ok: false, error: refusal };
 
   const { session, admin } = current;
   const { companyId, email, company } = session.account;
@@ -197,6 +200,8 @@ export async function createCharge(input: z.input<typeof boletoSchema>): Promise
   const current = await context();
   if ("error" in current) return { ok: false, error: current.error };
   if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: await readOnlyMessage() };
+  const refusal = await planRefusal("pix");
+  if (refusal) return { ok: false, error: refusal };
 
   const { session, admin } = current;
   const { companyId } = session.account;

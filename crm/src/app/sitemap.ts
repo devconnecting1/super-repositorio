@@ -5,6 +5,7 @@ import { APP_CONFIG } from "@/config/app-config";
 // Só as páginas abertas. O painel pede login e fica fora do mapa.
 const PUBLIC_ROUTES = [
   "/",
+  "/precos",
   "/privacidade",
   "/termos",
   "/auth/v1/login",

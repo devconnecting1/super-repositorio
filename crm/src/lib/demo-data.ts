@@ -1,4 +1,4 @@
-// Os exemplos do ramo para as telas que somam os cadastros, no modo apresentação. Saem dos mesmos
+// Os exemplos do segmento para as telas que somam os cadastros, no modo apresentação. Saem dos mesmos
 // exemplos das listas, para a apresentação bater de uma tela para a outra. Datas contam de hoje.
 import { type BoardKind, sampleTickets, type Ticket } from "@/app/(main)/dashboard/_components/board/data";
 import {
@@ -20,7 +20,7 @@ const DAY = 86_400_000;
 const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString();
 const two = (value: number) => String(value).padStart(2, "0");
 
-/** Assuntos dos compromissos nos ramos que não têm tela de visitas nem de atendimentos próprios. */
+/** Assuntos dos compromissos nos segmentos que não têm tela de visitas nem de atendimentos próprios. */
 const SUBJECTS: Partial<Record<SegmentId, string[]>> = {
   loja: ["Retirada de pedido", "Reunião com fornecedor", "Orçamento"],
   escola: ["Visita à escola", "Matrícula", "Reunião com responsável"],
@@ -166,7 +166,7 @@ function ficha(people: Client[], id: string): FichaData | null {
   };
 }
 
-/** As mesmas leituras de server/data.ts, respondidas com os exemplos do ramo. */
+/** As mesmas leituras de server/data.ts, respondidas com os exemplos do segmento. */
 export function demoData(segmentId: SegmentId) {
   const segment = findSegment(segmentId);
   const people = async (): Promise<Client[]> =>

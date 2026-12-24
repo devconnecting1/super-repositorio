@@ -38,7 +38,7 @@ export function CompanyFunnel({
   const [samples, setSamples] = useState(saved);
   const clients = demo ? samples : saved;
   const last = segment.stages.at(-1);
-  // Etapas de um ramo anterior ficam numa coluna à parte, para ninguém sumir.
+  // Etapas de um segmento anterior ficam numa coluna à parte, para ninguém sumir.
   const others = clients.filter((client) => !segment.stages.includes(client.stage));
   const columns = [
     ...segment.stages.map((stage) => ({ stage, people: clients.filter((client) => client.stage === stage) })),

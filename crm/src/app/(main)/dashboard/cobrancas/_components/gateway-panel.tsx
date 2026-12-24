@@ -61,7 +61,7 @@ export function GatewayPanel({ gateway }: { gateway: Gateway }) {
           <>
             <p className="text-sm font-medium">Receba por Pix e boleto</p>
             <p className="text-muted-foreground text-xs">
-              O dinheiro cai na conta Asaas da sua empresa e a baixa é automática.
+              {gateway.locked ?? "O dinheiro cai na conta Asaas da sua empresa e a baixa é automática."}
             </p>
           </>
         ) : (
@@ -71,10 +71,12 @@ export function GatewayPanel({ gateway }: { gateway: Gateway }) {
               {gateway.test && <Badge variant="outline">Modo de teste</Badge>}
             </p>
             <p className="text-muted-foreground truncate text-xs">Conta Asaas: {gateway.accountName}</p>
+            {gateway.locked && <p className="text-muted-foreground text-xs">{gateway.locked}</p>}
           </>
         )}
       </div>
-      {gateway.state === "off" ? <Connect isOwner={gateway.isOwner} /> : <Manage gateway={gateway} />}
+      {gateway.state === "on" && <Manage gateway={gateway} />}
+      {gateway.state === "off" && !gateway.locked && <Connect isOwner={gateway.isOwner} />}
     </section>
   );
 }

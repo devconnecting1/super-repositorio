@@ -10,7 +10,7 @@ import { saveSegment, useSegment, useTeamSize } from "@/lib/segment-choice.clien
 import { useSave } from "@/lib/use-save.client";
 import { saveCompany } from "@/server/data-actions";
 
-/** Cabeçalho das telas de módulo. O administrador troca de ramo aqui; o cliente, em Configurações > Empresa. */
+/** Cabeçalho das telas de módulo. O administrador troca de segmento aqui; o cliente, em Configurações > Empresa. */
 export function ModuleHeader({
   title,
   description,
@@ -19,7 +19,7 @@ export function ModuleHeader({
 }: {
   title: string;
   description: string;
-  /** Falso nas telas de um ramo só, onde trocar de ramo não muda nada. */
+  /** Falso nas telas de um segmento só, onde trocar de segmento não muda nada. */
   chooseSegment?: boolean;
   children?: ReactNode;
 }) {
@@ -30,7 +30,7 @@ export function ModuleHeader({
   const { saving, run } = useSave();
 
   function choose(id: SegmentId) {
-    // Com conta, o ramo é o da empresa e precisa ser gravado nela.
+    // Com conta, o segmento é o da empresa e precisa ser gravado nela.
     if (account) return run(() => saveCompany({ segment: id, teamSize }));
     saveSegment(id);
   }
@@ -44,11 +44,11 @@ export function ModuleHeader({
       <div className="flex flex-wrap items-center gap-2">
         {chooseSegment && adminView && (
           <>
-            <Label htmlFor="ramo" className="text-muted-foreground">
-              Ramo
+            <Label htmlFor="segmento" className="text-muted-foreground">
+              Segmento
             </Label>
             <NativeSelect
-              id="ramo"
+              id="segmento"
               value={segment.id}
               disabled={saving}
               onChange={(event) => choose(event.target.value as SegmentId)}

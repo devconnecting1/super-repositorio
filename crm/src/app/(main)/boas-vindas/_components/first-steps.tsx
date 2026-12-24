@@ -25,7 +25,7 @@ export function FirstSteps({
   onAddContact,
 }: {
   contactNoun: string;
-  /** Situações do contato: as etapas do ramo. */
+  /** Situações do contato: as etapas do segmento. */
   statuses: readonly string[];
   saving: boolean;
   contacts: Contact[];

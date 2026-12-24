@@ -9,7 +9,7 @@ import { clientMenu } from "@/lib/access";
 export function PanelPreview({ answers }: { answers: Answers }) {
   const segment = findSegment(answers.segment);
   const priority = segmentPriorities(segment).find((item) => item.id === answers.priority);
-  // Um canal marcado antes de trocar de ramo só aparece se o ramo novo também o tiver.
+  // Um canal marcado antes de trocar de segmento só aparece se o segmento novo também o tiver.
   const channels = segment.channels.filter((channel) => answers.channels.includes(channel.id));
   const menu = clientMenu(segment, answers.teamSize);
   // Só aponta para uma tela que o menu tem; o que ainda não existe vira o Início.

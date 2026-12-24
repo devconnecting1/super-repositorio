@@ -11,6 +11,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getCompanyAsaas } from "@/server/cobranca/conta";
 
 import { isOwner } from "./billing/page-data";
+import { planRefusal } from "./billing/plan";
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import type { SaveResult } from "./data-actions";
 import { knownCustomer, linkCustomer } from "./nfse/customers";
@@ -50,6 +51,8 @@ export async function saveNfseSettings(input: z.input<typeof settingsSchema>): P
   if (!session) return fail(NO_SESSION);
   if (!(await isOwner(session))) return fail("Só quem criou a conta da empresa muda os dados da nota.");
   if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return fail(await readOnlyMessage());
+  const refusal = await planRefusal("notas");
+  if (refusal) return fail(refusal);
 
   const data = parsed.data;
   const { error } = await session.supabase.from("nfse_settings").upsert({
@@ -94,6 +97,8 @@ export async function emitChargeNote(input: z.input<typeof emitSchema>): Promise
   const session = await getSession();
   if (!session) return fail(NO_SESSION);
   if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return fail(await readOnlyMessage());
+  const refusal = await planRefusal("notas");
+  if (refusal) return fail(refusal);
 
   const conn = await getCompanyAsaas(session.account.companyId);
   const admin = createAdminClient();

@@ -17,7 +17,7 @@ export default function page() {
         <Lock className="text-primary mx-auto size-12" />
         <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">Essa tela não está disponível</h1>
         <p className="text-muted-foreground mt-4">
-          O painel mostra o que já funciona para o ramo da empresa. O ramo é trocado em Configurações, na parte Empresa.
+          O painel mostra o que já funciona para o segmento da empresa, que aparece em Configurações, na parte Empresa.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
           <Link href="/dashboard/empresa" className="text-sm font-medium underline underline-offset-4" prefetch={false}>

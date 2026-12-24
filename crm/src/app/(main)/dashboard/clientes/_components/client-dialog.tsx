@@ -61,7 +61,7 @@ export function ClientDialog({
   // Quem cadastra começa como responsável. Numa edição, vale quem já está.
   const responsible = client ? (client.responsibleId ?? "") : (account?.userId ?? "");
   const submitLabel = client ? "Salvar" : "Adicionar";
-  // Etapa e origem antigas, de outro ramo, continuam como opção para não sumirem ao salvar.
+  // Etapa e origem antigas, de outro segmento, continuam como opção para não sumirem ao salvar.
   const stages = withCurrent(segment.stages, client?.stage);
   const origins = withCurrent(
     segment.channels.map((channel) => channel.name),

@@ -4,7 +4,7 @@ import { demoData } from "@/lib/demo-data";
 import * as saved from "./data";
 import { getPresentation } from "./session";
 
-/** Os cadastros da empresa ou, no modo apresentação, os exemplos do ramo escolhido. */
+/** Os cadastros da empresa ou, no modo apresentação, os exemplos do segmento escolhido. */
 export async function companyData() {
   const presenting = await getPresentation();
   return presenting ? demoData(presenting) : saved;

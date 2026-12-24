@@ -6,15 +6,15 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { SEGMENTS, type SegmentId, TEAM_SIZES } from "@/data/segments";
-import { type Account, useAccount } from "@/lib/account-context.client";
+import { isSegmentFixed, SEGMENT_FIXED, SEGMENTS, type SegmentId, TEAM_SIZES } from "@/data/segments";
+import { type Account, useAccount, useAdminView } from "@/lib/account-context.client";
 import { useSave } from "@/lib/use-save.client";
 import { saveCompany } from "@/server/data-actions";
 
-/** Nome, ramo e tamanho da equipe. Só o dono muda. */
+/** Nome, segmento e tamanho da equipe. Só o dono muda. */
 export function CompanyCard() {
   const account = useAccount();
   if (!account) return null;
@@ -26,8 +26,8 @@ export function CompanyCard() {
           <CardTitle>Dados da empresa</CardTitle>
           <CardDescription>
             {account.role === "owner"
-              ? "O ramo decide os módulos e os nomes que aparecem no menu."
-              : "Nome, ramo e tamanho da equipe são mudados pelo dono da conta."}
+              ? "O segmento decide os módulos e os nomes que aparecem no menu."
+              : "Nome, segmento e tamanho da equipe são mudados pelo dono da conta."}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -48,6 +48,8 @@ export function CompanyCard() {
 function CompanyForm({ account }: { account: Account }) {
   const { saving, run } = useSave();
   const [nameError, setNameError] = useState(false);
+  const adminView = useAdminView();
+  const fixed = isSegmentFixed(account.segment) && !adminView;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,7 +63,8 @@ function CompanyForm({ account }: { account: Account }) {
     if (account.presentation) return void toast.info("Na apresentação nada é salvo.");
     const values = {
       name: text("company"),
-      segment: text("segment") as SegmentId,
+      // O campo travado não vai no formulário.
+      segment: fixed ? account.segment : (text("segment") as SegmentId),
       teamSize: text("team") || null,
     };
     run(
@@ -86,14 +89,15 @@ function CompanyForm({ account }: { account: Account }) {
           {nameError && <FieldError>Digite o nome da empresa.</FieldError>}
         </Field>
         <Field className="gap-1.5">
-          <FieldLabel htmlFor="company-segment">Ramo</FieldLabel>
-          <NativeSelect id="company-segment" name="segment" defaultValue={account.segment}>
+          <FieldLabel htmlFor="company-segment">Segmento</FieldLabel>
+          <NativeSelect id="company-segment" name="segment" defaultValue={account.segment} disabled={fixed}>
             {SEGMENTS.map((item) => (
               <NativeSelectOption key={item.id} value={item.id}>
                 {item.name}
               </NativeSelectOption>
             ))}
           </NativeSelect>
+          <FieldDescription>{fixed ? SEGMENT_FIXED : "Você escolhe uma vez: cada conta usa um."}</FieldDescription>
         </Field>
         <Field className="gap-1.5">
           <FieldLabel htmlFor="company-team">Quantas pessoas usam</FieldLabel>

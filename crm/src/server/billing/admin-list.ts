@@ -1,13 +1,18 @@
 // Quem pagou e quem deve. Só a visão de administrador chama: lê todas as empresas com a chave secreta.
+import { findSegment, type SegmentId } from "@/data/segments";
+import type { AnyPlanId } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export interface CompanyBilling {
   id: string;
   name: string;
+  segment: SegmentId;
   /** null quando a empresa não assinou. */
   value: number | null;
   /** Valor combinado (plano Empresarial), quando houver. */
   agreed: number | null;
+  /** O plano de quem assinou. */
+  plan: AnyPlanId | null;
   phone: string;
   open: { value: number; due: string } | null;
   lastPaid: string | null;
@@ -18,8 +23,8 @@ export async function listCompanyBilling(): Promise<CompanyBilling[] | null> {
   if (!admin) return null;
 
   const [companies, subscriptions, invoices, agreedPrices] = await Promise.all([
-    admin.from("companies").select("id, name").order("created_at", { ascending: false }),
-    admin.from("subscriptions").select("company_id, value, contact_phone, asaas_subscription_id"),
+    admin.from("companies").select("id, name, segment").order("created_at", { ascending: false }),
+    admin.from("subscriptions").select("company_id, value, contact_phone, asaas_subscription_id, plan"),
     admin.from("invoices").select("company_id, value, due_date, status, paid_at").order("due_date"),
     admin.from("agreed_prices").select("company_id, value"),
   ]);
@@ -38,8 +43,10 @@ export async function listCompanyBilling(): Promise<CompanyBilling[] | null> {
     return {
       id: company.id,
       name: company.name,
+      segment: findSegment(company.segment as SegmentId).id,
       value: subscription ? (billed ?? null) : null,
       agreed: agreedPrices.data?.find((item) => item.company_id === company.id)?.value ?? null,
+      plan: subscription?.plan ?? null,
       phone: subscription?.contact_phone ?? "",
       open: open ? { value: open.value, due: open.due_date } : null,
       lastPaid: own.findLast((invoice) => invoice.status === "paga")?.paid_at ?? null,

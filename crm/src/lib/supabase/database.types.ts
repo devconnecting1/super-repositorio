@@ -1,6 +1,7 @@
 // Formato das tabelas do Supabase (ver supabase/migrations). Só o servidor usa.
 
 import type { NfseStatus } from "@/lib/nfse";
+import type { AnyPlanId } from "@/lib/plans";
 
 type Table<Row, Required extends keyof Row, Parent extends boolean = true> = {
   Row: Row;
@@ -163,6 +164,8 @@ type SubscriptionRow = {
   value: number;
   contact_phone: string;
   created_at: string;
+  plan: AnyPlanId | null;
+  seats: number | null;
 };
 
 type InvoiceRow = {

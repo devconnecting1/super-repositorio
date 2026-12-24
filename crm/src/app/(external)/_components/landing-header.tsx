@@ -17,7 +17,12 @@ export function LandingHeader() {
         <AppLogo className="size-4 shrink-0" />
         <span>{APP_CONFIG.name}</span>
       </Link>
-      <LandingThemeSwitcher />
+      <div className="flex items-center gap-4">
+        <Link href="/precos" prefetch={false} className="text-muted-foreground hover:text-foreground py-1 text-sm">
+          Planos
+        </Link>
+        <LandingThemeSwitcher />
+      </div>
     </header>
   );
 }

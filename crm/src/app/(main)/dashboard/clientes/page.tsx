@@ -7,7 +7,7 @@ import { Clients } from "./_components/clients";
 
 export const metadata: Metadata = {
   title: "Clientes",
-  description: "Clientes, alunos, pacientes ou interessados, com a etapa de cada um conforme o ramo.",
+  description: "Clientes, alunos, pacientes ou interessados, com a etapa de cada um conforme o segmento.",
   alternates: { canonical: "/dashboard/clientes" },
 };
 

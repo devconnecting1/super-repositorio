@@ -3,7 +3,7 @@
 SIGRA (Sistema Integrado de Gestão de Relacionamento e Atendimento) é um CRM em português do Brasil, feito com Next.js 16, TypeScript, Tailwind CSS v4 e shadcn/ui.
 
 Sem conta, o site é uma demonstração: nomes, empresas, valores e contatos são fictícios, e o que você muda se perde ao
-recarregar. Com conta, cada empresa tem os próprios clientes, cobranças e módulos do ramo, salvos no Supabase.
+recarregar. Com conta, cada empresa tem os próprios clientes, cobranças e módulos do segmento, salvos no Supabase.
 As outras telas ainda mostram dados de exemplo. O banco está descrito em [`supabase/`](supabase) e as variáveis, em
 [`.env.example`](.env.example).
 
@@ -31,7 +31,7 @@ Abra http://localhost:3000.
 
 ## Quem vê o quê
 
-O cliente vê só os módulos do ramo que escolheu no cadastro, e o servidor recusa os outros endereços (`src/proxy.ts`). A visão de administrador, com todos os módulos, fica em `/admin`. Há dois jeitos de entrar, e sem nenhum configurado ela fica fechada:
+O cliente vê só os módulos do segmento que escolheu no cadastro, e o servidor recusa os outros endereços (`src/proxy.ts`). A visão de administrador, com todos os módulos, fica em `/admin`. Há dois jeitos de entrar, e sem nenhum configurado ela fica fechada:
 
 - **Login do GitHub**, liberado só para a conta do desenvolvedor (o número dela está em `src/lib/admin.ts`, em `ADMIN_GITHUB_ID`). No GitHub, criar um OAuth App (Settings > Developer settings > OAuth apps) com o endereço de retorno `https://SEU-DOMÍNIO/admin/github/retorno`, gerar um client secret e criar na Vercel, projeto `crm`, as variáveis `SIGRA_GITHUB_CLIENT_ID` e `SIGRA_GITHUB_CLIENT_SECRET`. Não precisa ligar o GitHub no Supabase. Deixe a verificação em duas etapas ligada na conta.
 - **Código** da variável `SIGRA_ADMIN_CODE`. Fica até o login do GitHub ser testado no ar. Use um código longo.

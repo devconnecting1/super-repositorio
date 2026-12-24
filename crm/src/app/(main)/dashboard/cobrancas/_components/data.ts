@@ -26,7 +26,7 @@ export interface Charge {
 
 export type ChargeStatus = "Pendente" | "Atrasada" | "Paga";
 
-/** O que cada ramo costuma cobrar, com um valor de exemplo. */
+/** O que cada segmento costuma cobrar, com um valor de exemplo. */
 const ITEMS: Record<SegmentId, [description: string, value: number][]> = {
   loja: [
     ["Compra parcelada, 1 de 3", 120],

@@ -34,7 +34,7 @@ import { SupportCard } from "./support-card";
 function toNavItem(name: string) {
   const url = MODULES[name]?.url;
   return {
-    id: `ramo-${name}`,
+    id: `segmento-${name}`,
     title: name,
     icon: MODULES[name]?.icon,
     url: url ?? "/dashboard/coming-soon",
@@ -61,11 +61,11 @@ export function AppSidebar({
   // Em Configurações o menu mostra só as seções dela, com a volta para o sistema.
   const inSettings = isSettingsPath(usePathname());
 
-  // Cliente vê só o que é do ramo e funciona; o administrador vê os módulos do ramo e o menu completo.
+  // Cliente vê só o que é do segmento e funciona; o administrador vê os módulos do segmento e o menu completo.
   const menu = (isAdmin ? segmentMenu : clientMenu)(segment, teamSize);
   const segmentGroup: NavGroup = {
     id: 0,
-    label: segment.id === "outro" ? "Seu negócio" : `Seu ramo: ${segment.name}`,
+    label: segment.id === "outro" ? "Seu negócio" : `Seu segmento: ${segment.name}`,
     items: (isAdmin ? menu.core.slice(1) : menu.core).map(toNavItem),
   };
   const groups: NavGroup[] = isAdmin

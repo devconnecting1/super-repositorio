@@ -46,7 +46,7 @@ const PRIORITIES: Priority[] = [
   { id: "cobrar", name: "Cobrar em dia", hint: "Ver o que vence e o que atrasou", firstView: "Cobranças" },
 ];
 
-/** WhatsApp, Instagram, indicação e site valem para todo ramo; os do meio são de cada um. */
+/** WhatsApp, Instagram, indicação e site valem para todo segmento; os do meio são de cada um. */
 function channels(...own: Channel[]): Channel[] {
   return [
     { id: "whatsapp", name: "WhatsApp" },
@@ -64,15 +64,22 @@ export interface Segment {
   icon: LucideIcon;
   contact: string;
   menu: string[];
-  /** Nome do funil de vendas neste ramo, quando não é "Funil de vendas". */
+  /** Nome do funil de vendas neste segmento, quando não é "Funil de vendas". */
   funnel?: string;
-  /** Módulos além dos principais e dos comuns a todo ramo. */
+  /** Módulos além dos principais e dos comuns a todo segmento. */
   extras: string[];
   stages: string[];
   channels: Channel[];
   /** Só o que muda em relação às prioridades comuns. */
   priorities?: Partial<Record<PriorityId, Partial<Omit<Priority, "id">>>>;
 }
+
+/**
+ * Cada conta usa um segmento: o dono escolhe uma vez, e quem troca depois é o SIGRA, a pedido pelo WhatsApp.
+ * "Outro" é o que a conta tem antes de escolher. O banco cobra a mesma regra (migração planos_por_recurso).
+ */
+export const isSegmentFixed = (segment: SegmentId) => segment !== "outro";
+export const SEGMENT_FIXED = "Cada conta usa um segmento. Para trocar, fale pelo WhatsApp.";
 
 export const SEGMENTS: Segment[] = [
   {
@@ -278,7 +285,7 @@ export interface Answers {
   channels: string[];
 }
 
-/** Módulos que o tamanho da equipe acrescenta aos do ramo. */
+/** Módulos que o tamanho da equipe acrescenta aos do segmento. */
 export function teamModules(teamSize: string | null): string[] {
   if (teamSize === "ate-5") return ["Usuários"];
   if (teamSize === "ate-20" || teamSize === "mais-de-20") return ["Usuários", "Papéis", "RH"];

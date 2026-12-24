@@ -21,7 +21,7 @@ export interface Invite {
 /** Página do convite. O código no fim é o que dá a entrada. */
 export const INVITE_PATH = "/auth/v2/convite";
 
-/** Como chamar quem entrou por convite, conforme o ramo. */
+/** Como chamar quem entrou por convite, conforme o segmento. */
 export function roleName(role: Role, segment: SegmentId) {
   if (role === "owner") return "Dono da conta";
   return segment === "imobiliaria" ? "Corretor" : "Da equipe";
