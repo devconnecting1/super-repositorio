@@ -88,8 +88,8 @@ export default function Page() {
             conectada.
           </li>
           <li>
-            <Term>Google Agenda:</Term> cria, altera e exclui na sua agenda os compromissos que você marca no SIGRA, com o
-            assunto, o nome da pessoa, o dia e a hora. Lê os seus eventos para mostrá-los na Agenda do SIGRA. Esses
+            <Term>Google Agenda:</Term> cria, altera e exclui na sua agenda os compromissos que você marca no SIGRA, com
+            o assunto, o nome da pessoa, o dia e a hora. Lê os seus eventos para mostrá-los na Agenda do SIGRA. Esses
             eventos são lidos na hora e não são guardados.
           </li>
           <li>

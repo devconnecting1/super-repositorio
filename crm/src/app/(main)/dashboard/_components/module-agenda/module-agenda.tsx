@@ -61,7 +61,11 @@ export function ModuleAgenda({
       onDelete: saved ? () => run(() => deleteEvent({ kind, id })) : undefined,
       start: event.start,
       onMove: saved
-        ? (start) => run(() => moveEvent({ kind, id, startsAt: start.toISOString() }), () => controller.gotoDate(start))
+        ? (start) =>
+            run(
+              () => moveEvent({ kind, id, startsAt: start.toISOString() }),
+              () => controller.gotoDate(start),
+            )
         : undefined,
     });
   }

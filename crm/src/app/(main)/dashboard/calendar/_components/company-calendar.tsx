@@ -76,7 +76,11 @@ export function CompanyCalendar({
 
   function move(id: string, start: Date) {
     const startsAt = start.toISOString();
-    if (!demo) return run(() => moveEvent({ kind, id, startsAt }), () => controller.gotoDate(start));
+    if (!demo)
+      return run(
+        () => moveEvent({ kind, id, startsAt }),
+        () => controller.gotoDate(start),
+      );
     setSamples((list) => list.map((item) => (item.id === id ? { ...item, start: startsAt } : item)));
   }
 

@@ -6,6 +6,7 @@ import { GOOGLE_SERVICES, GOOGLE_STATE_COOKIE, INTEGRATIONS_PATH, isGoogleServic
 import { isGoogleReady } from "@/server/google/config";
 import { authorizationUrl } from "@/server/google/oauth";
 import { getPresentation, getSession } from "@/server/session";
+
 import { createHash, randomBytes } from "node:crypto";
 
 /** Começa a conexão: guarda o pedido num cookie e leva a pessoa à tela do Google. */
