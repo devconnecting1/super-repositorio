@@ -18,8 +18,8 @@ import { ProfileHeader } from "./profile-header";
 import { ProfileOverview } from "./profile-overview";
 import { PersonalDetails } from "./profile-personal-details";
 import { ProfileStatusSidebar } from "./profile-status-sidebar";
-import { SamplePerson } from "./sample-person";
 import { TimeOffDetails } from "./profile-time-off-details";
+import { SamplePerson } from "./sample-person";
 
 /** Perfil de RH do modelo, com dados de exemplo. Só na visão de administrador. */
 export function SampleProfile() {

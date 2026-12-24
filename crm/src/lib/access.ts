@@ -18,15 +18,9 @@ const NEEDS: Record<string, string[]> = {
   // A nota é emitida a partir de uma cobrança.
   "/dashboard/notas": ["/dashboard/cobrancas"],
   // Finanças soma os valores destes cadastros.
-  "/dashboard/finance": [
-    "contratos",
-    "matriculas",
-    "cobrancas",
-    "pedidos",
-    "orcamentos",
-    "ordens",
-    "chamados",
-  ].map((screen) => `/dashboard/${screen}`),
+  "/dashboard/finance": ["contratos", "matriculas", "cobrancas", "pedidos", "orcamentos", "ordens", "chamados"].map(
+    (screen) => `/dashboard/${screen}`,
+  ),
 };
 
 /** Tudo o que o ramo tem, com as telas que ainda são só exemplo. */
