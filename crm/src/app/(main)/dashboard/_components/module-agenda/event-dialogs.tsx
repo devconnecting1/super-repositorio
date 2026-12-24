@@ -5,7 +5,7 @@ import { type FormEvent, useState } from "react";
 import Link from "next/link";
 
 import { parseISO } from "date-fns";
-import { MessageCircle, Plus, Trash2 } from "lucide-react";
+import { CalendarClock, MessageCircle, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -156,23 +156,43 @@ export interface EventSummary {
   when: string;
   /** Para onde ir quando o item é de outra tela, como uma tarefa. */
   link?: { href: string; label: string };
+  /** O mesmo evento na Google Agenda. */
+  google?: string;
   /** Texto pronto para o WhatsApp da pessoa, quando é um compromisso. */
   reminder?: { text: string; phone?: string };
   onDelete?: () => void;
+  /** Quando o compromisso está marcado, para remarcar a partir daí. */
+  start?: Date;
+  onMove?: (start: Date) => void;
 }
 
 /** O que aparece ao tocar num compromisso da agenda. */
 export function EventDetails({ event, onClose }: { event: EventSummary | null; onClose: () => void }) {
   const [confirming, setConfirming] = useState(false);
+  const [moving, setMoving] = useState(false);
   const guard = useWhatsAppGuard();
+
+  function close() {
+    setConfirming(false);
+    setMoving(false);
+    onClose();
+  }
+
+  function move(submitted: FormEvent<HTMLFormElement>) {
+    submitted.preventDefault();
+    const data = new FormData(submitted.currentTarget);
+    const day = String(data.get("date") ?? "");
+    const time = String(data.get("time") ?? "");
+    if (!day || !time) return;
+    event?.onMove?.(parseISO(`${day}T${time}`));
+    close();
+  }
 
   return (
     <Dialog
       open={event !== null}
       onOpenChange={(open) => {
-        if (open) return;
-        setConfirming(false);
-        onClose();
+        if (!open) close();
       }}
     >
       <DialogContent className="sm:max-w-md">
@@ -180,6 +200,19 @@ export function EventDetails({ event, onClose }: { event: EventSummary | null; o
           <DialogTitle>{event?.title}</DialogTitle>
           <DialogDescription>{event?.when}</DialogDescription>
         </DialogHeader>
+        {moving && event?.start && (
+          <form onSubmit={move} className="flex flex-wrap items-end gap-3">
+            <Field className="w-auto flex-1 gap-1.5">
+              <FieldLabel htmlFor="move-date">Dia</FieldLabel>
+              <Input id="move-date" name="date" type="date" required defaultValue={format(event.start, "yyyy-MM-dd")} />
+            </Field>
+            <Field className="w-auto gap-1.5">
+              <FieldLabel htmlFor="move-time">Hora</FieldLabel>
+              <Input id="move-time" name="time" type="time" required defaultValue={format(event.start, "HH:mm")} />
+            </Field>
+            <Button type="submit">Salvar</Button>
+          </form>
+        )}
         <DialogFooter>
           {event?.link && (
             <Button asChild variant="outline">
@@ -188,14 +221,26 @@ export function EventDetails({ event, onClose }: { event: EventSummary | null; o
               </Link>
             </Button>
           )}
+          {event?.google && (
+            <Button asChild variant="outline">
+              <a href={event.google} target="_blank" rel="noreferrer">
+                Abrir na Google Agenda
+              </a>
+            </Button>
+          )}
+          {event?.onMove && !moving && (
+            <Button variant="outline" onClick={() => setMoving(true)}>
+              <CalendarClock aria-hidden data-icon="inline-start" />
+              Remarcar
+            </Button>
+          )}
           {event?.onDelete && (
             <Button
               variant={confirming ? "destructive" : "outline"}
               onClick={() => {
                 if (!confirming) return setConfirming(true);
-                setConfirming(false);
                 event.onDelete?.();
-                onClose();
+                close();
               }}
             >
               <Trash2 aria-hidden data-icon="inline-start" />

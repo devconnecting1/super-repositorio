@@ -190,6 +190,28 @@ type NfseNoteRow = {
   updated_at: string;
 };
 
+type GoogleConnectionRow = {
+  user_id: string;
+  service: "agenda" | "gmail";
+  company_id: string;
+  google_sub: string;
+  google_email: string;
+  refresh_token_cipher: string;
+  connected_at: string;
+  broken_at: string | null;
+};
+
+type SentEmailRow = {
+  id: string;
+  company_id: string;
+  user_id: string | null;
+  from_email: string;
+  to_email: string;
+  subject: string;
+  body: string;
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -213,6 +235,11 @@ export type Database = {
       gateway_customers: Table<GatewayCustomerRow, "company_id" | "client_id" | "asaas_customer_id" | "notify">;
       nfse_settings: Table<NfseSettingsRow, "company_id" | "service_name">;
       nfse_notes: Table<NfseNoteRow, "company_id" | "person" | "description" | "value" | "issue_date">;
+      google_connections: Table<
+        GoogleConnectionRow,
+        "user_id" | "service" | "company_id" | "google_sub" | "google_email" | "refresh_token_cipher"
+      >;
+      sent_emails: Table<SentEmailRow, "company_id" | "from_email" | "to_email" | "subject" | "body">;
     };
     Views: { [name: string]: never };
     Functions: { [name: string]: never };

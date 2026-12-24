@@ -21,6 +21,12 @@ export function Overview() {
             <h2 className="text-xl leading-7 tracking-tight text-pretty" id="overview-title">
               O SIGRA reúne clientes, agenda, tarefas e os módulos do seu ramo num só lugar.
             </h2>
+            {process.env.SIGRA_GOOGLE && (
+              <p className="text-muted-foreground text-sm leading-6">
+                Quem quiser liga a própria conta Google: os compromissos vão para a Google Agenda e os e-mails escritos
+                no SIGRA saem pelo Gmail.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col gap-4">

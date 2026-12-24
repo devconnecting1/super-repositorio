@@ -24,8 +24,7 @@ export default function Page() {
           e atendimento. Quem oferece é Matheus Moraes. O contato é pelo <WhatsAppLink />.
         </p>
         <p>
-          Para usar o painel é preciso ter uma conta. Algumas telas, como Chat e E-mail, ainda mostram só exemplos, e
-          avisam isso no topo.
+          Para usar o painel é preciso ter uma conta. Algumas telas ainda mostram só exemplos, e avisam isso no topo.
         </p>
       </LegalSection>
 

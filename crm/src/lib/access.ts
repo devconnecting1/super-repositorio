@@ -3,6 +3,7 @@
 import { MODULES } from "@/data/modules";
 import { findSegment, type Segment, type SegmentId, teamModules } from "@/data/segments";
 import { BILLING_PATH } from "@/lib/billing";
+import { INTEGRATIONS_PATH } from "@/lib/google";
 import { READY_SCREENS } from "@/lib/screens";
 
 export const SEGMENT_COOKIE = "sigra-ramo";
@@ -56,10 +57,10 @@ export function clientMenu(segment: Segment, teamSize: string | null) {
 export function isClientPath(pathname: string, segmentId: string | undefined, teamSize: string | undefined) {
   const menu = clientMenu(findSegment((segmentId ?? null) as SegmentId | null), teamSize ?? null);
   const urls = [...menu.core, ...menu.extras].map((name) => MODULES[name]?.url);
-  urls.push("/dashboard/profile", BILLING_PATH);
+  urls.push("/dashboard/profile", BILLING_PATH, INTEGRATIONS_PATH);
 
-  // /mail e /chat são as mesmas telas, abertas fora do painel.
-  const path = pathname.replace(/^\/(mail|chat)(?=\/|$)/, "/dashboard/$1");
+  // /chat é a mesma tela aberta fora do painel. /mail ficou só como demonstração: o cliente usa /dashboard/mail.
+  const path = pathname.replace(/^\/chat(?=\/|$)/, "/dashboard/chat");
   // O endereço sem tela só leva ao Início.
   if (path === "/dashboard") return true;
 

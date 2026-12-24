@@ -10,9 +10,11 @@ import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { getOverdueDays } from "./billing/state";
 import { settleOutsideAsaas } from "./cobranca/settle";
 import { setCompanyCookies } from "./company-cookies";
+import { syncAgenda } from "./google/agenda";
 import { getSession, type Session } from "./session";
 
-export type SaveResult = { ok: true } | { ok: false; error: string };
+/** `warning`: salvou, mas algo em volta não deu certo e a pessoa precisa saber. */
+export type SaveResult = { ok: true; warning?: string } | { ok: false; error: string };
 
 const NO_SESSION = "Sua sessão terminou. Entre de novo para salvar.";
 const INVALID = "Confira os campos e tente de novo.";
@@ -166,18 +168,50 @@ const eventSchema = z.object({
 });
 
 export async function addEvent(input: z.input<typeof eventSchema>): Promise<SaveResult> {
-  return save(eventSchema, input, `/dashboard/${input.kind}`, (data, { supabase, account }) => {
+  let warning: string | undefined;
+  const result = await save(eventSchema, input, `/dashboard/${input.kind}`, async (data, session) => {
     const { startsAt, ...event } = data;
-    return supabase.from("events").insert({ ...event, starts_at: startsAt, company_id: account.companyId });
+    const row = { ...event, starts_at: startsAt, company_id: session.account.companyId };
+    const added = await session.supabase.from("events").insert(row).select("id").single();
+    if (!added.error) warning = await syncAgenda(session, { put: { ...event, id: added.data.id, startsAt } });
+    return added;
   });
+  return result.ok ? { ...result, warning } : result;
+}
+
+const moveEventSchema = z.object({ kind: agendaKind, id, startsAt: z.iso.datetime() });
+
+/** Remarca o compromisso para outro dia ou hora. */
+export async function moveEvent(input: z.input<typeof moveEventSchema>): Promise<SaveResult> {
+  let warning: string | undefined;
+  const result = await save(moveEventSchema, input, `/dashboard/${input.kind}`, async (data, session) => {
+    const moved = await session.supabase
+      .from("events")
+      .update({ starts_at: data.startsAt })
+      .eq("id", data.id)
+      .eq("kind", data.kind)
+      .select("subject, person")
+      .single();
+    if (!moved.error) {
+      const event = { id: data.id, subject: moved.data.subject, person: moved.data.person, startsAt: data.startsAt };
+      warning = await syncAgenda(session, { put: event });
+    }
+    return moved;
+  });
+  return result.ok ? { ...result, warning } : result;
 }
 
 const removeEventSchema = z.object({ kind: agendaKind, id });
 
 export async function deleteEvent(input: z.input<typeof removeEventSchema>): Promise<SaveResult> {
-  return save(removeEventSchema, input, `/dashboard/${input.kind}`, (data, { supabase }) =>
-    supabase.from("events").delete().eq("id", data.id),
-  );
+  let warning: string | undefined;
+  const result = await save(removeEventSchema, input, `/dashboard/${input.kind}`, async (data, session) => {
+    const removed = await session.supabase.from("events").delete().eq("id", data.id).select("id");
+    // Só tira do Google o que saiu mesmo daqui.
+    if (removed.data?.length) warning = await syncAgenda(session, { remove: data.id });
+    return removed;
+  });
+  return result.ok ? { ...result, warning } : result;
 }
 
 const recordSchema = z.object({

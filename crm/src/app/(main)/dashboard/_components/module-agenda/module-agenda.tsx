@@ -11,7 +11,7 @@ import { format } from "@/lib/date";
 import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useSave } from "@/lib/use-save.client";
 import { whatsappLink } from "@/lib/whatsapp";
-import { addEvent, deleteEvent } from "@/server/data-actions";
+import { addEvent, deleteEvent, moveEvent } from "@/server/data-actions";
 
 import { ModuleHeader } from "../module-header";
 import { CalendarBoard, useInBrowser } from "./calendar-board";
@@ -59,6 +59,10 @@ export function ModuleAgenda({
       when: format(event.start, "EEEE, dd/MM 'às' HH:mm"),
       reminder: { text: reminderText(kind, event, account?.company ?? null), phone: event.phone },
       onDelete: saved ? () => run(() => deleteEvent({ kind, id })) : undefined,
+      start: event.start,
+      onMove: saved
+        ? (start) => run(() => moveEvent({ kind, id, startsAt: start.toISOString() }), () => controller.gotoDate(start))
+        : undefined,
     });
   }
 

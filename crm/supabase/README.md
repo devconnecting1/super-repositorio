@@ -31,6 +31,25 @@ disso usa a conta nem as variáveis da mensalidade do SIGRA.
 Para liberar, na Vercel, projeto `crm`, criar `SIGRA_COFRE_KEY` com um texto aleatório de 32 caracteres ou mais.
 Trocar esse texto depois obriga cada empresa a ligar a conta de novo.
 
+## Google Agenda e Gmail
+
+Cada pessoa liga a própria conta Google em Integrações. A Agenda pede `calendar.events.owned` e o envio pede
+`gmail.send` (o SIGRA não lê a caixa). `google_connections` guarda o token cifrado com `SIGRA_COFRE_KEY`, que só o
+servidor lê, e `sent_emails` guarda o que saiu pelo SIGRA. Os eventos lidos do Google não são guardados.
+
+Para liberar:
+
+1. No [Google Cloud](https://console.cloud.google.com), criar um projeto e ativar a Google Calendar API e a Gmail API.
+2. Na tela de consentimento (Google Auth Platform): tipo externo, nome SIGRA, página inicial
+   `https://host-sigra.vercel.app`, privacidade `https://host-sigra.vercel.app/privacidade`, termos
+   `https://host-sigra.vercel.app/termos`, e os acessos `openid`, `email`, `calendar.events.owned` e `gmail.send`.
+3. Criar um cliente OAuth do tipo "Aplicativo da Web" com o redirecionamento
+   `https://host-sigra.vercel.app/api/google/callback`.
+4. Na Vercel, projeto `crm`: `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`, e publicar de novo.
+
+Em "Testing", só entram os usuários de teste e a ligação vence em 7 dias. Publicado sem verificação, aparece o aviso
+de app não verificado e há o limite de 100 pessoas. A verificação dos acessos sensíveis tira os dois.
+
 ## Mensalidade do SIGRA
 
 `subscriptions` e `invoices` guardam o que cada empresa paga pelo sistema (`charges` é outra coisa: as cobranças

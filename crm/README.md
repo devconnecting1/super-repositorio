@@ -11,7 +11,8 @@ As outras telas ainda mostram dados de exemplo. O banco está descrito em [`supa
 
 - **Painéis:** CRM, visão geral, finanças, análises, produtividade, e-commerce, escola, logística, infraestrutura,
   arquivos, pacientes, cripto, caixa (PDV) e RH.
-- **Páginas:** produtos, e-mail, chat, calendário, kanban, tarefas, fatura, perfil, usuários e papéis.
+- **Páginas:** produtos, e-mail, chat, calendário, kanban, tarefas, fatura, perfil, integrações, usuários e papéis.
+- **Integrações:** Google Agenda e envio de e-mail pelo Gmail de cada pessoa (ver [`supabase/`](supabase)).
 - **Entrada:** duas versões de login e de cadastro, e um passo a passo depois do cadastro (dá para pular).
 - **Aparência:** tema claro e escuro, cores prontas e ajustes de layout.
 

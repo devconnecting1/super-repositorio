@@ -14,8 +14,10 @@ export function useSave() {
     startTransition(async () => {
       try {
         const result = await action();
-        if (result.ok) onSaved?.();
-        else toast.error(result.error);
+        if (result.ok) {
+          if (result.warning) toast.warning(result.warning);
+          onSaved?.();
+        } else toast.error(result.error);
       } catch {
         toast.error("Sem conexão com o servidor. Tente de novo.");
       }
