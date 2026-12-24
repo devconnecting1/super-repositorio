@@ -1,0 +1,18 @@
+{
+  "name": "native-select",
+  "title": "Lista do próprio aparelho",
+  "english": "Native Select",
+  "group": "formularios",
+  "description": "Lista que abre com o seletor do celular ou do sistema.",
+  "when": "Muitas pessoas no celular e listas simples; para busca, use a Lista com busca.",
+  "width": 1,
+  "order": 175,
+  "origin": "shadcn",
+  "install": ["native-select"],
+  "examples": [
+    {
+      "name": "estados",
+      "title": "Desativado e com erro"
+    }
+  ]
+}

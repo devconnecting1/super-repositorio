@@ -8,5 +8,11 @@
   "width": 1,
   "order": 160,
   "origin": "shadcn",
-  "install": ["slider"]
+  "install": ["slider"],
+  "examples": [
+    {
+      "name": "faixa",
+      "title": "Faixa de preço"
+    }
+  ]
 }

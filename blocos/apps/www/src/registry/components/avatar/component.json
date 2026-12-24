@@ -8,5 +8,11 @@
   "width": 1,
   "order": 240,
   "origin": "shadcn",
-  "install": ["avatar"]
+  "install": ["avatar"],
+  "examples": [
+    {
+      "name": "equipe",
+      "title": "Equipe com situação"
+    }
+  ]
 }

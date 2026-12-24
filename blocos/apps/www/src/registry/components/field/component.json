@@ -8,5 +8,15 @@
   "width": 1,
   "order": 120,
   "origin": "shadcn",
-  "install": ["field"]
+  "install": ["field"],
+  "examples": [
+    {
+      "name": "cadastro",
+      "title": "Cadastro de cliente"
+    },
+    {
+      "name": "validacao",
+      "title": "Erros ao enviar"
+    }
+  ]
 }

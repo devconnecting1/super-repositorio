@@ -8,5 +8,11 @@
   "width": 1,
   "order": 380,
   "origin": "shadcn",
-  "install": ["dialog"]
+  "install": ["dialog"],
+  "examples": [
+    {
+      "name": "formulario",
+      "title": "Formulário com validação"
+    }
+  ]
 }

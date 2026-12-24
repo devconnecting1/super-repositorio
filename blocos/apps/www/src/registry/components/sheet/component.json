@@ -8,5 +8,11 @@
   "width": 1,
   "order": 400,
   "origin": "shadcn",
-  "install": ["sheet"]
+  "install": ["sheet"],
+  "examples": [
+    {
+      "name": "filtros",
+      "title": "Filtros na lateral"
+    }
+  ]
 }

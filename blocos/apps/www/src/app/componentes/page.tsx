@@ -7,7 +7,8 @@ import { ComponentsGallery } from "@/features/components/components-gallery";
 import { site } from "@/lib/site";
 
 const title = "Componentes de interface";
-const description = "Botões, campos, avisos, janelas e navegação, com prévia, instalação e quando usar cada um.";
+const description =
+  "Botões, campos, dados, conversa, avisos, janelas e navegação, com prévia, exemplos e quando usar cada um.";
 
 export const metadata: Metadata = {
   title,
@@ -25,9 +26,9 @@ export const metadata: Metadata = {
 export default function ComponentsPage() {
   // A prévia fica de fora: funções não passam do servidor para o navegador.
   const items = components.map((entry) => {
-    const { component, ...item } = entry;
+    const { component, examples, ...item } = entry;
     void component;
-    return item;
+    return { ...item, examples: examples.length };
   });
 
   return (

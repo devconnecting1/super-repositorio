@@ -8,5 +8,11 @@
   "width": 1,
   "order": 460,
   "origin": "shadcn",
-  "install": ["tabs"]
+  "install": ["tabs"],
+  "examples": [
+    {
+      "name": "contagem",
+      "title": "Com contagem"
+    }
+  ]
 }

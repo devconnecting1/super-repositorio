@@ -1,0 +1,18 @@
+{
+  "name": "trace",
+  "title": "Passos da IA",
+  "english": "Trace",
+  "group": "conversa",
+  "description": "Mostra o que um assistente fez: buscas, consultas e raciocínio.",
+  "when": "Produtos com IA em que a pessoa precisa conferir o caminho até a resposta.",
+  "width": 1,
+  "order": 812,
+  "origin": "shadcn",
+  "install": ["trace"],
+  "examples": [
+    {
+      "name": "erro",
+      "title": "Passo com erro"
+    }
+  ]
+}

@@ -8,5 +8,11 @@
   "width": 1,
   "order": 30,
   "origin": "shadcn",
-  "install": ["toggle-group"]
+  "install": ["toggle-group"],
+  "examples": [
+    {
+      "name": "varios",
+      "title": "Vários ao mesmo tempo"
+    }
+  ]
 }

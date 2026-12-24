@@ -8,5 +8,15 @@
   "width": 1,
   "order": 90,
   "origin": "shadcn",
-  "install": ["input"]
+  "install": ["input"],
+  "examples": [
+    {
+      "name": "estados",
+      "title": "Ajuda, erro e desativado"
+    },
+    {
+      "name": "tipos",
+      "title": "Tipos de campo"
+    }
+  ]
 }

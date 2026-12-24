@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const pastaDosBlocos = fileURLToPath(new URL("../apps/www/src/registry/blocks/", import.meta.url));
 const pastaDosComponentes = fileURLToPath(new URL("../apps/www/src/registry/components/", import.meta.url));
+const pastaDosPadroes = fileURLToPath(new URL("../apps/www/src/registry/patterns/", import.meta.url));
 
 /** Mostra o erro como anotação no GitHub Actions. */
 function anotar(tipo, titulo, mensagem) {
@@ -61,9 +62,22 @@ async function lerExemplo(nome) {
   return null;
 }
 
+const importar = (arquivo) => `@/${destino(arquivo).replace(/\.tsx?$/, "")}`;
+
+/** Aponta um exemplo do site para os arquivos instalados. `item` é o do registro, quando é do Blocos. */
+function apontarParaOProjeto(codigo, item) {
+  return codigo
+    .replace(/(["'])\.\/([\w-]+)\1/g, (trecho, aspas, modulo) => {
+      const arquivo = item?.files.find((file) => posix.basename(file.path).replace(/\.tsx?$/, "") === modulo);
+      return arquivo ? `${aspas}${importar(arquivo)}${aspas}` : trecho;
+    })
+    .replace(/(["'])@\/registry\/components\/[\w-]+\/([\w-]+)\1/g, "$1@/components/blocos/$2$1")
+    .replace(/(["'])@blocos\/blocks-ui\/components\//g, "$1@/components/ui/")
+    .replace(/(["'])@blocos\/blocks-ui\/(lib|hooks)\//g, "$1@/$2/");
+}
+
 /** O mesmo código da aba "Uso" do site: o exemplo do bloco, apontando para os arquivos instalados. */
 export async function codigoDeUso(item) {
-  const importar = (arquivo) => `@/${destino(arquivo).replace(/\.tsx?$/, "")}`;
   const exemplo = await lerExemplo(item.name);
 
   if (exemplo === null) {
@@ -71,36 +85,96 @@ export async function codigoDeUso(item) {
     return `import { ${nome} } from "${importar(item.files[0])}";\n\nexport default function Exemplo() {\n  return <${nome} />;\n}\n`;
   }
 
-  return exemplo
-    .replace(/(["'])\.\/([\w-]+)\1/g, (trecho, aspas, modulo) => {
-      const arquivo = item.files.find((file) => posix.basename(file.path).replace(/\.tsx?$/, "") === modulo);
-      return arquivo ? `${aspas}${importar(arquivo)}${aspas}` : trecho;
-    })
-    .replace(/(["'])@blocos\/blocks-ui\/components\//g, "$1@/components/ui/")
-    .replace(/(["'])@blocos\/blocks-ui\/(lib|hooks)\//g, "$1@/$2/");
+  return apontarParaOProjeto(exemplo, item);
 }
 
-/** Componentes oficiais mostrados no site: o nome de cada um e os que os exemplos importam. */
+const componentesImportados = (codigo) =>
+  [...codigo.matchAll(/["']@blocos\/blocks-ui\/components\/([\w-]+)["']/g)].map((achado) => achado[1]);
+
+/** Componentes oficiais mostrados no site: o nome de cada um e os que os exemplos e padrões importam. */
 export async function componentesOficiais() {
   const proprios = [];
   const importados = new Set();
 
   for (const nome of await readdir(pastaDosComponentes)) {
     const manifesto = JSON.parse(await readFile(join(pastaDosComponentes, nome, "component.json"), "utf8"));
-    const exemplo = await readFile(join(pastaDosComponentes, nome, "example.tsx"), "utf8");
-    for (const [, componente] of exemplo.matchAll(/["']@blocos\/blocks-ui\/components\/([\w-]+)["']/g)) {
-      importados.add(componente);
+    const extras = (manifesto.examples ?? []).map((exemplo) => `example-${exemplo.name}.tsx`);
+    for (const arquivo of ["example.tsx", ...extras]) {
+      const codigo = await readFile(join(pastaDosComponentes, nome, arquivo), "utf8");
+      componentesImportados(codigo).forEach((componente) => importados.add(componente));
+      if (arquivo === "example.tsx" && manifesto.origin === "shadcn") {
+        importados.add(nome);
+        proprios.push({ name: nome, uso: apontarParaOProjeto(codigo) });
+      }
     }
-    if (manifesto.origin === "shadcn") {
-      importados.add(nome);
-      proprios.push({
-        name: nome,
-        uso: exemplo.replace(/(["'])@blocos\/blocks-ui\/components\//g, "$1@/components/ui/"),
-      });
-    }
+  }
+  for (const arquivo of await readdir(pastaDosPadroes)) {
+    const codigo = await readFile(join(pastaDosPadroes, arquivo), "utf8");
+    componentesImportados(codigo).forEach((componente) => importados.add(componente));
   }
 
   return { exemplos: proprios, nomes: [...importados].sort() };
+}
+
+/**
+ * Os outros exemplos de cada componente e os padrões de tela, também compilados no projeto novo.
+ * Ficam de fora os que usam uma peça do Blocos que o registro testado ainda não tem.
+ */
+export async function exemplosExtras(itens) {
+  const porNome = new Map(itens.map((item) => [item.name, item]));
+  const paginas = [];
+
+  for (const nome of await readdir(pastaDosComponentes)) {
+    const manifesto = JSON.parse(await readFile(join(pastaDosComponentes, nome, "component.json"), "utf8"));
+    const item = porNome.get(nome);
+    if (manifesto.origin === "blocos" && !item) continue;
+    for (const exemplo of manifesto.examples ?? []) {
+      const codigo = await readFile(join(pastaDosComponentes, nome, `example-${exemplo.name}.tsx`), "utf8");
+      paginas.push({ name: `${nome}--${exemplo.name}`, uso: apontarParaOProjeto(codigo, item) });
+    }
+  }
+
+  for (const arquivo of await readdir(pastaDosPadroes)) {
+    const codigo = await readFile(join(pastaDosPadroes, arquivo), "utf8");
+    const usados = [...codigo.matchAll(/["']@\/registry\/components\/([\w-]+)\//g)].map((achado) => achado[1]);
+    if (usados.some((nome) => !porNome.has(nome))) continue;
+    paginas.push({ name: `padrao--${arquivo.replace(/\.tsx$/, "")}`, uso: apontarParaOProjeto(codigo) });
+  }
+
+  return paginas;
+}
+
+/**
+ * O que um item importa e não declarou. O build do projeto novo não pega isso, porque outro item pode
+ * ter instalado a mesma coisa antes.
+ */
+export function dependenciasFaltando(item) {
+  const pacotes = new Set((item.dependencies ?? []).map((nome) => nome.replace(/(.)@[^@/]*$/, "$1")));
+  const registros = new Set((item.registryDependencies ?? []).map((nome) => posix.basename(nome, ".json")));
+  const doProjeto = new Set(["react", "react-dom", "next"]);
+  const faltando = new Set();
+
+  for (const arquivo of item.files) {
+    for (const [, origem] of (arquivo.content ?? "").matchAll(/(?:\bfrom\s+|\bimport\s*\(?\s*)["']([^"']+)["']/g)) {
+      if (origem.startsWith(".") || origem.startsWith("@/components/blocos/") || origem === "@/lib/utils") continue;
+      const oficial = origem.match(/^@\/components\/ui\/([\w-]+)$/)?.[1];
+      if (oficial) {
+        if (!registros.has(oficial)) faltando.add(`componente ${oficial}`);
+        continue;
+      }
+      if (origem.startsWith("@/")) {
+        faltando.add(`caminho ${origem}`);
+        continue;
+      }
+      const pacote = origem
+        .split("/")
+        .slice(0, origem.startsWith("@") ? 2 : 1)
+        .join("/");
+      if (!doProjeto.has(pacote) && !pacotes.has(pacote)) faltando.add(`pacote ${pacote}`);
+    }
+  }
+
+  return [...faltando];
 }
 
 /** Uma página por bloco ou componente: o build confere os tipos e desenha cada uma. */
@@ -136,6 +210,15 @@ async function testar(registro) {
         falhas.push(item.name);
         anotar("error", `Registro de fora no ${item.name}`, dependencia);
       }
+    }
+  }
+
+  // Antes de instalar: cada item precisa declarar tudo o que importa.
+  for (const item of itens) {
+    const faltando = dependenciasFaltando(item);
+    if (faltando.length > 0) {
+      falhas.push(item.name);
+      anotar("error", `Dependência não declarada no ${item.name}`, faltando.join(", "));
     }
   }
 
@@ -200,7 +283,8 @@ async function testar(registro) {
     anotar("error", "Instalação pelo nome (@blocos)", error.message);
   }
 
-  await escreverPaginas(raiz, [...instalados, ...oficiaisDoSite.exemplos]);
+  const extras = await exemplosExtras(instalados);
+  await escreverPaginas(raiz, [...instalados, ...oficiaisDoSite.exemplos, ...extras]);
   try {
     rodar("pnpm", ["build"], projeto);
   } catch (error) {
@@ -214,6 +298,7 @@ async function testar(registro) {
     `Registro testado: ${registro}`,
     `Blocos e componentes instalados: ${instalados.length} de ${itens.length}`,
     `Exemplos oficiais compilados: ${oficiaisDoSite.exemplos.length}`,
+    `Outros exemplos e padrões compilados: ${extras.length}`,
     `Componentes do shadcn/ui oficial: ${oficiais.join(", ")}`,
     `Bibliotecas do npm: ${doNpm.join(", ")}`,
   ].join("\n");

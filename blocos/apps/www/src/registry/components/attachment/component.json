@@ -1,0 +1,18 @@
+{
+  "name": "attachment",
+  "title": "Arquivo anexado",
+  "english": "Attachment",
+  "group": "conversa",
+  "description": "Mostra um arquivo com nome, tamanho, situação do envio e ações.",
+  "when": "Anexos em conversas, fichas de clientes e formulários.",
+  "width": 2,
+  "order": 802,
+  "origin": "shadcn",
+  "install": ["attachment"],
+  "examples": [
+    {
+      "name": "em-pe",
+      "title": "Em pé, numa fileira"
+    }
+  ]
+}

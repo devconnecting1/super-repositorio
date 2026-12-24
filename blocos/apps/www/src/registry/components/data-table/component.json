@@ -1,0 +1,30 @@
+{
+  "name": "data-table",
+  "title": "Tabela com busca e ordem",
+  "english": "Data Table",
+  "group": "dados",
+  "description": "Tabela com busca sem acento, ordenação por coluna, páginas e seleção de linhas.",
+  "when": "Listas de clientes e cobranças com mais de uma tela de linhas. Sem busca nem ordem, use a Tabela simples.",
+  "width": 2,
+  "order": 225,
+  "origin": "blocos",
+  "component": "DataTable",
+  "dependencies": ["cn", "lucide-react"],
+  "registryDependencies": ["button", "checkbox", "input", "table"],
+  "files": [
+    {
+      "path": "data-table.tsx",
+      "type": "registry:component"
+    }
+  ],
+  "examples": [
+    {
+      "name": "vazia",
+      "title": "Sem registros"
+    },
+    {
+      "name": "acoes",
+      "title": "Com ações por linha"
+    }
+  ]
+}

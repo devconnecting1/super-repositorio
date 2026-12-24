@@ -1,0 +1,30 @@
+{
+  "name": "realtime-chat",
+  "title": "Conversa em tempo real",
+  "english": "Realtime Chat",
+  "group": "conversa",
+  "description": "Janela de conversa com horários, separação por dia, envio pelo Enter e situação da conexão.",
+  "when": "Atendimento entre pessoas. Vem com um arquivo para as mensagens em tempo real do Supabase.",
+  "width": 2,
+  "order": 800,
+  "origin": "blocos",
+  "component": "RealtimeChat",
+  "dependencies": ["@supabase/supabase-js", "cn", "lucide-react"],
+  "registryDependencies": ["bubble", "input-group", "marker", "message", "message-scroller"],
+  "files": [
+    {
+      "path": "realtime-chat.tsx",
+      "type": "registry:component"
+    },
+    {
+      "path": "realtime-chat-supabase.ts",
+      "type": "registry:component"
+    }
+  ],
+  "examples": [
+    {
+      "name": "sem-conexao",
+      "title": "Vazia e sem conexão"
+    }
+  ]
+}

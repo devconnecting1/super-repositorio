@@ -8,5 +8,11 @@
   "width": 1,
   "order": 140,
   "origin": "shadcn",
-  "install": ["radio-group"]
+  "install": ["radio-group"],
+  "examples": [
+    {
+      "name": "pagamento",
+      "title": "Forma de pagamento"
+    }
+  ]
 }

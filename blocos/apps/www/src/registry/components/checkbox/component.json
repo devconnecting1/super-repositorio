@@ -8,5 +8,11 @@
   "width": 1,
   "order": 130,
   "origin": "shadcn",
-  "install": ["checkbox"]
+  "install": ["checkbox"],
+  "examples": [
+    {
+      "name": "lista",
+      "title": "Lista com marcar tudo"
+    }
+  ]
 }

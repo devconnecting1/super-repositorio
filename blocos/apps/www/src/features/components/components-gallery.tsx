@@ -12,7 +12,13 @@ import { componentPreviews } from "@/features/components/lazy-component-previews
 import type { CatalogComponent } from "@/features/components/types";
 import { PreviewErrorBoundary } from "@/features/gallery/preview-error-boundary";
 
-type Item = Omit<CatalogComponent, "component">;
+type Item = Omit<CatalogComponent, "component" | "examples"> & { examples: number };
+
+const levels = [
+  { value: "all", label: "Básicos e compostos" },
+  { value: "basico", label: "Básicos" },
+  { value: "composto", label: "Compostos" },
+] as const;
 
 const normalize = (text: string) =>
   text
@@ -20,13 +26,18 @@ const normalize = (text: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
+const filterClass =
+  "py-1 text-[15px] font-[450] text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring aria-pressed:text-foreground";
+
 export function ComponentsGallery({ items }: { items: Item[] }) {
   const [group, setGroup] = useState<ComponentGroup | "all">("all");
+  const [level, setLevel] = useState<(typeof levels)[number]["value"]>("all");
   const [search, setSearch] = useState("");
   const query = normalize(useDeferredValue(search).trim());
   const visible = items.filter(
     (item) =>
       (group === "all" || item.group === group) &&
+      (level === "all" || item.level === level) &&
       (!query || normalize(`${item.title} ${item.english} ${item.description}`).includes(query)),
   );
   const count = `${visible.length} ${visible.length === 1 ? "componente" : "componentes"}`;
@@ -42,6 +53,19 @@ export function ComponentsGallery({ items }: { items: Item[] }) {
           onChange={(event) => setSearch(event.target.value)}
           className="h-10 bg-card"
         />
+        <div role="group" aria-label="Tamanho da peça" className="flex flex-wrap gap-x-4 gap-y-1">
+          {levels.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={level === option.value}
+              onClick={() => setLevel(option.value)}
+              className={filterClass}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div role="group" aria-label="Grupos de componentes" className="flex flex-wrap gap-x-4 gap-y-1">
             {[{ value: "all" as const, label: "Todos" }, ...componentGroups].map((option) => (
@@ -50,7 +74,7 @@ export function ComponentsGallery({ items }: { items: Item[] }) {
                 type="button"
                 aria-pressed={group === option.value}
                 onClick={() => setGroup(option.value)}
-                className="py-1 text-[15px] font-[450] text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring aria-pressed:text-foreground"
+                className={filterClass}
               >
                 {option.label}
               </button>
@@ -118,6 +142,7 @@ function ComponentCard({ item }: { item: Item }) {
         </p>
         <span className="shrink-0 text-xs text-muted-foreground">
           {item.origin === "blocos" ? "Blocos" : "shadcn/ui"}
+          {item.examples > 0 && ` · +${item.examples}`}
         </span>
       </div>
       <Link

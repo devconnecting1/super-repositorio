@@ -1,0 +1,22 @@
+{
+  "name": "chart",
+  "title": "Gráfico",
+  "english": "Chart",
+  "group": "dados",
+  "description": "Gráficos de barras, linhas e áreas com as cores do tema.",
+  "when": "Comparar números ao longo do tempo. Veja também os blocos de gráficos.",
+  "width": 2,
+  "order": 295,
+  "origin": "shadcn",
+  "install": ["chart"],
+  "examples": [
+    {
+      "name": "linha",
+      "title": "Linha"
+    },
+    {
+      "name": "area",
+      "title": "Área"
+    }
+  ]
+}

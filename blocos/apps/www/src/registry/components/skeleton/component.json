@@ -8,5 +8,11 @@
   "width": 1,
   "order": 360,
   "origin": "shadcn",
-  "install": ["skeleton"]
+  "install": ["skeleton"],
+  "examples": [
+    {
+      "name": "cartao",
+      "title": "Um cartão carregando"
+    }
+  ]
 }

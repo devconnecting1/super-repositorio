@@ -8,5 +8,11 @@
   "width": 1,
   "order": 440,
   "origin": "shadcn",
-  "install": ["tooltip"]
+  "install": ["tooltip"],
+  "examples": [
+    {
+      "name": "lados",
+      "title": "Dos quatro lados"
+    }
+  ]
 }

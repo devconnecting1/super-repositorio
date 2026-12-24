@@ -8,5 +8,11 @@
   "width": 1,
   "order": 300,
   "origin": "shadcn",
-  "install": ["scroll-area"]
+  "install": ["scroll-area"],
+  "examples": [
+    {
+      "name": "lateral",
+      "title": "Rolagem para o lado"
+    }
+  ]
 }

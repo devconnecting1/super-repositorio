@@ -11,5 +11,7 @@ export type CatalogComponent = {
   group: ComponentGroup;
   origin: "shadcn" | "blocos";
   width: 1 | 2;
+  level: "basico" | "composto";
   component: ComponentType;
+  examples: { id: string; title: string; component: ComponentType }[];
 };

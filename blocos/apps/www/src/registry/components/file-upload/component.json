@@ -1,0 +1,30 @@
+{
+  "name": "file-upload",
+  "title": "Envio de arquivos",
+  "english": "Dropzone",
+  "group": "formularios",
+  "description": "Arraste ou escolha arquivos, com limite de tamanho, andamento, cancelar e tentar de novo.",
+  "when": "Fotos de imóveis, contratos e comprovantes. Vem com um arquivo para enviar direto ao Supabase Storage.",
+  "width": 1,
+  "order": 185,
+  "origin": "blocos",
+  "component": "FileUpload",
+  "dependencies": ["@supabase/supabase-js", "cn", "lucide-react"],
+  "registryDependencies": ["attachment", "progress", "spinner"],
+  "files": [
+    {
+      "path": "file-upload.tsx",
+      "type": "registry:component"
+    },
+    {
+      "path": "file-upload-supabase.ts",
+      "type": "registry:component"
+    }
+  ],
+  "examples": [
+    {
+      "name": "uma-foto",
+      "title": "Uma foto só"
+    }
+  ]
+}

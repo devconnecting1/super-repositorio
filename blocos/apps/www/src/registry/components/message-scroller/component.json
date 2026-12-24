@@ -1,0 +1,12 @@
+{
+  "name": "message-scroller",
+  "title": "Rolagem de conversa",
+  "english": "Message Scroller",
+  "group": "conversa",
+  "description": "Área que acompanha as mensagens novas sem perder a posição de quem está lendo.",
+  "when": "Qualquer conversa que cresce, inclusive respostas de IA aparecendo aos poucos.",
+  "width": 2,
+  "order": 808,
+  "origin": "shadcn",
+  "install": ["message-scroller"]
+}

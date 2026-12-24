@@ -8,5 +8,15 @@
   "width": 1,
   "order": 10,
   "origin": "shadcn",
-  "install": ["button"]
+  "install": ["button"],
+  "examples": [
+    {
+      "name": "tamanhos",
+      "title": "Tamanhos e ícones"
+    },
+    {
+      "name": "estados",
+      "title": "Salvando e desativado"
+    }
+  ]
 }

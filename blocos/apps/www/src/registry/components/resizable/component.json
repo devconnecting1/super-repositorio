@@ -8,5 +8,11 @@
   "width": 2,
   "order": 310,
   "origin": "shadcn",
-  "install": ["resizable"]
+  "install": ["resizable"],
+  "examples": [
+    {
+      "name": "vertical",
+      "title": "Um em cima do outro"
+    }
+  ]
 }

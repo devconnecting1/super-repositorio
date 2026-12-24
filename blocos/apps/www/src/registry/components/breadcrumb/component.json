@@ -8,5 +8,11 @@
   "width": 1,
   "order": 450,
   "origin": "shadcn",
-  "install": ["breadcrumb"]
+  "install": ["breadcrumb"],
+  "examples": [
+    {
+      "name": "reduzida",
+      "title": "Caminho longo"
+    }
+  ]
 }

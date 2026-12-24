@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { cn } from "cn";
 
@@ -18,7 +19,7 @@ const columnSpans = {
 } as const;
 
 const galleryGridClassName =
-  "grid grid-flow-dense grid-cols-1 gap-3 @min-[38rem]/gallery:auto-rows-63 @min-[38rem]/gallery:grid-cols-2 @min-[58rem]/gallery:grid-cols-3";
+  "grid grid-flow-dense grid-cols-1 gap-3 @min-[38rem]/gallery:auto-rows-[calc(var(--spacing)*63+var(--caption-height))] @min-[38rem]/gallery:grid-cols-2 @min-[58rem]/gallery:grid-cols-3 [--caption-height:--spacing(13)]";
 
 const filteredCategoryValues = blockCategories
   .filter((category) => category.value !== "all")
@@ -28,7 +29,7 @@ const filteredCategoryValues = blockCategories
 const initializeGalleryFallback = `(()=>{const root=document.currentScript.parentElement;const values=new URLSearchParams(window.location.search).getAll("category");if(values.length===1&&root.dataset.categories.split(" ").includes(values[0]))root.setAttribute("data-filtered","")})()`;
 
 type GalleryContentProps = {
-  blocks: (Pick<GalleryBlock, "id" | "category" | "colSpan" | "rowSpan"> & {
+  blocks: (Pick<GalleryBlock, "id" | "title" | "category" | "colSpan" | "rowSpan"> & {
     preview: ReactNode;
   })[];
 };
@@ -77,7 +78,7 @@ function GallerySkeleton() {
         {Array.from({ length: 9 }, (_, index) => (
           <Skeleton
             key={index}
-            className="h-64 w-full rounded-none motion-reduce:animate-none @min-[38rem]/gallery:h-63"
+            className="h-[calc(var(--spacing)*64+var(--caption-height))] w-full rounded-none motion-reduce:animate-none @min-[38rem]/gallery:h-full"
           />
         ))}
       </div>
@@ -123,12 +124,13 @@ function GalleryResults({ blocks, category }: GalleryContentProps & { category: 
             <div
               key={block.id}
               className={cn(
-                "min-h-0 min-w-0 @min-[38rem]/gallery:row-span-(--preview-row-span)",
+                "grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] @min-[38rem]/gallery:row-span-(--preview-row-span)",
                 columnSpans[block.colSpan],
               )}
               style={{ "--preview-row-span": block.rowSpan } as CSSProperties}
             >
               {block.preview}
+              <BlockCaption id={block.id} title={block.title} />
             </div>
           ))}
         </div>
@@ -141,5 +143,19 @@ function GalleryResults({ blocks, category }: GalleryContentProps & { category: 
         </Empty>
       )}
     </>
+  );
+}
+
+// O mesmo rodapé dos cartões de Componentes: nome, nome usado na instalação e origem.
+function BlockCaption({ id, title }: Pick<GalleryBlock, "id" | "title">) {
+  return (
+    <div className="relative flex h-(--caption-height) items-center justify-between gap-3 border-t border-preview-border bg-preview px-4">
+      <p className="line-clamp-2 min-w-0 text-sm/5 font-medium">
+        {title} <span className="font-normal whitespace-nowrap text-muted-foreground">{id}</span>
+      </p>
+      <span className="shrink-0 text-xs text-muted-foreground">Blocos</span>
+      {/* Clique com o mouse abre o bloco; teclado e leitor de tela já usam o link da prévia. */}
+      <Link href={`/blocks/${id}`} prefetch={false} tabIndex={-1} aria-hidden="true" className="absolute inset-0" />
+    </div>
   );
 }

@@ -8,5 +8,11 @@
   "width": 1,
   "order": 180,
   "origin": "shadcn",
-  "install": ["combobox"]
+  "install": ["combobox"],
+  "examples": [
+    {
+      "name": "formulario",
+      "title": "Em um formulário"
+    }
+  ]
 }

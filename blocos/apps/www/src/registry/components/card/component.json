@@ -8,5 +8,11 @@
   "width": 2,
   "order": 210,
   "origin": "shadcn",
-  "install": ["card"]
+  "install": ["card"],
+  "examples": [
+    {
+      "name": "resumo",
+      "title": "Resumo do mês"
+    }
+  ]
 }

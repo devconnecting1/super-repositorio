@@ -1,0 +1,18 @@
+{
+  "name": "marker",
+  "title": "Marcação na conversa",
+  "english": "Marker",
+  "group": "conversa",
+  "description": "Separadores de data e avisos curtos no meio da conversa.",
+  "when": "Trocas de dia, entrada de pessoas e mudanças de situação.",
+  "width": 1,
+  "order": 810,
+  "origin": "shadcn",
+  "install": ["marker"],
+  "examples": [
+    {
+      "name": "andamento",
+      "title": "Andamento e link"
+    }
+  ]
+}

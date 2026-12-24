@@ -8,5 +8,15 @@
   "width": 2,
   "order": 220,
   "origin": "shadcn",
-  "install": ["table"]
+  "install": ["table"],
+  "examples": [
+    {
+      "name": "cobrancas",
+      "title": "Cobranças com total"
+    },
+    {
+      "name": "carregando",
+      "title": "Carregando e vazia"
+    }
+  ]
 }

@@ -8,5 +8,11 @@
   "width": 1,
   "order": 490,
   "origin": "shadcn",
-  "install": ["pagination"]
+  "install": ["pagination"],
+  "examples": [
+    {
+      "name": "controlada",
+      "title": "Controlada"
+    }
+  ]
 }

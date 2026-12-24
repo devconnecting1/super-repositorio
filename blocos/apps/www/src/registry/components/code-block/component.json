@@ -8,5 +8,6 @@
   "width": 2,
   "order": 290,
   "origin": "shadcn",
-  "install": ["code-block"]
+  "install": ["code-block"],
+  "level": "composto"
 }
