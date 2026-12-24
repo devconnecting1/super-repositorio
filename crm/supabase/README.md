@@ -13,6 +13,15 @@ Para o cadastro funcionar para qualquer pessoa, em Authentication do painel do S
    O envio padrão do Supabase só entrega para a equipe do projeto.
 2. **URL Configuration:** Site URL `https://host-sigra.vercel.app`.
 
+## Equipe
+
+O dono convida em Perfil e empresa: o SIGRA cria um link que serve uma vez e vale 7 dias, para mandar pelo
+WhatsApp. Quem abre o link cria o próprio e-mail e senha e entra na empresa de quem convidou (tabela
+`invites` e gatilho em `auth.users`). Cada pessoa de Clientes tem um responsável (`clients.responsible_id`).
+
+Todos da equipe veem e mexem nos cadastros. Só o dono muda a empresa, a equipe, a assinatura e o Asaas.
+Remover alguém apaga a conta da pessoa e precisa de `SUPABASE_SECRET_KEY` na Vercel.
+
 ## Arquivos
 
 Os arquivos enviados ficam no balde privado `arquivos`, criado pela migração, numa pasta por empresa. A regra do

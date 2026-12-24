@@ -15,7 +15,9 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { Segment } from "@/data/segments";
+import { useAccount } from "@/lib/account-context.client";
 import { stepSuggestions } from "@/lib/follow-up";
+import type { TeamMember } from "@/lib/team";
 
 import { type Client, DETAILS } from "./data";
 
@@ -25,6 +27,8 @@ export interface ClientValues {
   detail: string;
   stage: string;
   origin: string;
+  /** Ausente quando a empresa é de uma pessoa só. null é sem responsável. */
+  responsibleId?: string | null;
   /** Só no cadastro novo. */
   nextStep?: string;
   nextDue?: string;
@@ -36,6 +40,7 @@ export function ClientDialog({
   title,
   client,
   segment,
+  team,
   saved,
   saving,
   onSubmit,
@@ -46,11 +51,15 @@ export function ClientDialog({
   /** Presente quando é uma edição. */
   client?: Client;
   segment: Segment;
+  team: TeamMember[];
   saved: boolean;
   saving: boolean;
   onSubmit: (client: ClientValues) => void;
 }) {
   const [nameError, setNameError] = useState(false);
+  const account = useAccount();
+  // Quem cadastra começa como responsável. Numa edição, vale quem já está.
+  const responsible = client ? (client.responsibleId ?? "") : (account?.userId ?? "");
   const submitLabel = client ? "Salvar" : "Adicionar";
   // Etapa e origem antigas, de outro ramo, continuam como opção para não sumirem ao salvar.
   const stages = withCurrent(segment.stages, client?.stage);
@@ -74,6 +83,7 @@ export function ClientDialog({
       detail: value("detail"),
       stage: value("stage"),
       origin: value("origin"),
+      responsibleId: team.length > 1 ? value("responsibleId") || null : undefined,
       nextStep: value("nextStep") || undefined,
       // Prazo sem passo não diz nada.
       nextDue: (value("nextStep") && value("nextDue")) || undefined,
@@ -143,6 +153,19 @@ export function ClientDialog({
                 ))}
               </NativeSelect>
             </Field>
+            {team.length > 1 && (
+              <Field className="gap-1.5">
+                <FieldLabel htmlFor="client-responsible">Responsável</FieldLabel>
+                <NativeSelect id="client-responsible" name="responsibleId" defaultValue={responsible}>
+                  <NativeSelectOption value="">Sem responsável</NativeSelectOption>
+                  {team.map((member) => (
+                    <NativeSelectOption key={member.id} value={member.id}>
+                      {member.name}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              </Field>
+            )}
             {!client && (
               <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
                 <Field className="gap-1.5">

@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { modulesOf } from "@/lib/modules-of";
 import { companyData } from "@/server/company-data";
 import { requireAccount } from "@/server/session";
+import { listTeam } from "@/server/team";
 
 import { AGENDAS } from "../../_components/module-agenda/data";
 import { Ficha } from "./_components/ficha";
@@ -24,7 +25,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const named = visits || has("/dashboard/atendimentos");
 
   const data = await companyData();
-  const [ficha, homes] = await Promise.all([data.getFicha(id), visits ? data.listRecords("imoveis") : null]);
+  const [ficha, homes, team] = await Promise.all([
+    data.getFicha(id),
+    visits ? data.listRecords("imoveis") : null,
+    listTeam(),
+  ]);
   if (!ficha) notFound();
 
   return (
@@ -32,6 +37,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       key={ficha.person.id}
       data={ficha}
       segmentId={account.segment}
+      team={team}
       demo={Boolean(account.presentation)}
       agenda={{
         kind,

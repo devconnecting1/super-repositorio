@@ -13,6 +13,8 @@ export interface Account {
   company: string;
   segment: SegmentId;
   teamSize: string | null;
+  /** "member" é quem entrou por convite do dono. */
+  role: "owner" | "member";
   /** Modo apresentação: conta e dados fictícios. */
   presentation?: boolean;
 }

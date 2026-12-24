@@ -37,7 +37,16 @@ type MemberRow = {
   company_id: string;
   user_id: string;
   role: string;
+  name: string;
+  email: string;
   created_at: string;
+};
+
+type InviteRow = Owned & {
+  token_hash: string;
+  name: string;
+  expires_at: string;
+  used_at: string | null;
 };
 
 type ClientRow = Owned & {
@@ -47,6 +56,7 @@ type ClientRow = Owned & {
   origin: string;
   detail: string;
   last_contact: string;
+  responsible_id: string | null;
 };
 
 type ClientNoteRow = Owned & {
@@ -203,6 +213,7 @@ export type Database = {
     Tables: {
       companies: Table<CompanyRow, "name", false>;
       company_members: Table<MemberRow, "company_id" | "user_id">;
+      invites: Table<InviteRow, "company_id" | "token_hash" | "name">;
       clients: Table<ClientRow, "company_id" | "name" | "stage">;
       client_notes: Table<ClientNoteRow, "company_id" | "client_id" | "kind">;
       charges: Table<ChargeRow, "company_id" | "person" | "value" | "due_date">;
