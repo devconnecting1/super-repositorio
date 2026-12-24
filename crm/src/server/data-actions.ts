@@ -104,6 +104,62 @@ export async function addClient(input: z.input<typeof newClientSchema>): Promise
   });
 }
 
+/** A tela manda a planilha em partes deste tamanho. */
+const batch = <T extends z.ZodType>(item: T) => z.array(item).min(1).max(200);
+
+/** A lista mostra os mais novos primeiro: microssegundos decrescentes mantêm a ordem da planilha. */
+function inSheetOrder() {
+  const now = new Date().toISOString().slice(0, -1);
+  return (index: number) => `${now}${String(999 - index).padStart(3, "0")}Z`;
+}
+
+const importClientsSchema = batch(clientSchema.extend({ note: z.string().trim().max(1000).optional() }));
+
+/** Cadastra as pessoas de uma planilha. As anotações vão para o histórico de cada uma. */
+export async function importClients(input: z.input<typeof importClientsSchema>): Promise<SaveResult> {
+  return save(importClientsSchema, input, "/dashboard/clientes", async (people, { supabase, account }) => {
+    const createdAt = inSheetOrder();
+    const rows = people.map(({ note, responsibleId, ...person }, index) => ({
+      ...person,
+      id: crypto.randomUUID(),
+      company_id: account.companyId,
+      // Todas as linhas com a coluna preenchida: na falta dela o banco gravaria vazio para as outras.
+      responsible_id: responsibleId ?? account.userId,
+      created_at: createdAt(index),
+    }));
+    const added = await supabase.from("clients").insert(rows);
+    if (added.error) return added;
+
+    const day = todayInBrazil();
+    const notes = people.flatMap(({ note }, index) =>
+      note
+        ? [
+            {
+              client_id: rows[index].id,
+              kind: "anotacao" as const,
+              body: note,
+              happened_on: day,
+              company_id: account.companyId,
+            },
+          ]
+        : [],
+    );
+    if (notes.length === 0) return added;
+    const noted = await supabase.from("client_notes").insert(notes);
+    // Sem as anotações, desfaz a parte: tentar de novo não pode criar as pessoas duas vezes.
+    if (noted.error) {
+      await supabase
+        .from("clients")
+        .delete()
+        .in(
+          "id",
+          rows.map((row) => row.id),
+        );
+    }
+    return noted;
+  });
+}
+
 const clientUpdateSchema = clientSchema.extend({ id });
 
 export async function updateClient(input: z.input<typeof clientUpdateSchema>): Promise<SaveResult> {
@@ -256,6 +312,25 @@ export async function addRecord(input: z.input<typeof recordSchema>): Promise<Sa
   return save(recordSchema, input, `/dashboard/${input.kind}`, (data, { supabase, account }) => {
     const { due, ...record } = data;
     return supabase.from("records").insert({ ...record, due_date: due, company_id: account.companyId });
+  });
+}
+
+const importPropertiesSchema = batch(
+  recordSchema.pick({ name: true, detail: true, status: true, value: true, deal: true }),
+);
+
+/** Cadastra os imóveis de uma planilha. */
+export async function importProperties(input: z.input<typeof importPropertiesSchema>): Promise<SaveResult> {
+  return save(importPropertiesSchema, input, "/dashboard/imoveis", (properties, { supabase, account }) => {
+    const createdAt = inSheetOrder();
+    const rows = properties.map((property, index) => ({
+      ...property,
+      value: property.value ?? null,
+      kind: "imoveis" as const,
+      company_id: account.companyId,
+      created_at: createdAt(index),
+    }));
+    return supabase.from("records").insert(rows);
   });
 }
 

@@ -1,15 +1,10 @@
+/** A primeira letra do primeiro e do último nome: nome completo não cabe inteiro no círculo. */
 export const getInitials = (str: string): string => {
   if (typeof str !== "string" || !str.trim()) return "?";
 
-  return (
-    str
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((word) => word[0])
-      .join("")
-      .toUpperCase() || "?"
-  );
+  const words = str.trim().split(/\s+/);
+  const last = words.length > 1 ? (words.at(-1)?.[0] ?? "") : "";
+  return `${words[0][0]}${last}`.toUpperCase();
 };
 
 /** Sem acento e em minúsculas, para a busca achar "joao" em "João". */
