@@ -108,9 +108,10 @@ const ERRORS: Record<string, string> = {
   email_address_not_authorized: "O cadastro por e-mail ainda não está liberado. Fale pelo WhatsApp.",
   email_address_invalid: "Este e-mail não é aceito. Use outro.",
   signup_disabled: "Novos cadastros estão desligados no momento.",
-  // O banco recusa o cadastro quando o convite não vale mais.
-  unexpected_failure: INVITE_GONE,
 };
+
+/** O banco recusa o cadastro quando o convite não vale mais. O erro chega como falha 500, sem código. */
+const REFUSED_BY_DATABASE = "Database error saving new user";
 
 /** Cria o acesso de quem foi convidado, já dentro da empresa. */
 export async function acceptInvite(input: z.input<typeof acceptSchema>): Promise<AcceptResult> {
@@ -126,7 +127,10 @@ export async function acceptInvite(input: z.input<typeof acceptSchema>): Promise
     password,
     options: { data: { name, invite: token }, emailRedirectTo: new URL("/auth/confirm", APP_CONFIG.url).href },
   });
-  if (error) return { ok: false, error: ERRORS[error.code ?? ""] ?? "Não deu certo agora. Tente de novo." };
+  if (error) {
+    if (error.message.includes(REFUSED_BY_DATABASE)) return { ok: false, error: INVITE_GONE };
+    return { ok: false, error: ERRORS[error.code ?? ""] ?? "Não deu certo agora. Tente de novo." };
+  }
   if (!data.session) return { ok: true, next: "confirmar-email" };
 
   const cookieStore = await cookies();
