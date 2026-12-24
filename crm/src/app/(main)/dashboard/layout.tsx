@@ -12,7 +12,7 @@ import { AccountProvider } from "@/lib/account-provider";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { getOverdueDays } from "@/server/billing/state";
 import { getPreference } from "@/server/server-actions";
-import { getAccount } from "@/server/session";
+import { requireAccount } from "@/server/session";
 
 import { BillingGate } from "./_components/billing-gate";
 import { AccountSwitcher } from "./_components/header/account-switcher";
@@ -29,7 +29,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
   const [variant, collapsible, account, overdueDays] = await Promise.all([
     getPreference("sidebar_variant"),
     getPreference("sidebar_collapsible"),
-    getAccount(),
+    requireAccount(),
     getOverdueDays(),
   ]);
 
@@ -81,7 +81,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
           {/* Pages can set data-content-padding="false" to render full-bleed app layouts. */}
           <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0">
             <BillingGate overdueDays={overdueDays}>
-              {account && <SampleNotice />}
+              <SampleNotice />
               {children}
             </BillingGate>
           </div>

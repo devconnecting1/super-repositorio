@@ -21,9 +21,7 @@ export function SegmentModules({ segment, teamSize }: { segment?: Segment; teamS
               </li>
             ))}
           </ul>
-          <p className="text-muted-foreground text-xs">
-            Demonstração: são os módulos do seu ramo, com dados de exemplo.
-          </p>
+          <p className="text-muted-foreground text-xs">São os módulos que aparecem no menu do seu ramo.</p>
         </div>
       ) : (
         <p className="text-muted-foreground text-sm">Escolha um ramo para ver os módulos dele.</p>

@@ -1,17 +1,7 @@
-import Link from "next/link";
-
 import { APP_CONFIG } from "@/config/app-config";
 
 // Só telas que todo ramo tem: as outras dependem do ramo escolhido no cadastro.
-const includedScreens = [
-  { name: "Início", href: "/dashboard/default" },
-  { name: "CRM", href: "/dashboard/crm" },
-  { name: "Finanças", href: "/dashboard/finance" },
-  { name: "Calendário", href: "/dashboard/calendar" },
-  { name: "Tarefas", href: "/dashboard/tasks" },
-  { name: "Chat", href: "/dashboard/chat" },
-  { name: "Perfil", href: "/dashboard/profile" },
-];
+const includedScreens = ["Início", "CRM", "Finanças", "Calendário", "Tarefas", "Chat", "Perfil"];
 
 const technologies = [
   { name: "Next.js", href: "https://nextjs.org" },
@@ -66,15 +56,7 @@ export function Overview() {
             <h3 className="text-muted-foreground text-xs font-medium">Telas em destaque</h3>
             <ul className="flex flex-col gap-1 text-sm">
               {includedScreens.map((screen) => (
-                <li key={screen.name}>
-                  <Link
-                    className="decoration-border hover:decoration-foreground underline underline-offset-4 transition-colors"
-                    href={screen.href}
-                    prefetch={false}
-                  >
-                    {screen.name}
-                  </Link>
-                </li>
+                <li key={screen}>{screen}</li>
               ))}
             </ul>
           </div>

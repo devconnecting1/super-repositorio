@@ -24,8 +24,8 @@ export default function Page() {
           e atendimento. Quem oferece é Matheus Moraes. O contato é pelo <WhatsAppLink />.
         </p>
         <p>
-          A demonstração é aberta e usa dados de exemplo. Algumas telas, como Chat e E-mail, ainda são só demonstração,
-          mesmo para quem tem conta.
+          Para usar o painel é preciso ter uma conta. Algumas telas, como Chat e E-mail, ainda mostram só exemplos, e
+          avisam isso no topo.
         </p>
       </LegalSection>
 

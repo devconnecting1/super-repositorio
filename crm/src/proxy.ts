@@ -2,19 +2,37 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { isClientPath, SEGMENT_COOKIE, TEAM_COOKIE } from "@/lib/access";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
+import { LOGIN_PATH, RETURN_PARAM } from "@/lib/auth-paths";
 import { updateSession } from "@/lib/supabase/proxy";
 
-/** Renova a sessão e bloqueia no servidor os módulos que não são do ramo de quem está usando. */
+/** Deixa o painel só para quem entrou e bloqueia no servidor os módulos que não são do ramo. */
 export async function proxy(request: NextRequest) {
-  const response = await updateSession(request);
-  if (isAdminToken(request.cookies.get(ADMIN_COOKIE)?.value)) return response;
+  const { response, signedIn } = await updateSession(request);
+  const { pathname, searchParams } = request.nextUrl;
+
+  if (!signedIn) {
+    // Uma gravação com a sessão vencida segue: ela mesma responde pedindo para entrar de novo.
+    if (request.method === "POST" && request.headers.has("next-action")) return response;
+    const query = new URLSearchParams(searchParams);
+    query.delete("_rsc");
+    const login = new URL(LOGIN_PATH, request.url);
+    login.searchParams.set(RETURN_PARAM, query.size > 0 ? `${pathname}?${query}` : pathname);
+    return redirectTo(login, response);
+  }
+
+  // As boas-vindas servem para todos os ramos: é nelas que o ramo é escolhido.
+  if (pathname === "/boas-vindas" || isAdminToken(request.cookies.get(ADMIN_COOKIE)?.value)) return response;
 
   const segment = request.cookies.get(SEGMENT_COOKIE)?.value;
   const teamSize = request.cookies.get(TEAM_COOKIE)?.value;
-  if (isClientPath(request.nextUrl.pathname, segment, teamSize)) return response;
+  if (isClientPath(pathname, segment, teamSize)) return response;
 
-  const redirect = NextResponse.redirect(new URL("/unauthorized", request.url));
-  // Se a sessão acabou de ser renovada, os cookies novos seguem junto.
+  return redirectTo(new URL("/unauthorized", request.url), response);
+}
+
+/** Se a sessão acabou de ser renovada, os cookies novos seguem junto com o redirecionamento. */
+function redirectTo(url: URL, response: NextResponse) {
+  const redirect = NextResponse.redirect(url);
   for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
   return redirect;
 }

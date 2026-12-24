@@ -1,9 +1,11 @@
 import { cache } from "react";
 
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { findSegment, type SegmentId } from "@/data/segments";
 import type { Account } from "@/lib/account-context.client";
+import { LOGIN_PATH } from "@/lib/auth-paths";
 import { hasAuthCookie } from "@/lib/supabase/config";
 import { createClient, type SupabaseServer } from "@/lib/supabase/server";
 
@@ -12,7 +14,7 @@ export interface Session {
   account: Account;
 }
 
-/** Quem entrou e a empresa dele. null é a demonstração: não faz nenhuma chamada ao Supabase. */
+/** Quem entrou e a empresa dele. null é ninguém conectado: sem cookie, não há chamada ao Supabase. */
 export const getSession = cache(async (): Promise<Session | null> => {
   const cookieStore = await cookies();
   if (!hasAuthCookie(cookieStore.getAll())) return null;
@@ -53,4 +55,11 @@ export const getSession = cache(async (): Promise<Session | null> => {
 export async function getAccount() {
   const session = await getSession();
   return session?.account ?? null;
+}
+
+/** Para as telas do painel: sem conta, vai para o login. O src/proxy.ts já barra antes; aqui é a segunda trava. */
+export async function requireAccount() {
+  const account = await getAccount();
+  if (!account) redirect(LOGIN_PATH);
+  return account;
 }

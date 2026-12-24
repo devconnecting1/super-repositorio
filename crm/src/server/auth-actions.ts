@@ -12,7 +12,7 @@ import { createClient, type SupabaseServer } from "@/lib/supabase/server";
 import { clearCompanyCookies, setCompanyCookies } from "./company-cookies";
 
 export type AuthResult =
-  { ok: true; next: "painel" | "boas-vindas" | "confirmar-email" | "demonstracao" } | { ok: false; error: string };
+  { ok: true; next: "painel" | "boas-vindas" | "confirmar-email" } | { ok: false; error: string };
 
 const signUpSchema = z.object({
   name: z.string().trim().min(1).max(60),
@@ -30,6 +30,7 @@ const signInSchema = z.object({
 
 const GENERIC = "Não deu certo agora. Tente de novo em instantes.";
 const INVALID = "Confira os campos e tente de novo.";
+const UNAVAILABLE = "O acesso às contas está fora do ar. Fale pelo WhatsApp.";
 
 /** Mensagens do Supabase em português. */
 const ERRORS: Record<string, string> = {
@@ -60,7 +61,7 @@ export async function signUp(input: z.input<typeof signUpSchema>): Promise<AuthR
   if (!parsed.success) return { ok: false, error: INVALID };
 
   const supabase = await createClient({ shortSession: false });
-  if (!supabase) return { ok: true, next: "demonstracao" };
+  if (!supabase) return { ok: false, error: UNAVAILABLE };
 
   const { name, company, email, password } = parsed.data;
   const { data, error } = await supabase.auth.signUp({
@@ -83,7 +84,7 @@ export async function signIn(input: z.input<typeof signInSchema>): Promise<AuthR
 
   const { email, password, remember } = parsed.data;
   const supabase = await createClient({ shortSession: !remember });
-  if (!supabase) return { ok: true, next: "demonstracao" };
+  if (!supabase) return { ok: false, error: UNAVAILABLE };
 
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return fail(error);

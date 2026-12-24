@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ArrowUpRight, UserPlus } from "lucide-react";
+import { LogIn, UserPlus } from "lucide-react";
 import { siWhatsapp } from "simple-icons";
 
 import { SimpleIcon } from "@/components/simple-icon";
@@ -21,15 +21,15 @@ export function Intro() {
 
       <div className="flex flex-wrap gap-2 sm:gap-3">
         <Button asChild>
-          <Link href="/dashboard/crm" prefetch={false}>
-            Ver demonstração
-            <ArrowUpRight aria-hidden="true" data-icon="inline-end" />
-          </Link>
-        </Button>
-        <Button asChild variant="secondary">
           <Link href="/auth/v2/register" prefetch={false}>
             <UserPlus aria-hidden="true" data-icon="inline-start" />
             Criar conta
+          </Link>
+        </Button>
+        <Button asChild variant="secondary">
+          <Link href="/auth/v2/login" prefetch={false}>
+            <LogIn aria-hidden="true" data-icon="inline-start" />
+            Entrar
           </Link>
         </Button>
         <Button asChild variant="outline">

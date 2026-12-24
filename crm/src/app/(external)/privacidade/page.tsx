@@ -117,8 +117,8 @@ export default function Page() {
           cookies de publicidade nem ferramentas que acompanham visitantes.
         </p>
         <p>
-          A foto de perfil fica só no seu navegador. Sem conta, o nome e as escolhas também, e somem se você limpar os
-          dados do navegador. Os dados de exemplo que você cria na demonstração não vão para o banco.
+          A foto de perfil e o visual escolhido ficam só no seu navegador, e somem se você limpar os dados dele. O
+          painel só abre para quem tem conta.
         </p>
         <p>As telas de Chat e E-mail ainda são demonstração: o que você escreve nelas não é enviado nem salvo.</p>
       </LegalSection>

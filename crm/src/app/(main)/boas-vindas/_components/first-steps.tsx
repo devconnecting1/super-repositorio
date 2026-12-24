@@ -2,8 +2,6 @@
 
 import { type FormEvent, useState } from "react";
 
-import { z } from "zod";
-
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
@@ -21,33 +19,23 @@ export interface Contact {
 export function FirstSteps({
   contactNoun,
   statuses,
-  saved,
   saving,
   contacts,
-  invites,
   teamSize,
   onAddContact,
-  onAddInvite,
 }: {
   contactNoun: string;
-  /** Situações do contato; com conta, são as etapas do ramo. */
+  /** Situações do contato: as etapas do ramo. */
   statuses: readonly string[];
-  saved: boolean;
   saving: boolean;
   contacts: Contact[];
-  invites: string[];
   teamSize: string | null;
   onAddContact: (contact: Omit<Contact, "id">, done: () => void) => void;
-  onAddInvite: (email: string) => void;
 }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [status, setStatus] = useState(statuses[0]);
-  const [email, setEmail] = useState("");
   const [nameError, setNameError] = useState(false);
-  const [emailError, setEmailError] = useState(false);
-  // Convite por e-mail ainda não existe para quem tem conta.
-  const showInvite = !saved && teamSize !== "so-eu";
 
   function addContact(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,18 +49,6 @@ export function FirstSteps({
       setPhone("");
       setStatus(statuses[0]);
     });
-  }
-
-  function addInvite(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const parsed = z.email().safeParse(email.trim());
-    if (!parsed.success) {
-      setEmailError(true);
-      return;
-    }
-    if (!invites.includes(parsed.data)) onAddInvite(parsed.data);
-    setEmail("");
-    setEmailError(false);
   }
 
   return (
@@ -136,41 +112,6 @@ export function FirstSteps({
         )}
       </form>
 
-      {showInvite && (
-        <form noValidate onSubmit={addInvite}>
-          <FieldSet>
-            <FieldLegend variant="label">Chame a equipe</FieldLegend>
-            <Field className="gap-1.5" data-invalid={emailError}>
-              <FieldLabel htmlFor="invite-email">E-mail de quem vai usar com você</FieldLabel>
-              <div className="flex gap-2">
-                <Input
-                  id="invite-email"
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="colega@empresa.example"
-                  autoComplete="off"
-                  aria-invalid={emailError}
-                />
-                <Button type="submit" variant="outline">
-                  Convidar
-                </Button>
-              </div>
-              {emailError && <FieldError>Digite um e-mail válido.</FieldError>}
-            </Field>
-          </FieldSet>
-          {invites.length > 0 && (
-            <ul aria-live="polite" className="mt-3 flex flex-wrap gap-1.5">
-              {invites.map((invite) => (
-                <li key={invite}>
-                  <Badge variant="secondary">{invite}</Badge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </form>
-      )}
-
       {teamSize === "mais-de-20" && (
         <p className="bg-muted/50 rounded-lg border p-3 text-sm">
           Com mais de 20 pessoas, vale fazer uma implantação acompanhada.{" "}
@@ -186,11 +127,7 @@ export function FirstSteps({
         </p>
       )}
 
-      <p className="text-muted-foreground text-xs">
-        {saved
-          ? "O que você adicionar aqui já fica salvo na conta da empresa."
-          : `Isto é uma demonstração: nada é salvo${showInvite ? " e nenhum convite é enviado" : ""}.`}
-      </p>
+      <p className="text-muted-foreground text-xs">O que você adicionar aqui já fica salvo na conta da empresa.</p>
     </div>
   );
 }

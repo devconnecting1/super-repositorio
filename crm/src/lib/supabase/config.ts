@@ -1,4 +1,4 @@
-// Sem estas duas variáveis o SIGRA funciona só como demonstração, com dados fictícios.
+// Sem estas duas variáveis ninguém entra: o painel fica fechado e só as páginas abertas funcionam.
 // A chave publicável é feita para ser pública: quem protege os dados são as regras do banco (RLS).
 
 /** Marca quem pediu para não continuar conectado: os cookies de acesso somem ao fechar o navegador. */

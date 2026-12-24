@@ -23,6 +23,8 @@ const SAVED = new Set(
     "imoveis",
     "contratos",
     "assinatura",
+    "notas",
+    "profile",
   ].map((screen) => `/dashboard/${screen}`),
 );
 

@@ -13,7 +13,6 @@ import { Progress } from "@/components/ui/progress";
 import { APP_CONFIG } from "@/config/app-config";
 import {
   type Answers,
-  CONTACT_STATUSES,
   findSegment,
   type PriorityId,
   SEGMENTS,
@@ -21,8 +20,6 @@ import {
   segmentPriorities,
   TEAM_SIZES,
 } from "@/data/segments";
-import { useAccount } from "@/lib/account-context.client";
-import { saveSegment, saveTeamSize } from "@/lib/segment-choice.client";
 import { useSave } from "@/lib/use-save.client";
 import { addClient, saveCompany } from "@/server/data-actions";
 
@@ -35,7 +32,7 @@ const STEPS = [
   { title: "Conte sobre o seu negócio", description: "Assim o SIGRA mostra os módulos e os nomes do seu ramo." },
   { title: "O que você quer resolver primeiro?", description: "Isso decide o que aparece primeiro no painel." },
   { title: "De onde vêm os seus clientes?", description: "Pode marcar mais de um." },
-  { title: "Seu painel está pronto", description: "Uma prévia. Nesta demonstração o painel de verdade não muda." },
+  { title: "Seu painel está pronto", description: "Uma prévia do que aparece no menu da sua empresa." },
   { title: "Primeiros passos", description: "Faça agora ou deixe para depois." },
 ];
 
@@ -46,8 +43,6 @@ export function OnboardingFlow() {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({ segment: null, teamSize: null, priority: null, channels: [] });
   const [contacts, setContacts] = useState<Contact[]>([]);
-  const [invites, setInvites] = useState<string[]>([]);
-  const account = useAccount();
   const { saving, run } = useSave();
   const heading = useRef<HTMLHeadingElement>(null);
   const previousStep = useRef(step);
@@ -62,18 +57,14 @@ export function OnboardingFlow() {
 
   const update = (changes: Partial<Answers>) => setAnswers((current) => ({ ...current, ...changes }));
   const advance = () => setStep((current) => Math.min(current + 1, STEPS.length - 1));
-  // Com conta, o ramo e o tamanho da equipe ficam salvos na empresa assim que são respondidos.
+  // O ramo e o tamanho da equipe ficam salvos na empresa assim que são respondidos.
   const next = () => {
-    if (!account || step !== 0 || !answers.segment) return advance();
+    if (step !== 0 || !answers.segment) return advance();
     const choice = { segment: answers.segment, teamSize: answers.teamSize };
     run(() => saveCompany(choice), advance);
   };
   const back = () => setStep((current) => Math.max(current - 1, 0));
   const skip = () => {
-    if (step === 0) {
-      saveSegment(null);
-      saveTeamSize(null);
-    }
     update(CLEARED[step]);
     advance();
   };
@@ -83,10 +74,8 @@ export function OnboardingFlow() {
   const title = step === 2 ? `De onde vêm os seus ${segment.contact}s?` : STEPS[step].title;
   const isQuestion = step < CLEARED.length;
   const isLast = step === STEPS.length - 1;
-  // Com conta, o primeiro lugar é a lista de clientes, que já grava de verdade.
-  const panelUrl = account ? "/dashboard/clientes" : "/dashboard/crm";
-  const description =
-    account && step === 3 ? "Uma prévia do que aparece no menu da sua empresa." : STEPS[step].description;
+  // O primeiro lugar é a lista de clientes, que já grava de verdade.
+  const panelUrl = "/dashboard/clientes";
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-8 px-4 py-6 sm:py-10">
@@ -114,7 +103,7 @@ export function OnboardingFlow() {
           <h1 ref={heading} tabIndex={-1} className="text-2xl font-medium tracking-tight outline-none">
             {title}
           </h1>
-          <p className="text-muted-foreground text-sm">{description}</p>
+          <p className="text-muted-foreground text-sm">{STEPS[step].description}</p>
         </div>
 
         {step === 0 && (
@@ -124,10 +113,7 @@ export function OnboardingFlow() {
               legend="Qual é o ramo?"
               options={SEGMENTS}
               value={answers.segment}
-              onChange={(value) => {
-                update({ segment: value as SegmentId });
-                saveSegment(value as SegmentId);
-              }}
+              onChange={(value) => update({ segment: value as SegmentId })}
               compact
             />
             <SingleChoice
@@ -136,10 +122,7 @@ export function OnboardingFlow() {
               description="Isso muda os módulos e o que aparece no último passo."
               options={TEAM_SIZES}
               value={answers.teamSize}
-              onChange={(teamSize) => {
-                update({ teamSize });
-                saveTeamSize(teamSize);
-              }}
+              onChange={(teamSize) => update({ teamSize })}
             />
             <SegmentModules
               segment={SEGMENTS.find((segment) => segment.id === answers.segment)}
@@ -169,22 +152,20 @@ export function OnboardingFlow() {
         {step === 4 && (
           <FirstSteps
             contactNoun={segment.contact}
-            statuses={account ? segment.stages : CONTACT_STATUSES}
-            saved={account !== null}
+            statuses={segment.stages}
             saving={saving}
             contacts={contacts}
-            invites={invites}
             teamSize={answers.teamSize}
             onAddContact={(contact, done) => {
-              const add = () => {
-                setContacts((current) => [...current, { ...contact, id: current.length + 1 }]);
-                done();
-              };
-              if (!account) return add();
               const { name, phone, status } = contact;
-              run(() => addClient({ name, phone, stage: status, detail: "", origin: "" }), add);
+              run(
+                () => addClient({ name, phone, stage: status, detail: "", origin: "" }),
+                () => {
+                  setContacts((current) => [...current, { ...contact, id: current.length + 1 }]);
+                  done();
+                },
+              );
             }}
-            onAddInvite={(email) => setInvites((current) => [...current, email])}
           />
         )}
       </section>
