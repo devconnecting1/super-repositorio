@@ -9,8 +9,8 @@ com a versão registrada no banco, para a mesma mudança não ser aplicada duas 
 
 Para o cadastro funcionar para qualquer pessoa, em Authentication do painel do Supabase:
 
-1. **Sign In / Providers > Email:** desligar "Confirm email" enquanto não houver um servidor de e-mail próprio.
-   O envio padrão do Supabase só entrega para a equipe do projeto.
+1. **Sign In / Providers > Email:** deixar "Confirm email" desligado sem um servidor de e-mail próprio (o envio
+   padrão do Supabase só entrega para a equipe do projeto). Com o envio próprio, ver "Modelos de e-mail".
 2. **URL Configuration:** Site URL `https://host-sigra.vercel.app`.
 
 ## Recuperar a senha
@@ -38,18 +38,27 @@ Para o cadastro funcionar para qualquer pessoa, em Authentication do painel do S
    A senha de app só entra no painel: nunca no código nem em conversa. Trocar a senha da conta Google apaga a senha
    de app; aí é criar outra e colar no Supabase. O Gmail comum aceita até 500 e-mails por dia, e o Supabase começa
    em 30 por hora (Authentication > Rate Limits).
-3. Com o envio próprio ligado, em **Authentication > Emails > Templates > Reset Password**, trocar o assunto para
-   `Crie uma senha nova no SIGRA` e o corpo para:
+3. Com o envio próprio ligado, em **Authentication > Emails > Templates > Reset Password**, pôr o assunto
+   `Crie uma senha nova no SIGRA` e colar o conteúdo de [`templates/recuperar-senha.html`](templates/recuperar-senha.html).
+4. **Sign In / Providers > Email > Email OTP expiration:** deixar em `3600` (1 hora), que é o prazo que o e-mail
+   promete.
 
-```html
-<h2>Criar senha nova</h2>
-<p>Recebemos um pedido para trocar a senha da sua conta no SIGRA.</p>
-<p><a href="{{ .SiteURL }}/auth/v2/nova-senha?token_hash={{ .TokenHash }}&type=recovery">Criar senha nova</a></p>
-<p>O link funciona uma vez só e vence depois de um tempo.</p>
-<p>Se não foi você que pediu, ignore este e-mail: a sua senha continua a mesma.</p>
-```
+Com esse modelo o link abre em qualquer aparelho. Com o texto padrão, só no mesmo navegador em que o pedido foi feito.
 
-Com esse texto o link abre em qualquer aparelho. Com o texto padrão, só no mesmo navegador em que o pedido foi feito.
+## Modelos de e-mail
+
+Os três usam a logo do próprio site (`/icon/192`) e o WhatsApp do SIGRA. Quem cola no painel é quem administra o
+projeto; mudar o arquivo aqui não muda o e-mail que sai.
+
+| Modelo no painel | Assunto | Arquivo | Para ligar |
+| --- | --- | --- | --- |
+| Reset Password | `Crie uma senha nova no SIGRA` | `templates/recuperar-senha.html` | passos acima |
+| Password changed (aviso de segurança) | `A sua senha do SIGRA foi trocada` | `templates/senha-alterada.html` | ligar o aviso e colar |
+| Confirm sign up (boas-vindas) | `Confirme o seu e-mail no SIGRA` | `templates/boas-vindas.html` | ver abaixo |
+
+Para o de boas-vindas: em **URL Configuration > Redirect URLs**, incluir `https://host-sigra.vercel.app/auth/confirm`,
+colar o modelo e só então ligar **Sign In / Providers > Email > Confirm email**. Com ele ligado, quem cria conta (ou
+aceita um convite) só entra depois de abrir o e-mail, então o cadastro passa a depender do envio funcionar.
 
 ## Arquivos
 
