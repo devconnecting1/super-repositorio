@@ -14,6 +14,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { findSegment, type SegmentId } from "@/data/segments";
 import { brazilDay, daysBetween, formatDay, todayInBrazil } from "@/lib/brazil-date";
 import { firstStep, latestDay, situation } from "@/lib/follow-up";
+import { responsibleName, type TeamMember } from "@/lib/team";
 import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useSave } from "@/lib/use-save.client";
 import { getInitials } from "@/lib/utils";
@@ -58,11 +59,13 @@ export function Ficha({
   data: saved,
   segmentId,
   agenda,
+  team,
   demo,
 }: {
   data: FichaData;
   segmentId: SegmentId;
   agenda: Agenda;
+  team: TeamMember[];
   /** Modo apresentação: as mudanças ficam só na tela. */
   demo: boolean;
 }) {
@@ -165,6 +168,7 @@ export function Ficha({
     ["WhatsApp", person.phone || "Não informado"],
     [DETAILS[segment.id].label, person.detail || "Não informado"],
     ["Origem", person.origin || "Não informada"],
+    ...(team.length > 1 ? [["Responsável", responsibleName(team, person.responsibleId)]] : []),
     ["Último contato", lastDay ? contactLabel(lastDay) : person.lastContact],
     ["Cadastrado em", registered],
   ];
@@ -275,6 +279,7 @@ export function Ficha({
           title={`Editar ${segment.contact}`}
           client={person}
           segment={segment}
+          team={team}
           saved={!demo}
           saving={saving}
           onSubmit={(values) => {
@@ -284,7 +289,10 @@ export function Ficha({
                 () => setEditing(false),
               );
             }
-            setLocal((current) => ({ ...current, person: { ...current.person, ...values } }));
+            const { responsibleId, ...changed } = values;
+            const patch =
+              responsibleId === undefined ? changed : { ...changed, responsibleId: responsibleId ?? undefined };
+            setLocal((current) => ({ ...current, person: { ...current.person, ...patch } }));
             setEditing(false);
           }}
         />

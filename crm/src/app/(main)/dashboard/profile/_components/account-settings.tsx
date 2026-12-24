@@ -17,14 +17,16 @@ import { SEGMENTS, type SegmentId, TEAM_SIZES } from "@/data/segments";
 import { type Account, useAccount } from "@/lib/account-context.client";
 import { BILLING_PATH } from "@/lib/billing";
 import { useMe } from "@/lib/profile-choice.client";
+import type { Invite, TeamMember } from "@/lib/team";
 import { useSave } from "@/lib/use-save.client";
 import { getInitials } from "@/lib/utils";
 import { saveCompany } from "@/server/data-actions";
 
 import { ProfileEditor } from "./profile-editor";
+import { TeamCard } from "./team-card";
 
 /** O que é da conta e da empresa, salvo de verdade: nome, foto, ramo e tamanho da equipe. */
-export function AccountSettings() {
+export function AccountSettings({ team, invites }: { team: TeamMember[]; invites: Invite[] }) {
   const account = useAccount();
   const me = useMe();
   const [editing, setEditing] = useState(false);
@@ -58,13 +60,25 @@ export function AccountSettings() {
       <Card>
         <CardHeader>
           <CardTitle>Empresa</CardTitle>
-          <CardDescription>O ramo decide os módulos e os nomes que aparecem no menu.</CardDescription>
+          <CardDescription>
+            {account.role === "owner"
+              ? "O ramo decide os módulos e os nomes que aparecem no menu."
+              : "Nome, ramo e tamanho da equipe são mudados pelo dono da conta."}
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          {/* A chave recomeça o formulário com o que ficou salvo. */}
-          <CompanyForm key={`${account.company}:${account.segment}:${account.teamSize}`} account={account} />
+          {account.role === "owner" ? (
+            // A chave recomeça o formulário com o que ficou salvo.
+            <CompanyForm key={`${account.company}:${account.segment}:${account.teamSize}`} account={account} />
+          ) : (
+            <p className="text-sm">
+              {account.company} · {SEGMENTS.find((item) => item.id === account.segment)?.name}
+            </p>
+          )}
         </CardContent>
       </Card>
+
+      {team.length > 0 && <TeamCard account={account} team={team} invites={invites} />}
 
       <Button asChild variant="outline" className="self-start">
         <Link href={BILLING_PATH} prefetch={false}>

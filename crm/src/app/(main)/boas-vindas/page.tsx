@@ -19,8 +19,12 @@ export default async function BoasVindas() {
   // As boas-vindas gravam o ramo na empresa: não fazem parte da apresentação.
   if (await getPresentation()) redirect("/dashboard/default");
 
+  const account = await requireAccount();
+  // Quem entrou por convite não escolhe o ramo: isso é do dono.
+  if (account.role !== "owner") redirect("/dashboard/default");
+
   return (
-    <AccountProvider account={await requireAccount()}>
+    <AccountProvider account={account}>
       <OnboardingFlow />
     </AccountProvider>
   );

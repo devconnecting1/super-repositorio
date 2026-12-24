@@ -33,6 +33,7 @@ export function presentationAccount(segment: SegmentId): Account {
     company: COMPANIES[segment],
     segment,
     teamSize: null,
+    role: "owner",
     presentation: true,
   };
 }

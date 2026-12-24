@@ -21,6 +21,7 @@ const NO_SESSION = "Sua sessão terminou. Entre de novo para salvar.";
 const INVALID = "Confira os campos e tente de novo.";
 const FAILED = "Não consegui salvar. Tente de novo.";
 const READ_ONLY = "A mensalidade está atrasada e a conta está só para leitura. Pague em Assinatura.";
+const ONLY_OWNER_COMPANY = "Só o dono da conta muda o nome, o ramo e o tamanho da equipe.";
 
 const id = z.uuid();
 const name = z.string().trim().min(1).max(120);
@@ -73,7 +74,14 @@ const clientSchema = z.object({
   detail: long,
   stage: z.string().trim().min(1).max(40),
   origin: short,
+  // Sem o campo, o banco mantém o que está (ou, no cadastro novo, fica com quem cadastrou).
+  responsibleId: id.nullable().optional(),
 });
+
+/** O nome do campo no banco. */
+function toRow<T extends { responsibleId?: string | null }>({ responsibleId, ...data }: T) {
+  return { ...data, ...(responsibleId !== undefined && { responsible_id: responsibleId }) };
+}
 
 const newClientSchema = clientSchema.extend({
   nextStep: z.string().trim().max(160).optional(),
@@ -83,7 +91,7 @@ const newClientSchema = clientSchema.extend({
 export async function addClient(input: z.input<typeof newClientSchema>): Promise<SaveResult> {
   return save(newClientSchema, input, "/dashboard/clientes", async (data, { supabase, account }) => {
     const { nextStep, nextDue, ...person } = data;
-    const row = { ...person, company_id: account.companyId };
+    const row = { ...toRow(person), company_id: account.companyId };
     if (!nextStep) return supabase.from("clients").insert(row);
 
     const added = await supabase.from("clients").insert(row).select("id").single();
@@ -100,7 +108,7 @@ const clientUpdateSchema = clientSchema.extend({ id });
 
 export async function updateClient(input: z.input<typeof clientUpdateSchema>): Promise<SaveResult> {
   return save(clientUpdateSchema, input, "/dashboard/clientes", ({ id: clientId, ...data }, { supabase }) =>
-    supabase.from("clients").update(data).eq("id", clientId),
+    supabase.from("clients").update(toRow(data)).eq("id", clientId),
   );
 }
 
@@ -286,7 +294,9 @@ const companySchema = z.object({
 
 /** Ramo, equipe e nome da empresa, escolhidos nas boas-vindas, no Perfil ou nas telas de módulo. */
 export async function saveCompany(input: z.input<typeof companySchema>): Promise<SaveResult> {
-  const write = (data: z.infer<typeof companySchema>, { supabase, account }: Session) => {
+  const write = async (data: z.infer<typeof companySchema>, { supabase, account }: Session) => {
+    // O banco já recusa quem não é dono, mas sem avisar: a tela diria que salvou.
+    if (account.role !== "owner") return { error: { message: ONLY_OWNER_COMPANY, show: true } };
     const values = { segment: data.segment, team_size: data.teamSize, ...(data.name && { name: data.name }) };
     return supabase.from("companies").update(values).eq("id", account.companyId);
   };

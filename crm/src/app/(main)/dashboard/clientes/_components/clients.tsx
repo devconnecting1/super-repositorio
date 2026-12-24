@@ -11,11 +11,14 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { SAMPLE_NAMES } from "@/data/sample-names";
 import type { Segment } from "@/data/segments";
+import { useAccount } from "@/lib/account-context.client";
 import { todayInBrazil } from "@/lib/brazil-date";
 import { situation } from "@/lib/follow-up";
 import { useSegment } from "@/lib/segment-choice.client";
+import { shortResponsibleName, type TeamMember } from "@/lib/team";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { useSave } from "@/lib/use-save.client";
 import { getInitials, searchable } from "@/lib/utils";
@@ -27,7 +30,7 @@ import { ClientDialog } from "./client-dialog";
 import { type Client, DETAILS, sampleClients } from "./data";
 import { FollowUpBadge } from "./follow-up-badge";
 
-export function Clients({ saved }: { saved: Client[] | null }) {
+export function Clients({ saved, team }: { saved: Client[] | null; team: TeamMember[] }) {
   const segment = useSegment();
   // O primeiro módulo de todo ramo é o das pessoas: clientes, alunos, pacientes ou interessados.
   const title = segment.menu[1];
@@ -39,12 +42,17 @@ export function Clients({ saved }: { saved: Client[] | null }) {
         description={saved ? "Salvo na conta da sua empresa." : "Dados de exemplo: nada é salvo."}
       />
       {/* Trocar de ramo recomeça a lista com as etapas do novo. */}
-      <ClientList key={segment.id} segment={segment} saved={saved} />
+      <ClientList key={segment.id} segment={segment} saved={saved} team={team} />
     </div>
   );
 }
 
-function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | null }) {
+function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[] | null; team: TeamMember[] }) {
+  const me = useAccount()?.userId;
+  // Empresa de uma pessoa só não precisa de responsável na tela.
+  const shared = team.length > 1;
+  // "" mostra todos; "nenhum", quem está sem responsável.
+  const [responsible, setResponsible] = useState("");
   const [samples, setSamples] = useState<Client[]>(() => sampleClients(segment));
   const clients = saved ?? samples;
   const { saving, run } = useSave();
@@ -66,6 +74,7 @@ function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | nu
     (client) =>
       (!stage || client.stage === stage) &&
       (!onlyPending || pending(client)) &&
+      (!shared || !responsible || (client.responsibleId ?? "nenhum") === responsible) &&
       searchable(`${client.name} ${client.detail} ${client.origin}`).includes(term),
   );
 
@@ -90,7 +99,8 @@ function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | nu
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-0 flex-1 sm:max-w-sm">
+        {/* Com o filtro de responsável, a busca ocupa a linha inteira no celular. */}
+        <div className={cn("relative min-w-0 flex-1 sm:max-w-sm", shared && "max-sm:basis-full")}>
           <Search aria-hidden className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
           <Input
             type="search"
@@ -101,6 +111,21 @@ function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | nu
             className="pl-8"
           />
         </div>
+        {shared && (
+          <NativeSelect
+            aria-label="Responsável"
+            value={responsible}
+            onChange={(event) => setResponsible(event.target.value)}
+          >
+            <NativeSelectOption value="">Todos os responsáveis</NativeSelectOption>
+            {team.map((member) => (
+              <NativeSelectOption key={member.id} value={member.id}>
+                {member.id === me ? "Só os meus" : member.name}
+              </NativeSelectOption>
+            ))}
+            <NativeSelectOption value="nenhum">Sem responsável</NativeSelectOption>
+          </NativeSelect>
+        )}
         {(pendingCount > 0 || onlyPending) && (
           <Button
             variant={onlyPending ? "default" : "outline"}
@@ -120,19 +145,22 @@ function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | nu
           onOpenChange={setAdding}
           title={`Novo ${segment.contact}`}
           segment={segment}
+          team={team}
           saved={saved !== null}
           saving={saving}
           onSubmit={(client) => {
             const finish = () => {
               setStage(null);
+              setResponsible("");
               setOnlyPending(false);
               setQuery("");
               setAdding(false);
             };
             if (saved) return run(() => addClient(client), finish);
-            const { nextStep, nextDue, ...person } = client;
+            const { nextStep, nextDue, responsibleId, ...person } = client;
             const added: Client = {
               ...person,
+              responsibleId: responsibleId ?? undefined,
               id: String(clients.length + 1),
               lastContact: "Hoje",
               lastContactDay: today,
@@ -150,6 +178,7 @@ function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | nu
             title={`Editar ${segment.contact}`}
             client={editing}
             segment={segment}
+            team={team}
             saved
             saving={saving}
             onSubmit={(client) =>
@@ -190,10 +219,18 @@ function ClientList({ segment, saved }: { segment: Segment; saved: Client[] | nu
                     <span className="text-muted-foreground">{detailLabel}: </span>
                     {client.detail || "Não informado"}
                   </p>
-                  <p className="min-w-0 truncate text-sm">
-                    <span className="text-muted-foreground">Origem: </span>
-                    {client.origin}
-                  </p>
+                  <div className="min-w-0 text-sm">
+                    <p className="truncate">
+                      <span className="text-muted-foreground">Origem: </span>
+                      {client.origin}
+                    </p>
+                    {shared && (
+                      <p className="truncate">
+                        <span className="text-muted-foreground">Responsável: </span>
+                        {shortResponsibleName(team, client.responsibleId)}
+                      </p>
+                    )}
+                  </div>
                   <Badge variant="secondary" className="justify-self-start md:justify-self-end">
                     {client.stage}
                   </Badge>

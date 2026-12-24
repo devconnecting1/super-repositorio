@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { getPresentation } from "@/server/session";
+import { listInvites, listTeam } from "@/server/team";
 
 import { AccountSettings } from "./_components/account-settings";
 import { SampleProfile } from "./_components/sample-profile";
@@ -21,9 +22,11 @@ export default async function Page() {
   // Na apresentação a tela é a do cliente, com a conta de exemplo (ver server/session.ts).
   const isAdmin = !(await getPresentation()) && isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value);
 
+  const [team, invites] = await Promise.all([listTeam(), listInvites()]);
+
   return (
     <div className="flex flex-col gap-6">
-      <AccountSettings />
+      <AccountSettings team={team} invites={invites} />
       {isAdmin && <SampleProfile />}
     </div>
   );

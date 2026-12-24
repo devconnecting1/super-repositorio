@@ -4,6 +4,7 @@ import { SAMPLE_NAMES } from "@/data/sample-names";
 import type { Segment, SegmentId } from "@/data/segments";
 import { todayInBrazil } from "@/lib/brazil-date";
 import type { NextStep } from "@/lib/follow-up";
+import { SAMPLE_TEAM } from "@/lib/team";
 
 export interface Client {
   id: string;
@@ -19,6 +20,8 @@ export interface Client {
   lastStepDay?: string;
   /** A tarefa ou a visita que vem primeiro. */
   next?: NextStep;
+  /** Quem da equipe cuida desta pessoa. */
+  responsibleId?: string;
   /** Quando foi cadastrado. Os exemplos não têm. */
   createdAt?: string;
 }
@@ -70,6 +73,7 @@ export function sampleClients(segment: Segment): Client[] {
       lastContact: LAST_CONTACT[index % LAST_CONTACT.length],
       lastContactDay: dayFromToday(-LAST_CONTACT_DAYS[index % LAST_CONTACT_DAYS.length]),
       next: step ? { title: step[0], due: dayFromToday(step[1]) } : undefined,
+      responsibleId: SAMPLE_TEAM[index % SAMPLE_TEAM.length].id,
     };
   });
 }

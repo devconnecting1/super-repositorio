@@ -50,13 +50,13 @@ export const getSession = cache(async (): Promise<Session | null> => {
 
   const member = await supabase
     .from("company_members")
-    .select("company_id, companies(name, segment, team_size)")
+    .select("company_id, role, companies(name, segment, team_size)")
     .eq("user_id", claims.sub)
     .maybeSingle();
   if (member.error) throw new Error(member.error.message);
   if (!member.data?.companies) return null;
 
-  const { companies: company, company_id: companyId } = member.data;
+  const { companies: company, company_id: companyId, role } = member.data;
   const email = typeof claims.email === "string" ? claims.email : "";
   const name: unknown = claims.user_metadata?.name;
 
@@ -70,6 +70,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
       company: company.name,
       segment: findSegment(company.segment as SegmentId).id,
       teamSize: company.team_size,
+      role: role === "owner" ? "owner" : "member",
     },
   };
 });
