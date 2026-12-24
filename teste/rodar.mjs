@@ -1,4 +1,5 @@
 // Sobe o Supabase de mentira com uma imobiliária de exemplo: dono, interessados e imóveis.
+import crypto from "node:crypto";
 import { createUser, db, start } from "./supabase-falso.mjs";
 
 const owner = await createUser("marina@ipe.example", "senha-de-teste", { name: "Marina Duarte", company: "Imobiliária Ipê" });
@@ -20,4 +21,10 @@ await db.query(
      ($1, 'imoveis', 'Casa no Jardim Alvorada', '3 quartos, quintal', 'Disponível', 2400, 'aluguel')`,
   [company],
 );
+// Uma corretora já convidada e um convite esperando.
+const sha = (text) => crypto.createHash("sha256").update(text).digest("hex");
+await db.query("insert into public.invites (company_id, token_hash, name) values ($1, $2, 'Renata Alves')", [company, sha("convite-renata")]);
+const renata = await createUser("renata@ipe.example", "senha-de-teste", { name: "Renata Alves", invite: "convite-renata" });
+await db.query("update public.clients set responsible_id = $1 where name = 'Bruno Teixeira'", [renata]);
+await db.query("insert into public.invites (company_id, token_hash, name) values ($1, $2, 'Caio Sales')", [company, sha("x".repeat(43))]);
 await start();
