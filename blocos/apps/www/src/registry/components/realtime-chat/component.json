@@ -9,17 +9,8 @@
   "order": 800,
   "origin": "blocos",
   "component": "RealtimeChat",
-  "dependencies": [
-    "cn",
-    "lucide-react"
-  ],
-  "registryDependencies": [
-    "bubble",
-    "input-group",
-    "marker",
-    "message",
-    "message-scroller"
-  ],
+  "dependencies": ["@supabase/supabase-js", "cn", "lucide-react"],
+  "registryDependencies": ["bubble", "input-group", "marker", "message", "message-scroller"],
   "files": [
     {
       "path": "realtime-chat.tsx",
