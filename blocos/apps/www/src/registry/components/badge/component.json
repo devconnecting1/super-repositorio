@@ -1,0 +1,12 @@
+{
+  "name": "badge",
+  "title": "Selo",
+  "english": "Badge",
+  "group": "dados",
+  "description": "Marcador curto de situação ou categoria.",
+  "when": "Para dizer a situação de um item numa palavra.",
+  "width": 1,
+  "order": 230,
+  "origin": "shadcn",
+  "install": ["badge"]
+}

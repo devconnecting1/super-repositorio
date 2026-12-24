@@ -1,0 +1,12 @@
+{
+  "name": "combobox",
+  "title": "Lista com busca",
+  "english": "Combobox",
+  "group": "formularios",
+  "description": "Lista de opções que se filtra digitando.",
+  "when": "Listas longas, como clientes ou cidades.",
+  "width": 1,
+  "order": 180,
+  "origin": "shadcn",
+  "install": ["combobox"]
+}

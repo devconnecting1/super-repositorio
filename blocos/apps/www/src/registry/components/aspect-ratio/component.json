@@ -1,0 +1,12 @@
+{
+  "name": "aspect-ratio",
+  "title": "Proporção fixa",
+  "english": "Aspect Ratio",
+  "group": "dados",
+  "description": "Mantém a proporção de imagem ou vídeo.",
+  "when": "Galerias em que as imagens têm tamanhos diferentes.",
+  "width": 1,
+  "order": 280,
+  "origin": "shadcn",
+  "install": ["aspect-ratio"]
+}

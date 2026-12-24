@@ -1,0 +1,12 @@
+{
+  "name": "textarea",
+  "title": "Área de texto",
+  "english": "Textarea",
+  "group": "formularios",
+  "description": "Campo de várias linhas.",
+  "when": "Para observações e mensagens.",
+  "width": 1,
+  "order": 100,
+  "origin": "shadcn",
+  "install": ["textarea"]
+}

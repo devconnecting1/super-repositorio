@@ -1,0 +1,12 @@
+{
+  "name": "dropdown-menu",
+  "title": "Menu suspenso",
+  "english": "Dropdown Menu",
+  "group": "acoes",
+  "description": "Lista de ações que abre a partir de um botão.",
+  "when": "Para as ações secundárias de um item, sem ocupar espaço na tela.",
+  "width": 1,
+  "order": 60,
+  "origin": "shadcn",
+  "install": ["dropdown-menu"]
+}

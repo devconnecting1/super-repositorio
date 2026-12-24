@@ -1,0 +1,20 @@
+{
+  "name": "inner-side-menu",
+  "title": "Menu lateral de seção",
+  "english": "Inner Side Menu",
+  "group": "navegacao",
+  "description": "Menu secundário com grupos que abrem e fecham.",
+  "when": "Áreas com muitas subpáginas, como configurações.",
+  "width": 1,
+  "order": 770,
+  "origin": "blocos",
+  "component": "InnerSideMenu",
+  "dependencies": ["cn", "lucide-react"],
+  "registryDependencies": ["collapsible"],
+  "files": [
+    {
+      "path": "inner-side-menu.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

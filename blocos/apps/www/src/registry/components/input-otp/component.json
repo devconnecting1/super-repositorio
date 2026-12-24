@@ -1,0 +1,12 @@
+{
+  "name": "input-otp",
+  "title": "Código de verificação",
+  "english": "Input OTP",
+  "group": "formularios",
+  "description": "Campo dividido para códigos recebidos por e-mail ou SMS.",
+  "when": "Confirmação de acesso em duas etapas.",
+  "width": 1,
+  "order": 200,
+  "origin": "shadcn",
+  "install": ["input-otp"]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "resizable",
+  "title": "Painéis ajustáveis",
+  "english": "Resizable",
+  "group": "dados",
+  "description": "Divide a área em painéis que se arrastam.",
+  "when": "Editores e telas com lista e detalhe.",
+  "width": 2,
+  "order": 310,
+  "origin": "shadcn",
+  "install": ["resizable"]
+}

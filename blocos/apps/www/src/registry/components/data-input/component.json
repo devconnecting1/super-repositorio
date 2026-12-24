@@ -1,0 +1,20 @@
+{
+  "name": "data-input",
+  "title": "Campo para copiar",
+  "english": "Data Input",
+  "group": "formularios",
+  "description": "Mostra um valor com botões de copiar e de mostrar ou esconder.",
+  "when": "Endereços, chaves Pix e códigos que a pessoa precisa copiar.",
+  "width": 1,
+  "order": 550,
+  "origin": "blocos",
+  "component": "DataInput",
+  "dependencies": ["cn", "lucide-react"],
+  "registryDependencies": ["input-group"],
+  "files": [
+    {
+      "path": "data-input.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

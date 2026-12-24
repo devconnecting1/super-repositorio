@@ -1,0 +1,20 @@
+{
+  "name": "multi-select",
+  "title": "Seleção múltipla",
+  "english": "Multi Select",
+  "group": "formularios",
+  "description": "Escolhe vários itens com busca, mostrando cada escolha como selo.",
+  "when": "Etiquetas, responsáveis e categorias.",
+  "width": 1,
+  "order": 530,
+  "origin": "blocos",
+  "component": "MultiSelect",
+  "dependencies": ["@base-ui/react", "cn", "lucide-react"],
+  "registryDependencies": ["combobox"],
+  "files": [
+    {
+      "path": "multi-select.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

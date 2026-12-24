@@ -1,0 +1,12 @@
+{
+  "name": "select",
+  "title": "Lista de opções",
+  "english": "Select",
+  "group": "formularios",
+  "description": "Escolhe um item de uma lista fechada.",
+  "when": "Com mais de cinco opções; com poucas, prefira a escolha única.",
+  "width": 1,
+  "order": 170,
+  "origin": "shadcn",
+  "install": ["select"]
+}

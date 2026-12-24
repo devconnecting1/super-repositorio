@@ -1,0 +1,12 @@
+{
+  "name": "sonner",
+  "title": "Notificação rápida",
+  "english": "Sonner",
+  "group": "avisos",
+  "description": "Mensagem que aparece no canto e some sozinha.",
+  "when": "Para confirmar que uma ação deu certo, sem interromper.",
+  "width": 1,
+  "order": 340,
+  "origin": "shadcn",
+  "install": ["sonner"]
+}

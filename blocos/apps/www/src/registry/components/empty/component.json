@@ -1,0 +1,12 @@
+{
+  "name": "empty",
+  "title": "Estado vazio",
+  "english": "Empty State",
+  "group": "avisos",
+  "description": "Explica que ainda não há nada e oferece o primeiro passo.",
+  "when": "Listas e telas sem registros.",
+  "width": 1,
+  "order": 370,
+  "origin": "shadcn",
+  "install": ["empty"]
+}

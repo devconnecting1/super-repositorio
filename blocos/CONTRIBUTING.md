@@ -26,6 +26,7 @@ apps/www/
   src/app/                       Rotas do site, metadados e imagens de compartilhamento
   src/components/                Componentes do site
   src/features/                  Galeria, filtros e painéis de instalação
+  src/registry/components/         Componentes: um diretório por componente
   src/registry/blocks/
     kpi/kpi-01/
       kpi-01.tsx                 Componente instalável
@@ -161,6 +162,16 @@ A tarefa:
 Não edite à mão o JSON gerado nem o `src/features/gallery/catalog.ts`. Faça commit das mudanças do catálogo de origem junto com o componente e o manifesto. Os arquivos em `public/r/` são ignorados e gerados de novo na publicação.
 
 O catálogo público é plano: `/r/registry.json` e `/r/<id-do-bloco>.json`. As pastas de categoria só organizam o código. O índice público lista os arquivos sem o código; o JSON de cada item traz o código instalável.
+
+## Adicionando um componente
+
+Cada componente fica em `apps/www/src/registry/components/<nome>/`, com:
+
+- `component.json`: título em português, nome em inglês, grupo, descrição, quando usar, largura da prévia (1 ou 2), ordem e origem.
+- `example.tsx`: a prévia do site e o código da aba Uso, com dados fictícios brasileiros.
+- `<nome>.tsx`: só para os componentes do Blocos (`"origin": "blocos"`). Ele entra no registro público, então declare em `registryDependencies` e `dependencies` tudo o que o arquivo importa.
+
+Componentes que já existem no shadcn/ui usam `"origin": "shadcn"` e não têm arquivo próprio: instale o oficial em `packages/blocks-ui` e escreva só o exemplo. Os grupos são `acoes`, `formularios`, `dados`, `avisos`, `camadas` e `navegacao`. Depois rode `pnpm registry:build`.
 
 ## Conferindo suas mudanças
 

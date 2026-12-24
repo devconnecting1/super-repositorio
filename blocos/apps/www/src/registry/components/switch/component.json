@@ -1,0 +1,12 @@
+{
+  "name": "switch",
+  "title": "Interruptor",
+  "english": "Switch",
+  "group": "formularios",
+  "description": "Liga ou desliga uma configuração.",
+  "when": "Quando a mudança vale na hora, sem botão de salvar.",
+  "width": 1,
+  "order": 150,
+  "origin": "shadcn",
+  "install": ["switch"]
+}

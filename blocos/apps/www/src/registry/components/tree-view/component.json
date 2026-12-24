@@ -1,0 +1,20 @@
+{
+  "name": "tree-view",
+  "title": "Árvore de pastas",
+  "english": "Tree View",
+  "group": "dados",
+  "description": "Lista em níveis que abre e fecha, usável pelo teclado.",
+  "when": "Pastas, categorias e estruturas de menu.",
+  "width": 1,
+  "order": 630,
+  "origin": "blocos",
+  "component": "TreeView",
+  "dependencies": ["cn", "lucide-react"],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "tree-view.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

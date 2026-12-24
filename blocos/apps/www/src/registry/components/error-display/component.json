@@ -1,0 +1,20 @@
+{
+  "name": "error-display",
+  "title": "Quadro de erro",
+  "english": "Error Display",
+  "group": "avisos",
+  "description": "Mostra o erro, o que tentar, o detalhe técnico para copiar e o contato do suporte.",
+  "when": "Quando uma tela não carrega ou uma ação falha.",
+  "width": 2,
+  "order": 670,
+  "origin": "blocos",
+  "component": "ErrorDisplay",
+  "dependencies": ["cn", "lucide-react"],
+  "registryDependencies": ["button", "card"],
+  "files": [
+    {
+      "path": "error-display.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

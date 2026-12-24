@@ -1,0 +1,12 @@
+{
+  "name": "toggle-group",
+  "title": "Grupo de opções",
+  "english": "Toggle Group",
+  "group": "acoes",
+  "description": "Conjunto de botões em que se marca uma ou várias opções.",
+  "when": "De duas a cinco opções curtas, como a visão de lista ou de quadro.",
+  "width": 1,
+  "order": 30,
+  "origin": "shadcn",
+  "install": ["toggle-group"]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "info-tooltip",
+  "title": "Dica de informação",
+  "english": "Info Tooltip",
+  "group": "camadas",
+  "description": "Ícone de informação que abre uma explicação curta, também no toque.",
+  "when": "Ao lado de rótulos e números que geram dúvida.",
+  "width": 1,
+  "order": 710,
+  "origin": "blocos",
+  "component": "InfoTooltip",
+  "dependencies": ["cn", "lucide-react"],
+  "registryDependencies": ["popover"],
+  "files": [
+    {
+      "path": "info-tooltip.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "progress",
+  "title": "Barra de progresso",
+  "english": "Progress",
+  "group": "avisos",
+  "description": "Mostra quanto de uma tarefa já foi feito.",
+  "when": "Quando se sabe o total, como um envio de arquivo.",
+  "width": 1,
+  "order": 350,
+  "origin": "shadcn",
+  "install": ["progress"]
+}

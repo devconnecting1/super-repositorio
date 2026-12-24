@@ -1,0 +1,20 @@
+{
+  "name": "banner",
+  "title": "Faixa de aviso",
+  "english": "Banner",
+  "group": "avisos",
+  "description": "Faixa no topo para avisos que valem em várias páginas, com opção de fechar.",
+  "when": "Sem conexão, pagamento pendente ou manutenção marcada.",
+  "width": 2,
+  "order": 660,
+  "origin": "blocos",
+  "component": "Banner",
+  "dependencies": ["cn", "lucide-react", "class-variance-authority"],
+  "registryDependencies": ["button"],
+  "files": [
+    {
+      "path": "banner.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "sheet",
+  "title": "Painel lateral",
+  "english": "Sheet",
+  "group": "camadas",
+  "description": "Painel que entra pela borda da tela.",
+  "when": "Editar um registro sem perder a lista de vista.",
+  "width": 1,
+  "order": 400,
+  "origin": "shadcn",
+  "install": ["sheet"]
+}

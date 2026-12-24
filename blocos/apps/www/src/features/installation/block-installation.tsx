@@ -17,9 +17,12 @@ import { useInstallationTab } from "./use-installation-tab";
 
 type InstallationProps = {
   registryItem: string;
-  registryUrl: string;
+  /** Sem endereço, a aba Código não aparece: é o caso dos componentes oficiais do shadcn/ui. */
+  registryUrl?: string;
   usage: string;
   preview?: ReactNode;
+  installationNote?: ReactNode;
+  usageNote?: ReactNode;
 };
 
 const runners = {
@@ -36,7 +39,7 @@ export function BlockInstallation(props: InstallationProps) {
     <Suspense
       fallback={
         <Tabs value={null} className="min-w-0 flex-1 gap-6" aria-busy="true">
-          <InstallationTabsList hasPreview={Boolean(props.preview)} />
+          <InstallationTabsList hasPreview={Boolean(props.preview)} hasCode={Boolean(props.registryUrl)} />
           <CodeSkeleton />
         </Tabs>
       }
@@ -46,8 +49,16 @@ export function BlockInstallation(props: InstallationProps) {
   );
 }
 
-function BlockInstallationContent({ registryItem, registryUrl, usage, preview }: InstallationProps) {
-  const [tab, setTab] = useInstallationTab(Boolean(preview));
+function BlockInstallationContent({
+  registryItem,
+  registryUrl,
+  usage,
+  preview,
+  installationNote,
+  usageNote,
+}: InstallationProps) {
+  const hasCode = Boolean(registryUrl);
+  const [tab, setTab] = useInstallationTab(Boolean(preview), hasCode);
   const [packageManager, setPackageManager] = useState("pnpm");
   const [hasOpenedSource, setHasOpenedSource] = useState(tab === "code");
   if (tab === "code" && !hasOpenedSource) setHasOpenedSource(true);
@@ -56,13 +67,14 @@ function BlockInstallationContent({ registryItem, registryUrl, usage, preview }:
 
   return (
     <Tabs value={tab} onValueChange={(value) => setTab(String(value))} className="min-w-0 flex-1 gap-6">
-      <InstallationTabsList hasPreview={Boolean(preview)} />
+      <InstallationTabsList hasPreview={Boolean(preview)} hasCode={hasCode} />
       {preview && (
         <TabsContent value="preview" className="flex min-w-0 flex-col">
           {preview}
         </TabsContent>
       )}
-      <TabsContent value="installation" className="min-w-0">
+      <TabsContent value="installation" className="flex min-w-0 flex-col gap-4">
+        {installationNote}
         <CodeBlockRoot className="rounded-none">
           <Tabs
             value={packageManager}
@@ -94,24 +106,27 @@ function BlockInstallationContent({ registryItem, registryUrl, usage, preview }:
           </Tabs>
         </CodeBlockRoot>
       </TabsContent>
-      <TabsContent value="usage" className="min-w-0">
+      <TabsContent value="usage" className="flex min-w-0 flex-col gap-4">
+        {usageNote}
         <CodeBlock code={usage} language="tsx" lineNumbers />
       </TabsContent>
-      <TabsContent value="code" keepMounted={hasOpenedSource} className="flex min-w-0 flex-col gap-6">
-        {hasOpenedSource && (
-          <BlockSource
-            key={registryUrl}
-            registryUrl={registryUrl}
-            packageManager={packageManager}
-            componentCommand={runners[packageManager as keyof typeof runners]}
-          />
-        )}
-      </TabsContent>
+      {registryUrl && (
+        <TabsContent value="code" keepMounted={hasOpenedSource} className="flex min-w-0 flex-col gap-6">
+          {hasOpenedSource && (
+            <BlockSource
+              key={registryUrl}
+              registryUrl={registryUrl}
+              packageManager={packageManager}
+              componentCommand={runners[packageManager as keyof typeof runners]}
+            />
+          )}
+        </TabsContent>
+      )}
     </Tabs>
   );
 }
 
-function InstallationTabsList({ hasPreview }: { hasPreview: boolean }) {
+function InstallationTabsList({ hasPreview, hasCode }: { hasPreview: boolean; hasCode: boolean }) {
   return (
     <TabsList
       variant="line"
@@ -121,7 +136,7 @@ function InstallationTabsList({ hasPreview }: { hasPreview: boolean }) {
       {hasPreview && <TabsTrigger value="preview">Prévia</TabsTrigger>}
       <TabsTrigger value="installation">Instalação</TabsTrigger>
       <TabsTrigger value="usage">Uso</TabsTrigger>
-      <TabsTrigger value="code">Código</TabsTrigger>
+      {hasCode && <TabsTrigger value="code">Código</TabsTrigger>}
     </TabsList>
   );
 }

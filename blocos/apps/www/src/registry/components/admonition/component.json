@@ -1,0 +1,20 @@
+{
+  "name": "admonition",
+  "title": "Aviso com ações",
+  "english": "Admonition",
+  "group": "avisos",
+  "description": "Aviso padrão em quatro tons, com título, texto e botões.",
+  "when": "Um aviso sobre um passo da tela, colocado ao lado dele.",
+  "width": 2,
+  "order": 650,
+  "origin": "blocos",
+  "component": "Admonition",
+  "dependencies": ["cn", "lucide-react", "class-variance-authority"],
+  "registryDependencies": ["alert"],
+  "files": [
+    {
+      "path": "admonition.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "breadcrumb",
+  "title": "Trilha de navegação",
+  "english": "Breadcrumb",
+  "group": "navegacao",
+  "description": "Mostra o caminho até a página atual.",
+  "when": "Sites e painéis com três níveis ou mais.",
+  "width": 1,
+  "order": 450,
+  "origin": "shadcn",
+  "install": ["breadcrumb"]
+}

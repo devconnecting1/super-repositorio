@@ -1,0 +1,12 @@
+{
+  "name": "separator",
+  "title": "Separador",
+  "english": "Separator",
+  "group": "dados",
+  "description": "Linha que divide conteúdos.",
+  "when": "Entre grupos próximos, sem criar outro cartão.",
+  "width": 1,
+  "order": 320,
+  "origin": "shadcn",
+  "install": ["separator"]
+}

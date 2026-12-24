@@ -1,0 +1,20 @@
+{
+  "name": "success-check",
+  "title": "Confirmação animada",
+  "english": "Success Check",
+  "group": "avisos",
+  "description": "Círculo com o visto que se desenha, respeitando o ajuste de menos movimento.",
+  "when": "Fim de um cadastro ou pagamento.",
+  "width": 1,
+  "order": 680,
+  "origin": "blocos",
+  "component": "SuccessCheck",
+  "dependencies": ["cn"],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "success-check.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -3,11 +3,24 @@
   "tasks": {
     "registry:build": {
       "inputs": ["src/registry/**", "scripts/*.mjs", "package.json"],
-      "outputs": ["registry.json", "src/features/gallery/catalog.ts", "public/r/**"]
+      "outputs": [
+        "registry.json",
+        "src/features/gallery/catalog.ts",
+        "src/features/components/catalog.ts",
+        "src/features/components/lazy-component-previews.tsx",
+        "public/r/**"
+      ]
     },
     "build": {
       "dependsOn": ["^build", "registry:build"],
-      "inputs": ["$TURBO_DEFAULT$", ".env*", "!public/r/**", "!registry.json", "!src/features/gallery/catalog.ts"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*",
+        "!public/r/**",
+        "!registry.json",
+        "!src/features/gallery/catalog.ts",
+        "!src/features/components/catalog.ts"
+      ],
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "out/**"]
     },
     "dev": {

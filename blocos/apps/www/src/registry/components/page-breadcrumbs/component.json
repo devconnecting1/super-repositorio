@@ -1,0 +1,20 @@
+{
+  "name": "page-breadcrumbs",
+  "title": "Barra de caminho da página",
+  "english": "Page Breadcrumbs",
+  "group": "navegacao",
+  "description": "Trilha de navegação em faixa, com ações à direita.",
+  "when": "Topo de páginas internas de um painel.",
+  "width": 2,
+  "order": 720,
+  "origin": "blocos",
+  "component": "PageBreadcrumbs",
+  "dependencies": ["cn"],
+  "registryDependencies": ["breadcrumb"],
+  "files": [
+    {
+      "path": "page-breadcrumbs.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

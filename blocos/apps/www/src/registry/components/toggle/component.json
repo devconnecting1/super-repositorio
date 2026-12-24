@@ -1,0 +1,12 @@
+{
+  "name": "toggle",
+  "title": "Botão liga e desliga",
+  "english": "Toggle",
+  "group": "acoes",
+  "description": "Botão que fica marcado enquanto a opção está ativa.",
+  "when": "Para ligar uma opção de formatação ou de exibição sem abrir um menu.",
+  "width": 1,
+  "order": 20,
+  "origin": "shadcn",
+  "install": ["toggle"]
+}

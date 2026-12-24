@@ -1,0 +1,20 @@
+{
+  "name": "text-confirm-dialog",
+  "title": "Confirmação digitando",
+  "english": "Text Confirm Dialog",
+  "group": "camadas",
+  "description": "Só libera a ação depois que a pessoa digita o texto pedido.",
+  "when": "Ações que não têm volta, como excluir uma empresa.",
+  "width": 1,
+  "order": 700,
+  "origin": "blocos",
+  "component": "TextConfirmDialog",
+  "dependencies": [],
+  "registryDependencies": ["button", "dialog", "input"],
+  "files": [
+    {
+      "path": "text-confirm-dialog.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

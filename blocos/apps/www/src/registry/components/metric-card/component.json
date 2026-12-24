@@ -1,0 +1,20 @@
+{
+  "name": "metric-card",
+  "title": "Cartão de métrica",
+  "english": "Metric Card",
+  "group": "dados",
+  "description": "Número principal com variação, mini gráfico e estado de carregamento.",
+  "when": "Indicador que precisa mostrar tendência. Para outros formatos, veja os blocos de KPI.",
+  "width": 1,
+  "order": 600,
+  "origin": "blocos",
+  "component": "MetricCard",
+  "dependencies": ["cn", "lucide-react"],
+  "registryDependencies": ["card", "skeleton"],
+  "files": [
+    {
+      "path": "metric-card.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

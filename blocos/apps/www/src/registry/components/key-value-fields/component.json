@@ -1,0 +1,20 @@
+{
+  "name": "key-value-fields",
+  "title": "Pares de campos",
+  "english": "Key/Value Field Array",
+  "group": "formularios",
+  "description": "Adiciona e remove linhas de nome e valor, avisando a linha incompleta.",
+  "when": "Campos personalizados e configurações.",
+  "width": 2,
+  "order": 560,
+  "origin": "blocos",
+  "component": "KeyValueFields",
+  "dependencies": ["cn", "lucide-react"],
+  "registryDependencies": ["button", "input"],
+  "files": [
+    {
+      "path": "key-value-fields.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

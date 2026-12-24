@@ -1,0 +1,12 @@
+{
+  "name": "skeleton",
+  "title": "Esqueleto de carregamento",
+  "english": "Skeleton",
+  "group": "avisos",
+  "description": "Formas cinzas no lugar do conteúdo que está chegando.",
+  "when": "Carregamentos curtos com layout conhecido.",
+  "width": 1,
+  "order": 360,
+  "origin": "shadcn",
+  "install": ["skeleton"]
+}

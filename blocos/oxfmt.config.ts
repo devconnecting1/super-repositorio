@@ -14,6 +14,8 @@ export default defineConfig({
     "apps/www/src/features/gallery/catalog.ts",
     "apps/www/src/features/gallery/homepage-catalog.tsx",
     "apps/www/src/features/gallery/lazy-preview-components.tsx",
+    "apps/www/src/features/components/catalog.ts",
+    "apps/www/src/features/components/lazy-component-previews.tsx",
     "apps/www/src/components/ui/**",
     "packages/blocks-ui/src/components/**",
   ],

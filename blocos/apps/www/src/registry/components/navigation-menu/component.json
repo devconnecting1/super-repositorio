@@ -1,0 +1,12 @@
+{
+  "name": "navigation-menu",
+  "title": "Menu do site",
+  "english": "Navigation Menu",
+  "group": "navegacao",
+  "description": "Menu principal com painéis que abrem.",
+  "when": "Cabeçalho de site com grupos de páginas.",
+  "width": 2,
+  "order": 470,
+  "origin": "shadcn",
+  "install": ["navigation-menu"]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "accordion",
+  "title": "Sanfona",
+  "english": "Accordion",
+  "group": "dados",
+  "description": "Seções que abrem e fecham.",
+  "when": "Perguntas frequentes e detalhes que nem todos precisam ver.",
+  "width": 1,
+  "order": 250,
+  "origin": "shadcn",
+  "install": ["accordion"]
+}

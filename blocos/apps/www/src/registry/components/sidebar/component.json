@@ -1,0 +1,12 @@
+{
+  "name": "sidebar",
+  "title": "Barra lateral",
+  "english": "Sidebar",
+  "group": "navegacao",
+  "description": "Menu principal de um app, à esquerda.",
+  "when": "Painéis com várias áreas. Veja também os blocos de navegação.",
+  "width": 2,
+  "order": 480,
+  "origin": "shadcn",
+  "install": ["sidebar"]
+}

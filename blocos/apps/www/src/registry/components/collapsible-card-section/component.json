@@ -1,0 +1,20 @@
+{
+  "name": "collapsible-card-section",
+  "title": "Seção recolhível de cartão",
+  "english": "Collapsible Card Section",
+  "group": "dados",
+  "description": "Esconde campos avançados dentro de um cartão até a pessoa abrir.",
+  "when": "Ajustes que a maioria pode pular.",
+  "width": 1,
+  "order": 640,
+  "origin": "blocos",
+  "component": "CollapsibleCardSection",
+  "dependencies": ["cn", "lucide-react"],
+  "registryDependencies": ["collapsible"],
+  "files": [
+    {
+      "path": "collapsible-card-section.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

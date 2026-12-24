@@ -1,0 +1,12 @@
+{
+  "name": "hover-card",
+  "title": "Cartão ao passar o mouse",
+  "english": "Hover Card",
+  "group": "camadas",
+  "description": "Prévia de um item quando o mouse para sobre ele.",
+  "when": "Informação extra, nunca essencial: no celular não aparece.",
+  "width": 1,
+  "order": 430,
+  "origin": "shadcn",
+  "install": ["hover-card"]
+}

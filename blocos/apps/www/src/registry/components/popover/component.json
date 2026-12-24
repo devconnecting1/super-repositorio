@@ -1,0 +1,12 @@
+{
+  "name": "popover",
+  "title": "Balão",
+  "english": "Popover",
+  "group": "camadas",
+  "description": "Caixa flutuante com conteúdo interativo.",
+  "when": "Filtros e ajustes rápidos junto de um botão.",
+  "width": 1,
+  "order": 420,
+  "origin": "shadcn",
+  "install": ["popover"]
+}

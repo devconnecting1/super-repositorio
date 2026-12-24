@@ -1,0 +1,12 @@
+{
+  "name": "button",
+  "title": "Botão",
+  "english": "Button",
+  "group": "acoes",
+  "description": "Botões nas variações principal, contorno, secundária, fantasma e perigo.",
+  "when": "Um único botão principal por tela; os outros ficam em contorno ou fantasma.",
+  "width": 1,
+  "order": 10,
+  "origin": "shadcn",
+  "install": ["button"]
+}

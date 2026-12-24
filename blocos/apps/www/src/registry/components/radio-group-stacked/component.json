@@ -1,0 +1,20 @@
+{
+  "name": "radio-group-stacked",
+  "title": "Escolha empilhada",
+  "english": "Radio Group Stacked",
+  "group": "formularios",
+  "description": "Opções de escolha única numa lista unida, cada uma com descrição.",
+  "when": "Várias opções com uma linha de explicação cada.",
+  "width": 1,
+  "order": 520,
+  "origin": "blocos",
+  "component": "RadioGroupStacked",
+  "dependencies": ["cn"],
+  "registryDependencies": ["radio-group"],
+  "files": [
+    {
+      "path": "radio-group-stacked.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "input",
+  "title": "Campo de texto",
+  "english": "Input",
+  "group": "formularios",
+  "description": "Campo de uma linha para texto, e-mail, número ou senha.",
+  "when": "Sempre com rótulo; o texto de exemplo não substitui o rótulo.",
+  "width": 1,
+  "order": 90,
+  "origin": "shadcn",
+  "install": ["input"]
+}
