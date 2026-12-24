@@ -86,7 +86,7 @@ export async function CompanyAnalytics({ account }: { account: Account }) {
         <StatCard label="Origem que mais traz" value={best.label} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2 lg:[&>:last-child:nth-child(odd)]:col-span-2">
         <Panel title="Por origem">
           <Bars items={origins} />
         </Panel>
