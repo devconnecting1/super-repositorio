@@ -8,9 +8,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_CONFIG } from "@/config/app-config";
+import type { SegmentId } from "@/data/segments";
 import { firstDueDate, type Trial } from "@/lib/billing";
 import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
-import { CUSTOM_PLAN } from "@/lib/plans";
+import { planSegment } from "@/lib/plan-segments";
+import { CUSTOM_PLAN, PLANS, type PlanId } from "@/lib/plans";
 import { formatCurrency } from "@/lib/utils";
 import type { BillingPage, InvoiceItem } from "@/server/billing/page-data";
 
@@ -37,7 +39,15 @@ function trialNote({ daysLeft, endsAt }: Trial) {
   return `Seu teste grátis vai até ${day(endsAt)}. Assinando antes, a primeira fatura vence depois dele.`;
 }
 
-export function Subscription({ data, presenting = false }: { data: BillingPage; presenting?: boolean }) {
+interface Props {
+  data: BillingPage;
+  presenting?: boolean;
+  /** Cada conta usa um segmento: os cartões mostram só o que ele tem. */
+  segment: SegmentId;
+  chosen?: PlanId;
+}
+
+export function Subscription({ data, presenting = false, segment, chosen }: Props) {
   return (
     <div className="@container flex flex-col gap-4 md:gap-6">
       <ModuleHeader
@@ -45,12 +55,28 @@ export function Subscription({ data, presenting = false }: { data: BillingPage; 
         description="A mensalidade do SIGRA, por Pix, boleto, crédito ou débito."
         chooseSegment={false}
       />
-      <Content data={data} presenting={presenting} />
+      <Content data={data} presenting={presenting} segment={segment} chosen={chosen} />
     </div>
   );
 }
 
-function Content({ data, presenting }: { data: BillingPage; presenting: boolean }) {
+/** Com a assinatura aberta, o botão de cada cartão marca o plano no formulário. */
+function chooseActions() {
+  return Object.fromEntries(
+    PLANS.map((plan) => [
+      plan.id,
+      <Button key={plan.id} asChild className="w-full">
+        <Link href={`?plano=${plan.id}#assinar`} prefetch={false}>
+          Escolher o {plan.name}
+        </Link>
+      </Button>,
+    ]),
+  );
+}
+
+function Content({ data, presenting = false, segment, chosen }: Props) {
+  const cards = [planSegment(segment)];
+
   if (data.state === "demo") {
     return (
       <Card className="w-full">
@@ -59,7 +85,7 @@ function Content({ data, presenting }: { data: BillingPage; presenting: boolean 
           <CardTitle className="text-2xl">Planos do SIGRA</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <PlanCards />
+          <PlanCards segments={cards} />
           <div className="@3xl:mx-auto @3xl:w-full @3xl:max-w-lg">
             <PaymentMethods invoice={null} />
           </div>
@@ -90,7 +116,7 @@ function Content({ data, presenting }: { data: BillingPage; presenting: boolean 
             </CardDescription>
           </CardHeader>
         </Card>
-        <PlanCards />
+        <PlanCards segments={cards} />
       </>
     );
   }
@@ -105,13 +131,8 @@ function Content({ data, presenting }: { data: BillingPage; presenting: boolean 
     return (
       <>
         {testNotice}
-        {data.agreed === null && <PlanCards />}
-        {data.agreed === null && data.noCharges && (
-          <p className="bg-muted/50 rounded-lg border p-3 text-sm">
-            No seu segmento não há a tela Cobranças: entre os planos, o que muda para você é o número de pessoas.
-          </p>
-        )}
-        <Card className="w-full">
+        {data.agreed === null && <PlanCards segments={cards} actions={data.isOwner ? chooseActions() : {}} />}
+        <Card id="assinar" className="w-full scroll-mt-20">
           <CardHeader>
             <CardDescription>Mensalidade</CardDescription>
             <CardTitle className="text-2xl">
@@ -122,6 +143,8 @@ function Content({ data, presenting }: { data: BillingPage; presenting: boolean 
           <CardContent>
             {data.isOwner ? (
               <SubscribeForm
+                key={chosen}
+                initial={chosen}
                 company={data.company}
                 agreed={data.agreed}
                 afterTrial={

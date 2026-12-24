@@ -52,14 +52,17 @@ export function SubscribeForm({
   company,
   agreed,
   afterTrial,
+  initial = PLANS[0].id,
 }: {
   company: string;
   agreed: number | null;
+  /** O plano já marcado, quando a pessoa veio de um cartão. */
+  initial?: PlanId;
   /** Assinando durante o teste grátis, o dia do primeiro vencimento, "06/01/2027". */
   afterTrial?: string;
 }) {
   const { saving, run } = useSave();
-  const [plan, setPlan] = useState<PlanId>(PLANS[0].id);
+  const [plan, setPlan] = useState<PlanId>(initial);
   const chosen = PLANS.find((item) => item.id === plan) ?? PLANS[0];
   const label = agreed === null ? `Assinar o ${chosen.name}` : "Assinar";
 

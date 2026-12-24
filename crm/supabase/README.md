@@ -113,7 +113,8 @@ de app não verificado e há o limite de 100 pessoas. A verificação dos acesso
 da empresa aos clientes dela). A empresa só lê; quem grava é o servidor. Com 7 dias de atraso ela só lê os
 próprios dados e, com 30, só a tela de pagamento. Nada é apagado.
 
-Os planos, preços e o que cada um inclui ficam em `src/lib/plans.ts`, e a página pública é `/precos`.
+Os planos, preços e o que cada um soma ficam em `src/lib/plans.ts` (o que o primeiro já traz sai do menu do
+segmento, em `src/lib/plan-segments.ts`), e a página pública é `/precos`.
 O plano e o número de pessoas contratados ficam em `subscriptions`; o banco recusa convite acima do limite.
 Cada conta usa um segmento: o dono escolhe uma vez, e a troca é feita em `/admin/assinaturas`. No Empresarial não
 há preço na tela: o valor combinado é lançado em `/admin/assinaturas` e fica em `agreed_prices`, que a empresa só

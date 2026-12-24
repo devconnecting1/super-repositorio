@@ -1,5 +1,4 @@
 // O que a tela Assinatura mostra.
-import { isClientPath } from "@/lib/access";
 import type { Trial } from "@/lib/billing";
 import { findPlan, planName } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -33,8 +32,6 @@ export type BillingPage =
       company: string;
       isOwner: boolean;
       agreed: number | null;
-      /** O segmento não tem a tela Cobranças: Pix, boleto e nota não mudam nada para esta empresa. */
-      noCharges: boolean;
       test: boolean;
       trial: Trial | null;
     }
@@ -74,11 +71,10 @@ export async function getBillingPage(): Promise<BillingPage> {
 
   const agreed = agreedPrice.data?.value ?? null;
   const subscriptionId = subscription.data?.asaas_subscription_id;
-  const { companyId, company, segment } = session.account;
+  const { companyId, company } = session.account;
   if (!subscriptionId) {
     const [owner, { trial }] = await Promise.all([isOwner(session), getTrialState()]);
-    const noCharges = !isClientPath("/dashboard/cobrancas", segment, undefined);
-    return { state: "new", company, isOwner: owner, agreed, noCharges, test: config.test, trial };
+    return { state: "new", company, isOwner: owner, agreed, test: config.test, trial };
   }
 
   try {
