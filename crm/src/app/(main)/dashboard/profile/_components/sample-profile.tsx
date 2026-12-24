@@ -20,12 +20,14 @@ import { PersonalDetails } from "./profile-personal-details";
 import { ProfileStatusSidebar } from "./profile-status-sidebar";
 import { TimeOffDetails } from "./profile-time-off-details";
 
-/** Perfil de RH do modelo, com dados de exemplo. Só aparece na visão de administrador. */
-export function SampleProfile() {
+/** Perfil de RH do modelo, com dados de exemplo. Aparece na visão de administrador e na apresentação. */
+export function SampleProfile({ presenting = false }: { presenting?: boolean }) {
   return (
     <div className="flex flex-col gap-4 py-4">
       <p className="bg-muted/50 mx-4 rounded-lg border p-3 text-sm">
-        Abaixo, a tela de perfil de exemplo, visível só para o administrador.
+        {presenting
+          ? "Tela de perfil com dados de exemplo."
+          : "Abaixo, a tela de perfil de exemplo, visível só para o administrador."}
       </p>
       <Breadcrumb className="px-4">
         <BreadcrumbList>

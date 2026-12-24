@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import Link from "next/link";
 
 import { cn } from "cn";
@@ -8,6 +10,7 @@ import { MessageCircle, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { findSegment, type SegmentId } from "@/data/segments";
+import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useSave } from "@/lib/use-save.client";
 import { brazilWhatsApp, whatsappLink } from "@/lib/whatsapp";
 import { moveClient } from "@/server/data-actions";
@@ -16,9 +19,21 @@ import { EmptyList, PageTitle, StatCard } from "../../_components/stats";
 import type { Client } from "../../clientes/_components/data";
 
 /** As pessoas em colunas, pela etapa em que estão. Mudar a etapa salva na conta. */
-export function CompanyFunnel({ segmentId, clients }: { segmentId: SegmentId; clients: Client[] }) {
+export function CompanyFunnel({
+  segmentId,
+  clients: saved,
+  demo = false,
+}: {
+  segmentId: SegmentId;
+  clients: Client[];
+  /** Modo apresentação: a etapa muda só na tela. */
+  demo?: boolean;
+}) {
   const segment = findSegment(segmentId);
   const { saving, run } = useSave();
+  const guard = useWhatsAppGuard();
+  const [samples, setSamples] = useState(saved);
+  const clients = demo ? samples : saved;
   const last = segment.stages.at(-1);
   // Etapas de um ramo anterior ficam numa coluna à parte, para ninguém sumir.
   const others = clients.filter((client) => !segment.stages.includes(client.stage));
@@ -78,6 +93,11 @@ export function CompanyFunnel({ segmentId, clients }: { segmentId: SegmentId; cl
                         disabled={saving}
                         onChange={(event) => {
                           const next = event.target.value;
+                          if (demo) {
+                            return setSamples((list) =>
+                              list.map((item) => (item.id === client.id ? { ...item, stage: next } : item)),
+                            );
+                          }
                           run(() => moveClient({ id: client.id, stage: next }));
                         }}
                       >
@@ -96,6 +116,7 @@ export function CompanyFunnel({ segmentId, clients }: { segmentId: SegmentId; cl
                             href={whatsappLink("", client.phone)}
                             target="_blank"
                             rel="noreferrer"
+                            onClick={guard}
                             aria-label={`Abrir o WhatsApp de ${client.name}`}
                           >
                             <MessageCircle aria-hidden />

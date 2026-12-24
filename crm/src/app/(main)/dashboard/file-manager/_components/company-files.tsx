@@ -40,7 +40,16 @@ async function upload(file: File) {
   return error ? `Não consegui enviar ${file.name}.` : null;
 }
 
-export function CompanyFiles({ files }: { files: CompanyFile[] }) {
+export function CompanyFiles({
+  files: stored,
+  demo = false,
+}: {
+  files: CompanyFile[];
+  /** Modo apresentação: o arquivo escolhido não sai do aparelho. */
+  demo?: boolean;
+}) {
+  const [samples, setSamples] = useState(stored);
+  const files = demo ? samples : stored;
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -54,6 +63,19 @@ export function CompanyFiles({ files }: { files: CompanyFile[] }) {
     if (chosen.length === 0) return;
     const tooBig = chosen.find((file) => file.size > MAX_FILE_BYTES);
     if (tooBig) return toast.error(`${tooBig.name} passa de 20 MB.`);
+
+    if (demo) {
+      const createdAt = new Date().toISOString();
+      return setSamples((list) => [
+        ...chosen.map((file, index) => ({
+          path: `apresentacao/novo-${list.length + index}`,
+          name: file.name,
+          size: file.size,
+          createdAt,
+        })),
+        ...list,
+      ]);
+    }
 
     setBusy(true);
     try {
@@ -69,12 +91,14 @@ export function CompanyFiles({ files }: { files: CompanyFile[] }) {
   }
 
   async function download(file: CompanyFile) {
+    if (demo) return toast.info("Arquivo de exemplo: no modo apresentação nada é baixado.");
     const link = await fileLink(file.path).catch(() => null);
     if (!link?.ok) return toast.error(link?.error ?? "Não consegui baixar.");
     window.location.assign(link.url);
   }
 
   async function remove(file: CompanyFile) {
+    if (demo) return setSamples((list) => list.filter((item) => item.path !== file.path));
     setBusy(true);
     const result = await deleteFile(file.path).catch(() => null);
     setBusy(false);
@@ -83,7 +107,14 @@ export function CompanyFiles({ files }: { files: CompanyFile[] }) {
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <PageTitle title="Arquivos" description="Contratos, fotos e documentos da empresa, até 20 MB cada.">
+      <PageTitle
+        title="Arquivos"
+        description={
+          demo
+            ? "Arquivos de exemplo. O que for escolhido aqui não é enviado a lugar nenhum."
+            : "Contratos, fotos e documentos da empresa, até 20 MB cada."
+        }
+      >
         <Button disabled={busy} onClick={() => input.current?.click()}>
           <Upload aria-hidden data-icon="inline-start" />
           {busy ? "Aguarde..." : "Enviar arquivo"}

@@ -21,6 +21,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { format } from "@/lib/date";
+import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { whatsappLink } from "@/lib/whatsapp";
 
@@ -163,6 +164,7 @@ export interface EventSummary {
 /** O que aparece ao tocar num compromisso da agenda. */
 export function EventDetails({ event, onClose }: { event: EventSummary | null; onClose: () => void }) {
   const [confirming, setConfirming] = useState(false);
+  const guard = useWhatsAppGuard();
 
   return (
     <Dialog
@@ -202,7 +204,12 @@ export function EventDetails({ event, onClose }: { event: EventSummary | null; o
           )}
           {event?.reminder && (
             <Button asChild variant="outline">
-              <a href={whatsappLink(event.reminder.text, event.reminder.phone)} target="_blank" rel="noreferrer">
+              <a
+                href={whatsappLink(event.reminder.text, event.reminder.phone)}
+                target="_blank"
+                rel="noreferrer"
+                onClick={guard}
+              >
                 <MessageCircle aria-hidden data-icon="inline-start" />
                 Lembrar no WhatsApp
               </a>

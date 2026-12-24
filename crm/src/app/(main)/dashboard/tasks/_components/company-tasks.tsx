@@ -34,15 +34,44 @@ function sorted(tasks: Task[], filter: Filter) {
   return tasks.filter((task) => !task.doneAt).sort((a, b) => (a.due ?? "9999").localeCompare(b.due ?? "9999"));
 }
 
-export function CompanyTasks({ tasks, today }: { tasks: Task[]; today: string }) {
+export function CompanyTasks({
+  tasks: saved,
+  today,
+  demo = false,
+}: {
+  tasks: Task[];
+  today: string;
+  /** Modo apresentação: as mudanças ficam só na tela. */
+  demo?: boolean;
+}) {
   const [filter, setFilter] = useState<Filter>("open");
   const { saving, run } = useSave();
+  const [samples, setSamples] = useState(saved);
+  const tasks = demo ? samples : saved;
   const visible = sorted(tasks, filter);
+
+  function toggle(task: Task, done: boolean) {
+    if (!demo) return run(() => setTaskDone({ id: task.id, done }));
+    const doneAt = done ? new Date().toISOString() : undefined;
+    setSamples((list) => list.map((item) => (item.id === task.id ? { ...item, doneAt } : item)));
+  }
+
+  function remove(task: Task) {
+    if (!demo) return run(() => deleteTask(task.id));
+    setSamples((list) => list.filter((item) => item.id !== task.id));
+  }
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <PageTitle title="Tarefas" description="O que precisa ser feito, com prazo. Salvo na conta da sua empresa." />
-      <NewTask />
+      <PageTitle
+        title="Tarefas"
+        description={`O que precisa ser feito, com prazo. ${demo ? "Nada é salvo." : "Salvo na conta da sua empresa."}`}
+      />
+      <NewTask
+        onDemo={
+          demo ? (task) => setSamples((list) => [{ ...task, id: `nova-${list.length + 1}` }, ...list]) : undefined
+        }
+      />
 
       <div className="flex gap-2">
         {FILTERS.map((item) => (
@@ -71,13 +100,13 @@ export function CompanyTasks({ tasks, today }: { tasks: Task[]; today: string })
                 checked={Boolean(task.doneAt)}
                 disabled={saving}
                 aria-label={task.doneAt ? `Reabrir ${task.title}` : `Concluir ${task.title}`}
-                onCheckedChange={(checked) => run(() => setTaskDone({ id: task.id, done: checked === true }))}
+                onCheckedChange={(checked) => toggle(task, checked === true)}
               />
               <p className={cn("min-w-0 flex-1 text-sm", task.doneAt && "text-muted-foreground line-through")}>
                 {task.title}
               </p>
               {task.due && <Due due={task.due} today={today} done={Boolean(task.doneAt)} />}
-              <RowActions label={task.title} disabled={saving} onDelete={() => run(() => deleteTask(task.id))} />
+              <RowActions label={task.title} disabled={saving} onDelete={() => remove(task)} />
             </li>
           ))}
         </ul>
@@ -93,7 +122,7 @@ function Due({ due, today, done }: { due: string; today: string; done: boolean }
   return <Badge variant="secondary">{days === 0 ? "Hoje" : formatDay(due)}</Badge>;
 }
 
-function NewTask() {
+function NewTask({ onDemo }: { onDemo?: (task: { title: string; due?: string }) => void }) {
   const [titleError, setTitleError] = useState(false);
   const title = useRef<HTMLInputElement>(null);
   const { saving, run } = useSave();
@@ -110,6 +139,10 @@ function NewTask() {
       return;
     }
     setTitleError(false);
+    if (onDemo) {
+      onDemo({ title: text, due: due || undefined });
+      return form.reset();
+    }
     run(
       () => addTask({ title: text, due: due || undefined }),
       () => form.reset(),

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { listClients } from "@/server/data";
+import { companyData } from "@/server/company-data";
 import { requireAccount } from "@/server/session";
 
 import { CompanyFunnel } from "./_components/company-funnel";
@@ -15,5 +15,8 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const account = await requireAccount();
-  return <CompanyFunnel segmentId={account.segment} clients={(await listClients()) ?? []} />;
+  const data = await companyData();
+  return (
+    <CompanyFunnel segmentId={account.segment} clients={(await data.listClients()) ?? []} demo={account.presentation} />
+  );
 }

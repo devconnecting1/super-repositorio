@@ -3,9 +3,11 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { findSegment, type SegmentId } from "@/data/segments";
+import { findSegment, SEGMENTS, type SegmentId } from "@/data/segments";
 import type { Account } from "@/lib/account-context.client";
+import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { LOGIN_PATH } from "@/lib/auth-paths";
+import { PRESENTATION_COOKIE, presentationAccount } from "@/lib/presentation";
 import { hasAuthCookie } from "@/lib/supabase/config";
 import { createClient, type SupabaseServer } from "@/lib/supabase/server";
 
@@ -14,8 +16,16 @@ export interface Session {
   account: Account;
 }
 
-/** Quem entrou e a empresa dele. null é ninguém conectado: sem cookie, não há chamada ao Supabase. */
-export const getSession = cache(async (): Promise<Session | null> => {
+/** O ramo que o administrador está apresentando, ou null. Só vale com o cookie assinado dele. */
+export const getPresentation = cache(async (): Promise<SegmentId | null> => {
+  const cookieStore = await cookies();
+  const chosen = cookieStore.get(PRESENTATION_COOKIE)?.value;
+  if (!chosen || !isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) return null;
+  return SEGMENTS.find((segment) => segment.id === chosen)?.id ?? null;
+});
+
+/** O login conferido no Supabase, sem ler nada da empresa. Sem cookie, não há chamada. */
+const getLogin = cache(async () => {
   const cookieStore = await cookies();
   if (!hasAuthCookie(cookieStore.getAll())) return null;
 
@@ -23,8 +33,20 @@ export const getSession = cache(async (): Promise<Session | null> => {
   if (!supabase) return null;
 
   const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
-  if (!claims) return null;
+  return data?.claims ? { supabase, claims: data.claims } : null;
+});
+
+export async function isSignedIn() {
+  return (await getLogin()) !== null;
+}
+
+/** Quem entrou e a empresa dele. null é ninguém conectado, ou o modo apresentação. */
+export const getSession = cache(async (): Promise<Session | null> => {
+  // Em apresentação nada da empresa é lido nem gravado: telas e gravações passam todas por aqui.
+  if (await getPresentation()) return null;
+  const login = await getLogin();
+  if (!login) return null;
+  const { supabase, claims } = login;
 
   const member = await supabase
     .from("company_members")
@@ -53,6 +75,8 @@ export const getSession = cache(async (): Promise<Session | null> => {
 });
 
 export async function getAccount() {
+  const presenting = await getPresentation();
+  if (presenting) return (await isSignedIn()) ? presentationAccount(presenting) : null;
   const session = await getSession();
   return session?.account ?? null;
 }

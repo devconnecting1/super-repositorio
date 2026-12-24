@@ -14,6 +14,7 @@ import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
 import { CUSTOM_PLAN, planName } from "@/lib/plans";
 import { formatCurrency } from "@/lib/utils";
 import { type CompanyBilling, listCompanyBilling } from "@/server/billing/admin-list";
+import { getPresentation } from "@/server/session";
 
 import { AgreedPriceForm } from "./_components/agreed-price-form";
 
@@ -87,6 +88,9 @@ function Companies({ companies }: { companies: CompanyBilling[] | null }) {
 }
 
 export default async function Page() {
+  // Lista de clientes de verdade: fica fechada durante uma apresentação.
+  if (await getPresentation()) redirect("/admin");
+
   const cookieStore = await cookies();
   if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) redirect("/admin");
 

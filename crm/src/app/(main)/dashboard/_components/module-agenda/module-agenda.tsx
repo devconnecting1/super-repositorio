@@ -8,6 +8,7 @@ import { MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/lib/account-context.client";
 import { format } from "@/lib/date";
+import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useSave } from "@/lib/use-save.client";
 import { whatsappLink } from "@/lib/whatsapp";
 import { addEvent, deleteEvent } from "@/server/data-actions";
@@ -99,6 +100,7 @@ export function ModuleAgenda({
 
 export function Reminders({ kind, events }: { kind: AgendaKind; events: AgendaEvent[] }) {
   const account = useAccount();
+  const guard = useWhatsAppGuard();
   if (events.length === 0) return null;
 
   return (
@@ -121,6 +123,7 @@ export function Reminders({ kind, events }: { kind: AgendaKind; events: AgendaEv
                 href={whatsappLink(reminderText(kind, event, account?.company ?? null), event.phone)}
                 target="_blank"
                 rel="noreferrer"
+                onClick={guard}
               >
                 <MessageCircle aria-hidden data-icon="inline-start" />
                 Lembrar no WhatsApp

@@ -12,7 +12,7 @@ import { AccountProvider } from "@/lib/account-provider";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { getOverdueDays } from "@/server/billing/state";
 import { getPreference } from "@/server/server-actions";
-import { requireAccount } from "@/server/session";
+import { getPresentation, requireAccount } from "@/server/session";
 
 import { BillingGate } from "./_components/billing-gate";
 import { AccountSwitcher } from "./_components/header/account-switcher";
@@ -20,12 +20,15 @@ import { ContactMenu } from "./_components/header/contact-menu";
 import { LayoutControls } from "./_components/header/layout-controls";
 import { SearchDialog } from "./_components/header/search-dialog";
 import { ThemeSwitcher } from "./_components/header/theme-switcher";
+import { PresentationBar } from "./_components/presentation-bar";
 import { SampleNotice } from "./_components/sample-notice";
 
 export default async function Layout({ children }: Readonly<{ children: ReactNode }>) {
   const cookieStore = await cookies();
   const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
-  const isAdmin = isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value);
+  const presenting = await getPresentation();
+  // Na apresentação o menu é o que o cliente veria.
+  const isAdmin = !presenting && isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value);
   const [variant, collapsible, account, overdueDays] = await Promise.all([
     getPreference("sidebar_variant"),
     getPreference("sidebar_collapsible"),
@@ -50,15 +53,18 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
             "[html[data-content-layout=centered]_&>*]:w-full",
             "[html[data-content-layout=centered]_&>*]:max-w-screen-2xl",
             "peer-data-[variant=inset]:border",
-            "[--dashboard-header-height:--spacing(12)]",
+            // As telas de altura cheia descontam também o aviso da apresentação.
+            presenting ? "[--dashboard-header-height:--spacing(22)]" : "[--dashboard-header-height:--spacing(12)]",
             "min-w-0 overflow-x-clip",
           )}
         >
+          {presenting && <PresentationBar segment={presenting} />}
           <header
             className={cn(
               "flex h-12 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12",
               // Handle sticky navbar style with conditional classes so blur, background, z-index, and rounded corners remain consistent across all SidebarVariant layouts.
               "[html[data-navbar-style=sticky]_&]:bg-background/50 [html[data-navbar-style=sticky]_&]:sticky [html[data-navbar-style=sticky]_&]:top-0 [html[data-navbar-style=sticky]_&]:z-50 [html[data-navbar-style=sticky]_&]:overflow-hidden [html[data-navbar-style=sticky]_&]:rounded-t-[inherit] [html[data-navbar-style=sticky]_&]:backdrop-blur-md",
+              presenting && "[html[data-navbar-style=sticky]_&]:top-10",
             )}
           >
             <div className="flex w-full items-center justify-between px-4 lg:px-6">
