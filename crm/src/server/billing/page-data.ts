@@ -1,4 +1,5 @@
 // O que a tela Assinatura mostra.
+import type { Trial } from "@/lib/billing";
 import { planName } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -6,6 +7,7 @@ import { getSession, type Session } from "../session";
 import { getBoletoLine, getPixQrCode } from "./asaas";
 import { type BillingConfig, billingConfig } from "./config";
 import { syncInvoices } from "./invoices";
+import { getTrialState } from "./state";
 
 export interface InvoiceItem {
   id: string;
@@ -24,8 +26,8 @@ export interface OpenInvoice extends InvoiceItem {
 export type BillingPage =
   | { state: "demo" }
   | { state: "closed" }
-  /** agreed: valor combinado com a empresa (plano Empresarial), quando houver. */
-  | { state: "new"; company: string; isOwner: boolean; agreed: number | null; test: boolean }
+  /** agreed: valor combinado com a empresa (plano Empresarial), quando houver. trial: o teste grátis, se houver. */
+  | { state: "new"; company: string; isOwner: boolean; agreed: number | null; test: boolean; trial: Trial | null }
   | { state: "active"; plan: string | null; test: boolean; open: OpenInvoice | null; history: InvoiceItem[] };
 
 export async function isOwner({ supabase, account }: Session) {
@@ -64,7 +66,8 @@ export async function getBillingPage(): Promise<BillingPage> {
   const subscriptionId = subscription.data?.asaas_subscription_id;
   const { companyId, company } = session.account;
   if (!subscriptionId) {
-    return { state: "new", company, isOwner: await isOwner(session), agreed, test: config.test };
+    const [owner, { trial }] = await Promise.all([isOwner(session), getTrialState()]);
+    return { state: "new", company, isOwner: owner, agreed, test: config.test, trial };
   }
 
   try {

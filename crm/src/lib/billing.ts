@@ -3,6 +3,15 @@
 export const BILLING_PATH = "/dashboard/assinatura";
 export const READ_ONLY_AFTER_DAYS = 7;
 export const BLOCK_AFTER_DAYS = 30;
+/** Teste grátis das contas novas, só com a assinatura aberta. Depois dele, a conta só lê. */
+export const TRIAL_DAYS = 14;
+
+export interface Trial {
+  /** O último dia do teste, "2026-01-31". */
+  endsAt: string;
+  /** 0 no último dia, negativo depois que terminou. */
+  daysLeft: number;
+}
 
 export type Access = "em-dia" | "atrasada" | "so-leitura" | "bloqueada";
 

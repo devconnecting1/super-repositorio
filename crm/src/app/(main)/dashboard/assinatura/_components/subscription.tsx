@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_CONFIG } from "@/config/app-config";
+import type { Trial } from "@/lib/billing";
 import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
 import { CUSTOM_PLAN, SAME_SCREENS_NOTE } from "@/lib/plans";
 import { formatCurrency } from "@/lib/utils";
@@ -29,6 +30,11 @@ function statusLabel(invoice: InvoiceItem) {
 function StatusBadge({ invoice }: { invoice: InvoiceItem }) {
   const label = statusLabel(invoice);
   return <Badge variant={label === "Atrasada" ? "destructive" : "secondary"}>{label}</Badge>;
+}
+
+function trialNote({ daysLeft, endsAt }: Trial) {
+  if (daysLeft < 0) return `Seu teste grátis terminou em ${day(endsAt)}. Assine para voltar a criar e mudar.`;
+  return `Seu teste grátis vai até ${day(endsAt)}. Assinando antes, a primeira fatura vence depois dele.`;
 }
 
 export function Subscription({ data, presenting = false }: { data: BillingPage; presenting?: boolean }) {
@@ -107,6 +113,7 @@ function Content({ data, presenting }: { data: BillingPage; presenting: boolean 
             <CardTitle className="text-2xl">
               {data.agreed === null ? "Escolha o plano" : `${CUSTOM_PLAN.name}: ${formatCurrency(data.agreed)} por mês`}
             </CardTitle>
+            {data.trial && <p className="text-muted-foreground text-sm">{trialNote(data.trial)}</p>}
           </CardHeader>
           <CardContent>
             {data.isOwner ? (

@@ -8,9 +8,10 @@ import { SEGMENTS, type SegmentId, TEAM_SIZES } from "@/data/segments";
 import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { todayInBrazil } from "@/lib/brazil-date";
 
-import { getOverdueDays } from "./billing/state";
+import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import { settleOutsideAsaas } from "./cobranca/settle";
 import { setCompanyCookies } from "./company-cookies";
+import { prepareSamples } from "./samples";
 import { getSession, type Session } from "./session";
 
 export type SaveResult = { ok: true } | { ok: false; error: string };
@@ -18,7 +19,6 @@ export type SaveResult = { ok: true } | { ok: false; error: string };
 const NO_SESSION = "Sua sessão terminou. Entre de novo para salvar.";
 const INVALID = "Confira os campos e tente de novo.";
 const FAILED = "Não consegui salvar. Tente de novo.";
-const READ_ONLY = "A mensalidade está atrasada e a conta está só para leitura. Pague em Assinatura.";
 const ONLY_OWNER_COMPANY = "Só o dono da conta muda o nome, o ramo e o tamanho da equipe.";
 
 const id = z.uuid();
@@ -54,7 +54,7 @@ async function save<T>(
   if (!session) return { ok: false, error: NO_SESSION } satisfies SaveResult;
   // O banco também barra; aqui é para explicar o motivo em vez de parecer que salvou.
   if (!evenWhenOverdue && (await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) {
-    return { ok: false, error: READ_ONLY } satisfies SaveResult;
+    return { ok: false, error: await readOnlyMessage() } satisfies SaveResult;
   }
 
   const { error } = await write(parsed.data, session);
@@ -341,8 +341,16 @@ export async function saveCompany(input: z.input<typeof companySchema>): Promise
     const values = { segment: data.segment, team_size: data.teamSize, ...(data.name && { name: data.name }) };
     return supabase.from("companies").update(values).eq("id", account.companyId);
   };
+  // Lido antes de gravar, para saber se o ramo mudou.
+  const before = await getSession();
   const result = await save(companySchema, input, "/dashboard", write, { evenWhenOverdue: true });
-  if (result.ok) await setCompanyCookies(input.segment, input.teamSize);
+  if (result.ok) {
+    await setCompanyCookies(input.segment, input.teamSize);
+    if (before) {
+      await prepareSamples(before, input.segment, input.teamSize);
+      revalidatePath("/dashboard", "layout");
+    }
+  }
   return result;
 }
 

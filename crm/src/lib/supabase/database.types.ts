@@ -31,6 +31,9 @@ type CompanyRow = {
   segment: string;
   team_size: string | null;
   created_at: string;
+  trial_ends_at: string | null;
+  samples_seeded_at: string | null;
+  samples_removed_at: string | null;
 };
 
 type MemberRow = {
@@ -57,6 +60,7 @@ type ClientRow = Owned & {
   detail: string;
   last_contact: string;
   responsible_id: string | null;
+  sample: boolean;
 };
 
 type ClientNoteRow = Owned & {
@@ -77,6 +81,7 @@ type ChargeRow = Owned & {
   gateway_status: "aberta" | "paga" | "estornada" | null;
   gateway_claimed_at: string | null;
   paid_via: "manual" | "asaas" | null;
+  sample: boolean;
 };
 
 type PaymentAccountRow = {
@@ -105,6 +110,7 @@ type CatalogRow = Owned & {
   detail: string;
   price: number;
   active: boolean;
+  sample: boolean;
 };
 
 type TicketRow = Owned & {
@@ -114,6 +120,7 @@ type TicketRow = Owned & {
   description: string;
   value: number;
   stage: number;
+  sample: boolean;
 };
 
 type EventRow = Owned & {
@@ -121,6 +128,7 @@ type EventRow = Owned & {
   subject: string;
   person: string;
   starts_at: string;
+  sample: boolean;
 };
 
 type RecordRow = Owned & {
@@ -131,6 +139,7 @@ type RecordRow = Owned & {
   value: number | null;
   due_date: string | null;
   deal: "venda" | "aluguel" | null;
+  sample: boolean;
 };
 
 type TaskRow = Owned & {
@@ -138,6 +147,7 @@ type TaskRow = Owned & {
   due_date: string | null;
   done_at: string | null;
   client_id: string | null;
+  sample: boolean;
 };
 
 type SubscriptionRow = {

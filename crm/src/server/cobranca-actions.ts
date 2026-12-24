@@ -14,7 +14,7 @@ import { createAdminClient, type SupabaseAdmin } from "@/lib/supabase/admin";
 import { AsaasError, getPayment } from "./billing/asaas";
 import { asaasUrl } from "./billing/invoices";
 import { isOwner } from "./billing/page-data";
-import { getOverdueDays } from "./billing/state";
+import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import {
   accountStatus,
   applyNotify,
@@ -40,7 +40,6 @@ const PATH = "/dashboard/cobrancas";
 const NO_SESSION = "Sua sessão terminou. Entre de novo.";
 const CLOSED = "O recebimento por Pix e boleto ainda não está liberado neste SIGRA.";
 const ONLY_OWNER = "Só o dono da conta pode mexer na ligação com o Asaas.";
-const READ_ONLY = "A mensalidade está atrasada e a conta está só para leitura. Pague em Assinatura.";
 const FAILED = "Não consegui salvar. Tente de novo.";
 
 const webhookUrl = (companyId: string) => new URL(`/api/cobrancas/asaas/${companyId}`, APP_CONFIG.url).href;
@@ -200,7 +199,7 @@ export async function createCharge(input: z.input<typeof boletoSchema>): Promise
   if (!parsed.success) return { ok: false, error: "Confira o CPF ou CNPJ, o e-mail e o WhatsApp com DDD." };
   const current = await context();
   if ("error" in current) return { ok: false, error: current.error };
-  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: READ_ONLY };
+  if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: await readOnlyMessage() };
 
   const { session, admin } = current;
   const { companyId } = session.account;

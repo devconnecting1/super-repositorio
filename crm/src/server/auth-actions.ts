@@ -11,6 +11,7 @@ import { SHORT_SESSION_COOKIE } from "@/lib/supabase/config";
 import { createClient, type SupabaseServer } from "@/lib/supabase/server";
 
 import { clearAdminView, clearCompanyCookies, setCompanyCookies } from "./company-cookies";
+import { startTrial } from "./trial";
 
 export type AuthResult =
   { ok: true; next: "painel" | "boas-vindas" | "confirmar-email" } | { ok: false; error: string };
@@ -71,6 +72,7 @@ export async function signUp(input: z.input<typeof signUpSchema>): Promise<AuthR
     options: { data: { name, company }, emailRedirectTo: new URL("/auth/confirm", APP_CONFIG.url).href },
   });
   if (error) return fail(error);
+  if (data.user) await startTrial(data.user.id);
   if (!data.session) return { ok: true, next: "confirmar-email" };
 
   const cookieStore = await cookies();
