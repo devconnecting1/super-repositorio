@@ -105,6 +105,8 @@ function DeleteForm({ account, others, onCancel }: { account: Account; others: n
   const schema = deleteSchema(account.email);
   const form = useForm<DeleteValues>({
     resolver: zodResolver(schema),
+    // O botão fica apagado até tudo conferir, então o erro aparece ao sair do campo.
+    mode: "onTouched",
     defaultValues: { email: "", password: "", understood: false },
   });
   // O botão de excluir só acende com os três preenchidos como o esquema pede.
