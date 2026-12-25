@@ -7,10 +7,9 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "cn";
 
-import { isSettingsPath } from "@/lib/settings";
 import { settingsItems } from "@/navigation/sidebar/settings-items";
 
-/** No celular o menu lateral fica escondido: as seções de Configurações aparecem também aqui em cima. */
+/** No celular a janela de Configurações não tem menu ao lado: as seções ficam numa fila no alto. */
 export function SettingsTabs() {
   const pathname = usePathname();
   const active = useRef<HTMLAnchorElement>(null);
@@ -23,11 +22,9 @@ export function SettingsTabs() {
     if (link && row) row.scrollLeft = link.offsetLeft - (row.clientWidth - link.clientWidth) / 2;
   }, [pathname]);
 
-  if (!isSettingsPath(pathname)) return null;
-
   return (
-    <nav aria-label="Seções de Configurações" className="relative mb-4 md:hidden">
-      <div className="no-scrollbar scroll-fade-x relative flex gap-1.5 overflow-x-auto pb-1">
+    <nav aria-label="Seções de Configurações" className="relative border-b px-4 py-2 md:hidden">
+      <div className="no-scrollbar scroll-fade-x relative flex gap-1.5 overflow-x-auto">
         {settingsItems
           .flatMap((group) => group.items)
           .map((item) => {
@@ -37,6 +34,8 @@ export function SettingsTabs() {
                 key={item.id}
                 ref={current ? active : undefined}
                 href={item.url}
+                replace
+                scroll={false}
                 prefetch={false}
                 aria-current={current ? "page" : undefined}
                 className={cn(

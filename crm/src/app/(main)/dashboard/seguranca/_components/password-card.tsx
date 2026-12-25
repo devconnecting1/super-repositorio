@@ -5,19 +5,21 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { cn } from "cn";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
 import { PasswordStrength, usePasswordBox } from "@/components/password-strength";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useAccount } from "@/lib/account-context.client";
 import { FORGOT_PASSWORD_PATH } from "@/lib/auth-paths";
 import { newPassword } from "@/lib/password";
 import { changePassword } from "@/server/account-actions";
+
+import { SettingsActions, SettingsSection } from "../../_components/settings/settings-form";
 
 const formSchema = z
   .object({
@@ -66,21 +68,21 @@ export function PasswordCard() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Senha</CardTitle>
-        <CardDescription>Ao trocar, os outros aparelhos são desconectados. Este continua.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex max-w-sm flex-col gap-4">
-          <FieldGroup className="gap-4">
+    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="divide-y">
+      <SettingsSection title="Senha" description="Ao trocar, os outros aparelhos são desconectados. Este continua.">
+        <FieldGroup>
+          <div className="grid gap-4 @md/field-group:grid-cols-2 @md/field-group:items-start">
             {FIELDS.map((item) => (
               <Controller
                 key={item.name}
                 control={form.control}
                 name={item.name}
                 render={({ field, fieldState }) => (
-                  <Field className="gap-1.5" data-invalid={fieldState.invalid}>
+                  <Field
+                    // A senha atual fica sozinha na linha; a nova e a confirmação, lado a lado.
+                    className={cn("gap-1.5", item.name === "current" && "col-span-full max-w-sm")}
+                    data-invalid={fieldState.invalid}
+                  >
                     <FieldLabel htmlFor={`password-${item.name}`}>{item.label}</FieldLabel>
                     <Input
                       {...field}
@@ -104,18 +106,18 @@ export function PasswordCard() {
                 )}
               />
             ))}
-          </FieldGroup>
-          {failure && <FieldError>{failure}</FieldError>}
-          <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={pending}>
-              {pending ? "Trocando..." : "Trocar senha"}
-            </Button>
-            <Link href={FORGOT_PASSWORD_PATH} prefetch={false} className="text-muted-foreground text-sm underline">
-              Não lembro a atual
-            </Link>
           </div>
-        </form>
-      </CardContent>
-    </Card>
+          {failure && <FieldError>{failure}</FieldError>}
+        </FieldGroup>
+      </SettingsSection>
+      <SettingsActions>
+        <Link href={FORGOT_PASSWORD_PATH} prefetch={false} className="text-muted-foreground mr-auto text-sm underline">
+          Não lembro a atual
+        </Link>
+        <Button type="submit" disabled={pending}>
+          {pending ? "Trocando..." : "Trocar senha"}
+        </Button>
+      </SettingsActions>
+    </form>
   );
 }

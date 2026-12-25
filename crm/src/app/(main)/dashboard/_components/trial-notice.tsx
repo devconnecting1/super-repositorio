@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 import {
   AlertDialog,
@@ -18,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { BILLING_PATH, type Trial } from "@/lib/billing";
 import { formatDay } from "@/lib/brazil-date";
 import { useSave } from "@/lib/use-save.client";
+import { useScreenPath } from "@/lib/use-screen-path.client";
 import { removeSamples } from "@/server/sample-actions";
 
 function left({ daysLeft, endsAt }: Trial) {
@@ -28,7 +28,7 @@ function left({ daysLeft, endsAt }: Trial) {
 
 /** Os dias que faltam do teste grátis e o botão que apaga os exemplos. */
 export function TrialNotice({ trial, samples }: { trial: Trial | null; samples: boolean }) {
-  const pathname = usePathname();
+  const pathname = useScreenPath();
   const { saving, run } = useSave();
   // Depois que termina, quem avisa é o BillingGate, e os exemplos ficam como tudo: só para ver.
   const over = trial !== null && trial.daysLeft < 0;

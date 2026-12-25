@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { Check, ListTodo, MessageCircle, Moon, PanelLeftIcon, Search, Settings, Sun, Wallet } from "lucide-react";
+import { Check, ListTodo, MessageCircle, Moon, PanelLeftIcon, Search, Sun, Wallet } from "lucide-react";
 import { siWhatsapp } from "simple-icons";
 
 import { PersonFace } from "@/components/me";
@@ -40,9 +40,6 @@ export function PhonePanel() {
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className={icon}>
-            <Settings className="size-4" />
-          </span>
           <span className={icon}>
             <Sun className="hidden size-4 dark:block" />
             <Moon className="size-4 dark:hidden" />

@@ -1,9 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 import { cn } from "cn";
 import { ChevronRight, MailIcon } from "lucide-react";
@@ -31,6 +28,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useAdminView } from "@/lib/account-context.client";
+import { useScreenPath } from "@/lib/use-screen-path.client";
 import type {
   NavBadge,
   NavGroup,
@@ -43,8 +41,6 @@ import { QuickCreate } from "./quick-create";
 
 interface NavMainProps {
   readonly items: readonly NavGroup[];
-  /** O que fica no topo do menu. Sem isto, o "Criar rápido". */
-  readonly action?: ReactNode;
 }
 interface NavItemProps {
   readonly item: NavMainItem;
@@ -89,8 +85,9 @@ function hasSubItems(item: NavMainItem): item is NavMainParentItem {
   return Boolean(item.subItems?.length);
 }
 
-export function NavMain({ items, action }: NavMainProps) {
-  const path = usePathname();
+export function NavMain({ items }: NavMainProps) {
+  // Com a janela de Configurações aberta, continua marcada a tela de trás.
+  const path = useScreenPath();
   const adminView = useAdminView();
 
   const isItemActive = (item: NavMainItem) => {
@@ -114,23 +111,21 @@ export function NavMain({ items, action }: NavMainProps) {
     <>
       <SidebarGroup>
         <SidebarGroupContent className="flex flex-col gap-2">
-          {action ?? (
-            <SidebarMenu>
-              <SidebarMenuItem className="flex items-center gap-2">
-                <QuickCreate />
-                {adminView && (
-                  <Button
-                    size="icon"
-                    className="h-9 w-9 shrink-0 group-data-[collapsible=icon]:opacity-0"
-                    variant="outline"
-                  >
-                    <MailIcon />
-                    <span className="sr-only">Caixa de entrada</span>
-                  </Button>
-                )}
-              </SidebarMenuItem>
-            </SidebarMenu>
-          )}
+          <SidebarMenu>
+            <SidebarMenuItem className="flex items-center gap-2">
+              <QuickCreate />
+              {adminView && (
+                <Button
+                  size="icon"
+                  className="h-9 w-9 shrink-0 group-data-[collapsible=icon]:opacity-0"
+                  variant="outline"
+                >
+                  <MailIcon />
+                  <span className="sr-only">Caixa de entrada</span>
+                </Button>
+              )}
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>
       {items.map((group) => (
