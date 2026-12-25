@@ -1,0 +1,135 @@
+// O resumo "Hoje" do Início: o que está atrasado, o que é para hoje e quem ficou sem retorno.
+import type { AgendaKind, SavedEvent } from "@/app/(main)/dashboard/_components/module-agenda/data";
+import type { Client } from "@/app/(main)/dashboard/clientes/_components/data";
+import type { Charge } from "@/app/(main)/dashboard/cobrancas/_components/data";
+import type { Task } from "@/app/(main)/dashboard/tasks/_components/company-data";
+import { brazilDay } from "@/lib/brazil-date";
+import { situation } from "@/lib/follow-up";
+import { findByName } from "@/lib/people";
+
+export type TodayGroup = "atrasado" | "hoje" | "parado";
+
+interface Base {
+  key: string;
+  group: TodayGroup;
+  /** A pessoa, quando o item é de alguém cadastrado. */
+  personId?: string;
+  name: string;
+  phone?: string;
+}
+
+export type TodayItem =
+  /** Um passo ou uma tarefa com prazo. Sem `taskId` é um exemplo da apresentação. */
+  | (Base & { kind: "step"; title: string; due: string; taskId?: string })
+  | (Base & { kind: "event"; subject: string; start: string; agenda: AgendaKind })
+  | (Base & { kind: "charge"; charge: Charge })
+  | (Base & { kind: "stale"; days: number; stage: string });
+
+export function todayItems({
+  people,
+  tasks,
+  events,
+  agenda,
+  charges,
+  finalStage,
+  today,
+}: {
+  /** Com o próximo passo e o último contato de cada um. */
+  people: Client[];
+  tasks: Task[];
+  events: SavedEvent[];
+  agenda: AgendaKind;
+  /** Vazio quando o ramo não tem a tela Cobranças. */
+  charges: Charge[];
+  finalStage: string | undefined;
+  today: string;
+}): TodayItem[] {
+  const byId = new Map(people.map((person) => [person.id, person]));
+  const items: TodayItem[] = [];
+  const listed = new Set<string>();
+
+  for (const task of tasks) {
+    if (task.doneAt || !task.due || task.due > today) continue;
+    const person = task.clientId ? byId.get(task.clientId) : undefined;
+    if (person) listed.add(person.id);
+    items.push({
+      kind: "step",
+      key: `task-${task.id}`,
+      group: task.due < today ? "atrasado" : "hoje",
+      personId: person?.id,
+      name: person?.name ?? task.title,
+      phone: person?.phone,
+      title: task.title,
+      due: task.due,
+      taskId: task.id,
+    });
+  }
+
+  for (const event of events) {
+    if (brazilDay(event.start) !== today) continue;
+    const person = findByName(people, event.person);
+    if (person) listed.add(person.id);
+    items.push({
+      kind: "event",
+      key: `event-${event.id}`,
+      group: "hoje",
+      personId: person?.id,
+      name: event.person,
+      phone: event.phone,
+      subject: event.subject,
+      start: event.start,
+      agenda,
+    });
+  }
+
+  for (const charge of charges) {
+    if (charge.paid || charge.paymentStatus === "estornada" || charge.dueInDays > 0) continue;
+    const person = findByName(people, charge.person);
+    items.push({
+      kind: "charge",
+      key: `charge-${charge.id}`,
+      group: charge.dueInDays < 0 ? "atrasado" : "hoje",
+      personId: person?.id,
+      name: charge.person,
+      phone: charge.phone,
+      charge,
+    });
+  }
+
+  for (const person of people) {
+    const status = situation(person, finalStage, today);
+    const base = { personId: person.id, name: person.name, phone: person.phone };
+    if (status.kind === "stale") {
+      items.push({
+        ...base,
+        kind: "stale",
+        key: `stale-${person.id}`,
+        group: "parado",
+        days: status.days,
+        stage: person.stage,
+      });
+    }
+    // Na apresentação o passo de cada pessoa vem junto do cadastro, e não como tarefa.
+    const due = status.kind === "late" || status.kind === "next" ? status.due : undefined;
+    if ((status.kind === "late" || status.kind === "next") && due && due <= today && !listed.has(person.id)) {
+      items.push({
+        ...base,
+        kind: "step",
+        key: `step-${person.id}`,
+        group: due < today ? "atrasado" : "hoje",
+        title: status.title,
+        due,
+      });
+    }
+  }
+
+  return items.sort((a, b) => order(a).localeCompare(order(b)));
+}
+
+/** Dentro de cada grupo: o mais antigo primeiro, os compromissos pela hora e quem parou há mais tempo. */
+function order(item: TodayItem) {
+  if (item.kind === "event") return `0 ${item.start}`;
+  if (item.kind === "step") return `1 ${item.due}`;
+  if (item.kind === "charge") return `1 ${item.charge.due ?? ""}`;
+  return `2 ${String(100_000 - item.days).padStart(6, "0")}`;
+}
