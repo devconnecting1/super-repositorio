@@ -139,7 +139,7 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
 
       <div className="flex flex-wrap items-center gap-2">
         {/* Com o filtro de responsável, a busca ocupa a linha inteira no celular. */}
-        <div className={cn("relative min-w-0 flex-1 sm:max-w-sm", shared && "max-sm:basis-full")}>
+        <div className={cn("relative min-w-52 flex-1 sm:max-w-sm", shared && "max-sm:basis-full")}>
           <Search aria-hidden className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
           <Input
             type="search"
