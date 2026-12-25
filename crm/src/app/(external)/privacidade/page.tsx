@@ -67,6 +67,10 @@ export default function Page() {
             O SIGRA não guarda o CPF ou CNPJ; guarda o nome, a descrição, o valor, a situação e os links da nota.
           </li>
           <li>
+            <Term>Feedback:</Term> se você enviar um pelo painel, o texto, o tipo e, só se pedir para ser chamado, o seu
+            WhatsApp.
+          </li>
+          <li>
             <Term>Registros técnicos:</Term> endereço IP, data, hora e navegador, para o site funcionar e se proteger.
             Quem erra o código da área de administração tem o IP anotado.
           </li>
@@ -160,8 +164,9 @@ export default function Page() {
       <LegalSection title="Quem consegue ver">
         <p>
           Cada empresa vê apenas os próprios dados: o banco bloqueia o acesso de uma à outra. Quem administra o SIGRA vê
-          o nome das empresas, a situação das mensalidades e o WhatsApp informado na assinatura. Por cuidar do banco,
-          também tem acesso técnico aos dados, e só o usa para manter o serviço, atender um pedido seu ou cumprir a lei.
+          o nome das empresas, a situação das mensalidades, o WhatsApp informado na assinatura e o feedback que você
+          enviar, com o seu nome e e-mail. Por cuidar do banco, também tem acesso técnico aos dados, e só o usa para
+          manter o serviço, atender um pedido seu ou cumprir a lei.
         </p>
       </LegalSection>
 
