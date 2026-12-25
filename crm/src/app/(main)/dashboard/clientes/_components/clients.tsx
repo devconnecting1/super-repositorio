@@ -15,8 +15,8 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { SAMPLE_NAMES } from "@/data/sample-names";
 import type { Segment } from "@/data/segments";
 import { useAccount } from "@/lib/account-context.client";
-import type { CaptureLink } from "@/lib/capture";
 import { todayInBrazil } from "@/lib/brazil-date";
+import type { CaptureLink } from "@/lib/capture";
 import { situation } from "@/lib/follow-up";
 import { peopleTemplate, personFields, readPeople } from "@/lib/import";
 import { useSegment } from "@/lib/segment-choice.client";
