@@ -6,8 +6,13 @@ import { APPEARANCE_PATH, COMPANY_PATH, PROFILE_PATH, SECURITY_PATH, TEAM_PATH }
 
 import type { NavGroup, NavMainLinkItem } from "./sidebar-items";
 
+export type SettingsItem = NavMainLinkItem & {
+  /** A frase que aparece sob o título, na janela de Configurações. */
+  description: string;
+};
+
 interface SettingsGroup extends NavGroup {
-  items: NavMainLinkItem[];
+  items: SettingsItem[];
 }
 
 /** O menu de Configurações, o mesmo para cliente e administrador. */
@@ -16,19 +21,55 @@ export const settingsItems: SettingsGroup[] = [
     id: 10,
     label: "Sua conta",
     items: [
-      { id: "profile", title: "Perfil", url: PROFILE_PATH, icon: UserRound },
-      { id: "security", title: "Segurança", url: SECURITY_PATH, icon: ShieldCheck },
-      { id: "appearance", title: "Aparência", url: APPEARANCE_PATH, icon: Palette },
+      {
+        id: "profile",
+        title: "Perfil",
+        url: PROFILE_PATH,
+        icon: UserRound,
+        description: "Como você aparece no SIGRA.",
+      },
+      {
+        id: "security",
+        title: "Segurança",
+        url: SECURITY_PATH,
+        icon: ShieldCheck,
+        description: "Senha, aparelhos e exclusão da conta.",
+      },
+      {
+        id: "appearance",
+        title: "Aparência",
+        url: APPEARANCE_PATH,
+        icon: Palette,
+        description: "Como o painel fica neste aparelho.",
+      },
     ],
   },
   {
     id: 11,
     label: "Sua empresa",
     items: [
-      { id: "company", title: "Empresa", url: COMPANY_PATH, icon: Building2 },
-      { id: "team", title: "Equipe", url: TEAM_PATH, icon: Users },
-      { id: "subscription", title: "Assinatura", url: BILLING_PATH, icon: CreditCard },
-      { id: "integrations", title: "Integrações", url: INTEGRATIONS_PATH, icon: Plug },
+      {
+        id: "company",
+        title: "Empresa",
+        url: COMPANY_PATH,
+        icon: Building2,
+        description: "O que o SIGRA sabe sobre o seu negócio.",
+      },
+      { id: "team", title: "Equipe", url: TEAM_PATH, icon: Users, description: "Quem usa o SIGRA na sua empresa." },
+      {
+        id: "subscription",
+        title: "Assinatura",
+        url: BILLING_PATH,
+        icon: CreditCard,
+        description: "A mensalidade do SIGRA, por Pix, boleto, crédito ou débito.",
+      },
+      {
+        id: "integrations",
+        title: "Integrações",
+        url: INTEGRATIONS_PATH,
+        icon: Plug,
+        description: "A sua própria conta Google. Cada ligação pede só o acesso dela.",
+      },
     ],
   },
 ];

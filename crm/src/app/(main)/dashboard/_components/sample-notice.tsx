@@ -1,13 +1,12 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-
 import { useAccount } from "@/lib/account-context.client";
 import { READY_SCREENS } from "@/lib/screens";
+import { useScreenPath } from "@/lib/use-screen-path.client";
 
 /** Para quem tem conta não confundir os exemplos das outras telas com os próprios dados. */
 export function SampleNotice() {
-  const pathname = usePathname();
+  const pathname = useScreenPath();
   // Na apresentação o aviso fixo do topo já diz que tudo é exemplo.
   const presenting = useAccount()?.presentation;
   // Uma tela pronta vale também para o que abre dentro dela, como a ficha em Clientes.

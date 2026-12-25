@@ -1,4 +1,4 @@
-import { Moon, PanelLeftIcon, Search, Settings, Sun } from "lucide-react";
+import { Moon, PanelLeftIcon, Search, Sun } from "lucide-react";
 import { siWhatsapp } from "simple-icons";
 
 import { KpiCards } from "@/app/(main)/dashboard/crm/_components/kpi-cards";
@@ -32,9 +32,6 @@ export function PhonePanel() {
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className={button}>
-            <Settings className="size-4" />
-          </span>
           <span className={button}>
             <Sun className="hidden size-4 dark:block" />
             <Moon className="size-4 dark:hidden" />
