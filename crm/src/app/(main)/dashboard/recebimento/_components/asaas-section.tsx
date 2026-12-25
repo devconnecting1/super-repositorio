@@ -51,8 +51,11 @@ export function AsaasSection({ gateway }: { gateway: Gateway }) {
       title={
         <span className="flex flex-wrap items-center gap-2">
           Pix e boleto
-          {gateway.state === "on" && <Badge variant="secondary">Ligado</Badge>}
-          {gateway.state === "on" && gateway.test && <Badge variant="outline">Modo de teste</Badge>}
+          {gateway.state === "on" && (
+            <Badge variant={gateway.test ? "outline" : "secondary"}>
+              {gateway.test ? "Ligado em teste" : "Ligado"}
+            </Badge>
+          )}
         </span>
       }
       description="O dinheiro cai na conta Asaas da sua empresa, e a baixa é automática."
