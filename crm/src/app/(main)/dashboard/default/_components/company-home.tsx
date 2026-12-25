@@ -11,6 +11,7 @@ import { modulesOf } from "@/lib/modules-of";
 import { todayItems } from "@/lib/today";
 import { formatCurrency } from "@/lib/utils";
 import { companyData } from "@/server/company-data";
+import { listTeam } from "@/server/team";
 
 import type { BoardKind } from "../../_components/board/data";
 import { Bars, PageTitle, StatCard } from "../../_components/stats";
@@ -32,7 +33,7 @@ export async function CompanyHome({ account }: { account: Account }) {
   const board = BOARDS.find((kind) => has(`/dashboard/${kind}`));
 
   const data = await companyData();
-  const [clients, events, tasks, homes, contracts, charges, tickets] = await Promise.all([
+  const [clients, events, tasks, homes, contracts, charges, tickets, team] = await Promise.all([
     data.listPeople(),
     data.listEvents(agenda),
     data.listTasks(),
@@ -40,6 +41,7 @@ export async function CompanyHome({ account }: { account: Account }) {
     has("/dashboard/contratos") ? data.listRecords("contratos") : null,
     has("/dashboard/cobrancas") ? data.listCharges() : null,
     board ? data.listTickets(board) : null,
+    listTeam(),
   ]);
 
   const today = todayInBrazil();
@@ -121,7 +123,13 @@ export async function CompanyHome({ account }: { account: Account }) {
       )}
 
       {(people.length > 0 || todo.length > 0) && (
-        <TodayCard items={todo} segmentId={segment.id} agendaPath={agendaPath} demo={Boolean(account.presentation)} />
+        <TodayCard
+          items={todo}
+          team={team}
+          segmentId={segment.id}
+          agendaPath={agendaPath}
+          demo={Boolean(account.presentation)}
+        />
       )}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
