@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { findSegment } from "@/data/segments";
 import { type Account, useAccount } from "@/lib/account-context.client";
@@ -81,10 +81,10 @@ function Form({ account }: { account: Account }) {
             noun="Etapa"
             add="Adicionar etapa"
           />
-          <FieldDescription className="mt-3">
+          <p className="text-muted-foreground mt-3 text-sm">
             Renomear leva junto quem já está na etapa. Quem estava numa etapa apagada aparece em Outras etapas, no
             funil. Quem chega pelo link de captação entra na primeira.
-          </FieldDescription>
+          </p>
         </SettingsSection>
 
         <SettingsSection title="Origens" description="De onde as pessoas chegam. Aparece no cadastro e nas Análises.">
@@ -99,9 +99,9 @@ function Form({ account }: { account: Account }) {
             noun="Origem"
             add="Adicionar origem"
           />
-          <FieldDescription className="mt-3">
+          <p className="text-muted-foreground mt-3 text-sm">
             Renomear leva junto quem veio dela. Apagar não muda o cadastro de ninguém.
-          </FieldDescription>
+          </p>
         </SettingsSection>
 
         <SettingsActions>
