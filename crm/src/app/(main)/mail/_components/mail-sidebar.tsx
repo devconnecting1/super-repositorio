@@ -5,6 +5,7 @@ import * as React from "react";
 import { cn } from "cn";
 import { Check, EllipsisVertical, LogOut, PenLine, Settings2, UserPlus, UsersRound } from "lucide-react";
 
+import { SignOutDialog } from "@/components/sign-out-dialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -44,6 +45,8 @@ export function MailSidebar() {
   const [selectedId, setSelectedId] = React.useState(accounts[0].id);
   const selectedAccount = myAccounts.find((account) => account.id === selectedId) ?? myAccounts[0];
   const setSelectedAccount = (account: Account) => setSelectedId(account.id);
+  const [leaving, setLeaving] = React.useState(false);
+  const askToLeave = () => setLeaving(true);
 
   return (
     <Sidebar collapsible="icon" className="**:data-[sidebar=sidebar]:bg-background absolute inset-y-0 h-full">
@@ -65,6 +68,7 @@ export function MailSidebar() {
                 selectedAccountId={selectedAccount.id}
                 onSelectAccount={setSelectedAccount}
                 showAccounts
+                onSignOut={askToLeave}
                 side="right"
                 align="start"
               />
@@ -101,7 +105,11 @@ export function MailSidebar() {
                     <EllipsisVertical />
                   </Button>
                 </DropdownMenuTrigger>
-                <AccountMenuContent selectedAccountId={selectedAccount.id} onSelectAccount={setSelectedAccount} />
+                <AccountMenuContent
+                  selectedAccountId={selectedAccount.id}
+                  onSelectAccount={setSelectedAccount}
+                  onSignOut={askToLeave}
+                />
               </DropdownMenu>
             </>
           )}
@@ -132,6 +140,7 @@ export function MailSidebar() {
       <SidebarFooter>
         <SidebarMenu className="gap-1">{mailNavigation.navFooter.map(renderNavItem)}</SidebarMenu>
       </SidebarFooter>
+      <SignOutDialog open={leaving} onOpenChange={setLeaving} />
     </Sidebar>
   );
 }
@@ -185,11 +194,13 @@ function AccountMarker({ account, isSelected = false }: { account: Account; isSe
 function AccountMenuContent({
   selectedAccountId,
   onSelectAccount,
+  onSignOut,
   showAccounts = false,
   ...props
 }: {
   selectedAccountId: number;
   onSelectAccount: (account: Account) => void;
+  onSignOut: () => void;
   showAccounts?: boolean;
 } & Pick<React.ComponentProps<typeof DropdownMenuContent>, "align" | "side">) {
   const myAccounts = useAccounts();
@@ -239,7 +250,7 @@ function AccountMenuContent({
       </DropdownMenuGroup>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>
-        <DropdownMenuItem>
+        <DropdownMenuItem onSelect={onSignOut}>
           <LogOut />
           Sair
         </DropdownMenuItem>
