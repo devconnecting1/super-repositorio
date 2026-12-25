@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 import { cn } from "cn";
-import { Plus, Search, Upload } from "lucide-react";
+import { Download, Plus, Search, Upload } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +18,7 @@ import type { Segment } from "@/data/segments";
 import { useAccount } from "@/lib/account-context.client";
 import { todayInBrazil } from "@/lib/brazil-date";
 import type { CaptureLink } from "@/lib/capture";
+import { peopleSheet } from "@/lib/export";
 import { situation } from "@/lib/follow-up";
 import { peopleTemplate, personFields, readPeople } from "@/lib/import";
 import { matchesPerson } from "@/lib/people";
@@ -63,7 +64,10 @@ export function Clients({ saved, team, capture }: Props) {
 }
 
 function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[] | null; team: TeamMember[] }) {
-  const me = useAccount()?.userId;
+  const account = useAccount();
+  const me = account?.userId;
+  // A lista inteira num arquivo só o dono baixa.
+  const canExport = account?.role === "owner";
   // Empresa de uma pessoa só não precisa de responsável na tela.
   const shared = team.length > 1;
   // "" mostra todos; "nenhum", quem está sem responsável.
@@ -82,9 +86,20 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
   const detailLabel = DETAILS[segment.id].label;
   const plural = segment.menu[1].toLowerCase();
   const origins = segment.channels.map((channel) => channel.name);
+  const today = todayInBrazil();
   useQuickCreate(() => setAdding(true));
 
-  const today = todayInBrazil();
+  /** Leva todo mundo, sem os filtros da tela, inclusive quem não fechou. */
+  function exportSheet() {
+    const sheet = peopleSheet(clients, { detailLabel, team });
+    const url = URL.createObjectURL(new Blob([sheet], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${searchable(plural)}-${today}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   const statusOf = (client: Client) => situation(client, segment.stages.at(-1), today);
   const pending = (client: Client) => ["late", "stale"].includes(statusOf(client).kind);
   const pendingCount = clients.filter(pending).length;
@@ -124,7 +139,7 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
 
       <div className="flex flex-wrap items-center gap-2">
         {/* Com o filtro de responsável, a busca ocupa a linha inteira no celular. */}
-        <div className={cn("relative min-w-0 flex-1 sm:max-w-sm", shared && "max-sm:basis-full")}>
+        <div className={cn("relative min-w-52 flex-1 sm:max-w-sm", shared && "max-sm:basis-full")}>
           <Search aria-hidden className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
           <Input
             type="search"
@@ -220,6 +235,12 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
               }}
             />
           </>
+        )}
+        {canExport && clients.length > 0 && (
+          <Button variant="outline" onClick={exportSheet}>
+            <Download aria-hidden data-icon="inline-start" />
+            Exportar planilha
+          </Button>
         )}
         <ClientDialog
           open={adding}
