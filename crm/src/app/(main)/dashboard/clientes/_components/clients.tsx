@@ -17,6 +17,7 @@ import { SAMPLE_NAMES } from "@/data/sample-names";
 import type { Segment } from "@/data/segments";
 import { useAccount } from "@/lib/account-context.client";
 import { todayInBrazil } from "@/lib/brazil-date";
+import type { CaptureLink } from "@/lib/capture";
 import { situation } from "@/lib/follow-up";
 import { peopleTemplate, personFields, readPeople } from "@/lib/import";
 import { useSegment } from "@/lib/segment-choice.client";
@@ -31,10 +32,17 @@ import { ModuleHeader } from "../../_components/module-header";
 import { RowActions } from "../../_components/row-actions";
 import { WhatsAppMenu } from "../../_components/whatsapp-menu";
 import { ClientDialog } from "./client-dialog";
+import { ClientLinkDialog } from "./client-link-dialog";
 import { type Client, DETAILS, sampleClients } from "./data";
 import { FollowUpBadge } from "./follow-up-badge";
 
-export function Clients({ saved, team }: { saved: Client[] | null; team: TeamMember[] }) {
+interface Props {
+  saved: Client[] | null;
+  team: TeamMember[];
+  capture: CaptureLink | null;
+}
+
+export function Clients({ saved, team, capture }: Props) {
   const segment = useSegment();
   // O primeiro módulo de todo segmento é o das pessoas: clientes, alunos, pacientes ou interessados.
   const title = segment.menu[1];
@@ -44,7 +52,9 @@ export function Clients({ saved, team }: { saved: Client[] | null; team: TeamMem
       <ModuleHeader
         title={title}
         description={saved ? "Salvo na conta da sua empresa." : "Dados de exemplo: nada é salvo."}
-      />
+      >
+        {saved && <ClientLinkDialog link={capture} plural={title.toLowerCase()} stage={segment.stages[0]} />}
+      </ModuleHeader>
       {/* Trocar de segmento recomeça a lista com as etapas do novo. */}
       <ClientList key={segment.id} segment={segment} saved={saved} team={team} />
     </div>
