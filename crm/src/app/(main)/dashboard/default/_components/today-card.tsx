@@ -28,7 +28,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAccount } from "@/lib/account-context.client";
-import { formatDay, todayInBrazil } from "@/lib/brazil-date";
+import { brazilClock, formatDay, todayInBrazil } from "@/lib/brazil-date";
 import type { TodayGroup, TodayItem } from "@/lib/today";
 import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useSave } from "@/lib/use-save.client";
@@ -209,7 +209,7 @@ function Row({
             </a>
           </Button>
         )}
-        {item.kind === "step" && (item.taskId || demo) && (
+        {item.kind === "step" && (demo || item.taskId !== undefined) && (
           <Button size="sm" variant="secondary" disabled={saving} onClick={complete}>
             <Check aria-hidden data-icon="inline-start" />
             Feito
@@ -264,6 +264,6 @@ function whatsappLabel(item: TodayItem) {
 function message(item: TodayItem, company: string | null) {
   if (item.kind === "charge") return chargeReminder(item.charge, company, new Date());
   if (item.kind !== "event") return "";
-  const event = agendaEvent(item.key, item.subject, item.name, new Date(item.start));
+  const event = agendaEvent(item.key, item.subject, item.name, brazilClock(item.start));
   return eventReminder(item.agenda, event, company);
 }
