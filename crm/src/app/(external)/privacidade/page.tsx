@@ -67,8 +67,8 @@ export default function Page() {
             O SIGRA não guarda o CPF ou CNPJ; guarda o nome, a descrição, o valor, a situação e os links da nota.
           </li>
           <li>
-            <Term>Feedback:</Term> se você enviar um pelo painel, o texto, o tipo e, só se pedir para ser chamado, o seu
-            WhatsApp.
+            <Term>Feedback:</Term> se você enviar um pelo painel, as opções marcadas, o texto e, só se pedir para ser
+            chamado, o seu WhatsApp. A mensagem é analisada com ajuda de inteligência artificial para melhorar o SIGRA.
           </li>
           <li>
             <Term>Registros técnicos:</Term> endereço IP, data, hora e navegador, para o site funcionar e se proteger.
@@ -150,6 +150,9 @@ export default function Page() {
           <li>
             <Term>Google:</Term> se você conectar a sua conta, os compromissos vão para a sua Google Agenda e os e-mails
             saem pelo seu Gmail.
+          </li>
+          <li>
+            <Term>Anthropic:</Term> a inteligência artificial Claude ajuda a analisar o feedback enviado pelo painel.
           </li>
           <li>
             <Term>Autoridades:</Term> quando a lei ou uma ordem judicial obrigar.

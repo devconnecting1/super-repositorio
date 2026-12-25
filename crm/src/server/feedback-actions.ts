@@ -6,25 +6,27 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
-import { FEEDBACK_KINDS, FEEDBACK_MAX, FEEDBACK_MIN, type FeedbackKind } from "@/lib/feedback";
+import { FEEDBACK_MAX, FEEDBACK_MIN, FEEDBACK_TOPIC_IDS } from "@/lib/feedback";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { brazilWhatsApp } from "@/lib/whatsapp";
 
 import type { SaveResult } from "./data-actions";
 import { getPresentation, getSession } from "./session";
 
-const schema = z.object({
-  kind: z.enum(FEEDBACK_KINDS.map((item) => item.id) as [FeedbackKind, ...FeedbackKind[]]),
-  message: z.string().trim().min(FEEDBACK_MIN).max(FEEDBACK_MAX),
-  /** Só vem quando a pessoa pede para ser chamada. */
-  whatsapp: z.string().trim().max(40).optional(),
-});
+const schema = z
+  .object({
+    topics: z.array(z.enum(FEEDBACK_TOPIC_IDS)).max(FEEDBACK_TOPIC_IDS.length),
+    message: z.string().trim().max(FEEDBACK_MAX),
+    /** Só vem quando a pessoa pede para ser chamada. */
+    whatsapp: z.string().trim().max(40).optional(),
+  })
+  .refine((data) => data.topics.length > 0 || data.message.length >= FEEDBACK_MIN);
 
 /** Guarda o que o cliente escreveu. Vale também com a mensalidade atrasada: é um canal com o suporte. */
 export async function sendFeedback(input: z.input<typeof schema>): Promise<SaveResult> {
   const parsed = schema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Escreva o que você quer contar." };
-  const { kind, message, whatsapp } = parsed.data;
+  if (!parsed.success) return { ok: false, error: "Marque uma opção ou escreva o que você quer contar." };
+  const { topics, message, whatsapp } = parsed.data;
 
   const number = whatsapp === undefined ? "" : brazilWhatsApp(whatsapp);
   if (number === null) return { ok: false, error: "Confira o WhatsApp: DDD e número." };
@@ -34,7 +36,7 @@ export async function sendFeedback(input: z.input<typeof schema>): Promise<SaveR
 
   const { error } = await session.supabase
     .from("feedback")
-    .insert({ company_id: session.account.companyId, kind, message, whatsapp: number });
+    .insert({ company_id: session.account.companyId, topics: [...new Set(topics)], message, whatsapp: number });
   if (error) return { ok: false, error: "Não consegui enviar. Tente de novo." };
   return { ok: true };
 }

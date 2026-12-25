@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
-import { findFeedbackKind } from "@/lib/feedback";
+import { feedbackTopicLabel } from "@/lib/feedback";
 import { firstName, whatsappLink } from "@/lib/whatsapp";
 import { type FeedbackItem, listFeedback } from "@/server/feedback-list";
 import { getPresentation } from "@/server/session";
@@ -33,15 +33,23 @@ function Items({ items }: { readonly items: FeedbackItem[] }) {
       {items.map((item) => (
         <li key={item.id} className="flex flex-col gap-2 p-3">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={item.kind === "problema" ? "destructive" : "secondary"}>
-              {findFeedbackKind(item.kind).label}
-            </Badge>
             <p className="text-sm font-medium">{item.company}</p>
             <p className="text-muted-foreground text-xs">
               {[item.person, item.email, sentAt.format(new Date(item.sentAt))].filter(Boolean).join(" · ")}
             </p>
           </div>
-          <p className="text-sm break-words whitespace-pre-wrap">{item.message}</p>
+          {item.topics.length > 0 && (
+            <ul aria-label="Opções marcadas" className="flex flex-wrap gap-1">
+              {item.topics.map((topic) => (
+                <li key={topic}>
+                  <Badge variant={topic === "problema" ? "destructive" : "secondary"}>
+                    {feedbackTopicLabel(topic)}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+          {item.message && <p className="text-sm break-words whitespace-pre-wrap">{item.message}</p>}
           <div className="flex flex-wrap items-center gap-2">
             {item.whatsapp && (
               <Button asChild size="sm" variant="outline">

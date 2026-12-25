@@ -1,6 +1,6 @@
 // Formato das tabelas do Supabase (ver supabase/migrations). Só o servidor usa.
 
-import type { FeedbackKind } from "@/lib/feedback";
+import type { FeedbackTopic } from "@/lib/feedback";
 import type { NfseStatus } from "@/lib/nfse";
 import type { AnyPlanId } from "@/lib/plans";
 
@@ -183,7 +183,7 @@ type InvoiceRow = {
 
 type FeedbackRow = Owned & {
   user_id: string;
-  kind: FeedbackKind;
+  topics: FeedbackTopic[];
   message: string;
   whatsapp: string;
   done_at: string | null;
@@ -289,7 +289,7 @@ export type Database = {
         "user_id" | "service" | "company_id" | "google_sub" | "google_email" | "refresh_token_cipher"
       >;
       sent_emails: Table<SentEmailRow, "company_id" | "from_email" | "to_email" | "subject" | "body">;
-      feedback: Table<FeedbackRow, "company_id" | "kind" | "message">;
+      feedback: Table<FeedbackRow, "company_id">;
     };
     Views: { [name: string]: never };
     Functions: { delete_account: { Args: { target: string }; Returns: undefined } };

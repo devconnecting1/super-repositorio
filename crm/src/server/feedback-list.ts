@@ -1,10 +1,10 @@
 // O que os clientes mandaram. Só a visão de administrador chama: lê todas as empresas com a chave secreta.
-import type { FeedbackKind } from "@/lib/feedback";
+import type { FeedbackTopic } from "@/lib/feedback";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export interface FeedbackItem {
   id: string;
-  kind: FeedbackKind;
+  topics: FeedbackTopic[];
   message: string;
   /** Vazio quando a pessoa não pediu para ser chamada. */
   whatsapp: string;
@@ -21,7 +21,7 @@ export async function listFeedback(): Promise<FeedbackItem[] | null> {
 
   const feedback = await admin
     .from("feedback")
-    .select("id, company_id, user_id, kind, message, whatsapp, done_at, created_at")
+    .select("id, company_id, user_id, topics, message, whatsapp, done_at, created_at")
     .order("created_at", { ascending: false })
     .limit(200);
   if (feedback.error) throw new Error(feedback.error.message);
@@ -45,7 +45,7 @@ export async function listFeedback(): Promise<FeedbackItem[] | null> {
     const member = members.data?.find((item) => item.user_id === row.user_id);
     return {
       id: row.id,
-      kind: row.kind,
+      topics: row.topics,
       message: row.message,
       whatsapp: row.whatsapp,
       sentAt: row.created_at,
