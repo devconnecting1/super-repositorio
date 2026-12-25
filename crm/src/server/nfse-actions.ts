@@ -23,7 +23,7 @@ import { getSession } from "./session";
 const NO_SESSION = "Sua sessão terminou. Entre de novo.";
 const INVALID = "Confira os campos e tente de novo.";
 const FAILED = "Não consegui agora. Tente de novo.";
-const NO_CONNECTION = "Ligue a conta do Asaas na tela de cobranças para emitir nota.";
+const NO_CONNECTION = "Para emitir nota, ligue a conta do Asaas em Configurações, na parte Pix, boleto e nota.";
 
 const fail = (error: string) => ({ ok: false, error }) satisfies SaveResult;
 
@@ -71,7 +71,7 @@ export async function saveNfseSettings(input: z.input<typeof settingsSchema>): P
   });
   if (error) return fail(FAILED);
 
-  revalidatePath(NFSE_PATH);
+  revalidatePath("/dashboard", "layout");
   return { ok: true };
 }
 
@@ -104,7 +104,8 @@ export async function emitChargeNote(input: z.input<typeof emitSchema>): Promise
   const admin = createAdminClient();
   if (!conn || !admin) return fail(NO_CONNECTION);
   const settings = await getSettings(session);
-  if (!settings) return fail("Antes da primeira nota, preencha os dados do serviço em Notas fiscais.");
+  if (!settings)
+    return fail("Antes da primeira nota, preencha os dados em Configurações, na parte Pix, boleto e nota.");
 
   // Lida com a sessão da pessoa: o banco só devolve cobrança da própria empresa.
   const { chargeId, description, ...customer } = parsed.data;

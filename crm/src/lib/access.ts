@@ -60,16 +60,21 @@ export function clientMenu(segment: Segment, teamSize: string | null, hidden: re
   return { core: core.filter(works), extras: extras.filter(works) };
 }
 
+/** Os endereços das telas que estão no menu do cliente. */
+export function clientUrls(segment: Segment, teamSize: string | null, hidden: readonly string[] = []) {
+  const { core, extras } = clientMenu(segment, teamSize, hidden);
+  return new Set([...core, ...extras].flatMap((name) => MODULES[name]?.url ?? []));
+}
+
 export function isClientPath(pathname: string, segmentId: string | undefined, teamSize: string | undefined) {
-  const menu = clientMenu(findSegment((segmentId ?? null) as SegmentId | null), teamSize ?? null);
-  const urls = [...menu.core, ...menu.extras].map((name) => MODULES[name]?.url);
+  const segment = findSegment((segmentId ?? null) as SegmentId | null);
   // Configurações valem para qualquer segmento.
-  urls.push(...SETTINGS_PATHS);
+  const urls = [...clientUrls(segment, teamSize ?? null), ...SETTINGS_PATHS];
 
   // /chat é a mesma tela aberta fora do painel. /mail ficou só como demonstração: o cliente usa /dashboard/mail.
   const path = pathname.replace(/^\/chat(?=\/|$)/, "/dashboard/chat");
   // O endereço sem tela só leva ao Início.
   if (path === "/dashboard") return true;
 
-  return urls.some((url) => url !== undefined && (path === url || path.startsWith(`${url}/`)));
+  return urls.some((url) => path === url || path.startsWith(`${url}/`));
 }

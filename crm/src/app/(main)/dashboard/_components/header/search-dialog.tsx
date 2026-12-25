@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/command";
 import { MODULES } from "@/data/modules";
 import type { Segment } from "@/data/segments";
-import { clientMenu } from "@/lib/access";
+import { clientMenu, clientUrls } from "@/lib/access";
 import { useAccount } from "@/lib/account-context.client";
 import { useSegment, useTeamSize } from "@/lib/segment-choice.client";
 import { settingsItems } from "@/navigation/sidebar/settings-items";
@@ -76,6 +76,7 @@ function getAvailableItems(items: SearchItem[]) {
 /** Na visão de cliente, a busca lista só as telas do segmento. */
 function getClientItems(segment: Segment, teamSize: string | null, hidden?: string[]): SearchItem[] {
   const menu = clientMenu(segment, teamSize, hidden);
+  const urls = clientUrls(segment, teamSize, hidden);
   const toItems = (names: string[], group: string) =>
     names.map((name) => ({ id: name, group, label: name, url: MODULES[name]?.url ?? "", icon: MODULES[name]?.icon }));
 
@@ -84,6 +85,7 @@ function getClientItems(segment: Segment, teamSize: string | null, hidden?: stri
     ...toItems(menu.extras, "Também inclui"),
     ...settingsItems
       .flatMap((group) => group.items)
+      .filter((item) => !item.needs || urls.has(item.needs))
       .map(({ id, title, url, icon }) => ({ id, group: "Configurações", label: title, url, icon })),
   ];
 }

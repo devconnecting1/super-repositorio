@@ -1,6 +1,7 @@
 import {
   Building2,
   CreditCard,
+  Landmark,
   LayoutGrid,
   ListOrdered,
   MessageSquareText,
@@ -20,6 +21,7 @@ import {
   MODULES_PATH,
   PIPELINE_PATH,
   PROFILE_PATH,
+  RECEIVING_PATH,
   SECURITY_PATH,
   TEAM_PATH,
 } from "@/lib/settings";
@@ -29,6 +31,8 @@ import type { NavGroup, NavMainLinkItem } from "./sidebar-items";
 export type SettingsItem = NavMainLinkItem & {
   /** A frase que aparece sob o título, na janela de Configurações. */
   description: string;
+  /** Endereço de uma tela do menu. Sem ela no menu da empresa, o item não aparece. */
+  needs?: string;
 };
 
 interface SettingsGroup extends NavGroup {
@@ -95,6 +99,14 @@ export const settingsItems: SettingsGroup[] = [
         url: PIPELINE_PATH,
         icon: ListOrdered,
         description: "O caminho no funil e de onde as pessoas chegam.",
+      },
+      {
+        id: "receiving",
+        title: "Pix, boleto e nota",
+        url: RECEIVING_PATH,
+        icon: Landmark,
+        description: "A conta que recebe pela sua empresa e os dados da nota fiscal.",
+        needs: "/dashboard/cobrancas",
       },
       { id: "team", title: "Equipe", url: TEAM_PATH, icon: Users, description: "Quem usa o SIGRA na sua empresa." },
       {
