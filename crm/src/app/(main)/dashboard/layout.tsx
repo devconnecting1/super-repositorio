@@ -20,6 +20,7 @@ import { AccountSwitcher } from "./_components/header/account-switcher";
 import { ContactMenu } from "./_components/header/contact-menu";
 import { SearchDialog } from "./_components/header/search-dialog";
 import { ThemeSwitcher } from "./_components/header/theme-switcher";
+import { ModuleGate } from "./_components/module-gate";
 import { PresentationBar } from "./_components/presentation-bar";
 import { SampleNotice } from "./_components/sample-notice";
 import { TrialNotice } from "./_components/trial-notice";
@@ -101,7 +102,7 @@ export default async function Layout({
             <BillingGate overdueDays={overdueDays} trial={trial}>
               <TrialNotice trial={trial} samples={samples && account.role === "owner"} />
               <SampleNotice />
-              {children}
+              <ModuleGate>{children}</ModuleGate>
             </BillingGate>
           </div>
         </SidebarInset>

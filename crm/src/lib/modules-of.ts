@@ -2,9 +2,9 @@ import { MODULES } from "@/data/modules";
 import { findSegment, type SegmentId } from "@/data/segments";
 import { clientMenu } from "@/lib/access";
 
-/** Diz se o segmento (e o tamanho da equipe) tem uma tela, pelo endereço dela. */
-export function modulesOf(segmentId: SegmentId, teamSize: string | null) {
-  const menu = clientMenu(findSegment(segmentId), teamSize);
+/** Diz se o segmento (e o tamanho da equipe) tem uma tela, pelo endereço dela. Com hidden, saem as desligadas. */
+export function modulesOf(segmentId: SegmentId, teamSize: string | null, hidden: readonly string[] = []) {
+  const menu = clientMenu(findSegment(segmentId), teamSize, hidden);
   const urls = new Set([...menu.core, ...menu.extras].map((name) => MODULES[name]?.url));
   return (url: string) => urls.has(url);
 }
