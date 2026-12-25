@@ -5,6 +5,7 @@ import { INTEGRATIONS_PATH } from "@/lib/google";
 export const PROFILE_PATH = "/dashboard/profile";
 export const COMPANY_PATH = "/dashboard/empresa";
 export const TEAM_PATH = "/dashboard/equipe";
+export const MODULES_PATH = "/dashboard/modulos";
 export const SECURITY_PATH = "/dashboard/seguranca";
 export const APPEARANCE_PATH = "/dashboard/aparencia";
 
@@ -13,6 +14,7 @@ export const SETTINGS_PATHS: readonly string[] = [
   SECURITY_PATH,
   APPEARANCE_PATH,
   COMPANY_PATH,
+  MODULES_PATH,
   TEAM_PATH,
   BILLING_PATH,
   INTEGRATIONS_PATH,

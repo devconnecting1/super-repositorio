@@ -39,14 +39,21 @@ export function segmentMenu(segment: Segment, teamSize: string | null) {
   return { core: segment.menu, extras };
 }
 
-/** O menu do cliente: sai o que é só exemplo e o que, no segmento dele, nunca teria o que mostrar. */
-export function clientMenu(segment: Segment, teamSize: string | null) {
+/** Ficam sempre no menu: o Início e o cadastro de pessoas. */
+export const ALWAYS_ON: ReadonlySet<string> = new Set(["/dashboard/default", "/dashboard/clientes"]);
+
+/**
+ * O menu do cliente: sai o que é só exemplo, o que, no segmento dele, nunca teria o que mostrar
+ * e o que o dono desligou em Configurações (hidden).
+ */
+export function clientMenu(segment: Segment, teamSize: string | null, hidden: readonly string[] = []) {
   const { core, extras } = segmentMenu(segment, teamSize);
   const urls = new Set([...core, ...extras].map((name) => MODULES[name]?.url));
 
   const works = (name: string) => {
     const url = MODULES[name]?.url;
     if (!url || !READY_SCREENS.has(url)) return false;
+    if (hidden.includes(url) && !ALWAYS_ON.has(url)) return false;
     return NEEDS[url]?.some((needed) => urls.has(needed)) ?? true;
   };
 

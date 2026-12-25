@@ -27,14 +27,21 @@ const BOARD_NAMES: Record<BoardKind, string> = {
 /** O resumo do dia com o que a empresa cadastrou. */
 export async function CompanyHome({ account }: { account: Account }) {
   const segment = findSegment(account.segment);
-  const has = modulesOf(account.segment, account.teamSize);
-  const agenda = has("/dashboard/visitas") ? "visitas" : "atendimentos";
+  // inSegment é o que o ramo tem; has, o que a empresa deixou ligado. Módulo desligado não aparece aqui.
+  const inSegment = modulesOf(account.segment, account.teamSize);
+  const has = modulesOf(account.segment, account.teamSize, account.hiddenModules);
+  const agenda = inSegment("/dashboard/visitas") ? "visitas" : "atendimentos";
+  const agendaOn = !inSegment(`/dashboard/${agenda}`) || has(`/dashboard/${agenda}`);
+  const tasksOn = has("/dashboard/tasks");
+  const funnelOn = has("/dashboard/crm");
+  const calendarOn = has("/dashboard/calendar");
+  const appointmentsOn = agendaOn && (calendarOn || has(`/dashboard/${agenda}`));
   const board = BOARDS.find((kind) => has(`/dashboard/${kind}`));
 
   const data = await companyData();
   const [clients, events, tasks, homes, contracts, charges, tickets] = await Promise.all([
     data.listPeople(),
-    data.listEvents(agenda),
+    agendaOn ? data.listEvents(agenda) : null,
     data.listTasks(),
     has("/dashboard/imoveis") ? data.listRecords("imoveis") : null,
     has("/dashboard/contratos") ? data.listRecords("contratos") : null,
@@ -62,7 +69,8 @@ export async function CompanyHome({ account }: { account: Account }) {
   const agendaPath = has(`/dashboard/${agenda}`) ? `/dashboard/${agenda}` : "/dashboard/calendar";
   const todo = todayItems({
     people,
-    tasks: tasks ?? [],
+    // Sem o módulo Tarefas, fica só o próximo passo de cada pessoa, que é da ficha dela.
+    tasks: (tasks ?? []).filter((task) => tasksOn || task.clientId),
     events: events ?? [],
     agenda,
     charges: charges ?? [],
@@ -82,7 +90,7 @@ export async function CompanyHome({ account }: { account: Account }) {
     ...(has("/dashboard/visitas")
       ? [{ done: (events ?? []).length > 0, text: "Marque a primeira visita", href: "/dashboard/visitas?novo=1" }]
       : []),
-    { done: (tasks ?? []).length > 0, text: "Anote uma tarefa", href: "/dashboard/tasks?novo=1" },
+    ...(tasksOn ? [{ done: (tasks ?? []).length > 0, text: "Anote uma tarefa", href: "/dashboard/tasks?novo=1" }] : []),
   ];
 
   return (
@@ -129,7 +137,7 @@ export async function CompanyHome({ account }: { account: Account }) {
           label={`${segment.contact[0].toUpperCase()}${segment.contact.slice(1)}s em andamento`}
           value={String(active.filter((person) => person.stage !== last).length)}
           hint={`${active.filter((person) => person.stage === firstStage).length} em ${firstStage}`}
-          href="/dashboard/crm"
+          href={funnelOn ? "/dashboard/crm" : "/dashboard/clientes"}
         />
         {homes && (
           <StatCard
@@ -139,9 +147,9 @@ export async function CompanyHome({ account }: { account: Account }) {
             href="/dashboard/imoveis"
           />
         )}
-        {(has("/dashboard/visitas") || has("/dashboard/atendimentos")) && (
+        {agendaOn && has(`/dashboard/${agenda}`) && (
           <StatCard
-            label={has("/dashboard/visitas") ? "Visitas em 7 dias" : "Atendimentos em 7 dias"}
+            label={agenda === "visitas" ? "Visitas em 7 dias" : "Atendimentos em 7 dias"}
             value={String(nextWeek.length)}
             hint={upcoming[0] ? `A seguir: ${formatWhen(upcoming[0].start)}` : "Nada marcado"}
             href={`/dashboard/${agenda}`}
@@ -170,73 +178,79 @@ export async function CompanyHome({ account }: { account: Account }) {
             href={`/dashboard/${board}`}
           />
         )}
-        <StatCard
-          label="Tarefas pendentes"
-          value={String(openTasks.length)}
-          hint={`${openTasks.filter((task) => task.due && task.due < today).length} atrasadas`}
-          href="/dashboard/tasks"
-        />
+        {tasksOn && (
+          <StatCard
+            label="Tarefas pendentes"
+            value={String(openTasks.length)}
+            hint={`${openTasks.filter((task) => task.due && task.due < today).length} atrasadas`}
+            href="/dashboard/tasks"
+          />
+        )}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Próximos compromissos</CardTitle>
-            <CardAction>
-              <Button asChild size="sm" variant="ghost">
-                <Link href="/dashboard/calendar" prefetch={false}>
-                  Ver agenda
-                </Link>
-              </Button>
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            {later.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Nada marcado para os próximos dias.</p>
-            ) : (
-              <ul className="divide-y">
-                {later.slice(0, 5).map((event) => (
-                  <li key={event.id} className="flex flex-col py-2 first:pt-0 last:pb-0">
-                    <span className="text-sm">
-                      {event.person} · {event.subject}
-                    </span>
-                    <span className="text-muted-foreground text-xs">{formatWhen(event.start)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
+        {appointmentsOn && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Próximos compromissos</CardTitle>
+              <CardAction>
+                <Button asChild size="sm" variant="ghost">
+                  <Link href={calendarOn ? "/dashboard/calendar" : agendaPath} prefetch={false}>
+                    Ver agenda
+                  </Link>
+                </Button>
+              </CardAction>
+            </CardHeader>
+            <CardContent>
+              {later.length === 0 ? (
+                <p className="text-muted-foreground text-sm">Nada marcado para os próximos dias.</p>
+              ) : (
+                <ul className="divide-y">
+                  {later.slice(0, 5).map((event) => (
+                    <li key={event.id} className="flex flex-col py-2 first:pt-0 last:pb-0">
+                      <span className="text-sm">
+                        {event.person} · {event.subject}
+                      </span>
+                      <span className="text-muted-foreground text-xs">{formatWhen(event.start)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Próximas tarefas</CardTitle>
-            <CardAction>
-              <Button asChild size="sm" variant="ghost">
-                <Link href="/dashboard/tasks" prefetch={false}>
-                  Ver todas
-                </Link>
-              </Button>
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            {laterTasks.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Nada para os próximos dias.</p>
-            ) : (
-              <ul className="divide-y">
-                {laterTasks.slice(0, 5).map((task) => (
-                  <li key={task.id} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
-                    <span className="min-w-0 truncate text-sm">{task.title}</span>
-                    {task.due && <span className="text-muted-foreground text-xs">{formatDay(task.due)}</span>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
+        {tasksOn && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Próximas tarefas</CardTitle>
+              <CardAction>
+                <Button asChild size="sm" variant="ghost">
+                  <Link href="/dashboard/tasks" prefetch={false}>
+                    Ver todas
+                  </Link>
+                </Button>
+              </CardAction>
+            </CardHeader>
+            <CardContent>
+              {laterTasks.length === 0 ? (
+                <p className="text-muted-foreground text-sm">Nada para os próximos dias.</p>
+              ) : (
+                <ul className="divide-y">
+                  {laterTasks.slice(0, 5).map((task) => (
+                    <li key={task.id} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                      <span className="min-w-0 truncate text-sm">{task.title}</span>
+                      {task.due && <span className="text-muted-foreground text-xs">{formatDay(task.due)}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        )}
       </div>
 
-      {people.length > 0 && (
+      {funnelOn && people.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle>{segment.funnel ?? "Funil de vendas"}</CardTitle>
