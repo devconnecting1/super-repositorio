@@ -1,14 +1,26 @@
-// Mensagens prontas de WhatsApp por segmento. Só abrem a conversa com o texto escrito: quem revisa e envia é a
-// pessoa, no aparelho dela. Para mudar um texto, é só aqui.
+// Mensagens prontas de WhatsApp. Só abrem a conversa com o texto escrito: quem revisa e envia é a pessoa, no
+// aparelho dela. Cada segmento tem as suas, e o dono pode trocar em Configurações > Mensagens.
+import { z } from "zod";
+
 import type { SegmentId } from "@/data/segments";
 import { firstName } from "@/lib/whatsapp";
 
-export interface ReadyMessage {
-  id: string;
-  title: string;
+export const MAX_MESSAGES = 12;
+
+/** As mesmas regras na tela, no servidor e na leitura do que está no banco. */
+export const messageSchema = z.object({
+  id: z.string().min(1).max(40),
+  title: z.string().trim().min(1, "Dê um nome à mensagem.").max(40, "Use no máximo 40 caracteres."),
   /** O que vem depois da saudação. */
-  body: string;
-}
+  body: z.string().trim().min(1, "Escreva a mensagem.").max(500, "Use no máximo 500 caracteres."),
+});
+
+export const messagesSchema = z
+  .array(messageSchema)
+  .min(1, "Deixe pelo menos uma mensagem.")
+  .max(MAX_MESSAGES, `São no máximo ${MAX_MESSAGES} mensagens.`);
+
+export type ReadyMessage = z.infer<typeof messageSchema>;
 
 const FIRST_CONTACT: ReadyMessage = {
   id: "primeiro-contato",
@@ -102,8 +114,14 @@ const BY_SEGMENT: Record<SegmentId, ReadyMessage[]> = {
   ],
 };
 
-export function readyMessages(segment: SegmentId): ReadyMessage[] {
+/** As mensagens que vêm com o SIGRA para o segmento. */
+export function defaultMessages(segment: SegmentId): ReadyMessage[] {
   return [FIRST_CONTACT, ...BY_SEGMENT[segment], FOLLOW_UP];
+}
+
+/** As da empresa, quando o dono escreveu as dele; senão, as do segmento. */
+export function readyMessages(segment: SegmentId, own?: ReadyMessage[] | null): ReadyMessage[] {
+  return own ?? defaultMessages(segment);
 }
 
 /** A mensagem inteira, com o primeiro nome da pessoa e o nome da empresa. */

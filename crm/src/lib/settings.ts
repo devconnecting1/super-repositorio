@@ -6,6 +6,7 @@ export const PROFILE_PATH = "/dashboard/profile";
 export const COMPANY_PATH = "/dashboard/empresa";
 export const TEAM_PATH = "/dashboard/equipe";
 export const MODULES_PATH = "/dashboard/modulos";
+export const MESSAGES_PATH = "/dashboard/mensagens";
 export const SECURITY_PATH = "/dashboard/seguranca";
 export const APPEARANCE_PATH = "/dashboard/aparencia";
 
@@ -15,6 +16,7 @@ export const SETTINGS_PATHS: readonly string[] = [
   APPEARANCE_PATH,
   COMPANY_PATH,
   MODULES_PATH,
+  MESSAGES_PATH,
   TEAM_PATH,
   BILLING_PATH,
   INTEGRATIONS_PATH,

@@ -37,6 +37,7 @@ type CompanyRow = {
   samples_seeded_at: string | null;
   samples_removed_at: string | null;
   hidden_modules: string[];
+  ready_messages: { id: string; title: string; body: string }[] | null;
 };
 
 type MemberRow = {
