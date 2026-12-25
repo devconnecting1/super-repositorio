@@ -61,29 +61,13 @@ function Form({ account }: { account: Account }) {
           <FieldGroup>
             {list.fields.map((item, index) => (
               <div key={item.key} className="flex flex-col gap-3 rounded-lg border p-3">
-                <div className="flex items-end gap-2">
-                  <Controller
-                    control={form.control}
-                    name={`messages.${index}.title`}
-                    render={({ field, fieldState }) => (
-                      <Field className="flex-1 gap-1.5" data-invalid={fieldState.invalid}>
-                        <FieldLabel htmlFor={`message-title-${item.id}`}>Nome da mensagem</FieldLabel>
-                        <Input
-                          {...field}
-                          id={`message-title-${item.id}`}
-                          maxLength={40}
-                          disabled={!owner || saving}
-                          aria-invalid={fieldState.invalid}
-                        />
-                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                      </Field>
-                    )}
-                  />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground text-sm">Mensagem {index + 1}</span>
                   {owner && (
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon"
+                      size="icon-sm"
                       aria-label={`Tirar a mensagem ${index + 1}`}
                       disabled={saving || list.fields.length === 1}
                       onClick={() => list.remove(index)}
@@ -92,6 +76,23 @@ function Form({ account }: { account: Account }) {
                     </Button>
                   )}
                 </div>
+                <Controller
+                  control={form.control}
+                  name={`messages.${index}.title`}
+                  render={({ field, fieldState }) => (
+                    <Field className="gap-1.5" data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor={`message-title-${item.id}`}>Nome da mensagem</FieldLabel>
+                      <Input
+                        {...field}
+                        id={`message-title-${item.id}`}
+                        maxLength={40}
+                        disabled={!owner || saving}
+                        aria-invalid={fieldState.invalid}
+                      />
+                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    </Field>
+                  )}
+                />
                 <Controller
                   control={form.control}
                   name={`messages.${index}.body`}
