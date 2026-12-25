@@ -20,6 +20,7 @@ import { todayInBrazil } from "@/lib/brazil-date";
 import type { CaptureLink } from "@/lib/capture";
 import { situation } from "@/lib/follow-up";
 import { peopleTemplate, personFields, readPeople } from "@/lib/import";
+import { matchesPerson } from "@/lib/people";
 import { useSegment } from "@/lib/segment-choice.client";
 import { shortResponsibleName, type TeamMember } from "@/lib/team";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
@@ -98,7 +99,7 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
       (!stage || client.stage === stage) &&
       (!onlyPending || pending(client)) &&
       (!shared || !responsible || (client.responsibleId ?? "nenhum") === responsible) &&
-      searchable(`${client.name} ${client.detail} ${client.origin}`).includes(term),
+      matchesPerson(client, query, client.detail, client.origin),
   );
 
   return (
@@ -127,8 +128,8 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
           <Search aria-hidden className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
           <Input
             type="search"
-            aria-label="Buscar"
-            placeholder="Buscar"
+            aria-label="Buscar por nome ou telefone"
+            placeholder="Nome ou telefone"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             className="pl-8"
