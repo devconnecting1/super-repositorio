@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { Check, ListTodo, MessageCircle, Moon, PanelLeftIcon, Search, Settings, Sun, Wallet } from "lucide-react";
 import { siWhatsapp } from "simple-icons";
 
@@ -87,12 +88,12 @@ export function PhonePanel() {
                     <p className="text-destructive text-xs">{item.detail}</p>
                   </div>
                   <div className="ml-7 flex items-center gap-2">
-                    <span className={buttonVariants({ size: "sm", variant: "outline" })}>
+                    <span className={cn(buttonVariants({ size: "sm", variant: "outline" }))}>
                       <MessageCircle data-icon="inline-start" />
                       {item.charge ? "Cobrar" : "WhatsApp"}
                     </span>
                     {!item.charge && (
-                      <span className={buttonVariants({ size: "sm", variant: "secondary" })}>
+                      <span className={cn(buttonVariants({ size: "sm", variant: "secondary" }))}>
                         <Check data-icon="inline-start" />
                         Feito
                       </span>
