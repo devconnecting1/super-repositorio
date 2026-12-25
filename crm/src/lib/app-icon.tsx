@@ -2,8 +2,9 @@ import { ImageResponse } from "next/og";
 
 import { AppLogo } from "@/components/app-logo";
 
-export function createAppIcon(size: number) {
-  const logoSize = size * 0.72;
+/** `scale` é quanto do quadrado o símbolo ocupa. */
+export function createAppIcon(size: number, scale = 0.72) {
+  const logoSize = size * scale;
 
   return new ImageResponse(
     <div

@@ -8,7 +8,8 @@ import { PanelPicture } from "./panel-picture";
 
 // Só imagens: o painel de verdade abre apenas para quem entra com conta.
 // Telas largas mostram uma foto do painel; celulares (abaixo do `sm` do Tailwind) recebem uma cópia parada do topo.
-// As fotos são capturas 1440×810 de /dashboard/crm, clara e escura: refaça quando o painel mudar.
+// As fotos são capturas 1440×810 do Início (/dashboard/default) com exemplos fictícios, clara e escura:
+// refaça quando o painel mudar, e junto a cópia do celular (phone-panel.tsx).
 export function Showcase({ phonePanel }: { readonly phonePanel: ReactNode }) {
   return (
     <section aria-label="Prévia do SIGRA">

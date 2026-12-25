@@ -1,3 +1,5 @@
+import { paintStatusBar } from "@/lib/status-bar";
+
 import type { ResolvedThemeMode, ThemeMode } from "./theme";
 
 function resolveThemeMode(mode: ThemeMode): ResolvedThemeMode {
@@ -15,6 +17,7 @@ export function applyThemeMode(mode: ThemeMode): ResolvedThemeMode {
   doc.classList.add("disable-transitions");
   doc.classList.toggle("dark", resolved === "dark");
   doc.style.colorScheme = resolved;
+  paintStatusBar(resolved);
   requestAnimationFrame(() => {
     doc.classList.remove("disable-transitions");
   });
