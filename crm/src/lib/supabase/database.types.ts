@@ -38,6 +38,8 @@ type CompanyRow = {
   samples_removed_at: string | null;
   hidden_modules: string[];
   ready_messages: { id: string; title: string; body: string }[] | null;
+  stages: string[] | null;
+  origins: string[] | null;
 };
 
 type MemberRow = {
@@ -312,7 +314,18 @@ export type Database = {
       capture_hits: Table<CaptureHitRow, "company_id" | "ip_hash">;
     };
     Views: { [name: string]: never };
-    Functions: { delete_account: { Args: { target: string }; Returns: undefined } };
+    Functions: {
+      delete_account: { Args: { target: string }; Returns: undefined };
+      save_pipeline: {
+        Args: {
+          new_stages: string[] | null;
+          new_origins: string[] | null;
+          stage_renames: Record<string, string>;
+          origin_renames: Record<string, string>;
+        };
+        Returns: undefined;
+      };
+    };
     Enums: { [name: string]: never };
     CompositeTypes: { [name: string]: never };
   };

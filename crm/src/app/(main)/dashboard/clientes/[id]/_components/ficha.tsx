@@ -11,10 +11,12 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { findSegment, type SegmentId } from "@/data/segments";
+import type { SegmentId } from "@/data/segments";
+import { useAccount } from "@/lib/account-context.client";
 import { brazilDay, daysBetween, formatDay, todayInBrazil } from "@/lib/brazil-date";
 import { firstStep, latestDay, situation } from "@/lib/follow-up";
 import { lostNote } from "@/lib/lost";
+import { companySegment } from "@/lib/pipeline";
 import { responsibleName, type TeamMember } from "@/lib/team";
 import { useSave } from "@/lib/use-save.client";
 import { getInitials } from "@/lib/utils";
@@ -72,7 +74,7 @@ export function Ficha({
   /** Modo apresentação: as mudanças ficam só na tela. */
   demo: boolean;
 }) {
-  const segment = findSegment(segmentId);
+  const segment = companySegment(segmentId, useAccount());
   const router = useRouter();
   const { saving, run } = useSave();
   const [local, setLocal] = useState(saved);

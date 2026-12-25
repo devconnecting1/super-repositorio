@@ -8,6 +8,7 @@ import type { Account } from "@/lib/account-context.client";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { LOGIN_PATH } from "@/lib/auth-paths";
 import { messagesSchema } from "@/lib/messages";
+import { namesSchema, ORIGIN_LIMITS, STAGE_LIMITS } from "@/lib/pipeline";
 import { PRESENTATION_COOKIE, presentationAccount } from "@/lib/presentation";
 import { hasAuthCookie } from "@/lib/supabase/config";
 import { createClient, type SupabaseServer } from "@/lib/supabase/server";
@@ -75,6 +76,8 @@ export const getSession = cache(async (): Promise<Session | null> => {
       hiddenModules: company.hidden_modules ?? [],
       // Sem a coluna, ou com algo fora do formato, valem as do segmento.
       readyMessages: messagesSchema.safeParse(company.ready_messages).data ?? null,
+      stages: namesSchema(STAGE_LIMITS).safeParse(company.stages).data ?? null,
+      origins: namesSchema(ORIGIN_LIMITS).safeParse(company.origins).data ?? null,
       role: role === "owner" ? "owner" : "member",
     },
   };

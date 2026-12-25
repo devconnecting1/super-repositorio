@@ -1,12 +1,13 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
-import { findSegment, type Segment, type SegmentId } from "@/data/segments";
+import type { Segment, SegmentId } from "@/data/segments";
 import { SEGMENT_COOKIE, TEAM_COOKIE } from "@/lib/access";
 import { useAccount } from "@/lib/account-context.client";
 import { deleteClientCookie, setClientCookie } from "@/lib/cookie.client";
 import { getLocalStorageValue, setLocalStorageValue } from "@/lib/local-storage.client";
+import { companySegment } from "@/lib/pipeline";
 
 // Sem conta, o segmento e o tamanho da equipe ficam só no navegador; com conta, valem os da empresa.
 // A cópia em cookie é para o servidor saber quais módulos liberar.
@@ -66,7 +67,10 @@ function useStored(key: string) {
 export function useSegment(): Segment {
   const account = useAccount();
   const stored = useStored(KEY);
-  return findSegment(account?.segment ?? (stored as SegmentId | null));
+  const id = account?.segment ?? (stored as SegmentId | null);
+  const stages = account?.stages;
+  const origins = account?.origins;
+  return useMemo(() => companySegment(id, { stages, origins }), [id, stages, origins]);
 }
 
 export function useTeamSize(): string | null {

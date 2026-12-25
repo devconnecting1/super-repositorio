@@ -4,10 +4,10 @@ import { Circle, CircleCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { findSegment } from "@/data/segments";
 import type { Account } from "@/lib/account-context.client";
 import { brazilDay, formatDay, formatWhen, todayInBrazil } from "@/lib/brazil-date";
 import { modulesOf } from "@/lib/modules-of";
+import { companySegment, stageBars } from "@/lib/pipeline";
 import { todayItems } from "@/lib/today";
 import { formatCurrency } from "@/lib/utils";
 import { companyData } from "@/server/company-data";
@@ -26,7 +26,7 @@ const BOARD_NAMES: Record<BoardKind, string> = {
 
 /** O resumo do dia com o que a empresa cadastrou. */
 export async function CompanyHome({ account }: { account: Account }) {
-  const segment = findSegment(account.segment);
+  const segment = companySegment(account.segment, account);
   // inSegment é o que o ramo tem; has, o que a empresa deixou ligado. Módulo desligado não aparece aqui.
   const inSegment = modulesOf(account.segment, account.teamSize);
   const has = modulesOf(account.segment, account.teamSize, account.hiddenModules);
@@ -263,12 +263,7 @@ export async function CompanyHome({ account }: { account: Account }) {
             </CardAction>
           </CardHeader>
           <CardContent>
-            <Bars
-              items={segment.stages.map((stage) => ({
-                label: stage,
-                value: active.filter((person) => person.stage === stage).length,
-              }))}
-            />
+            <Bars items={stageBars(segment.stages, active)} />
           </CardContent>
         </Card>
       )}

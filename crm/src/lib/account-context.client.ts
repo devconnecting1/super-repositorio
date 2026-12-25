@@ -18,6 +18,9 @@ export interface Account {
   hiddenModules?: string[];
   /** Mensagens de WhatsApp escritas pelo dono. null usa as do segmento. */
   readyMessages?: ReadyMessage[] | null;
+  /** Etapas do funil e origens escritas pelo dono. null usa as do segmento. */
+  stages?: string[] | null;
+  origins?: string[] | null;
   /** "member" é quem entrou por convite do dono. */
   role: "owner" | "member";
   /** Modo apresentação: conta e dados fictícios. */
