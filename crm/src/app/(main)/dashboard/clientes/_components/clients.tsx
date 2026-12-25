@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 import { cn } from "cn";
 import { Plus, Search, Upload } from "lucide-react";
@@ -62,6 +63,8 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
   const [query, setQuery] = useState("");
   const [stage, setStage] = useState<string | null>(null);
   const [onlyPending, setOnlyPending] = useState(false);
+  // O Funil abre a lista já neste filtro.
+  const [onlyLost, setOnlyLost] = useState(useSearchParams().get("ver") === "nao-fecharam");
   const [adding, setAdding] = useState(false);
   const [importing, setImporting] = useState(false);
   const [editing, setEditing] = useState<Client | null>(null);
@@ -74,10 +77,14 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
   const statusOf = (client: Client) => situation(client, segment.stages.at(-1), today);
   const pending = (client: Client) => ["late", "stale"].includes(statusOf(client).kind);
   const pendingCount = clients.filter(pending).length;
+  const active = clients.filter((client) => !client.lostOn);
+  const lostCount = clients.length - active.length;
 
   const term = searchable(query);
   const visible = clients.filter(
     (client) =>
+      // Quem não fechou só aparece no filtro dele ou quando alguém procura pelo nome.
+      (onlyLost ? Boolean(client.lostOn) : !client.lostOn || term !== "") &&
       (!stage || client.stage === stage) &&
       (!onlyPending || pending(client)) &&
       (!shared || !responsible || (client.responsibleId ?? "nenhum") === responsible) &&
@@ -99,7 +106,7 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
             )}
           >
             <span className="text-muted-foreground block text-xs">{item}</span>
-            <span className="text-2xl tabular-nums">{clients.filter((client) => client.stage === item).length}</span>
+            <span className="text-2xl tabular-nums">{active.filter((client) => client.stage === item).length}</span>
           </button>
         ))}
       </div>
@@ -136,10 +143,27 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
           <Button
             variant={onlyPending ? "default" : "outline"}
             aria-pressed={onlyPending}
-            onClick={() => setOnlyPending((current) => !current)}
+            onClick={() => {
+              setOnlyPending((current) => !current);
+              setOnlyLost(false);
+            }}
           >
             Atrasados e parados
             <span className="tabular-nums">{pendingCount}</span>
+          </Button>
+        )}
+        {(lostCount > 0 || onlyLost) && (
+          <Button
+            variant={onlyLost ? "default" : "outline"}
+            aria-pressed={onlyLost}
+            onClick={() => {
+              setOnlyLost((current) => !current);
+              setOnlyPending(false);
+              setStage(null);
+            }}
+          >
+            Não fecharam
+            <span className="tabular-nums">{lostCount}</span>
           </Button>
         )}
         <Button onClick={() => setAdding(true)}>
@@ -180,6 +204,7 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
                 setStage(null);
                 setResponsible("");
                 setOnlyPending(false);
+                setOnlyLost(false);
                 setQuery("");
               }}
             />
@@ -198,6 +223,7 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
               setStage(null);
               setResponsible("");
               setOnlyPending(false);
+              setOnlyLost(false);
               setQuery("");
               setAdding(false);
             };

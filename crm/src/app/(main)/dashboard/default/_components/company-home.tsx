@@ -55,6 +55,8 @@ export async function CompanyHome({ account }: { account: Account }) {
   // O que é de hoje ou atrasou fica no resumo; os cartões de baixo mostram o que vem depois.
   const later = upcoming.filter((event) => brazilDay(event.start) > today);
   const laterTasks = openTasks.filter((task) => !task.due || task.due > today);
+  // Quem não fechou não conta como em andamento.
+  const active = people.filter((person) => !person.lostOn);
   const firstStage = segment.stages[0];
   const last = segment.stages.at(-1);
   const agendaPath = has(`/dashboard/${agenda}`) ? `/dashboard/${agenda}` : "/dashboard/calendar";
@@ -125,8 +127,8 @@ export async function CompanyHome({ account }: { account: Account }) {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
         <StatCard
           label={`${segment.contact[0].toUpperCase()}${segment.contact.slice(1)}s em andamento`}
-          value={String(people.filter((person) => person.stage !== last).length)}
-          hint={`${people.filter((person) => person.stage === firstStage).length} em ${firstStage}`}
+          value={String(active.filter((person) => person.stage !== last).length)}
+          hint={`${active.filter((person) => person.stage === firstStage).length} em ${firstStage}`}
           href="/dashboard/crm"
         />
         {homes && (
@@ -250,7 +252,7 @@ export async function CompanyHome({ account }: { account: Account }) {
             <Bars
               items={segment.stages.map((stage) => ({
                 label: stage,
-                value: people.filter((person) => person.stage === stage).length,
+                value: active.filter((person) => person.stage === stage).length,
               }))}
             />
           </CardContent>

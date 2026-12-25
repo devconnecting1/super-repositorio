@@ -9,6 +9,7 @@ import { isSegmentFixed, SEGMENT_FIXED, SEGMENTS, type SegmentId, TEAM_SIZES } f
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { todayInBrazil } from "@/lib/brazil-date";
+import { lostNote } from "@/lib/lost";
 import { PHOTOS_BUCKET } from "@/lib/photos";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -179,6 +180,51 @@ export async function moveClient(input: z.input<typeof moveSchema>): Promise<Sav
   return save(moveSchema, input, "/dashboard/crm", (data, { supabase }) =>
     supabase.from("clients").update({ stage: data.stage }).eq("id", data.id),
   );
+}
+
+const lostSchema = z.object({
+  id,
+  reason: z.string().trim().min(1).max(60),
+  detail: z.string().trim().max(500),
+  /** Conclui as tarefas em aberto da pessoa, para não ficarem atrasadas. */
+  closeSteps: z.boolean(),
+});
+
+/** Tira a pessoa do funil, com o motivo anotado no histórico. Nada é apagado. */
+export async function markLost(input: z.input<typeof lostSchema>): Promise<SaveResult> {
+  return save(lostSchema, input, "/dashboard/clientes", async (data, { supabase, account }) => {
+    const today = todayInBrazil();
+    const lost = await supabase.from("clients").update({ lost_on: today, lost_reason: data.reason }).eq("id", data.id);
+    if (lost.error) return lost;
+    const note = await supabase.from("client_notes").insert({
+      client_id: data.id,
+      kind: "anotacao",
+      body: lostNote(data.reason, data.detail),
+      happened_on: today,
+      company_id: account.companyId,
+    });
+    if (note.error || !data.closeSteps) return note;
+    return supabase
+      .from("tasks")
+      .update({ done_at: new Date().toISOString() })
+      .eq("client_id", data.id)
+      .is("done_at", null);
+  });
+}
+
+/** Volta a pessoa para o funil, na etapa em que estava. */
+export async function reopenClient(clientId: string): Promise<SaveResult> {
+  return save(id, clientId, "/dashboard/clientes", async (data, { supabase, account }) => {
+    const back = await supabase.from("clients").update({ lost_on: null, lost_reason: "" }).eq("id", data);
+    if (back.error) return back;
+    return supabase.from("client_notes").insert({
+      client_id: data,
+      kind: "anotacao",
+      body: "Voltou para o funil.",
+      happened_on: todayInBrazil(),
+      company_id: account.companyId,
+    });
+  });
 }
 
 export async function deleteClient(clientId: string): Promise<SaveResult> {

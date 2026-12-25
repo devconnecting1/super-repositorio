@@ -51,6 +51,8 @@ export function todayItems({
   for (const task of tasks) {
     if (task.doneAt || !task.due || task.due > today) continue;
     const person = task.clientId ? byId.get(task.clientId) : undefined;
+    // Passo de quem não fechou não cobra ninguém.
+    if (person?.lostOn) continue;
     if (person) listed.add(person.id);
     items.push({
       kind: "step",
