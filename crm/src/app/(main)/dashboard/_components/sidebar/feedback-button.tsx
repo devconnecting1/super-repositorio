@@ -115,11 +115,13 @@ function FeedbackForm({ onSent }: { readonly onSent: () => void }) {
                     <Checkbox
                       id={`feedback-${item.id}`}
                       checked={field.value.includes(item.id)}
-                      onCheckedChange={(checked) =>
+                      onCheckedChange={(checked) => {
                         field.onChange(
                           checked === true ? [...field.value, item.id] : field.value.filter((id) => id !== item.id),
-                        )
-                      }
+                        );
+                        // O aviso de "marque ou escreva" fica no campo de texto; marcar uma opção já o resolve.
+                        if (checked === true) form.clearErrors("message");
+                      }}
                     />
                     <FieldLabel htmlFor={`feedback-${item.id}`} className="w-full py-2.5 font-normal">
                       {item.label}
