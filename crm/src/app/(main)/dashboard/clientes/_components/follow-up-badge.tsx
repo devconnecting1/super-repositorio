@@ -12,6 +12,13 @@ export function dueLabel(due: string) {
 /** A linha que diz o que falta fazer com a pessoa. Quem já concluiu não mostra nada. */
 export function FollowUpBadge({ situation, className }: { situation: Situation; className?: string }) {
   if (situation.kind === "closed") return null;
+  if (situation.kind === "lost") {
+    return (
+      <Badge variant="outline" className={cn("text-muted-foreground max-w-full", className)}>
+        <span className="truncate">Não fechou{situation.reason ? ` · ${situation.reason}` : ""}</span>
+      </Badge>
+    );
+  }
   if (situation.kind === "late") {
     return (
       <Badge variant="destructive" className={cn("max-w-full", className)}>

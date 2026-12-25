@@ -6,13 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { findSegment } from "@/data/segments";
 import type { Account } from "@/lib/account-context.client";
-import { formatDay, formatWhen, todayInBrazil } from "@/lib/brazil-date";
+import { brazilDay, formatDay, formatWhen, todayInBrazil } from "@/lib/brazil-date";
 import { modulesOf } from "@/lib/modules-of";
+import { todayItems } from "@/lib/today";
 import { formatCurrency } from "@/lib/utils";
 import { companyData } from "@/server/company-data";
 
 import type { BoardKind } from "../../_components/board/data";
 import { Bars, PageTitle, StatCard } from "../../_components/stats";
+import { TodayCard } from "./today-card";
 
 const BOARDS: BoardKind[] = ["pedidos", "orcamentos", "ordens", "chamados"];
 const BOARD_NAMES: Record<BoardKind, string> = {
@@ -31,7 +33,7 @@ export async function CompanyHome({ account }: { account: Account }) {
 
   const data = await companyData();
   const [clients, events, tasks, homes, contracts, charges, tickets] = await Promise.all([
-    data.listClients(),
+    data.listPeople(),
     data.listEvents(agenda),
     data.listTasks(),
     has("/dashboard/imoveis") ? data.listRecords("imoveis") : null,
@@ -50,8 +52,23 @@ export async function CompanyHome({ account }: { account: Account }) {
   const openTasks = (tasks ?? [])
     .filter((task) => !task.doneAt)
     .sort((a, b) => (a.due ?? "9999").localeCompare(b.due ?? "9999"));
+  // O que é de hoje ou atrasou fica no resumo; os cartões de baixo mostram o que vem depois.
+  const later = upcoming.filter((event) => brazilDay(event.start) > today);
+  const laterTasks = openTasks.filter((task) => !task.due || task.due > today);
+  // Quem não fechou não conta como em andamento.
+  const active = people.filter((person) => !person.lostOn);
   const firstStage = segment.stages[0];
   const last = segment.stages.at(-1);
+  const agendaPath = has(`/dashboard/${agenda}`) ? `/dashboard/${agenda}` : "/dashboard/calendar";
+  const todo = todayItems({
+    people,
+    tasks: tasks ?? [],
+    events: events ?? [],
+    agenda,
+    charges: charges ?? [],
+    finalStage: last,
+    today,
+  });
 
   const startHere = [
     ...(homes
@@ -103,11 +120,15 @@ export async function CompanyHome({ account }: { account: Account }) {
         </Card>
       )}
 
+      {(people.length > 0 || todo.length > 0) && (
+        <TodayCard items={todo} segmentId={segment.id} agendaPath={agendaPath} demo={Boolean(account.presentation)} />
+      )}
+
       <div className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
         <StatCard
           label={`${segment.contact[0].toUpperCase()}${segment.contact.slice(1)}s em andamento`}
-          value={String(people.filter((person) => person.stage !== last).length)}
-          hint={`${people.filter((person) => person.stage === firstStage).length} em ${firstStage}`}
+          value={String(active.filter((person) => person.stage !== last).length)}
+          hint={`${active.filter((person) => person.stage === firstStage).length} em ${firstStage}`}
           href="/dashboard/crm"
         />
         {homes && (
@@ -170,11 +191,11 @@ export async function CompanyHome({ account }: { account: Account }) {
             </CardAction>
           </CardHeader>
           <CardContent>
-            {upcoming.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Nada marcado.</p>
+            {later.length === 0 ? (
+              <p className="text-muted-foreground text-sm">Nada marcado para os próximos dias.</p>
             ) : (
               <ul className="divide-y">
-                {upcoming.slice(0, 5).map((event) => (
+                {later.slice(0, 5).map((event) => (
                   <li key={event.id} className="flex flex-col py-2 first:pt-0 last:pb-0">
                     <span className="text-sm">
                       {event.person} · {event.subject}
@@ -189,7 +210,7 @@ export async function CompanyHome({ account }: { account: Account }) {
 
         <Card>
           <CardHeader>
-            <CardTitle>Tarefas</CardTitle>
+            <CardTitle>Próximas tarefas</CardTitle>
             <CardAction>
               <Button asChild size="sm" variant="ghost">
                 <Link href="/dashboard/tasks" prefetch={false}>
@@ -199,18 +220,14 @@ export async function CompanyHome({ account }: { account: Account }) {
             </CardAction>
           </CardHeader>
           <CardContent>
-            {openTasks.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Nada pendente.</p>
+            {laterTasks.length === 0 ? (
+              <p className="text-muted-foreground text-sm">Nada para os próximos dias.</p>
             ) : (
               <ul className="divide-y">
-                {openTasks.slice(0, 5).map((task) => (
+                {laterTasks.slice(0, 5).map((task) => (
                   <li key={task.id} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
                     <span className="min-w-0 truncate text-sm">{task.title}</span>
-                    {task.due && (
-                      <span className={task.due < today ? "text-destructive text-xs" : "text-muted-foreground text-xs"}>
-                        {formatDay(task.due)}
-                      </span>
-                    )}
+                    {task.due && <span className="text-muted-foreground text-xs">{formatDay(task.due)}</span>}
                   </li>
                 ))}
               </ul>
@@ -235,7 +252,7 @@ export async function CompanyHome({ account }: { account: Account }) {
             <Bars
               items={segment.stages.map((stage) => ({
                 label: stage,
-                value: people.filter((person) => person.stage === stage).length,
+                value: active.filter((person) => person.stage === stage).length,
               }))}
             />
           </CardContent>
