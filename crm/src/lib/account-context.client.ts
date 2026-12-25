@@ -3,6 +3,7 @@
 import { createContext, useContext } from "react";
 
 import type { SegmentId } from "@/data/segments";
+import type { ReadyMessage } from "@/lib/messages";
 
 /** Quem entrou com conta. O painel só abre com uma. */
 export interface Account {
@@ -15,6 +16,8 @@ export interface Account {
   teamSize: string | null;
   /** Telas que o dono tirou do menu da empresa. */
   hiddenModules?: string[];
+  /** Mensagens de WhatsApp escritas pelo dono. null usa as do segmento. */
+  readyMessages?: ReadyMessage[] | null;
   /** "member" é quem entrou por convite do dono. */
   role: "owner" | "member";
   /** Modo apresentação: conta e dados fictícios. */

@@ -7,6 +7,7 @@ import { findSegment, SEGMENTS, type SegmentId } from "@/data/segments";
 import type { Account } from "@/lib/account-context.client";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { LOGIN_PATH } from "@/lib/auth-paths";
+import { messagesSchema } from "@/lib/messages";
 import { PRESENTATION_COOKIE, presentationAccount } from "@/lib/presentation";
 import { hasAuthCookie } from "@/lib/supabase/config";
 import { createClient, type SupabaseServer } from "@/lib/supabase/server";
@@ -72,6 +73,8 @@ export const getSession = cache(async (): Promise<Session | null> => {
       segment: findSegment(company.segment as SegmentId).id,
       teamSize: company.team_size,
       hiddenModules: company.hidden_modules ?? [],
+      // Sem a coluna, ou com algo fora do formato, valem as do segmento.
+      readyMessages: messagesSchema.safeParse(company.ready_messages).data ?? null,
       role: role === "owner" ? "owner" : "member",
     },
   };

@@ -26,6 +26,7 @@ export const READY_SCREENS: ReadonlySet<string> = new Set(
     "profile",
     "empresa",
     "modulos",
+    "mensagens",
     "equipe",
     "seguranca",
     "aparencia",

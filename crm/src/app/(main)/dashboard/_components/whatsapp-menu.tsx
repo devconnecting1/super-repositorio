@@ -50,7 +50,7 @@ export function WhatsAppMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72 max-w-[calc(100vw-1.5rem)]">
         <DropdownMenuLabel>Mensagens prontas</DropdownMenuLabel>
-        {readyMessages(segmentId).map((message) => {
+        {readyMessages(segmentId, account?.readyMessages).map((message) => {
           const text = messageText(message, name, company);
           return (
             <DropdownMenuItem key={message.id} asChild className="flex-col items-start gap-0.5">
