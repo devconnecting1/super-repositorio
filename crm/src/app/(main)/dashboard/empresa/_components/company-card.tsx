@@ -1,8 +1,9 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
-
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -49,27 +50,30 @@ export function CompanyCard() {
   return <CompanyForm key={`${account.company}:${account.segment}:${account.teamSize}`} account={account} />;
 }
 
+const formSchema = z.object({
+  company: z.string().trim().min(1, "Digite o nome da empresa.").max(120, "Use no máximo 120 caracteres."),
+  segment: z.string(),
+  team: z.string(),
+});
+
+type Values = z.infer<typeof formSchema>;
+
 function CompanyForm({ account }: { account: Account }) {
   const { saving, run } = useSave();
-  const [nameError, setNameError] = useState(false);
   const adminView = useAdminView();
   const fixed = isSegmentFixed(account.segment) && !adminView;
+  const form = useForm<Values>({
+    resolver: zodResolver(formSchema),
+    defaultValues: { company: account.company, segment: account.segment, team: account.teamSize ?? "" },
+  });
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const text = (key: string) => String(data.get(key) ?? "").trim();
-    if (!text("company")) {
-      setNameError(true);
-      return;
-    }
-    setNameError(false);
+  function onSubmit({ company, segment, team }: Values) {
     if (account.presentation) return void toast.info("Na apresentação nada é salvo.");
     const values = {
-      name: text("company"),
-      // O campo travado não vai no formulário.
-      segment: fixed ? account.segment : (text("segment") as SegmentId),
-      teamSize: text("team") || null,
+      name: company,
+      // Campo travado fica com o que já vale.
+      segment: fixed ? account.segment : (segment as SegmentId),
+      teamSize: team || null,
     };
     run(
       () => saveCompany(values),
@@ -78,64 +82,75 @@ function CompanyForm({ account }: { account: Account }) {
   }
 
   return (
-    <form noValidate onSubmit={submit} onReset={() => setNameError(false)}>
+    <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
       <SettingsPanel>
         <SettingsSection title="Identificação" description="Como a sua empresa aparece no SIGRA.">
           <FieldGroup>
-            <Field className="max-w-xl gap-1.5" data-invalid={nameError}>
-              <FieldLabel htmlFor="company-name">Nome da empresa</FieldLabel>
-              <Input
-                id="company-name"
-                name="company"
-                maxLength={120}
-                defaultValue={account.company}
-                autoComplete="organization"
-                aria-invalid={nameError}
-              />
-              {nameError && <FieldError>Digite o nome da empresa.</FieldError>}
-            </Field>
+            <Controller
+              control={form.control}
+              name="company"
+              render={({ field, fieldState }) => (
+                <Field className="max-w-xl gap-1.5" data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="company-name">Nome da empresa</FieldLabel>
+                  <Input
+                    {...field}
+                    id="company-name"
+                    maxLength={120}
+                    autoComplete="organization"
+                    aria-invalid={fieldState.invalid}
+                  />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
           </FieldGroup>
         </SettingsSection>
 
         <SettingsSection title="Tipo de negócio" description="O segmento decide os módulos e os nomes do menu.">
           <FieldGroup>
             <div className="grid gap-4 @md/field-group:grid-cols-2 @md/field-group:items-start">
-              <Field className="gap-1.5">
-                <FieldLabel htmlFor="company-segment">Segmento</FieldLabel>
-                <NativeSelect
-                  id="company-segment"
-                  name="segment"
-                  className="w-full"
-                  defaultValue={account.segment}
-                  disabled={fixed}
-                >
-                  {SEGMENTS.map((item) => (
-                    <NativeSelectOption key={item.id} value={item.id}>
-                      {item.name}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-                <FieldDescription>
-                  {fixed ? SEGMENT_FIXED : "Você escolhe uma vez: cada conta usa um."}
-                </FieldDescription>
-              </Field>
-              <Field className="gap-1.5">
-                <FieldLabel htmlFor="company-team">Quantas pessoas usam</FieldLabel>
-                <NativeSelect id="company-team" name="team" className="w-full" defaultValue={account.teamSize ?? ""}>
-                  <NativeSelectOption value="">Não informado</NativeSelectOption>
-                  {TEAM_SIZES.map((size) => (
-                    <NativeSelectOption key={size.id} value={size.id}>
-                      {size.name}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </Field>
+              <Controller
+                control={form.control}
+                name="segment"
+                render={({ field }) => (
+                  <Field className="gap-1.5">
+                    <FieldLabel htmlFor="company-segment">Segmento</FieldLabel>
+                    <NativeSelect {...field} id="company-segment" className="w-full" disabled={fixed}>
+                      {SEGMENTS.map((item) => (
+                        <NativeSelectOption key={item.id} value={item.id}>
+                          {item.name}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                    <FieldDescription>
+                      {fixed ? SEGMENT_FIXED : "Você escolhe uma vez: cada conta usa um."}
+                    </FieldDescription>
+                  </Field>
+                )}
+              />
+              <Controller
+                control={form.control}
+                name="team"
+                render={({ field }) => (
+                  <Field className="gap-1.5">
+                    <FieldLabel htmlFor="company-team">Quantas pessoas usam</FieldLabel>
+                    <NativeSelect {...field} id="company-team" className="w-full">
+                      <NativeSelectOption value="">Não informado</NativeSelectOption>
+                      {TEAM_SIZES.map((size) => (
+                        <NativeSelectOption key={size.id} value={size.id}>
+                          {size.name}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                  </Field>
+                )}
+              />
             </div>
           </FieldGroup>
         </SettingsSection>
 
         <SettingsActions>
-          <Button type="reset" variant="outline" disabled={saving}>
+          <Button type="button" variant="outline" onClick={() => form.reset()} disabled={saving}>
             Desfazer
           </Button>
           <Button type="submit" disabled={saving}>

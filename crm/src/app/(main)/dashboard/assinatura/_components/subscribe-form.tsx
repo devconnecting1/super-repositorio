@@ -1,12 +1,15 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import {
   Field,
   FieldContent,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
   FieldLegend,
@@ -47,6 +50,25 @@ function PlanChoice({ value, onChange }: { value: PlanId; onChange: (value: Plan
   );
 }
 
+// As mesmas regras do servidor (server/billing-actions.ts), para o erro aparecer no campo.
+const formSchema = z.object({
+  plan: z.enum(PLANS.map((plan) => plan.id)),
+  name: z.string().trim().min(3, "Digite o nome completo ou a razão social.").max(120, "Use no máximo 120 caracteres."),
+  document: z
+    .string()
+    .trim()
+    .refine(
+      (text) => /^(\d{11}|[0-9A-Z]{12}\d{2})$/.test(text.replace(/[.\-/\s]/g, "").toUpperCase()),
+      "Confira o CPF ou CNPJ.",
+    ),
+  phone: z
+    .string()
+    .trim()
+    .refine((text) => /^(\d{10,11})?$/.test(text.replace(/\D/g, "")), "Digite o telefone com DDD."),
+});
+
+type Values = z.infer<typeof formSchema>;
+
 /** agreed é o valor combinado com a empresa: com ele, não há plano para escolher. */
 export function SubscribeForm({
   company,
@@ -65,23 +87,28 @@ export function SubscribeForm({
   trialNote?: string;
 }) {
   const { saving, run } = useSave();
-  const [plan, setPlan] = useState<PlanId>(initial);
+  const form = useForm<Values>({
+    resolver: zodResolver(formSchema),
+    defaultValues: { plan: initial, name: company, document: "", phone: "" },
+  });
+  const plan = useWatch({ control: form.control, name: "plan" });
   const chosen = PLANS.find((item) => item.id === plan) ?? PLANS[0];
   const label = agreed === null ? `Assinar o ${chosen.name}` : "Assinar";
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const text = (key: string) => String(data.get(key) ?? "").trim();
-    run(() => subscribe({ name: text("name"), document: text("document"), phone: text("phone"), plan }));
+  function onSubmit(values: Values) {
+    run(() => subscribe(values));
   }
 
   return (
-    <form onSubmit={submit}>
+    <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
       <SettingsPanel>
         <SettingsSection title={agreed === null ? "Plano" : "Mensalidade"} description={trialNote}>
           {agreed === null ? (
-            <PlanChoice value={plan} onChange={setPlan} />
+            <Controller
+              control={form.control}
+              name="plan"
+              render={({ field }) => <PlanChoice value={field.value} onChange={field.onChange} />}
+            />
           ) : (
             <p className="text-sm font-medium">
               {CUSTOM_PLAN.name}: {formatCurrency(agreed)} por mês
@@ -92,20 +119,54 @@ export function SubscribeForm({
         <SettingsSection title="Dados para a cobrança" description="Quem aparece nas faturas.">
           <FieldGroup>
             <div className="grid gap-4 @md/field-group:grid-cols-2 @md/field-group:items-start">
-              <Field className="col-span-full gap-1.5">
-                <FieldLabel htmlFor="billing-name">Nome completo ou razão social</FieldLabel>
-                <Input id="billing-name" name="name" defaultValue={company} required minLength={3} maxLength={120} />
-              </Field>
-              <Field className="gap-1.5">
-                <FieldLabel htmlFor="billing-document">CPF ou CNPJ</FieldLabel>
-                <Input id="billing-document" name="document" required autoComplete="off" maxLength={18} />
-                <FieldDescription>Vai para o Asaas, que processa o pagamento. O SIGRA não guarda.</FieldDescription>
-              </Field>
-              <Field className="gap-1.5">
-                <FieldLabel htmlFor="billing-phone">WhatsApp com DDD (opcional)</FieldLabel>
-                <Input id="billing-phone" name="phone" type="tel" autoComplete="tel-national" maxLength={16} />
-                <FieldDescription>Só para lembrar do vencimento.</FieldDescription>
-              </Field>
+              <Controller
+                control={form.control}
+                name="name"
+                render={({ field, fieldState }) => (
+                  <Field className="col-span-full gap-1.5" data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="billing-name">Nome completo ou razão social</FieldLabel>
+                    <Input {...field} id="billing-name" maxLength={120} aria-invalid={fieldState.invalid} />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
+              <Controller
+                control={form.control}
+                name="document"
+                render={({ field, fieldState }) => (
+                  <Field className="gap-1.5" data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="billing-document">CPF ou CNPJ</FieldLabel>
+                    <Input
+                      {...field}
+                      id="billing-document"
+                      autoComplete="off"
+                      maxLength={18}
+                      aria-invalid={fieldState.invalid}
+                    />
+                    <FieldDescription>Vai para o Asaas, que processa o pagamento. O SIGRA não guarda.</FieldDescription>
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
+              <Controller
+                control={form.control}
+                name="phone"
+                render={({ field, fieldState }) => (
+                  <Field className="gap-1.5" data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="billing-phone">WhatsApp com DDD (opcional)</FieldLabel>
+                    <Input
+                      {...field}
+                      id="billing-phone"
+                      type="tel"
+                      autoComplete="tel-national"
+                      maxLength={16}
+                      aria-invalid={fieldState.invalid}
+                    />
+                    <FieldDescription>Só para lembrar do vencimento.</FieldDescription>
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
             </div>
           </FieldGroup>
         </SettingsSection>

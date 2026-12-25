@@ -1,9 +1,12 @@
 "use client";
 
-import { type FormEvent, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Copy, MessageCircle, UserPlus } from "lucide-react";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 
 import {
   AlertDialog,
@@ -18,7 +21,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { Account } from "@/lib/account-context.client";
 import { brazilDay, formatDay } from "@/lib/brazil-date";
@@ -143,21 +146,20 @@ export function TeamCard({
   );
 }
 
+const inviteSchema = z.object({
+  name: z.string().trim().min(1, "Digite o nome.").max(60, "Use no máximo 60 caracteres."),
+});
+
 function InviteSection({ account, invited }: { account: Account; invited: string }) {
   const [creating, startTransition] = useTransition();
   const guard = useWhatsAppGuard();
-  const [nameError, setNameError] = useState(false);
   const [invite, setInvite] = useState<{ name: string; link: string } | null>(null);
+  const form = useForm<z.infer<typeof inviteSchema>>({
+    resolver: zodResolver(inviteSchema),
+    defaultValues: { name: "" },
+  });
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const name = String(new FormData(form).get("name") ?? "").trim();
-    if (!name) {
-      setNameError(true);
-      return;
-    }
-    setNameError(false);
+  function onSubmit({ name }: z.infer<typeof inviteSchema>) {
     if (account.presentation) return void toast.info("Na apresentação nada é salvo.");
     // O link de um convite não fica na tela enquanto o próximo é criado.
     setInvite(null);
@@ -187,29 +189,43 @@ function InviteSection({ account, invited }: { account: Account; invited: string
       description="Você recebe um link para mandar pelo WhatsApp. A pessoa cria o e-mail e a senha dela."
     >
       <div className="flex flex-col gap-4">
-        <form noValidate onSubmit={submit} className="flex flex-col gap-3">
-          <Field className="max-w-xl gap-1.5" data-invalid={nameError}>
-            <FieldLabel htmlFor="invite-name">Nome de quem vai entrar</FieldLabel>
-            <Input id="invite-name" name="name" maxLength={60} autoComplete="off" aria-invalid={nameError} />
-            {nameError && <FieldError>Digite o nome.</FieldError>}
-          </Field>
-          <Button type="submit" className="self-start" disabled={creating}>
-            <UserPlus aria-hidden data-icon="inline-start" />
-            {creating ? "Criando..." : "Criar link"}
-          </Button>
+        <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
+          <FieldGroup className="gap-3">
+            <Controller
+              control={form.control}
+              name="name"
+              render={({ field, fieldState }) => (
+                <Field className="max-w-xl gap-1.5" data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="invite-name">Nome de quem vai entrar</FieldLabel>
+                  <Input
+                    {...field}
+                    id="invite-name"
+                    maxLength={60}
+                    autoComplete="off"
+                    aria-invalid={fieldState.invalid}
+                  />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+            <Field orientation="horizontal">
+              <Button type="submit" disabled={creating}>
+                <UserPlus aria-hidden data-icon="inline-start" />
+                {creating ? "Criando..." : "Criar link"}
+              </Button>
+            </Field>
+          </FieldGroup>
         </form>
 
         {invite && (
           <div role="status" className="bg-muted/50 flex flex-col gap-3 rounded-lg border p-3">
-            <p className="text-sm">
-              Mande este link só para {invite.name}. Ele serve uma vez, vale 7 dias e não aparece de novo.
-            </p>
-            <Input
-              readOnly
-              aria-label="Link do convite"
-              value={invite.link}
-              onFocus={(event) => event.target.select()}
-            />
+            <Field className="gap-1.5">
+              <FieldLabel htmlFor="invite-link">Link do convite</FieldLabel>
+              <Input id="invite-link" readOnly value={invite.link} onFocus={(event) => event.target.select()} />
+              <FieldDescription>
+                Mande este link só para {invite.name}. Ele serve uma vez, vale 7 dias e não aparece de novo.
+              </FieldDescription>
+            </Field>
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => copy(invite.link)}>
                 <Copy aria-hidden data-icon="inline-start" />

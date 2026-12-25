@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Field, FieldDescription, FieldGroup, FieldLabel, FieldTitle } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { GOOGLE_CONNECT_PATH, GOOGLE_SERVICES, type GoogleService } from "@/lib/google";
 import { useSave } from "@/lib/use-save.client";
 import { disconnectGoogle } from "@/server/google-actions";
@@ -59,15 +61,18 @@ export function GoogleCard({
       }
       description={description}
     >
-      <div className="flex flex-col gap-4 text-sm">
+      <FieldGroup className="gap-4 text-sm">
         {connection && (
-          <p className="break-words">
-            Conta <span className="font-medium">{connection.email}</span>, desde {connection.since}.
-            {connection.broken && " O Google não aceita mais este acesso."}
-          </p>
+          <Field className="max-w-xl gap-1.5">
+            <FieldLabel htmlFor={`google-${service}`}>Conta do Google</FieldLabel>
+            <Input id={`google-${service}`} value={connection.email} readOnly />
+            <FieldDescription>
+              Desde {connection.since}.{connection.broken && " O Google não aceita mais este acesso."}
+            </FieldDescription>
+          </Field>
         )}
-        <div className="flex flex-col gap-2">
-          <p className="font-medium">{connection ? "Acessos permitidos" : "Acessos que o SIGRA vai pedir"}</p>
+        <Field className="gap-2">
+          <FieldTitle>{connection ? "Acessos permitidos" : "Acessos que o SIGRA vai pedir"}</FieldTitle>
           <ul className="text-muted-foreground flex flex-col gap-2">
             {access.map((item) => (
               <li key={item} className="flex gap-2">
@@ -76,10 +81,12 @@ export function GoogleCard({
               </li>
             ))}
           </ul>
-        </div>
-        {!available && !presentation && <p>A conexão ainda não está disponível neste SIGRA.</p>}
-        {presentation && <p>Na apresentação nada é conectado.</p>}
-        <div className="flex flex-wrap gap-2">
+          {!available && !presentation && (
+            <FieldDescription>A conexão ainda não está disponível neste SIGRA.</FieldDescription>
+          )}
+          {presentation && <FieldDescription>Na apresentação nada é conectado.</FieldDescription>}
+        </Field>
+        <Field orientation="horizontal" className="flex-wrap">
           {!active &&
             (available && !presentation ? (
               // Endereço do servidor que leva ao Google: precisa de navegação completa.
@@ -110,8 +117,8 @@ export function GoogleCard({
               </AlertDialogContent>
             </AlertDialog>
           )}
-        </div>
-      </div>
+        </Field>
+      </FieldGroup>
     </SettingsSection>
   );
 }

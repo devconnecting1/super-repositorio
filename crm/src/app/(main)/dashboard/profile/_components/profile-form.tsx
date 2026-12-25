@@ -1,13 +1,16 @@
 "use client";
 
-import { type ChangeEvent, type FormEvent, useRef, useState } from "react";
+import { type ChangeEvent, useRef } from "react";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { ImagePlus, Trash2 } from "lucide-react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useAccount } from "@/lib/account-context.client";
 import { saveProfile, useMe, useProfileChoice } from "@/lib/profile-choice.client";
@@ -48,29 +51,30 @@ async function toSquarePhoto(file: File): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.85);
 }
 
+const formSchema = z.object({
+  name: z.string().max(60, "Use no máximo 60 caracteres."),
+  photo: z.string(),
+});
+
+type Values = z.infer<typeof formSchema>;
+
 /** Nome e foto de quem entrou. */
 export function ProfileForm() {
   const account = useAccount();
   const saved = useProfileChoice();
   const me = useMe();
   const { saving, run } = useSave();
-  // null é "não mexi": vale o que está salvo, que só é lido do navegador depois que a tela abre.
-  const [typedName, setTypedName] = useState<string | null>(null);
-  const [chosenPhoto, setChosenPhoto] = useState<string | null>(null);
-  const [error, setError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
-
-  // Com conta, o campo começa com o nome dela.
-  const name = typedName ?? (account ? account.name : saved.name);
-  const photo = chosenPhoto ?? saved.photo;
+  const form = useForm<Values>({
+    resolver: zodResolver(formSchema),
+    // Com conta, o campo começa com o nome dela. O que está salvo no navegador só é lido depois que a
+    // tela abre: quando chega, não apaga o que a pessoa já mudou.
+    values: { name: account ? account.name : saved.name, photo: saved.photo },
+    resetOptions: { keepDirtyValues: true },
+  });
+  const name = useWatch({ control: form.control, name: "name" });
   // Com o campo vazio, vale o nome que já aparece quando nada foi escolhido.
-  const shownName = name.trim() || me.name;
-
-  function reset() {
-    setTypedName(null);
-    setChosenPhoto(null);
-    setError("");
-  }
+  const shownName = name?.trim() || me.name;
 
   async function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget;
@@ -78,81 +82,101 @@ export function ProfileForm() {
     if (!file) return;
 
     try {
-      setChosenPhoto(await toSquarePhoto(file));
-      setError("");
+      const photo = await toSquarePhoto(file);
+      form.clearErrors("photo");
+      form.setValue("photo", photo, { shouldDirty: true });
     } catch {
-      setError("Não consegui abrir essa imagem. Tente uma foto JPG ou PNG.");
+      form.setError("photo", { message: "Não consegui abrir essa imagem. Tente uma foto JPG ou PNG." });
     }
     // Permite escolher o mesmo arquivo de novo depois de remover.
     input.value = "";
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
+  function onSubmit({ name, photo }: Values) {
     const newName = name.trim();
     if (account?.presentation) {
-      reset();
+      form.reset();
       return void toast.info("Na apresentação nada é salvo.");
     }
     if (!saveProfile({ name: account ? "" : newName, photo }, account?.userId)) {
-      setError("O navegador não deixou salvar. Verifique se ele não está em modo anônimo ou sem espaço.");
+      form.setError("root", {
+        message: "O navegador não deixou salvar. Verifique se ele não está em modo anônimo ou sem espaço.",
+      });
       return;
     }
-    setError("");
-    const done = () => toast.success("Perfil salvo.");
+    const done = () => {
+      // Nome apagado não é gravado na conta: o campo volta a mostrar o que vale.
+      form.reset({ name: newName || (account ? account.name : ""), photo });
+      toast.success("Perfil salvo.");
+    };
     if (account && newName && newName !== account.name) return run(() => saveDisplayName(newName), done);
-    // Nome apagado não é gravado: o campo volta a mostrar o que vale.
-    if (!newName) setTypedName(null);
     done();
   }
 
   return (
-    <form onSubmit={submit}>
+    <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
       <SettingsPanel>
         <SettingsSection title="Foto" description="Fica só neste aparelho.">
-          <div className="flex items-center gap-4">
-            <Avatar className="size-20">
-              {photo ? <AvatarImage src={photo} alt="Sua foto" /> : null}
-              <AvatarFallback className="text-lg">{getInitials(shownName)}</AvatarFallback>
-            </Avatar>
-            <div className="flex min-w-0 flex-col items-start gap-2">
-              <Button type="button" size="sm" variant="outline" onClick={() => fileInput.current?.click()}>
-                <ImagePlus data-icon="inline-start" />
-                {photo ? "Trocar foto" : "Escolher foto"}
-              </Button>
-              {photo ? (
-                <Button type="button" size="sm" variant="ghost" onClick={() => setChosenPhoto("")}>
-                  <Trash2 data-icon="inline-start" />
-                  Remover foto
-                </Button>
-              ) : null}
-              <input
-                ref={fileInput}
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                tabIndex={-1}
-                onChange={choosePhoto}
-              />
-            </div>
-          </div>
+          <Controller
+            control={form.control}
+            name="photo"
+            render={({ field, fieldState }) => (
+              <Field
+                orientation="horizontal"
+                className="gap-4 has-[>[data-slot=field-content]]:items-center"
+                data-invalid={fieldState.invalid}
+              >
+                <Avatar className="size-20">
+                  {field.value ? <AvatarImage src={field.value} alt="Sua foto" /> : null}
+                  <AvatarFallback className="text-lg">{getInitials(shownName)}</AvatarFallback>
+                </Avatar>
+                <FieldContent className="items-start gap-2">
+                  <Button type="button" size="sm" variant="outline" onClick={() => fileInput.current?.click()}>
+                    <ImagePlus data-icon="inline-start" />
+                    {field.value ? "Trocar foto" : "Escolher foto"}
+                  </Button>
+                  {field.value ? (
+                    <Button type="button" size="sm" variant="ghost" onClick={() => field.onChange("")}>
+                      <Trash2 data-icon="inline-start" />
+                      Remover foto
+                    </Button>
+                  ) : null}
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </FieldContent>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  tabIndex={-1}
+                  onChange={choosePhoto}
+                />
+              </Field>
+            )}
+          />
         </SettingsSection>
 
         <SettingsSection title="Seus dados" description="Como você aparece para a equipe.">
           <FieldGroup>
             <div className="grid gap-4 @md/field-group:grid-cols-2 @md/field-group:items-start">
-              <Field className="gap-1.5">
-                <FieldLabel htmlFor="profile-name">Seu nome</FieldLabel>
-                <Input
-                  id="profile-name"
-                  autoComplete="name"
-                  maxLength={60}
-                  placeholder={me.name}
-                  value={name}
-                  onChange={(event) => setTypedName(event.target.value)}
-                />
-              </Field>
+              <Controller
+                control={form.control}
+                name="name"
+                render={({ field, fieldState }) => (
+                  <Field className="gap-1.5" data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="profile-name">Seu nome</FieldLabel>
+                    <Input
+                      {...field}
+                      id="profile-name"
+                      autoComplete="name"
+                      maxLength={60}
+                      placeholder={me.name}
+                      aria-invalid={fieldState.invalid}
+                    />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
               {account && (
                 <Field className="gap-1.5">
                   <FieldLabel htmlFor="profile-email">E-mail</FieldLabel>
@@ -161,12 +185,12 @@ export function ProfileForm() {
                 </Field>
               )}
             </div>
-            {error ? <FieldError>{error}</FieldError> : null}
+            <FieldError errors={[form.formState.errors.root]} />
           </FieldGroup>
         </SettingsSection>
 
         <SettingsActions>
-          <Button type="button" variant="outline" onClick={reset} disabled={saving}>
+          <Button type="button" variant="outline" onClick={() => form.reset()} disabled={saving}>
             Desfazer
           </Button>
           <Button type="submit" disabled={saving}>
