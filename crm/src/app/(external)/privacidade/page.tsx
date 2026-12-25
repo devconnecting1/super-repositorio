@@ -131,6 +131,33 @@ export default function Page() {
         </p>
       </LegalSection>
 
+      <LegalSection title="Assistentes de IA">
+        <p>
+          O dono da conta pode ligar o uso de apps de inteligência artificial, como o Claude (Anthropic) e o ChatGPT
+          (OpenAI), em Configurações &gt; Assistentes de IA. É opcional e vem desligado. Cada pessoa da equipe conecta o
+          app da própria conta, e o dono escolhe, módulo por módulo, o que esses apps podem ver, criar, alterar e
+          excluir. Ao ligar, fica marcado só ver.
+        </p>
+        <LegalList>
+          <li>
+            <Term>O que vai para o app:</Term> o que ele ler nos módulos liberados, como nomes, telefones, anotações,
+            datas e valores, além do nome da empresa e do nome ou e-mail de quem conectou.
+          </li>
+          <li>
+            <Term>Depois que sai do SIGRA:</Term> o uso e o prazo de guarda seguem as regras da empresa do app.
+            Desconectar corta o acesso na hora, mas não apaga o que o app já leu.
+          </li>
+          <li>
+            <Term>O que o SIGRA guarda:</Term> o nome do app, quem conectou, quando, e o que ele criou, alterou ou
+            excluiu.
+          </li>
+          <li>
+            <Term>Conta Google:</Term> o SIGRA não envia a esses apps nada que leia da sua Conta Google.
+          </li>
+        </LegalList>
+        <p>Quando a sua empresa liga isso, é ela que decide enviar a esses apps os dados dos clientes dela.</p>
+      </LegalSection>
+
       <LegalSection title="Com quem os dados passam">
         <LegalList>
           <li>
@@ -159,12 +186,16 @@ export default function Page() {
             <Term>Anthropic:</Term> a inteligência artificial Claude ajuda a analisar o feedback enviado pelo painel.
           </li>
           <li>
+            <Term>Apps de IA que a sua equipe conectar:</Term> Claude (Anthropic), ChatGPT (OpenAI) ou outro, só com o
+            que o dono liberou.
+          </li>
+          <li>
             <Term>Autoridades:</Term> quando a lei ou uma ordem judicial obrigar.
           </li>
         </LegalList>
         <p>
-          Supabase, Vercel, WhatsApp e Google são de empresas de fora do Brasil, então parte do tratamento pode
-          acontecer em outros países.
+          Supabase, Vercel, WhatsApp, Google, Anthropic e OpenAI são de empresas de fora do Brasil, então parte do
+          tratamento pode acontecer em outros países.
         </p>
       </LegalSection>
 

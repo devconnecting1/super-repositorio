@@ -185,7 +185,8 @@ Para publicar:
    cadastram).
 3. Conferir em Authentication > URL Configuration que o Site URL é o endereço publicado.
 4. Recomendado: assinar os tokens com chave assimétrica (ES256), em JWT Signing Keys.
-5. Acrescentar os apps de IA à Política de Privacidade (o que eles leem vai para a empresa do app).
+5. A Política de Privacidade já cita os apps de IA. Se publicar em outro dia, acertar a data no topo dela
+   (`src/app/(external)/_components/legal-page.tsx`).
 6. Testar com uma conta real no Claude e no ChatGPT.
 
 Sem a migração, a tela avisa que os assistentes ainda não estão disponíveis; sem o passo 2, nenhum app
