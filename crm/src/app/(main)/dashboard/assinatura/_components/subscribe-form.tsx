@@ -2,8 +2,6 @@
 
 import { type FormEvent, useState } from "react";
 
-import { cn } from "cn";
-
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -17,15 +15,17 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { PLANS, type PlanId, seatsText } from "@/lib/plans";
+import { CUSTOM_PLAN, PLANS, type PlanId, seatsText } from "@/lib/plans";
 import { useSave } from "@/lib/use-save.client";
 import { formatCurrency } from "@/lib/utils";
 import { subscribe } from "@/server/billing-actions";
 
+import { SettingsActions, SettingsPanel, SettingsSection } from "../../_components/settings/settings-form";
+
 function PlanChoice({ value, onChange }: { value: PlanId; onChange: (value: PlanId) => void }) {
   return (
     <FieldSet className="gap-2">
-      <FieldLegend variant="label">Plano</FieldLegend>
+      <FieldLegend className="sr-only">Plano</FieldLegend>
       <RadioGroup value={value} onValueChange={(next) => onChange(next as PlanId)}>
         {PLANS.map((plan) => (
           <FieldLabel key={plan.id} htmlFor={`plan-${plan.id}`}>
@@ -52,6 +52,7 @@ export function SubscribeForm({
   company,
   agreed,
   afterTrial,
+  trialNote,
   initial = PLANS[0].id,
 }: {
   company: string;
@@ -60,6 +61,8 @@ export function SubscribeForm({
   initial?: PlanId;
   /** Assinando durante o teste grátis, o dia do primeiro vencimento, "06/01/2027". */
   afterTrial?: string;
+  /** Até quando vai o teste grátis, ou que ele terminou. */
+  trialNote?: string;
 }) {
   const { saving, run } = useSave();
   const [plan, setPlan] = useState<PlanId>(initial);
@@ -74,37 +77,49 @@ export function SubscribeForm({
   }
 
   return (
-    <form
-      onSubmit={submit}
-      // No computador, planos de um lado e dados do outro.
-      className={cn("flex flex-col gap-4", agreed === null && "@3xl:grid @3xl:grid-cols-2 @3xl:items-start @3xl:gap-8")}
-    >
-      {agreed === null && <PlanChoice value={plan} onChange={setPlan} />}
-      <div className="flex flex-col gap-4">
-        <FieldGroup className={cn("gap-3", agreed !== null && "@3xl:grid @3xl:grid-cols-3 @3xl:items-start")}>
-          <Field className="gap-1.5">
-            <FieldLabel htmlFor="billing-name">Nome completo ou razão social</FieldLabel>
-            <Input id="billing-name" name="name" defaultValue={company} required minLength={3} maxLength={120} />
-          </Field>
-          <Field className="gap-1.5">
-            <FieldLabel htmlFor="billing-document">CPF ou CNPJ</FieldLabel>
-            <Input id="billing-document" name="document" required autoComplete="off" maxLength={18} />
-            <FieldDescription>Vai para o Asaas, que processa o pagamento. O SIGRA não guarda.</FieldDescription>
-          </Field>
-          <Field className="gap-1.5">
-            <FieldLabel htmlFor="billing-phone">WhatsApp com DDD (opcional)</FieldLabel>
-            <Input id="billing-phone" name="phone" type="tel" autoComplete="tel-national" maxLength={16} />
-            <FieldDescription>Só para lembrar do vencimento.</FieldDescription>
-          </Field>
-        </FieldGroup>
-        <p className="text-muted-foreground text-sm">
-          A primeira fatura vence {afterTrial ? `em ${afterTrial}, depois do teste` : "em 3 dias"}. Depois, uma por mês,
-          e você escolhe como pagar cada uma.
-        </p>
-        <Button type="submit" disabled={saving} className="self-start">
-          {saving ? "Criando..." : label}
-        </Button>
-      </div>
+    <form onSubmit={submit}>
+      <SettingsPanel>
+        <SettingsSection title={agreed === null ? "Plano" : "Mensalidade"} description={trialNote}>
+          {agreed === null ? (
+            <PlanChoice value={plan} onChange={setPlan} />
+          ) : (
+            <p className="text-sm font-medium">
+              {CUSTOM_PLAN.name}: {formatCurrency(agreed)} por mês
+            </p>
+          )}
+        </SettingsSection>
+
+        <SettingsSection title="Dados para a cobrança" description="Quem aparece nas faturas.">
+          <FieldGroup>
+            <div className="grid gap-4 @md/field-group:grid-cols-2 @md/field-group:items-start">
+              <Field className="col-span-full gap-1.5">
+                <FieldLabel htmlFor="billing-name">Nome completo ou razão social</FieldLabel>
+                <Input id="billing-name" name="name" defaultValue={company} required minLength={3} maxLength={120} />
+              </Field>
+              <Field className="gap-1.5">
+                <FieldLabel htmlFor="billing-document">CPF ou CNPJ</FieldLabel>
+                <Input id="billing-document" name="document" required autoComplete="off" maxLength={18} />
+                <FieldDescription>Vai para o Asaas, que processa o pagamento. O SIGRA não guarda.</FieldDescription>
+              </Field>
+              <Field className="gap-1.5">
+                <FieldLabel htmlFor="billing-phone">WhatsApp com DDD (opcional)</FieldLabel>
+                <Input id="billing-phone" name="phone" type="tel" autoComplete="tel-national" maxLength={16} />
+                <FieldDescription>Só para lembrar do vencimento.</FieldDescription>
+              </Field>
+            </div>
+          </FieldGroup>
+        </SettingsSection>
+
+        <SettingsActions>
+          <p className="text-muted-foreground mr-auto text-sm">
+            A primeira fatura vence {afterTrial ? `em ${afterTrial}, depois do teste` : "em 3 dias"}. Depois, uma por
+            mês, e você escolhe como pagar cada uma.
+          </p>
+          <Button type="submit" disabled={saving}>
+            {saving ? "Criando..." : label}
+          </Button>
+        </SettingsActions>
+      </SettingsPanel>
     </form>
   );
 }

@@ -1,22 +1,20 @@
 import Link from "next/link";
 
-import { cn } from "cn";
 import { format, parseISO } from "date-fns";
 
 import { PlanCards } from "@/components/plan-cards";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_CONFIG } from "@/config/app-config";
 import type { SegmentId } from "@/data/segments";
 import { firstDueDate, type Trial } from "@/lib/billing";
 import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
 import { planSegment } from "@/lib/plan-segments";
-import { CUSTOM_PLAN, PLANS, type PlanId } from "@/lib/plans";
+import { PLANS, type PlanId } from "@/lib/plans";
 import { formatCurrency } from "@/lib/utils";
 import type { BillingPage, InvoiceItem } from "@/server/billing/page-data";
 
-import { ModuleHeader } from "../../_components/module-header";
+import { SettingsActions, SettingsSection } from "../../_components/settings/settings-form";
 import { PaymentMethods } from "./payment-methods";
 import { RefreshButton } from "./refresh-button";
 import { SubscribeForm } from "./subscribe-form";
@@ -49,12 +47,7 @@ interface Props {
 
 export function Subscription({ data, presenting = false, segment, chosen }: Props) {
   return (
-    <div className="@container flex flex-col gap-4 md:gap-6">
-      <ModuleHeader
-        title="Assinatura"
-        description="A mensalidade do SIGRA, por Pix, boleto, crédito ou débito."
-        chooseSegment={false}
-      />
+    <div className="@container flex flex-col divide-y">
       <Content data={data} presenting={presenting} segment={segment} chosen={chosen} />
     </div>
   );
@@ -66,7 +59,7 @@ function chooseActions() {
     PLANS.map((plan) => [
       plan.id,
       <Button key={plan.id} asChild className="w-full">
-        <Link href={`?plano=${plan.id}#assinar`} prefetch={false}>
+        <Link href={`?plano=${plan.id}#assinar`} replace prefetch={false}>
           Escolher o {plan.name}
         </Link>
       </Button>,
@@ -79,83 +72,87 @@ function Content({ data, presenting = false, segment, chosen }: Props) {
 
   if (data.state === "demo") {
     return (
-      <Card className="w-full">
-        <CardHeader>
-          <CardDescription>Demonstração: nada é cobrado.</CardDescription>
-          <CardTitle className="text-2xl">Planos do SIGRA</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+      <>
+        <div className="flex flex-col gap-4 py-5">
+          <div>
+            <h3 className="text-base font-medium">Planos do SIGRA</h3>
+            <p className="text-muted-foreground text-sm">Demonstração: nada é cobrado.</p>
+          </div>
           <PlanCards segments={cards} />
-          <div className="@3xl:mx-auto @3xl:w-full @3xl:max-w-lg">
+        </div>
+        <SettingsSection title="Como pagar" description="Cada fatura aceita Pix, boleto ou cartão.">
+          <div className="max-w-lg">
             <PaymentMethods invoice={null} />
           </div>
-          {!presenting && (
-            <Button asChild className="self-start">
+        </SettingsSection>
+        {!presenting && (
+          <SettingsActions>
+            <Button asChild>
               <Link href="/auth/v2/login" prefetch={false}>
                 Entrar para assinar
               </Link>
             </Button>
-          )}
-        </CardContent>
-      </Card>
+          </SettingsActions>
+        )}
+      </>
     );
   }
 
   if (data.state === "closed") {
     return (
       <>
-        <Card className="w-full">
-          <CardHeader>
-            <CardTitle>A assinatura ainda não está aberta</CardTitle>
-            <CardDescription>
-              Nada é cobrado por enquanto. Se tiver alguma dúvida,{" "}
-              <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-                fale pelo WhatsApp
-              </a>
-              .
-            </CardDescription>
-          </CardHeader>
-        </Card>
-        <PlanCards segments={cards} />
+        <SettingsSection title="Situação" description="A cobrança do SIGRA.">
+          <p className="text-sm font-medium">A assinatura ainda não está aberta</p>
+          <p className="text-muted-foreground text-sm">
+            Nada é cobrado por enquanto. Se tiver alguma dúvida,{" "}
+            <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+              fale pelo WhatsApp
+            </a>
+            .
+          </p>
+        </SettingsSection>
+        <div className="py-5">
+          <PlanCards segments={cards} />
+        </div>
       </>
     );
   }
 
   const testNotice = data.test && (
-    <p className="bg-muted/50 rounded-lg border p-3 text-sm">
-      Ambiente de testes: nenhum dinheiro de verdade é cobrado.
-    </p>
+    <div className="py-4">
+      <p className="bg-muted/50 rounded-lg border p-3 text-sm">
+        Ambiente de testes: nenhum dinheiro de verdade é cobrado.
+      </p>
+    </div>
   );
 
   if (data.state === "new") {
     return (
       <>
         {testNotice}
-        {data.agreed === null && <PlanCards segments={cards} actions={data.isOwner ? chooseActions() : {}} />}
-        <Card id="assinar" className="w-full scroll-mt-20">
-          <CardHeader>
-            <CardDescription>Mensalidade</CardDescription>
-            <CardTitle className="text-2xl">
-              {data.agreed === null ? "Escolha o plano" : `${CUSTOM_PLAN.name}: ${formatCurrency(data.agreed)} por mês`}
-            </CardTitle>
-            {data.trial && <p className="text-muted-foreground text-sm">{trialNote(data.trial)}</p>}
-          </CardHeader>
-          <CardContent>
-            {data.isOwner ? (
-              <SubscribeForm
-                key={chosen}
-                initial={chosen}
-                company={data.company}
-                agreed={data.agreed}
-                afterTrial={
-                  data.trial && data.trial.daysLeft >= 0 ? day(firstDueDate(todayInBrazil(), data.trial)) : undefined
-                }
-              />
-            ) : (
+        {data.agreed === null && (
+          <div className="py-5">
+            <PlanCards segments={cards} actions={data.isOwner ? chooseActions() : {}} />
+          </div>
+        )}
+        <div id="assinar" className="scroll-mt-4">
+          {data.isOwner ? (
+            <SubscribeForm
+              key={chosen}
+              initial={chosen}
+              company={data.company}
+              agreed={data.agreed}
+              trialNote={data.trial ? trialNote(data.trial) : undefined}
+              afterTrial={
+                data.trial && data.trial.daysLeft >= 0 ? day(firstDueDate(todayInBrazil(), data.trial)) : undefined
+              }
+            />
+          ) : (
+            <SettingsSection title="Mensalidade" description={data.trial ? trialNote(data.trial) : undefined}>
               <p className="text-muted-foreground text-sm">Só o dono da conta pode assinar.</p>
-            )}
-          </CardContent>
-        </Card>
+            </SettingsSection>
+          )}
+        </div>
       </>
     );
   }
@@ -163,36 +160,35 @@ function Content({ data, presenting = false, segment, chosen }: Props) {
   return (
     <>
       {testNotice}
-      <div className="flex flex-col gap-4 md:gap-6 @3xl:grid @3xl:grid-cols-2 @3xl:items-start">
-        <Card className={cn("w-full", data.history.length === 0 && "@3xl:col-span-2")}>
-          <CardHeader>
-            <CardDescription>
-              {data.plan ? `Plano ${data.plan} · ` : ""}
-              {data.open ? "Fatura em aberto" : "Faturas"}
-            </CardDescription>
-            <CardTitle className="text-2xl">{data.open ? formatCurrency(data.open.value) : "Nada em aberto"}</CardTitle>
+      <SettingsSection
+        title={data.open ? "Fatura em aberto" : "Faturas"}
+        description={data.plan ? `Plano ${data.plan}` : undefined}
+      >
+        <div className="flex max-w-lg flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <p className="text-2xl">{data.open ? formatCurrency(data.open.value) : "Nada em aberto"}</p>
             {data.open && (
               <div className="flex items-center gap-2">
                 <StatusBadge invoice={data.open} />
                 <span className="text-muted-foreground text-sm">Vence em {day(data.open.due)}</span>
               </div>
             )}
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            {data.open && <PaymentMethods invoice={data.open} />}
-            <RefreshButton />
-            <p className="text-muted-foreground text-xs">
-              Para mudar de plano, cancelar ou corrigir dados,{" "}
-              <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-                fale pelo WhatsApp
-              </a>
-              .
-            </p>
-          </CardContent>
-        </Card>
+          </div>
+          {data.open && <PaymentMethods invoice={data.open} />}
+          <RefreshButton />
+          <p className="text-muted-foreground text-xs">
+            Para mudar de plano, cancelar ou corrigir dados,{" "}
+            <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+              fale pelo WhatsApp
+            </a>
+            .
+          </p>
+        </div>
+      </SettingsSection>
 
-        {data.history.length > 0 && (
-          <ul className="bg-card divide-y rounded-lg border">
+      {data.history.length > 0 && (
+        <SettingsSection title="Histórico" description="As faturas da sua assinatura.">
+          <ul className="divide-y rounded-lg border">
             {data.history.map((invoice) => (
               <li key={invoice.id} className="flex items-center justify-between gap-3 p-3 text-sm">
                 <span className="tabular-nums">{day(invoice.due)}</span>
@@ -201,8 +197,8 @@ function Content({ data, presenting = false, segment, chosen }: Props) {
               </li>
             ))}
           </ul>
-        )}
-      </div>
+        </SettingsSection>
+      )}
     </>
   );
 }

@@ -4,10 +4,11 @@ import { LogOut } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAccount } from "@/lib/account-context.client";
 import { useSave } from "@/lib/use-save.client";
 import { signOutOthers } from "@/server/account-actions";
+
+import { SettingsSection } from "../../_components/settings/settings-form";
 
 export function DevicesCard() {
   const account = useAccount();
@@ -20,17 +21,14 @@ export function DevicesCard() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Outros aparelhos</CardTitle>
-        <CardDescription>Entrou num computador ou celular que não é seu? Encerre o acesso por lá.</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <SettingsSection title="Outros aparelhos" description="Entrou num computador ou celular que não é seu?">
+      <div className="flex flex-col items-start gap-3">
+        <p className="text-muted-foreground text-sm">Encerre o acesso por lá. Neste aparelho você continua dentro.</p>
         <Button variant="outline" disabled={saving} onClick={leave}>
           <LogOut aria-hidden data-icon="inline-start" />
           {saving ? "Saindo..." : "Sair dos outros aparelhos"}
         </Button>
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   );
 }

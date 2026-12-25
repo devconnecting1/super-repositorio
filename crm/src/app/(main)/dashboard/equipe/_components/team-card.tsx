@@ -18,15 +18,6 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { Account } from "@/lib/account-context.client";
@@ -38,55 +29,73 @@ import { getInitials } from "@/lib/utils";
 import { firstName, whatsappLink } from "@/lib/whatsapp";
 import { cancelInvite, createInvite, removeMember } from "@/server/team-actions";
 
+import { SettingsPanel, SettingsSection } from "../../_components/settings/settings-form";
+
 /** Quem usa o SIGRA nesta empresa. Só o dono convida e remove. */
-export function TeamCard({ account, team, invites }: { account: Account; team: TeamMember[]; invites: Invite[] }) {
+export function TeamCard({
+  account,
+  team,
+  invites,
+  seats,
+}: {
+  account: Account;
+  team: TeamMember[];
+  invites: Invite[];
+  /** "Plano Equipe: até 3 pessoas." */
+  seats?: string;
+}) {
   const { saving, run } = useSave();
-  const [inviting, setInviting] = useState(false);
   const [removing, setRemoving] = useState<TeamMember | null>(null);
   const isOwner = account.role === "owner";
   const invited = account.segment === "imobiliaria" ? "corretor" : "pessoa";
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Pessoas com acesso</CardTitle>
-        <CardDescription>
-          {isOwner
+    <SettingsPanel>
+      <SettingsSection
+        title="Pessoas com acesso"
+        description={
+          isOwner
             ? "Cada pessoa entra com o próprio e-mail e senha. Quem você convida vê os cadastros da empresa."
-            : "Quem usa o SIGRA nesta empresa. O dono da conta convida e remove."}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <ul className="divide-y rounded-lg border">
-          {team.map((member) => (
-            <li key={member.id} className="flex flex-wrap items-center gap-3 p-3">
-              <Avatar>
-                <AvatarFallback>{getInitials(member.name)}</AvatarFallback>
-              </Avatar>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">
-                  {member.name}
-                  {member.id === account.userId && " (você)"}
-                </p>
-                <p className="text-muted-foreground truncate text-xs">{member.email}</p>
-                {/* No celular o papel vai para baixo do e-mail, para o nome não cortar. */}
-                <Badge variant="secondary" className="mt-1 sm:hidden">
+            : "Quem usa o SIGRA nesta empresa. O dono da conta convida e remove."
+        }
+      >
+        <div className="flex flex-col gap-3">
+          {seats && <p className="text-muted-foreground text-sm">{seats}</p>}
+          <ul className="divide-y rounded-lg border">
+            {team.map((member) => (
+              <li key={member.id} className="flex flex-wrap items-center gap-3 p-3">
+                <Avatar>
+                  <AvatarFallback>{getInitials(member.name)}</AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">
+                    {member.name}
+                    {member.id === account.userId && " (você)"}
+                  </p>
+                  <p className="text-muted-foreground truncate text-xs">{member.email}</p>
+                  {/* No celular o papel vai para baixo do e-mail, para o nome não cortar. */}
+                  <Badge variant="secondary" className="mt-1 sm:hidden">
+                    {roleName(member.role, account.segment)}
+                  </Badge>
+                </div>
+                <Badge variant="secondary" className="hidden sm:inline-flex">
                   {roleName(member.role, account.segment)}
                 </Badge>
-              </div>
-              <Badge variant="secondary" className="hidden sm:inline-flex">
-                {roleName(member.role, account.segment)}
-              </Badge>
-              {isOwner && member.role === "member" && (
-                <Button variant="ghost" size="sm" disabled={saving} onClick={() => setRemoving(member)}>
-                  Remover
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
+                {isOwner && member.role === "member" && (
+                  <Button variant="ghost" size="sm" disabled={saving} onClick={() => setRemoving(member)}>
+                    Remover
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </SettingsSection>
 
-        {isOwner && invites.length > 0 && (
+      {isOwner && <InviteSection account={account} invited={invited} />}
+
+      {isOwner && invites.length > 0 && (
+        <SettingsSection title="Convites abertos" description="Links que ainda não foram usados.">
           <ul className="flex flex-col gap-2">
             {invites.map((invite) => (
               <li key={invite.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -99,18 +108,8 @@ export function TeamCard({ account, team, invites }: { account: Account; team: T
               </li>
             ))}
           </ul>
-        )}
-
-        {isOwner && (
-          <Button variant="outline" className="self-start" onClick={() => setInviting(true)}>
-            <UserPlus aria-hidden data-icon="inline-start" />
-            Convidar {invited}
-          </Button>
-        )}
-      </CardContent>
-
-      {/* Montado só quando abre, para o link de um convite não reaparecer no próximo. */}
-      {inviting && <InviteDialog account={account} invited={invited} onClose={() => setInviting(false)} />}
+        </SettingsSection>
+      )}
 
       <AlertDialog open={removing !== null} onOpenChange={(open) => !open && setRemoving(null)}>
         <AlertDialogContent>
@@ -140,11 +139,11 @@ export function TeamCard({ account, team, invites }: { account: Account; team: T
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Card>
+    </SettingsPanel>
   );
 }
 
-function InviteDialog({ account, invited, onClose }: { account: Account; invited: string; onClose: () => void }) {
+function InviteSection({ account, invited }: { account: Account; invited: string }) {
   const [creating, startTransition] = useTransition();
   const guard = useWhatsAppGuard();
   const [nameError, setNameError] = useState(false);
@@ -152,18 +151,23 @@ function InviteDialog({ account, invited, onClose }: { account: Account; invited
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const name = String(new FormData(event.currentTarget).get("name") ?? "").trim();
+    const form = event.currentTarget;
+    const name = String(new FormData(form).get("name") ?? "").trim();
     if (!name) {
       setNameError(true);
       return;
     }
     setNameError(false);
     if (account.presentation) return void toast.info("Na apresentação nada é salvo.");
+    // O link de um convite não fica na tela enquanto o próximo é criado.
+    setInvite(null);
     startTransition(async () => {
       try {
         const result = await createInvite(name);
-        if (result.ok) setInvite({ name, link: result.link });
-        else toast.error(result.error);
+        if (result.ok) {
+          setInvite({ name, link: result.link });
+          form.reset();
+        } else toast.error(result.error);
       } catch {
         toast.error("Sem conexão com o servidor. Tente de novo.");
       }
@@ -178,25 +182,35 @@ function InviteDialog({ account, invited, onClose }: { account: Account; invited
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Convidar {invited}</DialogTitle>
-          <DialogDescription>
-            {invite
-              ? "Mande este link só para essa pessoa. Ele serve uma vez, vale 7 dias e não aparece de novo."
-              : "Você recebe um link para mandar pelo WhatsApp. A pessoa cria o e-mail e a senha dela."}
-          </DialogDescription>
-        </DialogHeader>
-        {invite ? (
-          <div className="flex flex-col gap-3">
+    <SettingsSection
+      title={`Convidar ${invited}`}
+      description="Você recebe um link para mandar pelo WhatsApp. A pessoa cria o e-mail e a senha dela."
+    >
+      <div className="flex flex-col gap-4">
+        <form noValidate onSubmit={submit} className="flex flex-col gap-3">
+          <Field className="max-w-xl gap-1.5" data-invalid={nameError}>
+            <FieldLabel htmlFor="invite-name">Nome de quem vai entrar</FieldLabel>
+            <Input id="invite-name" name="name" maxLength={60} autoComplete="off" aria-invalid={nameError} />
+            {nameError && <FieldError>Digite o nome.</FieldError>}
+          </Field>
+          <Button type="submit" className="self-start" disabled={creating}>
+            <UserPlus aria-hidden data-icon="inline-start" />
+            {creating ? "Criando..." : "Criar link"}
+          </Button>
+        </form>
+
+        {invite && (
+          <div role="status" className="bg-muted/50 flex flex-col gap-3 rounded-lg border p-3">
+            <p className="text-sm">
+              Mande este link só para {invite.name}. Ele serve uma vez, vale 7 dias e não aparece de novo.
+            </p>
             <Input
               readOnly
               aria-label="Link do convite"
               value={invite.link}
               onFocus={(event) => event.target.select()}
             />
-            <DialogFooter>
+            <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => copy(invite.link)}>
                 <Copy aria-hidden data-icon="inline-start" />
                 Copiar link
@@ -214,23 +228,10 @@ function InviteDialog({ account, invited, onClose }: { account: Account; invited
                   Enviar no WhatsApp
                 </a>
               </Button>
-            </DialogFooter>
+            </div>
           </div>
-        ) : (
-          <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-            <Field className="gap-1.5" data-invalid={nameError}>
-              <FieldLabel htmlFor="invite-name">Nome de quem vai entrar</FieldLabel>
-              <Input id="invite-name" name="name" maxLength={60} autoComplete="off" aria-invalid={nameError} />
-              {nameError && <FieldError>Digite o nome.</FieldError>}
-            </Field>
-            <DialogFooter>
-              <Button type="submit" disabled={creating}>
-                {creating ? "Criando..." : "Criar link"}
-              </Button>
-            </DialogFooter>
-          </form>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </SettingsSection>
   );
 }

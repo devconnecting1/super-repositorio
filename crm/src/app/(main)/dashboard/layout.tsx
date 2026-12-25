@@ -18,15 +18,20 @@ import { AdminBar } from "./_components/admin-bar";
 import { BillingGate } from "./_components/billing-gate";
 import { AccountSwitcher } from "./_components/header/account-switcher";
 import { ContactMenu } from "./_components/header/contact-menu";
-import { LayoutControls } from "./_components/header/layout-controls";
 import { SearchDialog } from "./_components/header/search-dialog";
 import { ThemeSwitcher } from "./_components/header/theme-switcher";
 import { PresentationBar } from "./_components/presentation-bar";
 import { SampleNotice } from "./_components/sample-notice";
-import { SettingsTabs } from "./_components/settings/settings-tabs";
 import { TrialNotice } from "./_components/trial-notice";
 
-export default async function Layout({ children }: Readonly<{ children: ReactNode }>) {
+export default async function Layout({
+  children,
+  configuracoes,
+}: Readonly<{
+  children: ReactNode;
+  /** A janela de Configurações, aberta por cima da tela atual (pasta @configuracoes). */
+  configuracoes: ReactNode;
+}>) {
   const cookieStore = await cookies();
   const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
   const presenting = await getPresentation();
@@ -85,7 +90,6 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
                 <SearchDialog isAdmin={isAdmin} />
               </div>
               <div className="flex items-center gap-2">
-                <LayoutControls />
                 <ThemeSwitcher />
                 <ContactMenu />
                 <AccountSwitcher users={users} />
@@ -94,7 +98,6 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
           </header>
           {/* Pages can set data-content-padding="false" to render full-bleed app layouts. */}
           <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0">
-            <SettingsTabs />
             <BillingGate overdueDays={overdueDays} trial={trial}>
               <TrialNotice trial={trial} samples={samples && account.role === "owner"} />
               <SampleNotice />
@@ -102,6 +105,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
             </BillingGate>
           </div>
         </SidebarInset>
+        {configuracoes}
       </SidebarProvider>
     </AccountProvider>
   );

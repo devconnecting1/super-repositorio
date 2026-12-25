@@ -7,7 +7,6 @@ import { toast } from "sonner";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -24,6 +23,8 @@ import { type Account, useAccount } from "@/lib/account-context.client";
 import { LOGIN_PATH } from "@/lib/auth-paths";
 import { saveProfile } from "@/lib/profile-choice.client";
 import { deleteAccount } from "@/server/account-actions";
+
+import { SettingsPanel, SettingsSection } from "../../_components/settings/settings-form";
 
 /** O que some e o que fica, em palavras de quem usa. */
 function consequences({ role, company }: Account, others: number) {
@@ -51,16 +52,15 @@ export function DeleteAccountCard({ others }: { others: number }) {
   const action = owner ? "Excluir conta" : "Excluir meu acesso";
 
   return (
-    <Card className="ring-destructive/40">
-      <CardHeader>
-        <CardTitle>{action}</CardTitle>
-        <CardDescription>
-          {owner
+    <SettingsPanel>
+      <SettingsSection
+        title={<span className="text-destructive">{action}</span>}
+        description={
+          owner
             ? "Apaga a sua conta e tudo o que é da empresa, para sempre."
-            : "Apaga o seu acesso, para sempre. Os cadastros da empresa continuam."}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+            : "Apaga o seu acesso, para sempre. Os cadastros da empresa continuam."
+        }
+      >
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button variant="destructive">
@@ -77,8 +77,8 @@ export function DeleteAccountCard({ others }: { others: number }) {
             <DeleteForm account={account} others={others} onCancel={() => setOpen(false)} />
           </DialogContent>
         </Dialog>
-      </CardContent>
-    </Card>
+      </SettingsSection>
+    </SettingsPanel>
   );
 }
 

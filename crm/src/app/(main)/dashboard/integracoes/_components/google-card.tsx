@@ -15,10 +15,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { GOOGLE_CONNECT_PATH, GOOGLE_SERVICES, type GoogleService } from "@/lib/google";
 import { useSave } from "@/lib/use-save.client";
 import { disconnectGoogle } from "@/server/google-actions";
+
+import { SettingsSection } from "../../_components/settings/settings-form";
 
 const ICONS = { agenda: CalendarClock, gmail: Mail };
 
@@ -46,18 +47,19 @@ export function GoogleCard({
   const connect = `${GOOGLE_CONNECT_PATH}?servico=${service}`;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex flex-wrap items-center gap-2">
+    <SettingsSection
+      title={
+        <span className="flex flex-wrap items-center gap-2">
           <Icon aria-hidden className="size-4" />
           {name}
           {connection && (
             <Badge variant={active ? "secondary" : "destructive"}>{active ? "Conectado" : "Precisa reconectar"}</Badge>
           )}
-        </CardTitle>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-4 text-sm">
+        </span>
+      }
+      description={description}
+    >
+      <div className="flex flex-col gap-4 text-sm">
         {connection && (
           <p className="break-words">
             Conta <span className="font-medium">{connection.email}</span>, desde {connection.since}.
@@ -77,37 +79,39 @@ export function GoogleCard({
         </div>
         {!available && !presentation && <p>A conexão ainda não está disponível neste SIGRA.</p>}
         {presentation && <p>Na apresentação nada é conectado.</p>}
-      </CardContent>
-      <CardFooter className="flex flex-wrap gap-2">
-        {!active &&
-          (available && !presentation ? (
-            // Endereço do servidor que leva ao Google: precisa de navegação completa.
-            <Button asChild>
-              <a href={connect}>{connection ? "Reconectar" : `Conectar ${name}`}</a>
-            </Button>
-          ) : (
-            <Button disabled>Conectar {name}</Button>
-          ))}
-        {connection && (
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="outline" disabled={saving}>
-                {saving ? "Desconectando..." : "Desconectar"}
+        <div className="flex flex-wrap gap-2">
+          {!active &&
+            (available && !presentation ? (
+              // Endereço do servidor que leva ao Google: precisa de navegação completa.
+              <Button asChild>
+                <a href={connect}>{connection ? "Reconectar" : `Conectar ${name}`}</a>
               </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Desconectar {name}?</AlertDialogTitle>
-                <AlertDialogDescription>{ON_DISCONNECT[service]}</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Voltar</AlertDialogCancel>
-                <AlertDialogAction onClick={() => run(() => disconnectGoogle(service))}>Desconectar</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        )}
-      </CardFooter>
-    </Card>
+            ) : (
+              <Button disabled>Conectar {name}</Button>
+            ))}
+          {connection && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" disabled={saving}>
+                  {saving ? "Desconectando..." : "Desconectar"}
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Desconectar {name}?</AlertDialogTitle>
+                  <AlertDialogDescription>{ON_DISCONNECT[service]}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Voltar</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => run(() => disconnectGoogle(service))}>
+                    Desconectar
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
+        </div>
+      </div>
+    </SettingsSection>
   );
 }
