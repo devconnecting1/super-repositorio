@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import {
   CreditCard,
+  Download,
   EllipsisVertical,
   LogIn,
   LogOut,
@@ -16,6 +17,7 @@ import {
   UserPlus,
 } from "lucide-react";
 
+import { InstallHelp, useInstallApp } from "@/components/install-app";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -47,6 +49,7 @@ export function NavUser({
 }) {
   const { isMobile, setOpenMobile } = useSidebar();
   const account = useAccount();
+  const app = useInstallApp();
 
   return (
     <SidebarMenu>
@@ -100,6 +103,12 @@ export function NavUser({
                   Assinatura
                 </Link>
               </DropdownMenuItem>
+              {app.canInstall && (
+                <DropdownMenuItem onSelect={app.install}>
+                  <Download />
+                  Instalar o app
+                </DropdownMenuItem>
+              )}
               {isAdmin && (
                 <DropdownMenuItem>
                   <MessageSquareDot />
@@ -145,6 +154,7 @@ export function NavUser({
             )}
           </DropdownMenuContent>
         </DropdownMenu>
+        <InstallHelp open={app.helpOpen} onOpenChange={app.setHelpOpen} />
       </SidebarMenuItem>
     </SidebarMenu>
   );

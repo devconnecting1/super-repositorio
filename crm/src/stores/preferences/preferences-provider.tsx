@@ -13,6 +13,7 @@ import {
   parsePreference,
 } from "@/lib/preferences/preferences-config";
 import { applyThemeMode, subscribeToSystemTheme } from "@/lib/preferences/theme-utils";
+import { paintStatusBar } from "@/lib/status-bar";
 
 import { createPreferencesStore, type PreferencesState } from "./preferences-store";
 
@@ -46,11 +47,9 @@ export function PreferencesStoreProvider({
   const [store] = useState<StoreApi<PreferencesState>>(() => createPreferencesStore(initialValues));
 
   useEffect(() => {
-    store.setState({
-      values: readDomPreferences(),
-      resolvedThemeMode: document.documentElement.classList.contains("dark") ? "dark" : "light",
-      isSynced: true,
-    });
+    const resolvedThemeMode = document.documentElement.classList.contains("dark") ? "dark" : "light";
+    store.setState({ values: readDomPreferences(), resolvedThemeMode, isSynced: true });
+    paintStatusBar(resolvedThemeMode);
   }, [store]);
 
   useEffect(() => {
