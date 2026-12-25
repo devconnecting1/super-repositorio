@@ -4,8 +4,9 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Search } from "lucide-react";
+import { Search, UserRound } from "lucide-react";
 
+import { sampleClients } from "@/app/(main)/dashboard/clientes/_components/data";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -20,10 +21,19 @@ import {
 import { MODULES } from "@/data/modules";
 import type { Segment } from "@/data/segments";
 import { clientMenu } from "@/lib/access";
+import { useAccount } from "@/lib/account-context.client";
+import { matchesPerson } from "@/lib/people";
 import { useSegment, useTeamSize } from "@/lib/segment-choice.client";
+import { searchable } from "@/lib/utils";
 import { settingsItems } from "@/navigation/sidebar/settings-items";
 import type { NavMainItem } from "@/navigation/sidebar/sidebar-items";
 import { sidebarItems } from "@/navigation/sidebar/sidebar-items";
+import { findPeople } from "@/server/search-actions";
+
+/** Quantas pessoas aparecem de uma vez; para as outras é só digitar mais. */
+const PEOPLE_SHOWN = 8;
+
+type Person = { id: string; name: string; phone: string };
 
 type SearchItem = {
   id: string;
@@ -87,6 +97,32 @@ function getClientItems(segment: Segment, teamSize: string | null): SearchItem[]
   ];
 }
 
+/** Os cadastros da empresa, lidos quando a busca abre. Sem conta ou na apresentação, os exemplos. */
+function usePeople(open: boolean, segment: Segment) {
+  const presentation = useAccount()?.presentation;
+  const [people, setPeople] = React.useState<Person[] | "erro" | null>(null);
+
+  React.useEffect(() => {
+    if (!open) return;
+    if (presentation) return setPeople(sampleClients(segment));
+    let current = true;
+    findPeople()
+      .then((found) => current && setPeople(found ?? sampleClients(segment)))
+      .catch(() => current && setPeople("erro"));
+    return () => {
+      current = false;
+    };
+  }, [open, segment, presentation]);
+
+  return people;
+}
+
+function emptyText(people: Person[] | "erro" | null) {
+  if (people === null) return "Buscando…";
+  if (people === "erro") return "Não consegui buscar os cadastros. Feche e abra a busca de novo.";
+  return "Nada encontrado.";
+}
+
 function groupBy(items: SearchItem[]) {
   const groups = [...new Set(items.map((item) => item.group))];
   return groups.map((group) => ({
@@ -102,6 +138,15 @@ export function SearchDialog({ isAdmin }: { readonly isAdmin: boolean }) {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const router = useRouter();
+  const people = usePeople(open, segment);
+
+  // A busca é feita aqui, e não pelo componente: assim ignora acento e acha pedaço de telefone.
+  const term = searchable(query);
+  const screens = term
+    ? items.filter((item) => searchable(`${item.group} ${item.label}`).includes(term))
+    : getAvailableItems(items);
+  const found =
+    term.length >= 2 && Array.isArray(people) ? people.filter((person) => matchesPerson(person, query)) : [];
 
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -164,12 +209,42 @@ export function SearchDialog({ isAdmin }: { readonly isAdmin: boolean }) {
           <span className="text-xs">⌘</span>J
         </kbd>
       </Button>
-      <CommandDialog open={open} onOpenChange={handleOpenChange}>
-        <Command>
-          <CommandInput placeholder="Buscar telas…" value={query} onValueChange={setQuery} />
+      <CommandDialog
+        open={open}
+        onOpenChange={handleOpenChange}
+        description="Busque uma tela ou uma pessoa pelo nome ou telefone."
+      >
+        <Command shouldFilter={false}>
+          <CommandInput placeholder="Nome, telefone ou tela…" value={query} onValueChange={setQuery} />
           <CommandList>
-            <CommandEmpty>Nenhum resultado.</CommandEmpty>
-            {query ? renderGroups(items) : renderGroups(getAvailableItems(items))}
+            <CommandEmpty>{term.length >= 2 ? emptyText(people) : "Nada encontrado."}</CommandEmpty>
+            {found.length > 0 && (
+              <CommandGroup heading={segment.menu[1]}>
+                {found.slice(0, PEOPLE_SHOWN).map((person) => (
+                  <CommandItem
+                    key={person.id}
+                    value={`pessoa-${person.id}`}
+                    onSelect={() => {
+                      handleOpenChange(false);
+                      router.push(`/dashboard/clientes/${person.id}`);
+                    }}
+                  >
+                    <span className="flex min-w-0 flex-1 items-center gap-2">
+                      <UserRound />
+                      <span className="truncate">{person.name}</span>
+                    </span>
+                    <span className="text-muted-foreground shrink-0 text-xs tabular-nums">{person.phone}</span>
+                  </CommandItem>
+                ))}
+                {found.length > PEOPLE_SHOWN && (
+                  <p className="text-muted-foreground px-2 py-1.5 text-xs">
+                    Mais {found.length - PEOPLE_SHOWN}. Digite mais para achar.
+                  </p>
+                )}
+              </CommandGroup>
+            )}
+            {found.length > 0 && screens.length > 0 && <CommandSeparator />}
+            {renderGroups(screens)}
           </CommandList>
         </Command>
       </CommandDialog>

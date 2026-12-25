@@ -110,6 +110,16 @@ export async function listClients(): Promise<Client[] | null> {
   return people.map(toClient);
 }
 
+/** Só o que a busca do topo mostra de cada cadastro. */
+export async function listSearchPeople() {
+  const session = await getSession();
+  if (!session) return null;
+
+  return allRows((from, to) =>
+    session.supabase.from("clients").select("id, name, phone").order("name").order("id").range(from, to),
+  );
+}
+
 /** Os cadastros com o último contato e o próximo passo de cada um. */
 export async function listPeople(): Promise<Client[] | null> {
   const session = await getSession();
