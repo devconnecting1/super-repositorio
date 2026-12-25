@@ -62,6 +62,8 @@ type ClientRow = Owned & {
   last_contact: string;
   responsible_id: string | null;
   sample: boolean;
+  lost_on: string | null;
+  lost_reason: string;
 };
 
 type ClientNoteRow = Owned & {

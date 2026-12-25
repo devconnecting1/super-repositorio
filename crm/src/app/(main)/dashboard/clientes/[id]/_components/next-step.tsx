@@ -12,7 +12,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import type { SegmentId } from "@/data/segments";
 import { useAccount } from "@/lib/account-context.client";
-import { formatWhen, todayInBrazil } from "@/lib/brazil-date";
+import { brazilClock, formatWhen, todayInBrazil } from "@/lib/brazil-date";
 import { stepSuggestions } from "@/lib/follow-up";
 import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { firstName, whatsappLink } from "@/lib/whatsapp";
@@ -106,7 +106,7 @@ export function NextStepCard({
             {events.map((event) => {
               const reminder = reminderText(
                 event.agenda,
-                agendaEvent(event.id, event.subject, event.person, new Date(event.start)),
+                agendaEvent(event.id, event.subject, event.person, brazilClock(event.start)),
                 account?.company ?? null,
               );
               return (

@@ -22,6 +22,9 @@ export interface Client {
   next?: NextStep;
   /** Quem da equipe cuida desta pessoa. */
   responsibleId?: string;
+  /** O dia em que foi marcado como "não fechou": sai do funil até ser reaberto. */
+  lostOn?: string;
+  lostReason?: string;
   /** Quando foi cadastrado. Os exemplos não têm. */
   createdAt?: string;
 }

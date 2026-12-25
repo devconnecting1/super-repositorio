@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { findSegment } from "@/data/segments";
 import type { Account } from "@/lib/account-context.client";
 import { lastMonths, monthKey } from "@/lib/brazil-date";
+import { countReasons } from "@/lib/lost";
 import { modulesOf } from "@/lib/modules-of";
 import { companyData } from "@/server/company-data";
 
@@ -58,10 +59,12 @@ export async function CompanyAnalytics({ account }: { account: Account }) {
   const origins = known.map((name) => ({ label: name, value: people.filter((p) => p.origin === name).length }));
   const other = people.filter((person) => !known.includes(person.origin)).length;
   if (other > 0) origins.push({ label: "Outra origem", value: other });
+  // Por etapa conta só quem segue no funil; quem não fechou aparece no quadro dos motivos.
   const stages = segment.stages.map((stage) => ({
     label: stage,
-    value: people.filter((person) => person.stage === stage).length,
+    value: people.filter((person) => !person.lostOn && person.stage === stage).length,
   }));
+  const reasons = countReasons(people);
   const last = segment.stages.at(-1) ?? "";
   const arrived = stages.at(-1)?.value ?? 0;
   const month = monthKey(new Date());
@@ -93,6 +96,11 @@ export async function CompanyAnalytics({ account }: { account: Account }) {
         <Panel title="Por etapa">
           <Bars items={stages} />
         </Panel>
+        {reasons.length > 0 && (
+          <Panel title="Por que não fecharam">
+            <Bars items={reasons} />
+          </Panel>
+        )}
         <Panel title={`Novos ${many} por mês`}>
           <Bars items={perMonth(people.map((person) => person.createdAt))} />
         </Panel>

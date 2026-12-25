@@ -55,6 +55,8 @@ function toClient(row: Tables["clients"]["Row"]): Client {
     lastContact: sinceLabel(row.last_contact),
     lastContactDay: row.last_contact,
     responsibleId: row.responsible_id ?? undefined,
+    lostOn: row.lost_on ?? undefined,
+    lostReason: row.lost_reason || undefined,
     createdAt: row.created_at,
   };
 }

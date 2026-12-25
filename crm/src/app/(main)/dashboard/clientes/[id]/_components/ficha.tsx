@@ -5,7 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { ChevronLeft, MessageCircle, Pencil } from "lucide-react";
+import { ChevronLeft, CircleX, Pencil, RotateCcw } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -14,23 +14,26 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { findSegment, type SegmentId } from "@/data/segments";
 import { brazilDay, daysBetween, formatDay, todayInBrazil } from "@/lib/brazil-date";
 import { firstStep, latestDay, situation } from "@/lib/follow-up";
+import { lostNote } from "@/lib/lost";
 import { responsibleName, type TeamMember } from "@/lib/team";
-import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useSave } from "@/lib/use-save.client";
 import { getInitials } from "@/lib/utils";
-import { brazilWhatsApp, whatsappLink } from "@/lib/whatsapp";
 import {
   addEvent,
   addNote,
   addTask,
   deleteNote,
   deleteTask,
+  markLost,
   moveClient,
+  reopenClient,
   setTaskDone,
   updateClient,
 } from "@/server/data-actions";
 
+import { LostDialog, type LostValues } from "../../../_components/lost-dialog";
 import type { AgendaKind } from "../../../_components/module-agenda/data";
+import { WhatsAppMenu } from "../../../_components/whatsapp-menu";
 import type { Task } from "../../../tasks/_components/company-data";
 import { ClientDialog } from "../../_components/client-dialog";
 import { DETAILS } from "../../_components/data";
@@ -71,10 +74,10 @@ export function Ficha({
 }) {
   const segment = findSegment(segmentId);
   const router = useRouter();
-  const guard = useWhatsAppGuard();
   const { saving, run } = useSave();
   const [local, setLocal] = useState(saved);
   const [editing, setEditing] = useState(false);
+  const [losing, setLosing] = useState(false);
   const [askNext, setAskNext] = useState(false);
   const data = demo ? local : saved;
   const { person, notes, tasks, events } = data;
@@ -139,6 +142,40 @@ export function Ficha({
     setLocal((current) => ({ ...current, notes: current.notes.filter((item) => item.id !== note.id) }));
   }
 
+  function lose({ reason, detail, closeSteps }: LostValues) {
+    if (!demo) {
+      return run(
+        () => markLost({ id: person.id, reason, detail, closeSteps }),
+        () => {
+          setLosing(false);
+          setAskNext(false);
+          router.refresh();
+        },
+      );
+    }
+    const day = todayInBrazil();
+    const doneAt = new Date().toISOString();
+    addLocalNote({ kind: "anotacao", body: lostNote(reason, detail), day });
+    setLocal((current) => ({
+      ...current,
+      person: { ...current.person, lostOn: day, lostReason: reason },
+      tasks: closeSteps ? current.tasks.map((task) => ({ ...task, doneAt: task.doneAt ?? doneAt })) : current.tasks,
+    }));
+    setLosing(false);
+    setAskNext(false);
+  }
+
+  function reopen() {
+    if (!demo) {
+      return run(
+        () => reopenClient(person.id),
+        () => router.refresh(),
+      );
+    }
+    addLocalNote({ kind: "anotacao", body: "Voltou para o funil.", day: todayInBrazil() });
+    setLocal((current) => ({ ...current, person: { ...current.person, lostOn: undefined, lostReason: undefined } }));
+  }
+
   function schedule(subject: string, name: string, start: Date, done: () => void) {
     const startsAt = start.toISOString();
     const finish = () => {
@@ -169,6 +206,7 @@ export function Ficha({
     [DETAILS[segment.id].label, person.detail || "Não informado"],
     ["Origem", person.origin || "Não informada"],
     ...(team.length > 1 ? [["Responsável", responsibleName(team, person.responsibleId)]] : []),
+    ...(person.lostOn ? [["Não fechou em", `${formatDay(person.lostOn)} · ${person.lostReason ?? ""}`]] : []),
     ["Último contato", lastDay ? contactLabel(lastDay) : person.lastContact],
     ["Cadastrado em", registered],
   ];
@@ -198,7 +236,7 @@ export function Ficha({
           <NativeSelect
             aria-label="Etapa"
             value={person.stage}
-            disabled={saving}
+            disabled={saving || Boolean(person.lostOn)}
             onChange={(event) => {
               const stage = event.target.value;
               if (demo) return setLocal((current) => ({ ...current, person: { ...current.person, stage } }));
@@ -211,38 +249,47 @@ export function Ficha({
               </NativeSelectOption>
             ))}
           </NativeSelect>
-          {brazilWhatsApp(person.phone) && (
-            <Button asChild variant="outline">
-              <a href={whatsappLink("", person.phone)} target="_blank" rel="noreferrer" onClick={guard}>
-                <MessageCircle aria-hidden data-icon="inline-start" />
-                WhatsApp
-              </a>
-            </Button>
-          )}
+          <WhatsAppMenu name={person.name} phone={person.phone} segmentId={segment.id} size="default" />
           <Button variant="outline" onClick={() => setEditing(true)}>
             <Pencil aria-hidden data-icon="inline-start" />
             Editar
           </Button>
+          {person.lostOn ? (
+            <Button disabled={saving} onClick={reopen}>
+              <RotateCcw aria-hidden data-icon="inline-start" />
+              Reabrir
+            </Button>
+          ) : (
+            person.stage !== segment.stages.at(-1) && (
+              <Button variant="ghost" onClick={() => setLosing(true)}>
+                <CircleX aria-hidden data-icon="inline-start" />
+                Não fechou
+              </Button>
+            )
+          )}
         </div>
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-          <NextStepCard
-            person={person}
-            segmentId={segment.id}
-            agenda={agenda}
-            tasks={open}
-            events={upcoming}
-            sharedName={data.sharedName}
-            askNext={askNext}
-            demo={demo}
-            saving={saving}
-            onAdd={addStep}
-            onComplete={completeStep}
-            onRemove={removeStep}
-            onSchedule={schedule}
-          />
+          {/* Quem não fechou só mostra o próximo passo se ainda sobrou algum marcado. */}
+          {(!person.lostOn || open.length + upcoming.length > 0) && (
+            <NextStepCard
+              person={person}
+              segmentId={segment.id}
+              agenda={agenda}
+              tasks={open}
+              events={upcoming}
+              sharedName={data.sharedName}
+              askNext={askNext}
+              demo={demo}
+              saving={saving}
+              onAdd={addStep}
+              onComplete={completeStep}
+              onRemove={removeStep}
+              onSchedule={schedule}
+            />
+          )}
           <History
             data={{ person, notes, tasks, events: events.filter((event) => new Date(event.start).getTime() < now) }}
             saving={saving}
@@ -271,6 +318,18 @@ export function Ficha({
           </CardContent>
         </Card>
       </div>
+
+      {losing && (
+        <LostDialog
+          name={person.name}
+          segmentId={segment.id}
+          hasSteps={open.length > 0}
+          saving={saving}
+          demo={demo}
+          onOpenChange={setLosing}
+          onConfirm={lose}
+        />
+      )}
 
       {editing && (
         <ClientDialog
