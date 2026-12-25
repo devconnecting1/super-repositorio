@@ -67,6 +67,14 @@ export default function Page() {
             O SIGRA não guarda o CPF ou CNPJ; guarda o nome, a descrição, o valor, a situação e os links da nota.
           </li>
           <li>
+            <Term>Feedback:</Term> se você enviar um pelo painel, as opções marcadas, o texto e, só se pedir para ser
+            chamado, o seu WhatsApp. A mensagem é analisada com ajuda de inteligência artificial para melhorar o SIGRA.
+          </li>
+          <li>
+            <Term>Link de captação:</Term> quem preenche o formulário de uma empresa envia o nome, o WhatsApp e a
+            mensagem para essa empresa. Para barrar envios em massa, o SIGRA guarda um resumo embaralhado do IP.
+          </li>
+          <li>
             <Term>Registros técnicos:</Term> endereço IP, data, hora e navegador, para o site funcionar e se proteger.
             Quem erra o código da área de administração tem o IP anotado.
           </li>
@@ -148,6 +156,9 @@ export default function Page() {
             saem pelo seu Gmail.
           </li>
           <li>
+            <Term>Anthropic:</Term> a inteligência artificial Claude ajuda a analisar o feedback enviado pelo painel.
+          </li>
+          <li>
             <Term>Autoridades:</Term> quando a lei ou uma ordem judicial obrigar.
           </li>
         </LegalList>
@@ -160,8 +171,9 @@ export default function Page() {
       <LegalSection title="Quem consegue ver">
         <p>
           Cada empresa vê apenas os próprios dados: o banco bloqueia o acesso de uma à outra. Quem administra o SIGRA vê
-          o nome das empresas, a situação das mensalidades e o WhatsApp informado na assinatura. Por cuidar do banco,
-          também tem acesso técnico aos dados, e só o usa para manter o serviço, atender um pedido seu ou cumprir a lei.
+          o nome das empresas, a situação das mensalidades, o WhatsApp informado na assinatura e o feedback que você
+          enviar, com o seu nome e e-mail. Por cuidar do banco, também tem acesso técnico aos dados, e só o usa para
+          manter o serviço, atender um pedido seu ou cumprir a lei.
         </p>
       </LegalSection>
 

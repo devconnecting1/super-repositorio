@@ -27,7 +27,8 @@ export type Situation =
   | { kind: "next"; title: string; due?: string }
   | { kind: "stale"; days: number }
   | { kind: "none" }
-  | { kind: "closed" };
+  | { kind: "closed" }
+  | { kind: "lost"; reason: string };
 
 /** O dia mais recente entre os que existem. */
 export function latestDay(...days: (string | undefined)[]) {
@@ -40,11 +41,20 @@ export function firstStep(steps: NextStep[]): NextStep | undefined {
 }
 
 export function situation(
-  person: { stage: string; next?: NextStep; lastContactDay?: string; lastStepDay?: string },
+  person: {
+    stage: string;
+    next?: NextStep;
+    lastContactDay?: string;
+    lastStepDay?: string;
+    lostOn?: string;
+    lostReason?: string;
+  },
   finalStage: string | undefined,
   today: string,
 ): Situation {
   const { next, lastContactDay, lastStepDay } = person;
+  // Quem não fechou está fora: não atrasa nem fica parado.
+  if (person.lostOn) return { kind: "lost", reason: person.lostReason ?? "" };
   if (next) {
     if (next.due && next.due < today) return { kind: "late", title: next.title, due: next.due };
     return { kind: "next", title: next.title, due: next.due };

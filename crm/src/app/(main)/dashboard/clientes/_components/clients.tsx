@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 import { cn } from "cn";
 import { Plus, Search, Upload } from "lucide-react";
@@ -16,6 +17,7 @@ import { SAMPLE_NAMES } from "@/data/sample-names";
 import type { Segment } from "@/data/segments";
 import { useAccount } from "@/lib/account-context.client";
 import { todayInBrazil } from "@/lib/brazil-date";
+import type { CaptureLink } from "@/lib/capture";
 import { situation } from "@/lib/follow-up";
 import { peopleTemplate, personFields, readPeople } from "@/lib/import";
 import { useSegment } from "@/lib/segment-choice.client";
@@ -28,11 +30,19 @@ import { addClient, deleteClient, importClients, updateClient } from "@/server/d
 import { ImportDialog } from "../../_components/import/import-dialog";
 import { ModuleHeader } from "../../_components/module-header";
 import { RowActions } from "../../_components/row-actions";
+import { WhatsAppMenu } from "../../_components/whatsapp-menu";
 import { ClientDialog } from "./client-dialog";
+import { ClientLinkDialog } from "./client-link-dialog";
 import { type Client, DETAILS, sampleClients } from "./data";
 import { FollowUpBadge } from "./follow-up-badge";
 
-export function Clients({ saved, team }: { saved: Client[] | null; team: TeamMember[] }) {
+interface Props {
+  saved: Client[] | null;
+  team: TeamMember[];
+  capture: CaptureLink | null;
+}
+
+export function Clients({ saved, team, capture }: Props) {
   const segment = useSegment();
   // O primeiro módulo de todo segmento é o das pessoas: clientes, alunos, pacientes ou interessados.
   const title = segment.menu[1];
@@ -42,7 +52,9 @@ export function Clients({ saved, team }: { saved: Client[] | null; team: TeamMem
       <ModuleHeader
         title={title}
         description={saved ? "Salvo na conta da sua empresa." : "Dados de exemplo: nada é salvo."}
-      />
+      >
+        {saved && <ClientLinkDialog link={capture} plural={title.toLowerCase()} stage={segment.stages[0]} />}
+      </ModuleHeader>
       {/* Trocar de segmento recomeça a lista com as etapas do novo. */}
       <ClientList key={segment.id} segment={segment} saved={saved} team={team} />
     </div>
@@ -61,6 +73,8 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
   const [query, setQuery] = useState("");
   const [stage, setStage] = useState<string | null>(null);
   const [onlyPending, setOnlyPending] = useState(false);
+  // O Funil abre a lista já neste filtro.
+  const [onlyLost, setOnlyLost] = useState(useSearchParams().get("ver") === "nao-fecharam");
   const [adding, setAdding] = useState(false);
   const [importing, setImporting] = useState(false);
   const [editing, setEditing] = useState<Client | null>(null);
@@ -73,10 +87,14 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
   const statusOf = (client: Client) => situation(client, segment.stages.at(-1), today);
   const pending = (client: Client) => ["late", "stale"].includes(statusOf(client).kind);
   const pendingCount = clients.filter(pending).length;
+  const active = clients.filter((client) => !client.lostOn);
+  const lostCount = clients.length - active.length;
 
   const term = searchable(query);
   const visible = clients.filter(
     (client) =>
+      // Quem não fechou só aparece no filtro dele ou quando alguém procura pelo nome.
+      (onlyLost ? Boolean(client.lostOn) : !client.lostOn || term !== "") &&
       (!stage || client.stage === stage) &&
       (!onlyPending || pending(client)) &&
       (!shared || !responsible || (client.responsibleId ?? "nenhum") === responsible) &&
@@ -98,7 +116,7 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
             )}
           >
             <span className="text-muted-foreground block text-xs">{item}</span>
-            <span className="text-2xl tabular-nums">{clients.filter((client) => client.stage === item).length}</span>
+            <span className="text-2xl tabular-nums">{active.filter((client) => client.stage === item).length}</span>
           </button>
         ))}
       </div>
@@ -135,10 +153,27 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
           <Button
             variant={onlyPending ? "default" : "outline"}
             aria-pressed={onlyPending}
-            onClick={() => setOnlyPending((current) => !current)}
+            onClick={() => {
+              setOnlyPending((current) => !current);
+              setOnlyLost(false);
+            }}
           >
             Atrasados e parados
             <span className="tabular-nums">{pendingCount}</span>
+          </Button>
+        )}
+        {(lostCount > 0 || onlyLost) && (
+          <Button
+            variant={onlyLost ? "default" : "outline"}
+            aria-pressed={onlyLost}
+            onClick={() => {
+              setOnlyLost((current) => !current);
+              setOnlyPending(false);
+              setStage(null);
+            }}
+          >
+            Não fecharam
+            <span className="tabular-nums">{lostCount}</span>
           </Button>
         )}
         <Button onClick={() => setAdding(true)}>
@@ -179,6 +214,7 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
                 setStage(null);
                 setResponsible("");
                 setOnlyPending(false);
+                setOnlyLost(false);
                 setQuery("");
               }}
             />
@@ -197,6 +233,7 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
               setStage(null);
               setResponsible("");
               setOnlyPending(false);
+              setOnlyLost(false);
               setQuery("");
               setAdding(false);
             };
@@ -294,6 +331,7 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
                 ) : (
                   <div className="flex min-w-0 flex-1 items-start gap-3">{content}</div>
                 )}
+                <WhatsAppMenu name={client.name} phone={client.phone} segmentId={segment.id} iconOnly />
                 {saved && (
                   <RowActions
                     label={client.name}

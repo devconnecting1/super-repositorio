@@ -25,6 +25,7 @@ import { PROFILE_PATH } from "@/lib/settings";
 import { type NavGroup, sidebarItems } from "@/navigation/sidebar/sidebar-items";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
+import { FeedbackButton } from "./feedback-button";
 import { NavMain } from "./nav-main";
 import { NavUser } from "./nav-user";
 import { SupportCard } from "./support-card";
@@ -100,6 +101,7 @@ export function AppSidebar({
       </SidebarContent>
       <SidebarFooter>
         <SupportCard />
+        <FeedbackButton />
         <NavUser user={me} isAdmin={isAdmin} />
       </SidebarFooter>
     </Sidebar>

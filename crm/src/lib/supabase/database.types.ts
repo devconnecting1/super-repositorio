@@ -1,5 +1,6 @@
 // Formato das tabelas do Supabase (ver supabase/migrations). Só o servidor usa.
 
+import type { FeedbackTopic } from "@/lib/feedback";
 import type { NfseStatus } from "@/lib/nfse";
 import type { AnyPlanId } from "@/lib/plans";
 
@@ -63,6 +64,8 @@ type ClientRow = Owned & {
   last_contact: string;
   responsible_id: string | null;
   sample: boolean;
+  lost_on: string | null;
+  lost_reason: string;
 };
 
 type ClientNoteRow = Owned & {
@@ -181,6 +184,28 @@ type InvoiceRow = {
   updated_at: string;
 };
 
+type FeedbackRow = Owned & {
+  user_id: string;
+  topics: FeedbackTopic[];
+  message: string;
+  whatsapp: string;
+  done_at: string | null;
+};
+
+type CaptureLinkRow = {
+  company_id: string;
+  token: string;
+  active: boolean;
+  created_at: string;
+};
+
+type CaptureHitRow = {
+  id: number;
+  company_id: string;
+  ip_hash: string;
+  created_at: string;
+};
+
 type AgreedPriceRow = {
   company_id: string;
   value: number;
@@ -281,6 +306,9 @@ export type Database = {
         "user_id" | "service" | "company_id" | "google_sub" | "google_email" | "refresh_token_cipher"
       >;
       sent_emails: Table<SentEmailRow, "company_id" | "from_email" | "to_email" | "subject" | "body">;
+      feedback: Table<FeedbackRow, "company_id">;
+      capture_links: Table<CaptureLinkRow, "company_id">;
+      capture_hits: Table<CaptureHitRow, "company_id" | "ip_hash">;
     };
     Views: { [name: string]: never };
     Functions: { delete_account: { Args: { target: string }; Returns: undefined } };

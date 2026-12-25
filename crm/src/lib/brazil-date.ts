@@ -61,3 +61,21 @@ export function formatWhen(value: string) {
 export function formatDay(value: string) {
   return value.split("-").reverse().join("/");
 }
+
+/**
+ * O mesmo instante com o relógio do Brasil, para textos montados com date-fns. Sem isto o servidor (em UTC)
+ * escreve um horário e o navegador outro, e o link que já veio do servidor não é corrigido na tela.
+ */
+export function brazilClock(value: string) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: BRAZIL,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).formatToParts(new Date(value));
+  const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((item) => item.type === type)?.value);
+  return new Date(part("year"), part("month") - 1, part("day"), part("hour"), part("minute"));
+}

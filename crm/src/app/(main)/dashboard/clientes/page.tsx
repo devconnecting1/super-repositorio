@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { getCaptureLink } from "@/server/capture";
 import { listPeople } from "@/server/data";
 import { listTeam } from "@/server/team";
 
@@ -12,6 +13,6 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const [saved, team] = await Promise.all([listPeople(), listTeam()]);
-  return <Clients saved={saved} team={team} />;
+  const [saved, team, capture] = await Promise.all([listPeople(), listTeam(), getCaptureLink()]);
+  return <Clients saved={saved} team={team} capture={capture} />;
 }
