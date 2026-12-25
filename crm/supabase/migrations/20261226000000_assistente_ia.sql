@@ -294,8 +294,8 @@ begin
     return null;
   end if;
 
-  select c.id, c.company_id, co.name as company, co.segment, co.team_size, co.hidden_modules, m.role, m.name,
-    m.email, coalesce(s.enabled, false) as enabled
+  select c.id, c.company_id, co.name as company, co.segment, co.team_size, co.hidden_modules, co.stages, co.origins,
+    m.role, m.name, m.email, coalesce(s.enabled, false) as enabled
   into found_connection
   from public.ai_connections c
   join public.company_members m on m.user_id = c.user_id and m.company_id = c.company_id
@@ -316,6 +316,8 @@ begin
     'segment', found_connection.segment,
     'team_size', found_connection.team_size,
     'hidden_modules', to_jsonb(found_connection.hidden_modules),
+    'stages', found_connection.stages,
+    'origins', found_connection.origins,
     'role', found_connection.role,
     'name', found_connection.name,
     'email', found_connection.email,

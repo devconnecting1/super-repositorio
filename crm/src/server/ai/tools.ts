@@ -8,10 +8,11 @@ import { CATALOGS, type CatalogKind } from "@/app/(main)/dashboard/_components/c
 import { AGENDAS, type AgendaKind } from "@/app/(main)/dashboard/_components/module-agenda/data";
 import { RECORDS, type RecordKind } from "@/app/(main)/dashboard/_components/records/data";
 import { DETAILS } from "@/app/(main)/dashboard/clientes/_components/data";
-import { findSegment, type SegmentId } from "@/data/segments";
+import type { SegmentId } from "@/data/segments";
 import { AI_OP_NAMES, type AiModuleKey, type AiOp, type AiStatus, allowedOps, companyModules } from "@/lib/ai";
 import { BLOCK_AFTER_DAYS, READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { brazilDay, todayInBrazil } from "@/lib/brazil-date";
+import { companySegment, namesSchema, ORIGIN_LIMITS, STAGE_LIMITS } from "@/lib/pipeline";
 import type { SupabaseServer } from "@/lib/supabase/server";
 import { searchable } from "@/lib/utils";
 
@@ -113,7 +114,11 @@ const changeHints = { readOnlyHint: false, destructiveHint: true, idempotentHint
 const deleteHints = { readOnlyHint: false, destructiveHint: true, openWorldHint: false };
 
 export function buildServer({ supabase, userId, status }: AiContext) {
-  const segment = findSegment(status.segment as SegmentId);
+  // As etapas e origens da empresa, para a IA ler e gravar os mesmos nomes que a tela usa.
+  const segment = companySegment(status.segment as SegmentId, {
+    stages: namesSchema(STAGE_LIMITS).safeParse(status.stages).data ?? null,
+    origins: namesSchema(ORIGIN_LIMITS).safeParse(status.origins).data ?? null,
+  });
   const modules = status.enabled ? companyModules(status.segment, status.team_size, status.hidden_modules) : [];
   const allowed = new Map<AiModuleKey, { label: string; ops: Set<AiOp> }>();
   for (const module of modules) {

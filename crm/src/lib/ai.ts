@@ -30,6 +30,9 @@ export interface AiStatus {
   segment: string;
   team_size: string | null;
   hidden_modules: string[];
+  /** As etapas e origens que o dono escreveu; null vale as do segmento. */
+  stages?: unknown;
+  origins?: unknown;
   role: string;
   name: string;
   email: string;

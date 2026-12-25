@@ -8,7 +8,7 @@ import { Footer } from "./footer";
 import { LandingHeader } from "./landing-header";
 
 /** Data da última mudança na Política de Privacidade ou nos Termos de Uso. */
-const UPDATED = { iso: "2026-12-24", label: "24 de dezembro de 2026" };
+const UPDATED = { iso: "2026-12-25", label: "25 de dezembro de 2026" };
 
 /** Moldura das páginas de texto: o mesmo topo, rodapé e cores da página inicial. */
 export function LegalPage({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
