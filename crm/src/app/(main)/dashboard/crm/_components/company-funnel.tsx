@@ -5,19 +5,18 @@ import { useState } from "react";
 import Link from "next/link";
 
 import { cn } from "cn";
-import { MessageCircle, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { findSegment, type SegmentId } from "@/data/segments";
 import { todayInBrazil } from "@/lib/brazil-date";
 import { situation } from "@/lib/follow-up";
-import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useSave } from "@/lib/use-save.client";
-import { brazilWhatsApp, whatsappLink } from "@/lib/whatsapp";
 import { moveClient } from "@/server/data-actions";
 
 import { EmptyList, PageTitle, StatCard } from "../../_components/stats";
+import { WhatsAppMenu } from "../../_components/whatsapp-menu";
 import type { Client } from "../../clientes/_components/data";
 import { FollowUpBadge } from "../../clientes/_components/follow-up-badge";
 
@@ -34,7 +33,6 @@ export function CompanyFunnel({
 }) {
   const segment = findSegment(segmentId);
   const { saving, run } = useSave();
-  const guard = useWhatsAppGuard();
   const [samples, setSamples] = useState(saved);
   const clients = demo ? samples : saved;
   const last = segment.stages.at(-1);
@@ -120,19 +118,7 @@ export function CompanyFunnel({
                           </NativeSelectOption>
                         ))}
                       </NativeSelect>
-                      {brazilWhatsApp(client.phone) && (
-                        <Button asChild size="icon-sm" variant="outline">
-                          <a
-                            href={whatsappLink("", client.phone)}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={guard}
-                            aria-label={`Abrir o WhatsApp de ${client.name}`}
-                          >
-                            <MessageCircle aria-hidden />
-                          </a>
-                        </Button>
-                      )}
+                      <WhatsAppMenu name={client.name} phone={client.phone} segmentId={segment.id} iconOnly />
                     </div>
                   </li>
                 ))}

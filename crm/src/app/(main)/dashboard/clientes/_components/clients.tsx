@@ -28,6 +28,7 @@ import { addClient, deleteClient, importClients, updateClient } from "@/server/d
 import { ImportDialog } from "../../_components/import/import-dialog";
 import { ModuleHeader } from "../../_components/module-header";
 import { RowActions } from "../../_components/row-actions";
+import { WhatsAppMenu } from "../../_components/whatsapp-menu";
 import { ClientDialog } from "./client-dialog";
 import { type Client, DETAILS, sampleClients } from "./data";
 import { FollowUpBadge } from "./follow-up-badge";
@@ -294,6 +295,7 @@ function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[
                 ) : (
                   <div className="flex min-w-0 flex-1 items-start gap-3">{content}</div>
                 )}
+                <WhatsAppMenu name={client.name} phone={client.phone} segmentId={segment.id} iconOnly />
                 {saved && (
                   <RowActions
                     label={client.name}

@@ -27,16 +27,18 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { SegmentId } from "@/data/segments";
 import { useAccount } from "@/lib/account-context.client";
 import { brazilClock, formatDay, todayInBrazil } from "@/lib/brazil-date";
 import type { TodayGroup, TodayItem } from "@/lib/today";
 import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useSave } from "@/lib/use-save.client";
 import { formatCurrency } from "@/lib/utils";
-import { brazilWhatsApp, whatsappLink } from "@/lib/whatsapp";
+import { whatsappLink } from "@/lib/whatsapp";
 import { addNote, setTaskDone } from "@/server/data-actions";
 
 import { agendaEvent, reminderText as eventReminder } from "../../_components/module-agenda/data";
+import { WhatsAppMenu } from "../../_components/whatsapp-menu";
 import { reminderText as chargeReminder, dueLabel } from "../../cobrancas/_components/data";
 
 const GROUPS: { id: TodayGroup; title: string; summary: (count: number) => string }[] = [
@@ -64,7 +66,17 @@ const ICONS: Record<TodayItem["kind"], LucideIcon> = {
 const hour = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
 
 /** A lista de quem precisa de atenção hoje, com o que dá para resolver ali mesmo. */
-export function TodayCard({ items, agendaPath, demo }: { items: TodayItem[]; agendaPath: string; demo: boolean }) {
+export function TodayCard({
+  items,
+  segmentId,
+  agendaPath,
+  demo,
+}: {
+  items: TodayItem[];
+  segmentId: SegmentId;
+  agendaPath: string;
+  demo: boolean;
+}) {
   const [hidden, setHidden] = useState<string[]>([]);
   const [open, setOpen] = useState<TodayGroup[]>([]);
   const pending = items.filter((item) => !hidden.includes(item.key));
@@ -104,6 +116,7 @@ export function TodayCard({ items, agendaPath, demo }: { items: TodayItem[]; age
                   <Row
                     key={item.key}
                     item={item}
+                    segmentId={segmentId}
                     agendaPath={agendaPath}
                     demo={demo}
                     onDone={() => setHidden((current) => [...current, item.key])}
@@ -125,11 +138,13 @@ export function TodayCard({ items, agendaPath, demo }: { items: TodayItem[]; age
 
 function Row({
   item,
+  segmentId,
   agendaPath,
   demo,
   onDone,
 }: {
   item: TodayItem;
+  segmentId: SegmentId;
   agendaPath: string;
   demo: boolean;
   onDone: () => void;
@@ -140,13 +155,6 @@ function Row({
   const { saving, run } = useSave();
   const Icon = ICONS[item.kind];
   const href = item.personId ? `/dashboard/clientes/${item.personId}` : fallbackPath(item, agendaPath);
-  // Com texto pronto e sem número válido, o WhatsApp abre para escolher o contato. Sem texto, só com número.
-  // Na apresentação o botão aparece para mostrar como é, mas não abre nada.
-  const whatsapp =
-    demo ||
-    item.kind === "event" ||
-    item.kind === "charge" ||
-    Boolean(item.personId && brazilWhatsApp(item.phone ?? ""));
 
   function complete() {
     if (demo || item.kind !== "step" || !item.taskId) return onDone();
@@ -195,19 +203,23 @@ function Row({
         </p>
       </div>
       <div className="ml-7 flex items-center gap-2 sm:ml-0">
-        {whatsapp && (
+        {/* Compromisso e cobrança já têm o texto certo; para o resto a pessoa escolhe a mensagem. */}
+        {(item.kind === "event" || item.kind === "charge") && (
           <Button asChild size="sm" variant="outline">
             <a
-              href={whatsappLink(message(item, account?.company ?? null), item.phone)}
+              href={whatsappLink(reminder(item, account?.company ?? null), item.phone)}
               target="_blank"
               rel="noreferrer"
               onClick={guard}
-              aria-label={`${whatsappLabel(item)} ${item.name}`}
+              aria-label={`${item.kind === "event" ? "Lembrar" : "Cobrar"} ${item.name} no WhatsApp`}
             >
               <MessageCircle aria-hidden data-icon="inline-start" />
-              {whatsappLabel(item).split(" ")[0]}
+              {item.kind === "event" ? "Lembrar" : "Cobrar"}
             </a>
           </Button>
+        )}
+        {(item.kind === "step" || item.kind === "stale") && item.personId && (
+          <WhatsAppMenu name={item.name} phone={item.phone} segmentId={segmentId} />
         )}
         {item.kind === "step" && (demo || item.taskId !== undefined) && (
           <Button size="sm" variant="secondary" disabled={saving} onClick={complete}>
@@ -223,7 +235,7 @@ function Row({
                 Já falei
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="w-52">
               <DropdownMenuLabel>Como foi o contato?</DropdownMenuLabel>
               {CONTACTS.map((contact) => (
                 <DropdownMenuItem key={contact.kind} onSelect={() => contacted(contact.kind)}>
@@ -254,16 +266,9 @@ function detail(item: TodayItem) {
   return item.name === item.title ? `Tarefa ${when}` : `${item.title} · ${when}`;
 }
 
-function whatsappLabel(item: TodayItem) {
-  if (item.kind === "event") return "Lembrar no WhatsApp";
-  if (item.kind === "charge") return "Cobrar no WhatsApp";
-  return "WhatsApp de";
-}
-
-/** O texto que já vai escrito. Sem texto, a conversa abre em branco. */
-function message(item: TodayItem, company: string | null) {
+/** O lembrete que já vai escrito. */
+function reminder(item: Extract<TodayItem, { kind: "event" | "charge" }>, company: string | null) {
   if (item.kind === "charge") return chargeReminder(item.charge, company, new Date());
-  if (item.kind !== "event") return "";
   const event = agendaEvent(item.key, item.subject, item.name, brazilClock(item.start));
   return eventReminder(item.agenda, event, company);
 }

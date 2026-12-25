@@ -5,7 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { ChevronLeft, MessageCircle, Pencil } from "lucide-react";
+import { ChevronLeft, Pencil } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -15,10 +15,8 @@ import { findSegment, type SegmentId } from "@/data/segments";
 import { brazilDay, daysBetween, formatDay, todayInBrazil } from "@/lib/brazil-date";
 import { firstStep, latestDay, situation } from "@/lib/follow-up";
 import { responsibleName, type TeamMember } from "@/lib/team";
-import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useSave } from "@/lib/use-save.client";
 import { getInitials } from "@/lib/utils";
-import { brazilWhatsApp, whatsappLink } from "@/lib/whatsapp";
 import {
   addEvent,
   addNote,
@@ -31,6 +29,7 @@ import {
 } from "@/server/data-actions";
 
 import type { AgendaKind } from "../../../_components/module-agenda/data";
+import { WhatsAppMenu } from "../../../_components/whatsapp-menu";
 import type { Task } from "../../../tasks/_components/company-data";
 import { ClientDialog } from "../../_components/client-dialog";
 import { DETAILS } from "../../_components/data";
@@ -71,7 +70,6 @@ export function Ficha({
 }) {
   const segment = findSegment(segmentId);
   const router = useRouter();
-  const guard = useWhatsAppGuard();
   const { saving, run } = useSave();
   const [local, setLocal] = useState(saved);
   const [editing, setEditing] = useState(false);
@@ -211,14 +209,7 @@ export function Ficha({
               </NativeSelectOption>
             ))}
           </NativeSelect>
-          {brazilWhatsApp(person.phone) && (
-            <Button asChild variant="outline">
-              <a href={whatsappLink("", person.phone)} target="_blank" rel="noreferrer" onClick={guard}>
-                <MessageCircle aria-hidden data-icon="inline-start" />
-                WhatsApp
-              </a>
-            </Button>
-          )}
+          <WhatsAppMenu name={person.name} phone={person.phone} segmentId={segment.id} size="default" />
           <Button variant="outline" onClick={() => setEditing(true)}>
             <Pencil aria-hidden data-icon="inline-start" />
             Editar

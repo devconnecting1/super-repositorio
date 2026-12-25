@@ -119,7 +119,7 @@ export async function CompanyHome({ account }: { account: Account }) {
       )}
 
       {(people.length > 0 || todo.length > 0) && (
-        <TodayCard items={todo} agendaPath={agendaPath} demo={Boolean(account.presentation)} />
+        <TodayCard items={todo} segmentId={segment.id} agendaPath={agendaPath} demo={Boolean(account.presentation)} />
       )}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
