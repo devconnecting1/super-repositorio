@@ -19,7 +19,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,10 +27,12 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { SegmentId } from "@/data/segments";
 import { useAccount } from "@/lib/account-context.client";
 import { brazilClock, formatDay, todayInBrazil } from "@/lib/brazil-date";
-import type { TodayGroup, TodayItem } from "@/lib/today";
+import { shortResponsibleName, type TeamMember } from "@/lib/team";
+import { isMine, type TodayGroup, type TodayItem } from "@/lib/today";
 import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useSave } from "@/lib/use-save.client";
 import { formatCurrency } from "@/lib/utils";
@@ -68,18 +70,29 @@ const hour = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digi
 /** A lista de quem precisa de atenção hoje, com o que dá para resolver ali mesmo. */
 export function TodayCard({
   items,
+  team,
   segmentId,
   agendaPath,
   demo,
 }: {
   items: TodayItem[];
+  team: TeamMember[];
   segmentId: SegmentId;
   agendaPath: string;
   demo: boolean;
 }) {
+  const account = useAccount();
+  const me = account?.userId ?? "";
+  // Empresa de uma pessoa só não tem o que separar.
+  const shared = team.length > 1;
+  // O dono abre vendo a equipe toda; quem entrou por convite, o que é dele.
+  const [view, setView] = useState<"meus" | "equipe">(account?.role === "member" ? "meus" : "equipe");
   const [hidden, setHidden] = useState<string[]>([]);
   const [open, setOpen] = useState<TodayGroup[]>([]);
-  const pending = items.filter((item) => !hidden.includes(item.key));
+  const everything = items.filter((item) => !hidden.includes(item.key));
+  const mine = everything.filter((item) => isMine(item, me));
+  const onlyMine = shared && view === "meus";
+  const pending = onlyMine ? mine : everything;
   const groups = GROUPS.map((group) => ({ ...group, items: pending.filter((item) => item.group === group.id) })).filter(
     (group) => group.items.length > 0,
   );
@@ -93,12 +106,39 @@ export function TodayCard({
             ? groups.map((group) => group.summary(group.items.length)).join(" · ")
             : "Quem precisa de atenção aparece aqui."}
         </CardDescription>
+        {shared && (
+          <CardAction>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              spacing={0}
+              value={view}
+              onValueChange={(value) => {
+                if (value === "meus" || value === "equipe") setView(value);
+              }}
+              aria-label="De quem mostrar"
+            >
+              <ToggleGroupItem value="meus">
+                Meus <span className="text-muted-foreground tabular-nums">{mine.length}</span>
+              </ToggleGroupItem>
+              <ToggleGroupItem value="equipe">
+                Da equipe <span className="text-muted-foreground tabular-nums">{everything.length}</span>
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </CardAction>
+        )}
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {groups.length === 0 && (
-          <p className="text-muted-foreground flex items-center gap-2 text-sm">
+          <p className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
             <CircleCheck aria-hidden className="text-primary size-4 shrink-0" />
-            Nada pendente para hoje.
+            {onlyMine && everything.length > 0 ? "Nada seu para hoje." : "Nada pendente para hoje."}
+            {onlyMine && everything.length > 0 && (
+              <Button variant="link" size="sm" className="px-0" onClick={() => setView("equipe")}>
+                Ver o da equipe
+              </Button>
+            )}
           </p>
         )}
         {groups.map((group) => {
@@ -116,6 +156,7 @@ export function TodayCard({
                   <Row
                     key={item.key}
                     item={item}
+                    who={shared && !onlyMine ? whose(item, me, team) : undefined}
                     segmentId={segmentId}
                     agendaPath={agendaPath}
                     demo={demo}
@@ -136,14 +177,22 @@ export function TodayCard({
   );
 }
 
+/** De quem é o item, na visão da equipe. Tarefa solta não é de ninguém em especial. */
+function whose(item: TodayItem, me: string, team: TeamMember[]) {
+  if (!item.personId) return undefined;
+  return item.responsibleId === me ? "Você" : shortResponsibleName(team, item.responsibleId);
+}
+
 function Row({
   item,
+  who,
   segmentId,
   agendaPath,
   demo,
   onDone,
 }: {
   item: TodayItem;
+  who?: string;
   segmentId: SegmentId;
   agendaPath: string;
   demo: boolean;
@@ -200,6 +249,7 @@ function Row({
           }
         >
           {detail(item)}
+          {who && <span className="text-muted-foreground"> · {who}</span>}
         </p>
       </div>
       <div className="ml-7 flex items-center gap-2 sm:ml-0">

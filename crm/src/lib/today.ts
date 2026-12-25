@@ -14,6 +14,8 @@ interface Base {
   group: TodayGroup;
   /** A pessoa, quando o item é de alguém cadastrado. */
   personId?: string;
+  /** Quem da equipe cuida dessa pessoa. */
+  responsibleId?: string;
   name: string;
   phone?: string;
 }
@@ -59,6 +61,7 @@ export function todayItems({
       key: `task-${task.id}`,
       group: task.due < today ? "atrasado" : "hoje",
       personId: person?.id,
+      responsibleId: person?.responsibleId,
       name: person?.name ?? task.title,
       phone: person?.phone,
       title: task.title,
@@ -76,6 +79,7 @@ export function todayItems({
       key: `event-${event.id}`,
       group: "hoje",
       personId: person?.id,
+      responsibleId: person?.responsibleId,
       name: event.person,
       phone: event.phone,
       subject: event.subject,
@@ -92,6 +96,7 @@ export function todayItems({
       key: `charge-${charge.id}`,
       group: charge.dueInDays < 0 ? "atrasado" : "hoje",
       personId: person?.id,
+      responsibleId: person?.responsibleId,
       name: charge.person,
       phone: charge.phone,
       charge,
@@ -100,7 +105,7 @@ export function todayItems({
 
   for (const person of people) {
     const status = situation(person, finalStage, today);
-    const base = { personId: person.id, name: person.name, phone: person.phone };
+    const base = { personId: person.id, responsibleId: person.responsibleId, name: person.name, phone: person.phone };
     if (status.kind === "stale") {
       items.push({
         ...base,
@@ -126,6 +131,14 @@ export function todayItems({
   }
 
   return items.sort((a, b) => order(a).localeCompare(order(b)));
+}
+
+/**
+ * "Meus": o que é de quem está olhando, mais o que não está ligado a nenhum cadastro (uma tarefa solta é de
+ * todos). Cadastro sem responsável só aparece em "Da equipe".
+ */
+export function isMine(item: TodayItem, me: string) {
+  return item.personId ? item.responsibleId === me : true;
 }
 
 /** Dentro de cada grupo: o mais antigo primeiro, os compromissos pela hora e quem parou há mais tempo. */
