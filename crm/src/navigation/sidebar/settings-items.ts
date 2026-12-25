@@ -1,8 +1,16 @@
-import { Building2, CreditCard, LayoutGrid, Palette, Plug, ShieldCheck, UserRound, Users } from "lucide-react";
+import { Bot, Building2, CreditCard, LayoutGrid, Palette, Plug, ShieldCheck, UserRound, Users } from "lucide-react";
 
 import { BILLING_PATH } from "@/lib/billing";
 import { INTEGRATIONS_PATH } from "@/lib/google";
-import { APPEARANCE_PATH, COMPANY_PATH, MODULES_PATH, PROFILE_PATH, SECURITY_PATH, TEAM_PATH } from "@/lib/settings";
+import {
+  AI_PATH,
+  APPEARANCE_PATH,
+  COMPANY_PATH,
+  MODULES_PATH,
+  PROFILE_PATH,
+  SECURITY_PATH,
+  TEAM_PATH,
+} from "@/lib/settings";
 
 import type { NavGroup, NavMainLinkItem } from "./sidebar-items";
 
@@ -76,6 +84,13 @@ export const settingsItems: SettingsGroup[] = [
         url: INTEGRATIONS_PATH,
         icon: Plug,
         description: "A sua própria conta Google. Cada ligação pede só o acesso dela.",
+      },
+      {
+        id: "ai",
+        title: "Assistentes de IA",
+        url: AI_PATH,
+        icon: Bot,
+        description: "Ligue o Claude ou o ChatGPT ao SIGRA e escolha o que eles podem fazer.",
       },
     ],
   },

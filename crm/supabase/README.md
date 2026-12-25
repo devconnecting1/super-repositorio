@@ -159,3 +159,34 @@ WhatsApp. Quem abre o link cria o próprio e-mail e senha e entra na empresa de 
 
 Todos da equipe veem e mexem nos cadastros. Só o dono muda a empresa, a equipe, a assinatura e o Asaas.
 Remover alguém apaga a conta da pessoa e precisa de `SUPABASE_SECRET_KEY` na Vercel.
+
+## Assistentes de IA (MCP)
+
+Cada empresa liga o Claude, o ChatGPT ou outro app de IA em Configurações > Assistentes de IA e escolhe,
+módulo por módulo, o que ele pode ver, criar, alterar e excluir. O endereço que a pessoa cola no app é
+`/api/mcp`; o login é o do próprio Supabase (OAuth 2.1).
+
+As permissões são cobradas no banco, não só no servidor do SIGRA: o token que o app recebe também abre a
+API do Supabase, então todo token com `client_id` passa pelas regras `ia:`. **Tabela nova precisa de uma
+regra `ia:`** (liberando ou bloqueando), senão o app de IA a enxerga como a própria pessoa. Para conferir:
+
+```sql
+select c.relname from pg_class c
+where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
+  and not exists (select 1 from pg_policy p where p.polrelid = c.oid and p.polname like 'ia:%');
+```
+
+Para publicar:
+
+1. Publicar depois de Configurações em formulário e de Módulos. A migração `20261226000000_assistente_ia.sql`
+   entra no banco quando o código chega à `main`.
+2. No Supabase, Authentication > OAuth Server: ligar o servidor OAuth 2.1, pôr `/oauth/consent` em
+   Authorization Path e ligar o registro dinâmico de clientes (é assim que o Claude e o ChatGPT se
+   cadastram).
+3. Conferir em Authentication > URL Configuration que o Site URL é o endereço publicado.
+4. Recomendado: assinar os tokens com chave assimétrica (ES256), em JWT Signing Keys.
+5. Acrescentar os apps de IA à Política de Privacidade (o que eles leem vai para a empresa do app).
+6. Testar com uma conta real no Claude e no ChatGPT.
+
+Sem a migração, a tela avisa que os assistentes ainda não estão disponíveis; sem o passo 2, nenhum app
+consegue se conectar.

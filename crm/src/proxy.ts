@@ -24,6 +24,9 @@ export async function proxy(request: NextRequest) {
     return redirectTo(login, response);
   }
 
+  // Autorizar um app de IA vale para qualquer segmento.
+  if (pathname.startsWith("/oauth/")) return response;
+
   const admin = isAdminToken(request.cookies.get(ADMIN_COOKIE)?.value);
   // Na apresentação valem as regras do cliente, com o segmento apresentado.
   const presented = admin ? request.cookies.get(PRESENTATION_COOKIE)?.value : undefined;
@@ -45,5 +48,5 @@ function redirectTo(url: URL, response: NextResponse) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/mail/:path*", "/chat/:path*", "/boas-vindas", "/admin/:path*"],
+  matcher: ["/dashboard/:path*", "/mail/:path*", "/chat/:path*", "/boas-vindas", "/admin/:path*", "/oauth/:path*"],
 };
