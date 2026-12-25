@@ -43,7 +43,7 @@ interface Props {
 }
 
 /** O endereço que a empresa manda para os contatos se cadastrarem sozinhos. */
-export function CaptureDialog({ link, plural, stage }: Props) {
+export function ClientLinkDialog({ link, plural, stage }: Props) {
   return (
     <Dialog>
       <DialogTrigger asChild>

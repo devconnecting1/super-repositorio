@@ -15,8 +15,8 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { SAMPLE_NAMES } from "@/data/sample-names";
 import type { Segment } from "@/data/segments";
 import { useAccount } from "@/lib/account-context.client";
-import { todayInBrazil } from "@/lib/brazil-date";
 import type { CaptureLink } from "@/lib/capture";
+import { todayInBrazil } from "@/lib/brazil-date";
 import { situation } from "@/lib/follow-up";
 import { peopleTemplate, personFields, readPeople } from "@/lib/import";
 import { useSegment } from "@/lib/segment-choice.client";
@@ -29,8 +29,8 @@ import { addClient, deleteClient, importClients, updateClient } from "@/server/d
 import { ImportDialog } from "../../_components/import/import-dialog";
 import { ModuleHeader } from "../../_components/module-header";
 import { RowActions } from "../../_components/row-actions";
-import { CaptureDialog } from "./capture-dialog";
 import { ClientDialog } from "./client-dialog";
+import { ClientLinkDialog } from "./client-link-dialog";
 import { type Client, DETAILS, sampleClients } from "./data";
 import { FollowUpBadge } from "./follow-up-badge";
 
@@ -50,14 +50,16 @@ export function Clients({ saved, team, capture }: Props) {
       <ModuleHeader
         title={title}
         description={saved ? "Salvo na conta da sua empresa." : "Dados de exemplo: nada é salvo."}
-      />
+      >
+        {saved && <ClientLinkDialog link={capture} plural={title.toLowerCase()} stage={segment.stages[0]} />}
+      </ModuleHeader>
       {/* Trocar de segmento recomeça a lista com as etapas do novo. */}
-      <ClientList key={segment.id} segment={segment} saved={saved} team={team} capture={capture} />
+      <ClientList key={segment.id} segment={segment} saved={saved} team={team} />
     </div>
   );
 }
 
-function ClientList({ segment, saved, team, capture }: Props & { segment: Segment }) {
+function ClientList({ segment, saved, team }: { segment: Segment; saved: Client[] | null; team: TeamMember[] }) {
   const me = useAccount()?.userId;
   // Empresa de uma pessoa só não precisa de responsável na tela.
   const shared = team.length > 1;
@@ -159,7 +161,6 @@ function ClientList({ segment, saved, team, capture }: Props & { segment: Segmen
               <Upload aria-hidden data-icon="inline-start" />
               Importar planilha
             </Button>
-            <CaptureDialog link={capture} plural={plural} stage={segment.stages[0]} />
             <ImportDialog
               open={importing}
               onOpenChange={setImporting}
