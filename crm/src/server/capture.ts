@@ -1,6 +1,7 @@
 // Leitura do link de captação: o da própria empresa, no painel, e o de quem abre o endereço, sem login.
-import { findSegment, type Segment, type SegmentId } from "@/data/segments";
+import type { Segment, SegmentId } from "@/data/segments";
 import { CAPTURE_TOKEN, type CaptureLink } from "@/lib/capture";
+import { companySegment, namesSchema, STAGE_LIMITS } from "@/lib/pipeline";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { getSession } from "./session";
@@ -35,13 +36,16 @@ export async function findCapture(token: string): Promise<CaptureTarget | null> 
   if (link.error) throw new Error(link.error.message);
   if (!link.data?.active) return null;
 
-  const company = await admin.from("companies").select("name, segment").eq("id", link.data.company_id).maybeSingle();
+  const company = await admin.from("companies").select("*").eq("id", link.data.company_id).maybeSingle();
   if (company.error) throw new Error(company.error.message);
   if (!company.data) return null;
 
   return {
     companyId: link.data.company_id,
     company: company.data.name,
-    segment: findSegment(company.data.segment as SegmentId),
+    // Quem chega entra na primeira etapa da empresa.
+    segment: companySegment(company.data.segment as SegmentId, {
+      stages: namesSchema(STAGE_LIMITS).safeParse(company.data.stages).data,
+    }),
   };
 }

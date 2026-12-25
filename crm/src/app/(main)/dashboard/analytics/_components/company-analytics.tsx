@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { findSegment } from "@/data/segments";
 import type { Account } from "@/lib/account-context.client";
 import { lastMonths, monthKey } from "@/lib/brazil-date";
 import { countReasons } from "@/lib/lost";
 import { modulesOf } from "@/lib/modules-of";
+import { companySegment, stageBars } from "@/lib/pipeline";
 import { companyData } from "@/server/company-data";
 
 import { type Bar, Bars, EmptyList, PageTitle, StatCard } from "../../_components/stats";
@@ -32,7 +32,7 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
 
 /** De onde vêm os contatos e até onde eles chegam, com o que a empresa cadastrou. */
 export async function CompanyAnalytics({ account }: { account: Account }) {
-  const segment = findSegment(account.segment);
+  const segment = companySegment(account.segment, account);
   const has = modulesOf(account.segment, account.teamSize);
   const visits = has("/dashboard/visitas");
   const agenda = visits || has("/dashboard/atendimentos");
@@ -60,13 +60,13 @@ export async function CompanyAnalytics({ account }: { account: Account }) {
   const other = people.filter((person) => !known.includes(person.origin)).length;
   if (other > 0) origins.push({ label: "Outra origem", value: other });
   // Por etapa conta só quem segue no funil; quem não fechou aparece no quadro dos motivos.
-  const stages = segment.stages.map((stage) => ({
-    label: stage,
-    value: people.filter((person) => !person.lostOn && person.stage === stage).length,
-  }));
+  const stages = stageBars(
+    segment.stages,
+    people.filter((person) => !person.lostOn),
+  );
   const reasons = countReasons(people);
   const last = segment.stages.at(-1) ?? "";
-  const arrived = stages.at(-1)?.value ?? 0;
+  const arrived = stages.find((item) => item.label === last)?.value ?? 0;
   const month = monthKey(new Date());
   const best = [...origins].sort((a, b) => b.value - a.value)[0];
 

@@ -9,9 +9,11 @@ import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { findSegment, type SegmentId } from "@/data/segments";
+import type { SegmentId } from "@/data/segments";
+import { useAccount } from "@/lib/account-context.client";
 import { todayInBrazil } from "@/lib/brazil-date";
 import { situation } from "@/lib/follow-up";
+import { companySegment } from "@/lib/pipeline";
 import { useSave } from "@/lib/use-save.client";
 import { markLost, moveClient } from "@/server/data-actions";
 
@@ -35,7 +37,7 @@ export function CompanyFunnel({
   /** Modo apresentação: a etapa muda só na tela. */
   demo?: boolean;
 }) {
-  const segment = findSegment(segmentId);
+  const segment = companySegment(segmentId, useAccount());
   const { saving, run } = useSave();
   const [samples, setSamples] = useState(saved);
   const [losing, setLosing] = useState<Client | null>(null);
