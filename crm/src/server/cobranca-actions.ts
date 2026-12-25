@@ -37,6 +37,9 @@ import { createHash, randomBytes } from "node:crypto";
 export type ConnectResult = { ok: true; warning?: string } | { ok: false; error: string };
 
 const PATH = "/dashboard/cobrancas";
+
+/** A ligação com o Asaas aparece em Cobranças, Notas fiscais e Configurações: atualiza o painel todo. */
+const refreshPanel = () => revalidatePath("/dashboard", "layout");
 const NO_SESSION = "Sua sessão terminou. Entre de novo.";
 const CLOSED = "O recebimento por Pix e boleto ainda não está liberado neste SIGRA.";
 const ONLY_OWNER = "Só o dono da conta pode mexer na ligação com o Asaas.";
@@ -109,7 +112,7 @@ export async function connectAsaas(input: z.input<typeof connectSchema>): Promis
   const cleared = await admin.from("gateway_customers").delete().eq("company_id", companyId);
   if (cleared.error) return { ok: false, error: FAILED };
 
-  revalidatePath(PATH);
+  refreshPanel();
   return {
     ok: true,
     warning: approved ? undefined : "Conta ligada. O Asaas ainda não aprovou o seu cadastro: confira lá.",
@@ -131,7 +134,7 @@ export async function disconnectAsaas(): Promise<SaveResult> {
   const removed = await admin.from("payment_accounts").delete().eq("company_id", companyId);
   if (customers.error || removed.error) return { ok: false, error: FAILED };
 
-  revalidatePath(PATH);
+  refreshPanel();
   return { ok: true };
 }
 
@@ -147,7 +150,7 @@ export async function setNotify(notify: Notify): Promise<SaveResult> {
     .update({ notify: parsed.data })
     .eq("company_id", session.account.companyId);
   if (saved.error) return { ok: false, error: FAILED };
-  revalidatePath(PATH);
+  refreshPanel();
   return { ok: true };
 }
 

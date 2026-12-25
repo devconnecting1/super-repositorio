@@ -1,7 +1,7 @@
 // O que a tela Notas fiscais e o botão "Emitir nota" mostram.
 import { NFSE_PENDING, type NfseNote } from "@/lib/nfse";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getCompanyAsaas } from "@/server/cobranca/conta";
+import { type CompanyAsaas, getCompanyAsaas } from "@/server/cobranca/conta";
 
 import { isOwner } from "../billing/page-data";
 import { planRefusal } from "../billing/plan";
@@ -10,19 +10,18 @@ import { type AsaasConnection, hasFiscalInfo, listServices, type MunicipalServic
 import { type NfseSettings, refreshNote } from "./emit";
 import { noteStore } from "./store";
 
-export type NfsePage =
-  | { state: "demo" }
-  | {
-      state: "ready";
-      isOwner: boolean;
-      connection: "none" | "ready" | "no-fiscal-info" | "unreachable";
-      test: boolean;
-      services: MunicipalService[];
-      settings: NfseSettings | null;
-      notes: NfseNote[];
-      /** A frase de quando o plano da empresa não tem nota fiscal. */
-      locked: string | null;
-    };
+/** O que a nota precisa para sair: a ligação com o Asaas e os dados que vão em toda nota. */
+export interface NfseSetup {
+  isOwner: boolean;
+  connection: "none" | "ready" | "no-fiscal-info" | "unreachable";
+  test: boolean;
+  services: MunicipalService[];
+  settings: NfseSettings | null;
+  /** A frase de quando o plano da empresa não tem nota fiscal. */
+  locked: string | null;
+}
+
+export type NfsePage = { state: "demo" } | (NfseSetup & { state: "ready"; notes: NfseNote[] });
 
 export async function getSettings({ supabase }: Session): Promise<NfseSettings | null> {
   const { data, error } = await supabase.from("nfse_settings").select("*").maybeSingle();
@@ -100,25 +99,37 @@ async function checkAsaas(conn: AsaasConnection) {
   return { connection: "ready" as const, services };
 }
 
+async function readSetup(session: Session, conn: CompanyAsaas | null): Promise<NfseSetup> {
+  const [asaas, settings, owner, locked] = await Promise.all([
+    conn ? checkAsaas(conn) : { connection: "none" as const, services: [] },
+    getSettings(session),
+    isOwner(session),
+    planRefusal("notas"),
+  ]);
+  return { isOwner: owner, test: conn?.test ?? false, settings, locked, ...asaas };
+}
+
+// Sem a tabela ou o cofre (ligação ainda não liberada), a tela abre como "sem Asaas".
+const connectionOf = (session: Session) => getCompanyAsaas(session.account.companyId).catch(() => null);
+
+/** Para Configurações. null na demonstração. */
+export async function getNfseSetup() {
+  const session = await getSession();
+  return session && readSetup(session, await connectionOf(session));
+}
+
 export async function getNfsePage(): Promise<NfsePage> {
   const session = await getSession();
   if (!session) return { state: "demo" };
 
-  // Sem a tabela ou o cofre (ligação ainda não liberada), a tela abre como "sem Asaas".
-  const conn = await getCompanyAsaas(session.account.companyId).catch(() => null);
+  const conn = await connectionOf(session);
   if (conn) {
     // Com o Asaas fora do ar, a tela mostra o que o banco já tem.
     await refreshPending(session, conn).catch((error) => console.error("nota fiscal: não consegui atualizar", error));
   }
-  const [asaas, settings, notes, owner, locked] = await Promise.all([
-    conn ? checkAsaas(conn) : { connection: "none" as const, services: [] },
-    getSettings(session),
-    listNotes(session),
-    isOwner(session),
-    planRefusal("notas"),
-  ]);
+  const [setup, notes] = await Promise.all([readSetup(session, conn), listNotes(session)]);
 
-  return { state: "ready", isOwner: owner, test: conn?.test ?? false, settings, notes, locked, ...asaas };
+  return { state: "ready", ...setup, notes };
 }
 
 /** Só o necessário para o botão na lista de cobranças: quais já têm nota. null na demonstração. */

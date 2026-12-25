@@ -15,6 +15,7 @@ import { settingsItems } from "@/navigation/sidebar/settings-items";
 
 import { BillingGate } from "../billing-gate";
 import { SettingsTabs } from "./settings-tabs";
+import { useSettingsGroups } from "./use-settings-groups";
 
 const HOME_PATH = "/dashboard/default";
 
@@ -40,6 +41,7 @@ export function SettingsDialog({
   const pathname = usePathname();
   const router = useRouter();
   const section = sectionOf(pathname);
+  const groups = useSettingsGroups();
   // Se a pessoa veio de outra tela do painel, fechar volta para ela; se abriu o endereço direto, vai para o Início.
   const cameFromPanel = useRef<boolean>(false);
   const body = useRef<HTMLDivElement>(null);
@@ -79,7 +81,7 @@ export function SettingsDialog({
           aria-label="Seções de Configurações"
           className="bg-muted/40 hidden w-56 shrink-0 flex-col gap-5 overflow-y-auto border-r p-3 md:flex"
         >
-          {settingsItems.map((group) => (
+          {groups.map((group) => (
             <div key={group.id} className="flex flex-col gap-1">
               <p className="text-muted-foreground px-2 text-xs font-medium">{group.label}</p>
               {group.items.map((item) => (

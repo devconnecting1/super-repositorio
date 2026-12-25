@@ -7,12 +7,13 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "cn";
 
-import { settingsItems } from "@/navigation/sidebar/settings-items";
+import { useSettingsGroups } from "./use-settings-groups";
 
 /** No celular a janela de Configurações não tem menu ao lado: as seções ficam numa fila no alto. */
 export function SettingsTabs() {
   const pathname = usePathname();
   const active = useRef<HTMLAnchorElement>(null);
+  const groups = useSettingsGroups();
 
   // A seção aberta fica à vista, mesmo quando é uma das últimas da fila.
   // biome-ignore lint/correctness/useExhaustiveDependencies: roda de novo a cada troca de tela
@@ -25,7 +26,7 @@ export function SettingsTabs() {
   return (
     <nav aria-label="Seções de Configurações" className="relative border-b px-4 py-2 md:hidden">
       <div className="no-scrollbar scroll-fade-x relative flex gap-1.5 overflow-x-auto">
-        {settingsItems
+        {groups
           .flatMap((group) => group.items)
           .map((item) => {
             const current = pathname === item.url || pathname.startsWith(`${item.url}/`);
