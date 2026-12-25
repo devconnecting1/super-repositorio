@@ -71,6 +71,10 @@ export default function Page() {
             chamado, o seu WhatsApp. A mensagem é analisada com ajuda de inteligência artificial para melhorar o SIGRA.
           </li>
           <li>
+            <Term>Link de captação:</Term> quem preenche o formulário de uma empresa envia o nome, o WhatsApp e a
+            mensagem para essa empresa. Para barrar envios em massa, o SIGRA guarda um resumo embaralhado do IP.
+          </li>
+          <li>
             <Term>Registros técnicos:</Term> endereço IP, data, hora e navegador, para o site funcionar e se proteger.
             Quem erra o código da área de administração tem o IP anotado.
           </li>

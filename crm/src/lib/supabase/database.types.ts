@@ -189,6 +189,20 @@ type FeedbackRow = Owned & {
   done_at: string | null;
 };
 
+type CaptureLinkRow = {
+  company_id: string;
+  token: string;
+  active: boolean;
+  created_at: string;
+};
+
+type CaptureHitRow = {
+  id: number;
+  company_id: string;
+  ip_hash: string;
+  created_at: string;
+};
+
 type AgreedPriceRow = {
   company_id: string;
   value: number;
@@ -290,6 +304,8 @@ export type Database = {
       >;
       sent_emails: Table<SentEmailRow, "company_id" | "from_email" | "to_email" | "subject" | "body">;
       feedback: Table<FeedbackRow, "company_id">;
+      capture_links: Table<CaptureLinkRow, "company_id">;
+      capture_hits: Table<CaptureHitRow, "company_id" | "ip_hash">;
     };
     Views: { [name: string]: never };
     Functions: { delete_account: { Args: { target: string }; Returns: undefined } };
