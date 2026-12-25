@@ -35,7 +35,8 @@ const getLogin = cache(async () => {
   if (!supabase) return null;
 
   const { data } = await supabase.auth.getClaims();
-  return data?.claims ? { supabase, claims: data.claims } : null;
+  // Token de app de IA (tem client_id) não é uma pessoa no site: só vale no servidor MCP.
+  return data?.claims && !data.claims.client_id ? { supabase, claims: data.claims } : null;
 });
 
 export async function isSignedIn() {

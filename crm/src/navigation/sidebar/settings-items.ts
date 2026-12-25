@@ -1,4 +1,5 @@
 import {
+  Bot,
   Building2,
   CreditCard,
   Landmark,
@@ -15,6 +16,7 @@ import {
 import { BILLING_PATH } from "@/lib/billing";
 import { INTEGRATIONS_PATH } from "@/lib/google";
 import {
+  AI_PATH,
   APPEARANCE_PATH,
   COMPANY_PATH,
   MESSAGES_PATH,
@@ -122,6 +124,13 @@ export const settingsItems: SettingsGroup[] = [
         url: INTEGRATIONS_PATH,
         icon: Plug,
         description: "A sua própria conta Google. Cada ligação pede só o acesso dela.",
+      },
+      {
+        id: "ai",
+        title: "Assistentes de IA",
+        url: AI_PATH,
+        icon: Bot,
+        description: "Ligue o Claude ou o ChatGPT ao SIGRA e escolha o que eles podem fazer.",
       },
     ],
   },

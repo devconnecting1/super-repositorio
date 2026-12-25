@@ -31,6 +31,7 @@ export const READY_SCREENS: ReadonlySet<string> = new Set(
     "recebimento",
     "equipe",
     "seguranca",
+    "ia",
     "aparencia",
     "default",
     "crm",

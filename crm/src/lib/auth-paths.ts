@@ -8,7 +8,7 @@ export const NEW_PASSWORD_PATH = "/auth/v2/nova-senha";
 /** Nome do parâmetro, na tela de login, com o endereço que a pessoa queria abrir. */
 export const RETURN_PARAM = "para";
 
-const PROTECTED = /^\/(dashboard|mail|chat|boas-vindas)(\/|$)/;
+const PROTECTED = /^\/(dashboard|mail|chat|boas-vindas|oauth)(\/|$)/;
 
 export function isProtectedPath(pathname: string) {
   return PROTECTED.test(pathname);

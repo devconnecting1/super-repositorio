@@ -1,5 +1,6 @@
 // Formato das tabelas do Supabase (ver supabase/migrations). Só o servidor usa.
 
+import type { AiPermissions, AiStatus } from "@/lib/ai";
 import type { FeedbackTopic } from "@/lib/feedback";
 import type { NfseStatus } from "@/lib/nfse";
 import type { AnyPlanId } from "@/lib/plans";
@@ -278,6 +279,36 @@ type SentEmailRow = {
   created_at: string;
 };
 
+type AiSettingsRow = {
+  company_id: string;
+  enabled: boolean;
+  permissions: AiPermissions;
+  updated_at: string;
+};
+
+type AiConnectionRow = {
+  id: string;
+  company_id: string;
+  user_id: string;
+  client_id: string;
+  client_name: string;
+  redirect_host: string;
+  created_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+};
+
+type AiLogRow = {
+  id: number;
+  company_id: string;
+  user_id: string;
+  connection_id: string | null;
+  module: string;
+  op: "criar" | "alterar" | "excluir";
+  item: string;
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -312,6 +343,9 @@ export type Database = {
       feedback: Table<FeedbackRow, "company_id">;
       capture_links: Table<CaptureLinkRow, "company_id">;
       capture_hits: Table<CaptureHitRow, "company_id" | "ip_hash">;
+      ai_settings: Table<AiSettingsRow, "company_id">;
+      ai_connections: Table<AiConnectionRow, "company_id" | "user_id" | "client_id">;
+      ai_log: Table<AiLogRow, "company_id" | "user_id" | "module" | "op">;
     };
     Views: { [name: string]: never };
     Functions: {
@@ -325,6 +359,8 @@ export type Database = {
         };
         Returns: undefined;
       };
+      /** Só responde a um app de IA conectado (token com client_id); para os outros, null. */
+      ai_status: { Args: Record<string, never>; Returns: AiStatus | null };
     };
     Enums: { [name: string]: never };
     CompositeTypes: { [name: string]: never };

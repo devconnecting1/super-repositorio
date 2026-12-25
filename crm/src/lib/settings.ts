@@ -2,6 +2,9 @@
 import { BILLING_PATH } from "@/lib/billing";
 import { INTEGRATIONS_PATH } from "@/lib/google";
 
+/** Assistentes de IA (MCP). Fica aqui para lib/access não depender de lib/ai, que depende dele. */
+export const AI_PATH = "/dashboard/ia";
+
 export const PROFILE_PATH = "/dashboard/profile";
 export const COMPANY_PATH = "/dashboard/empresa";
 export const TEAM_PATH = "/dashboard/equipe";
@@ -24,6 +27,7 @@ export const SETTINGS_PATHS: readonly string[] = [
   TEAM_PATH,
   BILLING_PATH,
   INTEGRATIONS_PATH,
+  AI_PATH,
 ];
 
 export function isSettingsPath(pathname: string) {

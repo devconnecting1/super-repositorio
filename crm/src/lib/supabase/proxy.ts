@@ -30,5 +30,6 @@ export async function updateSession(request: NextRequest): Promise<{ response: N
 
   // Não colocar código entre a criação do cliente e esta chamada: é ela que renova a sessão.
   const { data } = await supabase.auth.getClaims();
-  return { response, signedIn: Boolean(data?.claims) };
+  // Token de app de IA (tem client_id) não entra no site.
+  return { response, signedIn: Boolean(data?.claims && !data.claims.client_id) };
 }
