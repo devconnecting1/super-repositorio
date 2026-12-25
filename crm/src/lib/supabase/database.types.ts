@@ -35,6 +35,7 @@ type CompanyRow = {
   trial_ends_at: string | null;
   samples_seeded_at: string | null;
   samples_removed_at: string | null;
+  hidden_modules: string[];
 };
 
 type MemberRow = {

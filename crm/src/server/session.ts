@@ -50,7 +50,8 @@ export const getSession = cache(async (): Promise<Session | null> => {
 
   const member = await supabase
     .from("company_members")
-    .select("company_id, role, companies(name, segment, team_size)")
+    // Todas as colunas: se o banco ainda não tiver uma nova, o painel continua abrindo.
+    .select("company_id, role, companies(*)")
     .eq("user_id", claims.sub)
     .maybeSingle();
   if (member.error) throw new Error(member.error.message);
@@ -70,6 +71,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
       company: company.name,
       segment: findSegment(company.segment as SegmentId).id,
       teamSize: company.team_size,
+      hiddenModules: company.hidden_modules ?? [],
       role: role === "owner" ? "owner" : "member",
     },
   };

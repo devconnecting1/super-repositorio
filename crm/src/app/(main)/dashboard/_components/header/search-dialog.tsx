@@ -20,6 +20,7 @@ import {
 import { MODULES } from "@/data/modules";
 import type { Segment } from "@/data/segments";
 import { clientMenu } from "@/lib/access";
+import { useAccount } from "@/lib/account-context.client";
 import { useSegment, useTeamSize } from "@/lib/segment-choice.client";
 import { settingsItems } from "@/navigation/sidebar/settings-items";
 import type { NavMainItem } from "@/navigation/sidebar/sidebar-items";
@@ -73,8 +74,8 @@ function getAvailableItems(items: SearchItem[]) {
 }
 
 /** Na visão de cliente, a busca lista só as telas do segmento. */
-function getClientItems(segment: Segment, teamSize: string | null): SearchItem[] {
-  const menu = clientMenu(segment, teamSize);
+function getClientItems(segment: Segment, teamSize: string | null, hidden?: string[]): SearchItem[] {
+  const menu = clientMenu(segment, teamSize, hidden);
   const toItems = (names: string[], group: string) =>
     names.map((name) => ({ id: name, group, label: name, url: MODULES[name]?.url ?? "", icon: MODULES[name]?.icon }));
 
@@ -98,7 +99,8 @@ function groupBy(items: SearchItem[]) {
 export function SearchDialog({ isAdmin }: { readonly isAdmin: boolean }) {
   const segment = useSegment();
   const teamSize = useTeamSize();
-  const items = isAdmin ? searchItems : getClientItems(segment, teamSize);
+  const hidden = useAccount()?.hiddenModules;
+  const items = isAdmin ? searchItems : getClientItems(segment, teamSize, hidden);
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const router = useRouter();

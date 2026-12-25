@@ -14,6 +14,7 @@ import {
 import { SidebarMenuButton, useSidebar } from "@/components/ui/sidebar";
 import { MODULES } from "@/data/modules";
 import { clientMenu } from "@/lib/access";
+import { useAccount } from "@/lib/account-context.client";
 import { useSegment, useTeamSize } from "@/lib/segment-choice.client";
 
 /** O que dá para criar em cada tela de módulo. O de clientes leva o nome que o segmento usa. */
@@ -41,7 +42,8 @@ export function QuickCreate() {
   const { setOpenMobile } = useSidebar();
   const segment = useSegment();
   const teamSize = useTeamSize();
-  const menu = clientMenu(segment, teamSize);
+  const hidden = useAccount()?.hiddenModules;
+  const menu = clientMenu(segment, teamSize, hidden);
   const labels: Record<string, string> = { ...CREATE_LABELS, "/dashboard/clientes": `Novo ${segment.contact}` };
 
   // Só o que o segmento usa, na ordem do menu.

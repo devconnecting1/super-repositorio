@@ -18,6 +18,7 @@ import {
 import { APP_CONFIG } from "@/config/app-config";
 import { MODULES } from "@/data/modules";
 import { clientMenu, segmentMenu } from "@/lib/access";
+import { useAccount } from "@/lib/account-context.client";
 import { useMe } from "@/lib/profile-choice.client";
 import { useSegment, useTeamSize } from "@/lib/segment-choice.client";
 import { PROFILE_PATH } from "@/lib/settings";
@@ -55,9 +56,10 @@ export function AppSidebar({
   const segment = useSegment();
   const teamSize = useTeamSize();
   const me = useMe();
+  const hidden = useAccount()?.hiddenModules;
 
   // Cliente vê só o que é do segmento e funciona; o administrador vê os módulos do segmento e o menu completo.
-  const menu = (isAdmin ? segmentMenu : clientMenu)(segment, teamSize);
+  const menu = isAdmin ? segmentMenu(segment, teamSize) : clientMenu(segment, teamSize, hidden);
   const segmentGroup: NavGroup = {
     id: 0,
     label: segment.id === "outro" ? "Seu negócio" : `Seu segmento: ${segment.name}`,
@@ -73,7 +75,8 @@ export function AppSidebar({
           label: "Conta",
           items: [{ id: "settings", title: "Configurações", icon: Settings, url: PROFILE_PATH }],
         },
-      ];
+        // Um grupo com tudo desligado some, para não sobrar o título sozinho.
+      ].filter((group) => group.items.length > 0);
 
   const variant = isSynced ? sidebarVariant : props.variant;
   const collapsible = isSynced ? sidebarCollapsible : props.collapsible;

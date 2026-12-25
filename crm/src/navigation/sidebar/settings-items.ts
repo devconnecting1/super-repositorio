@@ -1,8 +1,8 @@
-import { Building2, CreditCard, Palette, Plug, ShieldCheck, UserRound, Users } from "lucide-react";
+import { Building2, CreditCard, LayoutGrid, Palette, Plug, ShieldCheck, UserRound, Users } from "lucide-react";
 
 import { BILLING_PATH } from "@/lib/billing";
 import { INTEGRATIONS_PATH } from "@/lib/google";
-import { APPEARANCE_PATH, COMPANY_PATH, PROFILE_PATH, SECURITY_PATH, TEAM_PATH } from "@/lib/settings";
+import { APPEARANCE_PATH, COMPANY_PATH, MODULES_PATH, PROFILE_PATH, SECURITY_PATH, TEAM_PATH } from "@/lib/settings";
 
 import type { NavGroup, NavMainLinkItem } from "./sidebar-items";
 
@@ -54,6 +54,13 @@ export const settingsItems: SettingsGroup[] = [
         url: COMPANY_PATH,
         icon: Building2,
         description: "O que o SIGRA sabe sobre o seu negócio.",
+      },
+      {
+        id: "modules",
+        title: "Módulos",
+        url: MODULES_PATH,
+        icon: LayoutGrid,
+        description: "O que aparece no menu da sua empresa.",
       },
       { id: "team", title: "Equipe", url: TEAM_PATH, icon: Users, description: "Quem usa o SIGRA na sua empresa." },
       {
