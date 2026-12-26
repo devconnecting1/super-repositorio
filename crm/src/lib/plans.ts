@@ -8,7 +8,7 @@ export const PLANS = [
   {
     id: "essencial",
     name: "Essencial",
-    price: 259.9,
+    price: 429.9,
     summary: "Para quem trabalha sozinho.",
     seats: 1,
     photos: 5,
