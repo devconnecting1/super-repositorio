@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import type { Metadata } from "next";
 
+import bundled from "@/data/profit-sheet.json";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Sheet } from "@/lib/xlsx";
@@ -43,6 +44,8 @@ export default async function Page() {
   const cookieStore = await cookies();
   if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) redirect("/admin");
   const { problem, saved } = await loadSheet();
+  // Sem uma planilha enviada pela tela, vale a que está guardada no código (src/data/profit-sheet.json).
+  const sheets = (saved?.sheets ?? bundled) as Sheet[];
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col gap-6 px-4 py-10">
@@ -51,11 +54,20 @@ export default async function Page() {
         <p className="text-muted-foreground text-sm">
           {saved
             ? `${saved.file_name}, enviada em ${savedAt.format(new Date(saved.updated_at))}. Só o administrador vê.`
-            : "Envie a sua planilha de lucro (.xlsx). Só o administrador vê."}
+            : "Lucro por mês em cada cenário de clientes. Só o administrador vê."}
         </p>
       </div>
-      {problem ? <p className="text-sm">{problem}</p> : <UploadForm hasSheet={Boolean(saved)} />}
-      {saved ? <SheetViewer sheets={saved.sheets as Sheet[]} /> : null}
+      {problem ? (
+        <p className="text-sm">{problem}</p>
+      ) : (
+        <details className="text-sm">
+          <summary className="w-fit cursor-pointer underline underline-offset-4">Trocar a planilha</summary>
+          <div className="pt-3">
+            <UploadForm />
+          </div>
+        </details>
+      )}
+      <SheetViewer sheets={sheets} />
       <Link href="/dashboard/crm" prefetch={false} className="text-sm underline underline-offset-4">
         Voltar ao painel
       </Link>

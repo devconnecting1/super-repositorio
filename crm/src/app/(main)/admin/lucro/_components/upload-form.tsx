@@ -9,9 +9,8 @@ import { Input } from "@/components/ui/input";
 import { useSave } from "@/lib/use-save.client";
 import { saveProfitSheet } from "@/server/profit-actions";
 
-export function UploadForm({ hasSheet }: { readonly hasSheet: boolean }) {
+export function UploadForm() {
   const { saving, run } = useSave();
-  const action = hasSheet ? "Trocar planilha" : "Enviar planilha";
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -36,8 +35,8 @@ export function UploadForm({ hasSheet }: { readonly hasSheet: boolean }) {
         aria-label="Planilha em .xlsx"
         className="max-w-xs"
       />
-      <Button type="submit" variant={hasSheet ? "outline" : "default"} disabled={saving}>
-        {saving ? "Enviando..." : action}
+      <Button type="submit" variant="outline" disabled={saving}>
+        {saving ? "Enviando..." : "Trocar planilha"}
       </Button>
     </form>
   );

@@ -1,0 +1,5591 @@
+[
+  {
+    "name": "Lucro por mês",
+    "rows": [
+      [
+        "Clientes",
+        "Todos no Essencial",
+        "Todos no Profissional",
+        "Todos no Avançado",
+        "Misturados (6, 3 e 1 a cada 10)"
+      ],
+      [
+        {
+          "value": 1,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": -171.47,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": -59.07,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 194.43,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": -171.47,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 2,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 127.3,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 352.1,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 859.1,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 239.7,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 3,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 426.08,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 763.28,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 1523.78,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 538.48,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 4,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 724.85,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 1174.45,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 2188.45,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 837.25,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 5,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 929.88,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 1491.88,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 2759.38,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 1520.58,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 6,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 1228.65,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 1903.05,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 3424.05,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 1819.35,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 7,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 1527.43,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 2314.23,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 4088.73,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 2118.13,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 8,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 1826.2,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 2725.4,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 4753.4,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 2416.9,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 9,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 2124.98,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 3136.58,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 5418.08,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 2828.08,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 10,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 2330.01,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 3454.01,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 5989.01,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 3033.1,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 11,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 2628.78,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 3865.18,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 6653.68,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 3331.88,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 12,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 2927.56,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 4276.36,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 7318.36,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 3743.06,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 13,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 3226.33,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 4687.53,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 7983.03,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 4041.83,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 14,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 3525.11,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 5098.71,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 8647.71,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 4340.61,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 15,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 3730.13,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 5416.13,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 9218.63,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 5023.93,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 16,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 4028.91,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 5827.31,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 9883.31,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 5322.71,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 17,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 4327.68,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 6238.48,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 10540.53,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 5621.48,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 18,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 4626.46,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 6649.66,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 11182.7,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 5920.26,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 19,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 4925.23,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 7060.83,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 11824.88,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 6331.43,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 20,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 5130.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 7378.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 12373.31,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 6536.46,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 21,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 5429.04,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 7789.44,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 13015.49,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 6835.24,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 22,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 5727.81,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 8200.61,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 13657.67,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 7246.41,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 23,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 6026.59,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 8611.79,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 14299.84,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 7545.19,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 24,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 6325.36,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 9022.96,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 14942.02,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 7843.96,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 25,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 6530.39,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 9340.39,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 15490.45,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 8527.29,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 26,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 6829.16,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 9736.63,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 16132.63,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 8826.06,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 27,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 7127.94,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 10132.81,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 16774.81,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 9124.84,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 28,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 7426.71,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 10528.98,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 17416.98,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 9423.61,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 29,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 7725.49,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 10925.16,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 18059.16,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 9824.61,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 30,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 7930.52,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 11227.59,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 18607.59,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 10018.89,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 31,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 8229.29,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 11623.77,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 19249.77,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 10306.92,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 32,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 8528.07,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 12019.95,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 19891.95,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 10703.1,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 33,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 8826.84,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 12416.12,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 20534.12,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 10991.12,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 34,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 9125.62,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 12812.3,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 21167.35,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 11279.15,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 35,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 9329.48,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 13114.73,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 21702.28,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 11935.73,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 36,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 9617.51,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 13510.91,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 22330.96,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 12223.76,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 37,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 9905.54,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 13907.09,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 22959.64,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 12511.79,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 38,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 10193.56,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 14303.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 23588.32,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 12799.81,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 39,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 10481.59,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 14699.44,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 24217,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 13195.99,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 40,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 10675.87,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 15001.87,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 24751.93,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 13390.27,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 41,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 10963.9,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 15398.05,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 25380.61,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 13678.3,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 42,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 11251.93,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 15794.23,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26009.29,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 14074.48,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 43,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 11539.95,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 16190.4,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26637.97,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 14362.5,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 44,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 11827.98,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 16586.58,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 27266.65,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 14650.53,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 45,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 12022.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 16889.01,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 27801.58,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 15307.11,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 46,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 12310.29,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 17285.19,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 28430.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 15595.14,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 47,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 12598.32,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 17681.37,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29058.94,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 15883.17,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 48,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 12886.34,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 18077.54,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29687.62,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 16171.19,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 49,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 13174.37,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 18473.72,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 30316.3,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 16567.37,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 50,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 13368.65,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 18776.15,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 30851.22,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 16761.65,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 51,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 13656.68,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 19163.4,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 31479.9,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 17049.68,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 52,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 13944.71,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 19550.58,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 32108.58,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 17445.86,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 53,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 14232.73,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 19937.76,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 32737.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 17733.88,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 54,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 14520.76,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 20324.94,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 33365.94,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 18021.91,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 55,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 14715.04,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 20618.37,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 33900.87,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 18678.49,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 56,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 15003.07,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 21005.55,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 34529.55,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 18966.52,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 57,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 15291.1,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 21392.73,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 35158.23,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 19251.33,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 58,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 15579.12,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 21779.91,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 35786.91,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 19532.91,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 59,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 15867.15,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 22167.09,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 36415.59,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 19920.09,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 60,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 16061.43,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 22460.52,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 36950.52,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 20107.92,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 61,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 16349.46,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 22847.7,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 37579.2,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 20389.5,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 62,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 16637.49,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 23234.88,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 38207.88,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 20776.68,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 63,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 16925.51,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 23622.06,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 38836.56,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 21058.26,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 64,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 17213.54,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 24009.24,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 39465.24,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 21339.84,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 65,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 17407.82,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 24302.67,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 40000.17,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 21980.37,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 66,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 17695.85,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 24689.85,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 40628.85,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 22261.95,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 67,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 17983.88,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 25077.03,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 41254.59,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 22543.53,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 68,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 18271.9,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 25464.21,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 41874.27,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 22825.11,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 69,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 18559.93,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 25851.39,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 42493.95,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 23212.29,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 70,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 18752.82,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26144.82,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 43019.89,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 23400.11,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 71,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 19034.39,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26531.99,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 43639.57,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 23681.69,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 72,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 19315.97,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26919.17,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 44259.25,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 24068.87,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 73,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 19597.55,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 27306.35,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 44878.93,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 24350.45,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 74,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 19879.13,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 27693.53,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 45498.61,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 24632.03,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 75,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 20066.96,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 27986.96,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 46024.54,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 25272.56,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 76,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 20348.54,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 28374.14,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 46644.22,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 25554.14,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 77,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 20630.12,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 28761.32,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 47263.9,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 25835.72,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 78,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 20911.7,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29148.5,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 47883.58,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26117.3,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 79,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 21193.28,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29535.68,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 48503.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26504.48,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 80,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 21381.11,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29829.11,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 49029.19,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26692.31,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 81,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 21662.69,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 30216.29,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 49648.87,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26973.89,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 82,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 21944.27,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 30603.47,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 50268.55,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 27361.07,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 83,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 22225.85,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 30990.65,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 50888.23,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 27642.65,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 84,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 22507.43,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 31377.83,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 51507.91,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 27924.23,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 85,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 22695.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 31671.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 52033.84,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 28564.76,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 86,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 22976.84,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 32058.44,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 52653.52,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 28846.34,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 87,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 23258.42,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 32445.62,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 53273.2,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29127.92,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 88,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 23540,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 32832.8,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 53892.88,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29409.5,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 89,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 23821.58,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 33219.98,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 54512.56,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29796.68,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 90,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 24009.4,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 33513.4,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 55038.5,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29984.5,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 91,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 24290.98,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 33900.58,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 55658.18,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 30266.08,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 92,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 24572.56,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 34287.76,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 56277.86,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 30653.26,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 93,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 24854.14,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 34674.94,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 56897.54,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 30934.84,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 94,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 25135.72,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 35062.12,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 57517.22,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 31216.42,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 95,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 25323.55,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 35355.55,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 58043.15,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 31856.95,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 96,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 25605.13,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 35742.73,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 58662.83,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 32138.53,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 97,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 25886.71,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 36129.91,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 59282.51,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 32420.11,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 98,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 26168.29,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 36517.09,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 59902.19,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 32701.69,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 99,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 26449.87,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 36904.27,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 60521.87,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 33088.87,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 100,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 26637.7,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 37197.7,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 61047.8,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 33276.7,
+          "format": "brl",
+          "decimals": 0
+        }
+      ]
+    ]
+  },
+  {
+    "name": "Sem contador",
+    "rows": [
+      [
+        "Clientes",
+        "Todos no Essencial",
+        "Todos no Profissional",
+        "Todos no Avançado",
+        "Misturados (6, 3 e 1 a cada 10)"
+      ],
+      [
+        {
+          "value": 1,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 17.53,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 129.93,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 383.43,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 17.53,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 2,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 316.3,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 541.1,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 1048.1,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 428.7,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 3,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 615.08,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 952.28,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 1712.78,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 727.48,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 4,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 913.85,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 1363.45,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 2377.45,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 1026.25,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 5,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 1118.88,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 1680.88,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 2948.38,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 1709.58,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 6,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 1417.65,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 2092.05,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 3613.05,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 2008.35,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 7,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 1716.43,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 2503.23,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 4277.73,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 2307.13,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 8,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 2015.2,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 2914.4,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 4942.4,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 2605.9,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 9,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 2313.98,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 3325.58,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 5607.08,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 3017.08,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 10,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 2519.01,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 3643.01,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 6178.01,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 3222.1,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 11,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 2817.78,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 4054.18,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 6842.68,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 3520.88,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 12,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 3116.56,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 4465.36,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 7507.36,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 3932.06,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 13,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 3415.33,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 4876.53,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 8172.03,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 4230.83,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 14,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 3714.11,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 5287.71,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 8836.71,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 4529.61,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 15,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 3919.13,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 5605.13,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 9407.63,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 5212.93,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 16,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 4217.91,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 6016.31,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 10072.31,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 5511.71,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 17,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 4516.68,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 6427.48,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 10729.53,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 5810.48,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 18,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 4815.46,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 6838.66,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 11371.7,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 6109.26,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 19,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 5114.23,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 7249.83,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 12013.88,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 6520.43,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 20,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 5319.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 7567.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 12562.31,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 6725.46,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 21,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 5618.04,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 7978.44,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 13204.49,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 7024.24,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 22,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 5916.81,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 8389.61,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 13846.67,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 7435.41,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 23,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 6215.59,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 8800.79,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 14488.84,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 7734.19,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 24,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 6514.36,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 9211.96,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 15131.02,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 8032.96,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 25,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 6719.39,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 9529.39,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 15679.45,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 8716.29,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 26,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 7018.16,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 9925.63,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 16321.63,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 9015.06,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 27,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 7316.94,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 10321.81,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 16963.81,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 9313.84,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 28,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 7615.71,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 10717.98,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 17605.98,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 9612.61,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 29,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 7914.49,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 11114.16,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 18248.16,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 10013.61,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 30,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 8119.52,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 11416.59,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 18796.59,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 10207.89,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 31,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 8418.29,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 11812.77,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 19438.77,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 10495.92,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 32,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 8717.07,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 12208.95,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 20080.95,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 10892.1,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 33,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 9015.84,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 12605.12,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 20723.12,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 11180.12,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 34,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 9314.62,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 13001.3,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 21356.35,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 11468.15,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 35,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 9518.48,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 13303.73,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 21891.28,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 12124.73,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 36,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 9806.51,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 13699.91,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 22519.96,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 12412.76,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 37,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 10094.54,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 14096.09,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 23148.64,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 12700.79,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 38,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 10382.56,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 14492.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 23777.32,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 12988.81,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 39,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 10670.59,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 14888.44,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 24406,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 13384.99,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 40,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 10864.87,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 15190.87,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 24940.93,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 13579.27,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 41,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 11152.9,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 15587.05,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 25569.61,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 13867.3,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 42,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 11440.93,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 15983.23,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26198.29,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 14263.48,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 43,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 11728.95,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 16379.4,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26826.97,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 14551.5,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 44,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 12016.98,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 16775.58,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 27455.65,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 14839.53,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 45,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 12211.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 17078.01,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 27990.58,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 15496.11,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 46,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 12499.29,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 17474.19,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 28619.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 15784.14,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 47,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 12787.32,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 17870.37,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29247.94,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 16072.17,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 48,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 13075.34,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 18266.54,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29876.62,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 16360.19,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 49,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 13363.37,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 18662.72,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 30505.3,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 16756.37,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 50,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 13557.65,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 18965.15,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 31040.22,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 16950.65,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 51,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 13845.68,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 19352.4,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 31668.9,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 17238.68,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 52,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 14133.71,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 19739.58,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 32297.58,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 17634.86,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 53,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 14421.73,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 20126.76,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 32926.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 17922.88,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 54,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 14709.76,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 20513.94,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 33554.94,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 18210.91,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 55,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 14904.04,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 20807.37,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 34089.87,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 18867.49,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 56,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 15192.07,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 21194.55,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 34718.55,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 19155.52,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 57,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 15480.1,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 21581.73,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 35347.23,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 19440.33,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 58,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 15768.12,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 21968.91,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 35975.91,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 19721.91,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 59,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 16056.15,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 22356.09,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 36604.59,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 20109.09,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 60,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 16250.43,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 22649.52,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 37139.52,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 20296.92,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 61,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 16538.46,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 23036.7,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 37768.2,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 20578.5,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 62,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 16826.49,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 23423.88,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 38396.88,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 20965.68,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 63,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 17114.51,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 23811.06,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 39025.56,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 21247.26,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 64,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 17402.54,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 24198.24,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 39654.24,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 21528.84,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 65,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 17596.82,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 24491.67,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 40189.17,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 22169.37,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 66,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 17884.85,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 24878.85,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 40817.85,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 22450.95,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 67,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 18172.88,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 25266.03,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 41443.59,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 22732.53,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 68,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 18460.9,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 25653.21,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 42063.27,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 23014.11,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 69,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 18748.93,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26040.39,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 42682.95,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 23401.29,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 70,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 18941.82,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26333.82,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 43208.89,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 23589.11,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 71,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 19223.39,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26720.99,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 43828.57,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 23870.69,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 72,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 19504.97,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 27108.17,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 44448.25,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 24257.87,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 73,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 19786.55,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 27495.35,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 45067.93,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 24539.45,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 74,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 20068.13,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 27882.53,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 45687.61,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 24821.03,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 75,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 20255.96,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 28175.96,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 46213.54,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 25461.56,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 76,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 20537.54,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 28563.14,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 46833.22,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 25743.14,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 77,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 20819.12,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 28950.32,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 47452.9,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26024.72,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 78,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 21100.7,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29337.5,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 48072.58,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26306.3,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 79,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 21382.28,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29724.68,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 48692.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26693.48,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 80,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 21570.11,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 30018.11,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 49218.19,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 26881.31,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 81,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 21851.69,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 30405.29,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 49837.87,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 27162.89,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 82,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 22133.27,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 30792.47,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 50457.55,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 27550.07,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 83,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 22414.85,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 31179.65,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 51077.23,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 27831.65,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 84,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 22696.43,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 31566.83,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 51696.91,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 28113.23,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 85,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 22884.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 31860.26,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 52222.84,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 28753.76,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 86,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 23165.84,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 32247.44,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 52842.52,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29035.34,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 87,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 23447.42,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 32634.62,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 53462.2,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29316.92,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 88,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 23729,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 33021.8,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 54081.88,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29598.5,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 89,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 24010.58,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 33408.98,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 54701.56,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 29985.68,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 90,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 24198.4,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 33702.4,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 55227.5,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 30173.5,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 91,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 24479.98,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 34089.58,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 55847.18,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 30455.08,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 92,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 24761.56,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 34476.76,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 56466.86,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 30842.26,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 93,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 25043.14,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 34863.94,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 57086.54,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 31123.84,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 94,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 25324.72,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 35251.12,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 57706.22,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 31405.42,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 95,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 25512.55,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 35544.55,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 58232.15,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 32045.95,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 96,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 25794.13,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 35931.73,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 58851.83,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 32327.53,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 97,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 26075.71,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 36318.91,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 59471.51,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 32609.11,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 98,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 26357.29,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 36706.09,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 60091.19,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 32890.69,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 99,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 26638.87,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 37093.27,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 60710.87,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 33277.87,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        {
+          "value": 100,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "value": 26826.7,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 37386.7,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 61236.8,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 33465.7,
+          "format": "brl",
+          "decimals": 0
+        }
+      ]
+    ]
+  },
+  {
+    "name": "1 cliente, detalhado",
+    "rows": [
+      ["Por mês", "Essencial", "Profissional", "Avançado"],
+      [
+        "Você recebe",
+        {
+          "value": 429.9,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 599.9,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 899.9,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        "Supabase",
+        {
+          "value": 218.75,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 250,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 250,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        "Vercel",
+        {
+          "value": 125,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 125,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 125,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        "Taxa do Asaas",
+        {
+          "value": 1.99,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 1.99,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 1.99,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        "Contador",
+        {
+          "value": 189,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 189,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 189,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        "Imposto (15,5%)",
+        {
+          "value": 66.63,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 92.98,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 139.48,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        "Você gasta",
+        {
+          "value": 601.37,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 658.97,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 705.47,
+          "format": "brl",
+          "decimals": 0
+        }
+      ],
+      [
+        "Lucro ou prejuízo",
+        {
+          "value": -171.47,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": -59.07,
+          "format": "brl",
+          "decimals": 0
+        },
+        {
+          "value": 194.43,
+          "format": "brl",
+          "decimals": 0
+        }
+      ]
+    ]
+  },
+  {
+    "name": "O que entrou na conta",
+    "rows": [
+      ["Valores por mês, em reais."],
+      ["Preços: Essencial R$ 429,90, Profissional R$ 599,90, Avançado R$ 899,90."],
+      ["Dólar a R$ 6,25."],
+      ["Supabase Pro: US$ 25 por organização (com US$ 10 de crédito), até 5 projetos cada."],
+      ["Um projeto central e um por cliente (Micro US$ 10 no Essencial, Small US$ 15 nos outros)."],
+      ["Vercel Pro: US$ 20."],
+      ["Asaas: R$ 1,99 por cobrança no Pix ou boleto."],
+      ["Contador: R$ 189 (estimativa, confirme)."],
+      ["Imposto: Simples Nacional sem Fator R, a partir de 15,5% (confirme com o contador)."],
+      ["Não entram: seu tempo, divulgação, domínio e excedentes."]
+    ]
+  }
+]
