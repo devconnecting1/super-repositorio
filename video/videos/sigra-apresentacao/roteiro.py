@@ -1,8 +1,12 @@
-"""Textos e escolhas do vídeo de apresentação do SIGRA. Para mudar uma frase ou um preço, é só aqui.
+"""Textos e escolhas do vídeo de apresentação do SIGRA. Para mudar uma frase, é só aqui.
 
-Os preços são os de crm/src/lib/plans.ts e o telefone é o de crm/src/config/app-config.ts.
+Os preços e o número de pessoas saem de crm/src/lib/plans.ts, o mesmo arquivo do site. O telefone é o de
+crm/src/config/app-config.ts.
 Tudo o que o vídeo mostra usa nomes e dados de exemplo.
 """
+
+import re
+from pathlib import Path
 
 # Mude para False se quiser o vídeo sem a cena de planos.
 MOSTRAR_PRECOS = True
@@ -48,9 +52,23 @@ LEMBRETE_VISITA = (
 RESPOSTA_VISITA = "Confirmado, obrigada!"
 LEMBRETE_COBRANCA = "Oi, Camila! Um lembrete de Clínica Jacarandá: Consulta, R$ 220,00, venceu em 18/12."
 
-PLANOS = [
-    ("Essencial", "Para quem trabalha sozinho.", "249,90", "1 pessoa"),
-    ("Profissional", "Para uma equipe pequena.", "499,90", "Até 3 pessoas"),
-    ("Avançado", "Para uma equipe que está crescendo.", "749,90", "Até 6 pessoas"),
-]
+
+def _planos_do_site():
+    """(nome, frase, preço, pessoas) de cada plano, lidos do mesmo arquivo que o site usa."""
+    arquivo = Path(__file__).resolve().parents[3] / "crm" / "src" / "lib" / "plans.ts"
+    codigo = arquivo.read_text(encoding="utf-8")
+    inicio = codigo.index("export const PLANS = [")
+    bloco = codigo[inicio : codigo.index("] as const", inicio)]
+    achados = re.findall(r'name: "([^"]+)",\s*price: ([\d.]+),\s*summary: "([^"]+)",\s*seats: (\d+),', bloco)
+    if len(achados) != 3:
+        raise SystemExit(f"Esperava 3 planos em {arquivo} e achei {len(achados)}: confira o roteiro do vídeo.")
+    planos = []
+    for nome, preco, frase, pessoas in achados:
+        quantas = "1 pessoa" if pessoas == "1" else f"Até {pessoas} pessoas"
+        planos.append((nome, frase, f"{float(preco):.2f}".replace(".", ","), quantas))
+    return planos
+
+
+PLANOS = _planos_do_site()
+
 EMPRESARIAL = "Empresa maior? O plano Empresarial tem valor combinado no WhatsApp."

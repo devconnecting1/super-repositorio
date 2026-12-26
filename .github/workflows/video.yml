@@ -4,9 +4,9 @@ name: Vídeo
 on:
   push:
     branches: [main]
-    paths: ["video/**", ".github/workflows/video.yml"]
+    paths: ["video/**", "crm/src/lib/plans.ts", ".github/workflows/video.yml"]
   pull_request:
-    paths: ["video/**", ".github/workflows/video.yml"]
+    paths: ["video/**", "crm/src/lib/plans.ts", ".github/workflows/video.yml"]
   workflow_dispatch:
     inputs:
       video:
