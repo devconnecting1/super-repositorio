@@ -9,6 +9,7 @@ import { PRESENTATION_COOKIE } from "@/lib/presentation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SHORT_SESSION_COOKIE } from "@/lib/supabase/config";
 import { createClient, type SupabaseServer } from "@/lib/supabase/server";
+import { reportWarning } from "@/server/errors/watch";
 
 import { DeletionRefused, eraseAccount } from "./account-deletion";
 import { clearAdminView, clearCompanyCookies } from "./company-cookies";
@@ -94,7 +95,7 @@ export async function deleteAccount(input: z.input<typeof deleteSchema>): Promis
     await eraseAccount(admin, session.account);
   } catch (error) {
     if (error instanceof DeletionRefused) return { ok: false, error: error.message };
-    console.error("exclusão: não consegui apagar a conta", error instanceof Error ? error.message : error);
+    reportWarning("exclusão: não consegui apagar a conta", error);
     return { ok: false, error: "Não consegui apagar a conta. Tente de novo ou fale pelo WhatsApp." };
   }
 

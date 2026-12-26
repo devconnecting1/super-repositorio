@@ -9,6 +9,7 @@ import { todayInBrazil } from "@/lib/brazil-date";
 import { canCancelNote, cleanDocument, isValidDocument, NFSE_PATH } from "@/lib/nfse";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCompanyAsaas } from "@/server/cobranca/conta";
+import { reportWarning } from "@/server/errors/watch";
 
 import { isOwner } from "./billing/page-data";
 import { planRefusal } from "./billing/plan";
@@ -143,7 +144,7 @@ export async function emitChargeNote(input: z.input<typeof emitSchema>): Promise
       todayInBrazil(),
     );
   })().catch((error) => {
-    console.error("nota fiscal: não consegui emitir", error instanceof Error ? error.message : error);
+    reportWarning("nota fiscal: não consegui emitir", error);
     return fail(FAILED);
   });
 
@@ -160,7 +161,7 @@ export async function refreshNotes(): Promise<SaveResult> {
   try {
     await refreshPending(session, conn);
   } catch (error) {
-    console.error("nota fiscal: não consegui atualizar", error instanceof Error ? error.message : error);
+    reportWarning("nota fiscal: não consegui atualizar", error);
     return fail(FAILED);
   }
   revalidatePath(NFSE_PATH);

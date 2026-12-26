@@ -7,6 +7,7 @@ import { z } from "zod";
 import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { type GoogleService, INTEGRATIONS_PATH, isGoogleService } from "@/lib/google";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { reportWarning } from "@/server/errors/watch";
 
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import type { SaveResult } from "./data-actions";
@@ -60,7 +61,7 @@ export async function sendEmail(input: z.input<typeof emailSchema>): Promise<Sav
     if (!token) return { ok: false, error: BROKEN };
     await sendGmail(token, parsed.data);
   } catch (error) {
-    console.error("google: gmail", error instanceof Error ? error.message : error);
+    reportWarning("google: gmail", error);
     return { ok: false, error: NOT_SENT };
   }
 

@@ -8,6 +8,7 @@ import { BILLING_PATH, firstDueDate } from "@/lib/billing";
 import { todayInBrazil } from "@/lib/brazil-date";
 import { CUSTOM_PLAN, PLANS } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { reportWarning } from "@/server/errors/watch";
 
 import {
   AsaasError,
@@ -125,7 +126,7 @@ export async function subscribe(input: z.input<typeof subscribeSchema>): Promise
       .eq("company_id", companyId);
     if (saved.error) throw new Error(saved.error.message);
   } catch (error) {
-    console.error("assinatura: não consegui criar", error);
+    reportWarning("assinatura: não consegui criar", error);
     // Sem assinatura gravada, a linha sai para a pessoa poder tentar de novo.
     await admin.from("subscriptions").delete().eq("company_id", companyId).is("asaas_subscription_id", null);
     return { ok: false, error: explain(error) };
@@ -149,7 +150,7 @@ export async function refreshInvoices(): Promise<SaveResult> {
     try {
       await syncInvoices(admin, config, session.account.companyId, data.asaas_subscription_id);
     } catch (error) {
-      console.error("assinatura: não consegui atualizar as faturas", error);
+      reportWarning("assinatura: não consegui atualizar as faturas", error);
       return { ok: false, error: UNAVAILABLE };
     }
   }

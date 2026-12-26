@@ -9,7 +9,8 @@ const googleReady = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  env: { SIGRA_GOOGLE: googleReady ? "1" : "" },
+  // SIGRA_RELEASE: o commit publicado, para saber em qual versão um erro aconteceu.
+  env: { SIGRA_GOOGLE: googleReady ? "1" : "", SIGRA_RELEASE: (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7) },
   reactCompiler: true,
   compiler: {
     removeConsole: process.env.NODE_ENV === "production",

@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 
 import { createServerClient } from "@supabase/ssr";
 
+import { watchedFetch } from "@/server/errors/watch";
+
 import { SHORT_SESSION_COOKIE, sessionOptions, supabaseConfig } from "./config";
 import type { Database } from "./database.types";
 
@@ -14,6 +16,7 @@ export async function createClient({ shortSession }: { shortSession?: boolean } 
   const short = shortSession ?? cookieStore.has(SHORT_SESSION_COOKIE);
 
   return createServerClient<Database>(config.url, config.key, {
+    global: { fetch: watchedFetch },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(cookiesToSet) {
