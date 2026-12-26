@@ -1,7 +1,9 @@
 // O que a tela Notas fiscais e o botão "Emitir nota" mostram.
+
 import { NFSE_PENDING, type NfseNote } from "@/lib/nfse";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { type CompanyAsaas, getCompanyAsaas } from "@/server/cobranca/conta";
+import { reportWarning } from "@/server/errors/watch";
 
 import { isOwner } from "../billing/page-data";
 import { planRefusal } from "../billing/plan";
@@ -60,7 +62,7 @@ export async function refreshPending(session: Session, conn: AsaasConnection) {
     ),
   );
   for (const result of results) {
-    if (result.status === "rejected") console.error("nota fiscal: não consegui atualizar", result.reason);
+    if (result.status === "rejected") reportWarning("nota fiscal: não consegui atualizar", result.reason);
   }
 }
 
@@ -91,7 +93,7 @@ async function checkAsaas(conn: AsaasConnection) {
   try {
     if (!(await hasFiscalInfo(conn))) return { connection: "no-fiscal-info" as const, services: [] };
   } catch (error) {
-    console.error("nota fiscal: não consegui ler os dados fiscais", error);
+    reportWarning("nota fiscal: não consegui ler os dados fiscais", error);
     return { connection: "unreachable" as const, services: [] };
   }
   // No Portal Nacional a lista não existe: a tela pede o código.
@@ -125,7 +127,7 @@ export async function getNfsePage(): Promise<NfsePage> {
   const conn = await connectionOf(session);
   if (conn) {
     // Com o Asaas fora do ar, a tela mostra o que o banco já tem.
-    await refreshPending(session, conn).catch((error) => console.error("nota fiscal: não consegui atualizar", error));
+    await refreshPending(session, conn).catch((error) => reportWarning("nota fiscal: não consegui atualizar", error));
   }
   const [setup, notes] = await Promise.all([readSetup(session, conn), listNotes(session)]);
 

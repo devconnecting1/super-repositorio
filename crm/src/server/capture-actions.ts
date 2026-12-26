@@ -9,6 +9,7 @@ import { todayInBrazil } from "@/lib/brazil-date";
 import { CAPTURE_MESSAGE_MAX, CAPTURE_ORIGIN, CAPTURE_TOKEN } from "@/lib/capture";
 import { createAdminClient, type SupabaseAdmin } from "@/lib/supabase/admin";
 import { brazilWhatsApp, firstName } from "@/lib/whatsapp";
+import { reportWarning } from "@/server/errors/watch";
 
 import { type CaptureTarget, findCapture } from "./capture";
 import type { SaveResult } from "./data-actions";
@@ -90,7 +91,7 @@ export async function sendCapture(input: z.input<typeof sendSchema>): Promise<Sa
     await keep(admin, target, { name, number, message });
     return { ok: true };
   } catch (error) {
-    console.error("captação: não consegui guardar o envio", error);
+    reportWarning("captação: não consegui guardar o envio", error);
     return { ok: false, error: NOT_SENT };
   }
 }

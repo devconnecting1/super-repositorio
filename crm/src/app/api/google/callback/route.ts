@@ -4,6 +4,7 @@ import { after, type NextRequest, NextResponse } from "next/server";
 import { LOGIN_PATH } from "@/lib/auth-paths";
 import { GOOGLE_SERVICES, GOOGLE_STATE_COOKIE, INTEGRATIONS_PATH, isGoogleService } from "@/lib/google";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { reportWarning } from "@/server/errors/watch";
 import { copyToAgenda, upcomingEvents } from "@/server/google/agenda";
 import { isGoogleReady } from "@/server/google/config";
 import { saveConnection } from "@/server/google/connections";
@@ -55,7 +56,7 @@ export async function GET(request: NextRequest) {
     }
     return back(service);
   } catch (error) {
-    console.error("google: não consegui conectar", error instanceof Error ? error.message : error);
+    reportWarning("google: não consegui conectar", error);
     return back("erro");
   }
 }
