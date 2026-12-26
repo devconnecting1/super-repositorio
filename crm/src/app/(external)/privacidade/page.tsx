@@ -75,6 +75,12 @@ export default function Page() {
             mensagem para essa empresa. Para barrar envios em massa, o SIGRA guarda um resumo embaralhado do IP.
           </li>
           <li>
+            <Term>Erros do sistema:</Term> quando algo quebra, o SIGRA guarda o tipo e a mensagem do erro, a tela, o
+            navegador, o aparelho e a hora, para consertar. Antes de guardar, tira e-mails, telefones, documentos e
+            outros dados que reconhece, e não grava a tela. Um resumo sem esses dados vai para a lista de problemas do
+            projeto do SIGRA no GitHub, que pode ser pública.
+          </li>
+          <li>
             <Term>Registros técnicos:</Term> endereço IP, data, hora e navegador, para o site funcionar e se proteger.
             Quem erra o código da área de administração tem o IP anotado.
           </li>
@@ -183,7 +189,11 @@ export default function Page() {
             saem pelo seu Gmail.
           </li>
           <li>
-            <Term>Anthropic:</Term> a inteligência artificial Claude ajuda a analisar o feedback enviado pelo painel.
+            <Term>Anthropic:</Term> a inteligência artificial Claude ajuda a analisar o feedback enviado pelo painel e
+            os erros do sistema.
+          </li>
+          <li>
+            <Term>GitHub (Microsoft):</Term> guarda o resumo dos erros do sistema, para a correção.
           </li>
           <li>
             <Term>Apps de IA que a sua equipe conectar:</Term> Claude (Anthropic), ChatGPT (OpenAI) ou outro, só com o
@@ -194,8 +204,8 @@ export default function Page() {
           </li>
         </LegalList>
         <p>
-          Supabase, Vercel, WhatsApp, Google, Anthropic e OpenAI são de empresas de fora do Brasil, então parte do
-          tratamento pode acontecer em outros países.
+          Supabase, Vercel, WhatsApp, Google, Anthropic, GitHub e OpenAI são de empresas de fora do Brasil, então parte
+          do tratamento pode acontecer em outros países.
         </p>
       </LegalSection>
 

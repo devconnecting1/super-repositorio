@@ -15,6 +15,7 @@ import { brazilDay, todayInBrazil } from "@/lib/brazil-date";
 import { companySegment, namesSchema, ORIGIN_LIMITS, STAGE_LIMITS } from "@/lib/pipeline";
 import type { SupabaseServer } from "@/lib/supabase/server";
 import { searchable } from "@/lib/utils";
+import { reportWarning } from "@/server/errors/watch";
 
 import { syncAgenda } from "../google/agenda";
 import type { Session } from "../session";
@@ -159,7 +160,7 @@ export function buildServer({ supabase, userId, status }: AiContext) {
     try {
       return await request();
     } catch (error) {
-      console.error("ia: leitura falhou", error instanceof Error ? error.message : error);
+      reportWarning("ia: leitura falhou", error);
       return refuse(FAILED);
     }
   }

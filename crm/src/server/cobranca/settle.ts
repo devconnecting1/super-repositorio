@@ -1,6 +1,8 @@
 // "Marcar como paga" numa cobrança com boleto: o pagamento veio por fora do Asaas.
+
 import { todayInBrazil } from "@/lib/brazil-date";
 import { AsaasError } from "@/server/billing/asaas";
+import { reportWarning } from "@/server/errors/watch";
 import type { Session } from "@/server/session";
 
 import { explainAsaas, receiveInCash } from "./asaas";
@@ -21,7 +23,7 @@ export async function settleOutsideAsaas({ supabase, account }: Session, chargeI
   } catch (error) {
     // Boleto de outra conta do Asaas, ou apagado lá: não há o que encerrar por aqui.
     if (error instanceof AsaasError && error.status === 404) return null;
-    console.error("cobrança: não consegui dar baixa", error instanceof Error ? error.message : error);
+    reportWarning("cobrança: não consegui dar baixa", error);
     return `O Asaas não deu baixa no boleto, então nada foi marcado. ${explainAsaas(error)}`;
   }
 }

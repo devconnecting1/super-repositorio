@@ -5,6 +5,7 @@ import type { AiStatus } from "@/lib/ai";
 import { supabaseConfig } from "@/lib/supabase/config";
 import type { Database } from "@/lib/supabase/database.types";
 import type { SupabaseServer } from "@/lib/supabase/server";
+import { reportWarning } from "@/server/errors/watch";
 
 export type Caller =
   | { ok: true; supabase: SupabaseServer; userId: string; status: AiStatus }
@@ -30,7 +31,7 @@ export async function identifyCaller(authorization: string | null): Promise<Call
 
   const status = await supabase.rpc("ai_status");
   if (status.error) {
-    console.error("ia: não consegui conferir a conexão", status.error.message);
+    reportWarning("ia: não consegui conferir a conexão", status.error.message);
     return { ok: false, reason: "unavailable" };
   }
   if (!status.data) return { ok: false, reason: "disconnected" };

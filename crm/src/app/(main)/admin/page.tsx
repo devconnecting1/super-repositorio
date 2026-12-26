@@ -135,6 +135,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
           </Link>
         ) : null}
 
+        {signedIn && !presenting ? (
+          <Link href="/admin/erros" prefetch={false} className="text-sm underline underline-offset-4">
+            Ver os erros do sistema
+          </Link>
+        ) : null}
+
         <Link href="/dashboard/default" prefetch={false} className="text-sm underline underline-offset-4">
           Voltar ao painel
         </Link>
