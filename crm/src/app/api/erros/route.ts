@@ -4,7 +4,6 @@ import { after } from "next/server";
 
 import { z } from "zod";
 
-import { siteOrigin } from "@/lib/ai";
 import { deviceSummary, TRAIL_MAX } from "@/lib/errors";
 import { recordAndSync } from "@/server/errors/record";
 
@@ -26,9 +25,15 @@ function reply(status: number) {
   return new Response(null, { status });
 }
 
+/** O navegador manda o Origin em todo POST: outro site não consegue usar este endereço pelo navegador de alguém. */
+function fromThisSite(request: Request) {
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  return Boolean(origin && host && URL.canParse(origin) && new URL(origin).host === host);
+}
+
 export async function POST(request: Request) {
-  // O navegador manda o Origin em todo POST: outro site não consegue usar este endereço pelo navegador de alguém.
-  if (request.headers.get("origin") !== siteOrigin(request.headers, new URL(request.url).origin)) return reply(403);
+  if (!fromThisSite(request)) return reply(403);
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BYTES) return reply(413);
   const text = await request.text();
   if (text.length > MAX_BYTES) return reply(413);
