@@ -8,7 +8,7 @@ export const PLANS = [
   {
     id: "essencial",
     name: "Essencial",
-    price: 429.9,
+    price: 389,
     summary: "Para quem trabalha sozinho.",
     seats: 1,
     photos: 5,
@@ -21,7 +21,7 @@ export const PLANS = [
   {
     id: "profissional",
     name: "Profissional",
-    price: 499.9,
+    price: 583.5,
     summary: "Para uma equipe pequena.",
     seats: 3,
     photos: 10,
@@ -34,7 +34,7 @@ export const PLANS = [
   {
     id: "avancado",
     name: "Avançado",
-    price: 749.9,
+    price: 875.25,
     summary: "Para uma equipe que está crescendo.",
     seats: 5,
     photos: 25,
