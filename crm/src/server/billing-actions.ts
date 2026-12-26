@@ -21,6 +21,7 @@ import { syncInvoices } from "./billing/invoices";
 import { isOwner } from "./billing/page-data";
 import { seatsRefusal } from "./billing/plan";
 import { getTrialState } from "./billing/state";
+import { mirrorCompany } from "./client-project/mirror";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
 
@@ -92,6 +93,7 @@ export async function subscribe(input: z.input<typeof subscribeSchema>): Promise
       .single();
     if (current.error) return { ok: false, error: UNAVAILABLE };
     if (current.data.asaas_subscription_id) {
+      await mirrorCompany(companyId);
       revalidatePath(BILLING_PATH);
       return { ok: true };
     }
@@ -137,6 +139,7 @@ export async function subscribe(input: z.input<typeof subscribeSchema>): Promise
   }
 
   // A tela recarrega e busca a primeira fatura.
+  await mirrorCompany(companyId);
   revalidatePath(BILLING_PATH);
   return { ok: true };
 }

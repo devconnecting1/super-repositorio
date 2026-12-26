@@ -1,7 +1,7 @@
 // O registro dos e-mails que saíram pelo SIGRA. A empresa só lê; quem grava é o envio.
 import type { Session } from "../session";
 
-export async function listSentEmails({ supabase }: Session) {
+export async function listSentEmails({ db: supabase }: Session) {
   const { data, error } = await supabase
     .from("sent_emails")
     .select("id, to_email, subject, body, created_at")

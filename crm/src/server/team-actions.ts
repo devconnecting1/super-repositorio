@@ -18,6 +18,7 @@ import { INVITE_PATH } from "@/lib/team";
 
 import { getPlan } from "./billing/plan";
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
+import { mirrorCompany } from "./client-project/mirror";
 import { clearAdminView, clearCompanyCookies, setCompanyCookies } from "./company-cookies";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
@@ -90,7 +91,7 @@ export async function removeMember(userId: string): Promise<SaveResult> {
   const target = await session.supabase.from("company_members").select("role").eq("user_id", userId).maybeSingle();
   if (target.error || target.data?.role !== "member") return { ok: false, error: FAILED };
 
-  const moved = await session.supabase
+  const moved = await session.db
     .from("clients")
     .update({ responsible_id: session.account.userId })
     .eq("responsible_id", userId);
@@ -99,6 +100,7 @@ export async function removeMember(userId: string): Promise<SaveResult> {
   // A conta foi criada pelo convite e só existe nesta empresa: apagar encerra o acesso na hora.
   const { error } = await admin.auth.admin.deleteUser(userId);
   if (error) return { ok: false, error: FAILED };
+  await mirrorCompany(session.account.companyId);
 
   revalidatePath("/dashboard", "layout");
   return { ok: true };
@@ -151,8 +153,11 @@ export async function acceptInvite(input: z.input<typeof acceptSchema>): Promise
   cookieStore.delete(SHORT_SESSION_COOKIE);
   cookieStore.delete(PRESENTATION_COOKIE);
   await clearAdminView();
-  const company = await supabase.from("companies").select("segment, team_size").maybeSingle();
-  if (company.data) await setCompanyCookies(company.data.segment, company.data.team_size);
+  const company = await supabase.from("companies").select("id, segment, team_size").maybeSingle();
+  if (company.data) {
+    await mirrorCompany(company.data.id);
+    await setCompanyCookies(company.data.segment, company.data.team_size);
+  }
   return { ok: true, next: "painel" };
 }
 

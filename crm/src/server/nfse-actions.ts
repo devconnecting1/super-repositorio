@@ -7,12 +7,12 @@ import { z } from "zod";
 import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { todayInBrazil } from "@/lib/brazil-date";
 import { canCancelNote, cleanDocument, isValidDocument, NFSE_PATH } from "@/lib/nfse";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { getCompanyAsaas } from "@/server/cobranca/conta";
 
 import { isOwner } from "./billing/page-data";
 import { planRefusal } from "./billing/plan";
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
+import { dataAdmin } from "./client-project/data";
 import type { SaveResult } from "./data-actions";
 import { knownCustomer, linkCustomer } from "./nfse/customers";
 import { cancelNote, emitNote } from "./nfse/emit";
@@ -55,7 +55,7 @@ export async function saveNfseSettings(input: z.input<typeof settingsSchema>): P
   if (refusal) return fail(refusal);
 
   const data = parsed.data;
-  const { error } = await session.supabase.from("nfse_settings").upsert({
+  const { error } = await session.db.from("nfse_settings").upsert({
     company_id: session.account.companyId,
     service_id: data.serviceId,
     service_code: data.serviceCode,
@@ -101,7 +101,7 @@ export async function emitChargeNote(input: z.input<typeof emitSchema>): Promise
   if (refusal) return fail(refusal);
 
   const conn = await getCompanyAsaas(session.account.companyId);
-  const admin = createAdminClient();
+  const admin = await dataAdmin(session.account.companyId);
   if (!conn || !admin) return fail(NO_CONNECTION);
   const settings = await getSettings(session);
   if (!settings)
@@ -109,7 +109,7 @@ export async function emitChargeNote(input: z.input<typeof emitSchema>): Promise
 
   // Lida com a sessão da pessoa: o banco só devolve cobrança da própria empresa.
   const { chargeId, description, ...customer } = parsed.data;
-  const charge = await session.supabase
+  const charge = await session.db
     .from("charges")
     .select("person, value, asaas_payment_id, gateway_status")
     .eq("id", chargeId)
@@ -175,11 +175,11 @@ export async function cancelChargeNote(noteId: string): Promise<SaveResult> {
   if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return fail(await readOnlyMessage());
 
   const conn = await getCompanyAsaas(session.account.companyId);
-  const admin = createAdminClient();
+  const admin = await dataAdmin(session.account.companyId);
   if (!conn || !admin) return fail(NO_CONNECTION);
 
   // O banco só mostra nota da própria empresa.
-  const note = await session.supabase
+  const note = await session.db
     .from("nfse_notes")
     .select("asaas_invoice_id, status")
     .eq("id", parsed.data)

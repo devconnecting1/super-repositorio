@@ -185,6 +185,11 @@ type ClientProjectRow = {
   org_name: string | null;
   project_ref: string | null;
   db_password: string | null;
+  publishable_key: string | null;
+  secret_key: string | null;
+  signing_key: string | null;
+  signing_key_id: string | null;
+  copied_at: string | null;
   detail: string | null;
   created_at: string;
   updated_at: string;

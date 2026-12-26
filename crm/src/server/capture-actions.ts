@@ -11,6 +11,7 @@ import { createAdminClient, type SupabaseAdmin } from "@/lib/supabase/admin";
 import { brazilWhatsApp, firstName } from "@/lib/whatsapp";
 
 import { type CaptureTarget, findCapture } from "./capture";
+import { dataAdmin } from "./client-project/data";
 import type { SaveResult } from "./data-actions";
 import { getSession, type Session } from "./session";
 import { createHmac } from "node:crypto";
@@ -87,7 +88,9 @@ export async function sendCapture(input: z.input<typeof sendSchema>): Promise<Sa
     if (!(await allow(admin, target.companyId))) {
       return { ok: false, error: "Muitos envios seguidos. Tente de novo mais tarde." };
     }
-    await keep(admin, target, { name, number, message });
+    const data = await dataAdmin(target.companyId);
+    if (!data) return { ok: false, error: NOT_SENT };
+    await keep(data, target, { name, number, message });
     return { ok: true };
   } catch (error) {
     console.error("captação: não consegui guardar o envio", error);

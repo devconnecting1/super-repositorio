@@ -2,6 +2,7 @@
 import { findSegment, type SegmentId } from "@/data/segments";
 import type { AnyPlanId } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { dataAdmin } from "@/server/client-project/data";
 
 export interface CompanyBilling {
   id: string;
@@ -38,6 +39,18 @@ export async function listCompanyBilling(): Promise<CompanyBilling[] | null> {
   const failed = companies.error ?? subscriptions.error ?? invoices.error ?? agreedPrices.error;
   if (failed) throw new Error(failed.message);
 
+  const projectStorage = new Map<string, CompanyBilling["storage"]>();
+  await Promise.all(
+    (projects.data ?? [])
+      .filter((project) => project.status === "pronto")
+      .map(async ({ company_id: companyId }) => {
+        const data = await dataAdmin(companyId).catch(() => null);
+        const found = await data?.rpc("companies_storage");
+        const row = found?.data?.find((item) => item.company_id === companyId);
+        if (row) projectStorage.set(companyId, row);
+      }),
+  );
+
   return (companies.data ?? []).map((company) => {
     const subscription = subscriptions.data?.find(
       (item) => item.company_id === company.id && item.asaas_subscription_id,
@@ -57,7 +70,7 @@ export async function listCompanyBilling(): Promise<CompanyBilling[] | null> {
       phone: subscription?.contact_phone ?? "",
       open: open ? { value: open.value, due: open.due_date } : null,
       lastPaid: own.findLast((invoice) => invoice.status === "paga")?.paid_at ?? null,
-      storage: storage.data?.find((item) => item.company_id === company.id) ?? null,
+      storage: projectStorage.get(company.id) ?? storage.data?.find((item) => item.company_id === company.id) ?? null,
       project: projects.data?.find((item) => item.company_id === company.id) ?? null,
     };
   });

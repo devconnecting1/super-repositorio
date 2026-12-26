@@ -1,4 +1,6 @@
-// A API de administração do Supabase, só o que o SIGRA usa para criar o projeto de cada cliente.
+// A API de administração do Supabase, só o que o SIGRA usa para o projeto de cada cliente.
+import type { ApiKey, SigningKey } from "@/lib/client-project";
+
 const API = "https://api.supabase.com/v1";
 
 export interface NewProject {
@@ -10,9 +12,9 @@ export interface NewProject {
 }
 
 export function managementApi(token: string, fetcher: typeof fetch = fetch) {
-  async function call<T>(path: string, body?: unknown): Promise<T> {
+  async function call<T>(path: string, body?: unknown, method = body === undefined ? "GET" : "POST"): Promise<T> {
     const response = await fetcher(`${API}${path}`, {
-      method: body === undefined ? "GET" : "POST",
+      method,
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
@@ -36,6 +38,22 @@ export function managementApi(token: string, fetcher: typeof fetch = fetch) {
     migrations: (ref: string) => call<{ version: string; name?: string }[]>(`/projects/${ref}/database/migrations`),
     migrate: (ref: string, name: string, query: string) =>
       call<unknown>(`/projects/${ref}/database/migrations`, { name, query }),
+    query: (ref: string, query: string) => call<unknown>(`/projects/${ref}/database/query`, { query }),
+    authConfig: (ref: string, config: { disable_signup: boolean }) =>
+      call<unknown>(`/projects/${ref}/config/auth`, config, "PATCH"),
+    apiKeys: (ref: string) => call<ApiKey[]>(`/projects/${ref}/api-keys?reveal=true`),
+    signingKeys: (ref: string) =>
+      call<{ keys: { id: string; status: string }[] }>(`/projects/${ref}/config/auth/signing-keys`),
+    // A chave entra em espera; `activateSigningKey` a coloca em uso.
+    createSigningKey: (ref: string, key: SigningKey) =>
+      call<{ id: string }>(`/projects/${ref}/config/auth/signing-keys`, {
+        algorithm: "ES256",
+        status: "standby",
+        private_jwk: key,
+      }),
+    activateSigningKey: (ref: string, id: string) =>
+      call<unknown>(`/projects/${ref}/config/auth/signing-keys/${id}`, { status: "in_use" }, "PATCH"),
+    remove: (ref: string) => call<unknown>(`/projects/${ref}`, undefined, "DELETE"),
   };
 }
 

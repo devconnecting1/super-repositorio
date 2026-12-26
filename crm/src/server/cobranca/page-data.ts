@@ -20,10 +20,7 @@ export async function getGateway(): Promise<Gateway> {
   if (!session) return { state: "demo" };
   if (!createAdminClient() || !isVaultReady()) return { state: "closed" };
 
-  const account = await session.supabase
-    .from("payment_accounts")
-    .select("account_name, environment, notify")
-    .maybeSingle();
+  const account = await session.db.from("payment_accounts").select("account_name, environment, notify").maybeSingle();
   // Sem a tabela (migração ainda não aplicada), a tela continua abrindo, só sem o boleto.
   if (account.error) return { state: "closed" };
   const [owner, locked] = await Promise.all([isOwner(session), planRefusal("pix")]);

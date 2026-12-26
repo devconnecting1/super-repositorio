@@ -1,12 +1,12 @@
-// Leva cada empresa da fila até o projeto pronto: escolhe a organização, cria o projeto, espera subir e aplica o
-// banco do SIGRA. Só roda com SIGRA_PROJETO_POR_CLIENTE=1 e o token do dono, porque cada projeto custa dinheiro.
-//
-// Ainda não faz: o SIGRA passar a ler os dados de cada cliente no projeto dele. Por isso fica desligado.
+// Leva cada empresa da fila até o projeto pronto: escolhe a organização, cria o projeto, espera subir, aplica o
+// banco do SIGRA e copia os dados dela (server/client-project). Só roda com SIGRA_PROJETO_POR_CLIENTE=1 e o token
+// do dono, porque cada projeto custa dinheiro.
 
 import { isVaultReady, seal } from "@/lib/cofre";
 import { chooseOrg, instanceSize, nextOrgName, type Org, projectName, sigraOrgs } from "@/lib/provision";
 import { createAdminClient, type SupabaseAdmin } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
+import { finishProject } from "@/server/client-project/setup";
 
 import { type ManagementApi, managementApi } from "./management";
 import { randomBytes } from "node:crypto";
@@ -139,11 +139,19 @@ async function step(context: Context, row: Row) {
     return;
   }
 
-  const applied = new Set((await api.migrations(row.project_ref)).map((migration) => migration.name));
+  const ref = row.project_ref;
+  const applied = new Set((await api.migrations(ref)).map((migration) => migration.name));
   for (const migration of await migrations()) {
-    if (!applied.has(migration.name)) await api.migrate(row.project_ref, migration.name, migration.query);
+    if (!applied.has(migration.name)) await api.migrate(ref, migration.name, migration.query);
   }
-  await save(admin, row.company_id, { status: "pronto" });
+  // Fica em "configurando" até os dados da empresa estarem copiados: enquanto isso, o SIGRA usa o central.
+  await finishProject({
+    central: admin,
+    api,
+    companyId: row.company_id,
+    ref,
+    save: (change) => save(admin, row.company_id, change),
+  });
 }
 
 /** Um passo de cada empresa da fila. Devolve quantas ainda estão subindo. */

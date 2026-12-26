@@ -1,8 +1,9 @@
 // A conta Asaas que cada empresa ligou. A chave só é aberta no servidor.
 import { APP_CONFIG } from "@/config/app-config";
 import { open } from "@/lib/cofre";
-import { createAdminClient, type SupabaseAdmin } from "@/lib/supabase/admin";
+import type { SupabaseAdmin } from "@/lib/supabase/admin";
 import { type AsaasAuth, asaasBaseUrl } from "@/server/billing/asaas";
+import { dataAdmin } from "@/server/client-project/data";
 
 import type { Notify } from "./asaas";
 
@@ -20,7 +21,8 @@ export function companyAuth(apiKey: string) {
 }
 
 /** null quando a empresa não ligou a conta, ou quando o cofre não está configurado. */
-export async function getCompanyAsaas(companyId: string, admin: SupabaseAdmin | null = createAdminClient()) {
+export async function getCompanyAsaas(companyId: string, given?: SupabaseAdmin | null) {
+  const admin = given ?? (await dataAdmin(companyId));
   if (!admin) return null;
   const { data, error } = await admin
     .from("payment_accounts")

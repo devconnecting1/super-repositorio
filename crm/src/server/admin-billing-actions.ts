@@ -15,6 +15,7 @@ import { updateSubscriptionValue } from "./billing/asaas";
 import { billingConfig } from "./billing/config";
 import { syncInvoices } from "./billing/invoices";
 import { seatsRefusal } from "./billing/plan";
+import { mirrorCompany } from "./client-project/mirror";
 import type { SaveResult } from "./data-actions";
 import { getPresentation } from "./session";
 
@@ -38,6 +39,7 @@ export async function setAgreedPrice(input: z.input<typeof schema>): Promise<Sav
   if (text === "") {
     const removed = await admin.from("agreed_prices").delete().eq("company_id", companyId);
     if (removed.error) return { ok: false, error: FAILED };
+    await mirrorCompany(companyId);
     revalidatePath("/admin/assinaturas");
     return { ok: true };
   }
@@ -89,6 +91,7 @@ export async function setAgreedPrice(input: z.input<typeof schema>): Promise<Sav
     .upsert({ company_id: companyId, value, updated_at: new Date().toISOString() });
   if (stored.error) return { ok: false, error: FAILED };
 
+  await mirrorCompany(parsed.data.companyId);
   revalidatePath("/admin/assinaturas");
   return { ok: true };
 }
@@ -145,6 +148,7 @@ export async function setCompanyPlan(input: z.input<typeof planSchema>): Promise
     console.error("plano: não consegui atualizar as faturas", error),
   );
 
+  await mirrorCompany(parsed.data.companyId);
   revalidatePath("/admin/assinaturas");
   return { ok: true };
 }
@@ -167,6 +171,7 @@ export async function setCompanySegment(input: z.input<typeof segmentSchema>): P
   const saved = await admin.from("companies").update({ segment }).eq("id", companyId);
   if (saved.error) return { ok: false, error: FAILED };
 
+  await mirrorCompany(parsed.data.companyId);
   revalidatePath("/admin/assinaturas");
   return { ok: true };
 }

@@ -7,7 +7,6 @@ import { z } from "zod";
 import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { FILES_BUCKET, fileName, filePath, MAX_FILE_BYTES } from "@/lib/files";
 import { storageRefusal } from "@/lib/storage";
-import { supabaseConfig } from "@/lib/supabase/config";
 
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import { getSession, type Session } from "./session";
@@ -31,18 +30,17 @@ export async function prepareUpload(input: z.input<typeof uploadSchema>): Promis
   if (parsed.data.size > MAX_FILE_BYTES) return { ok: false, error: TOO_BIG };
 
   const session = await getSession();
-  const config = supabaseConfig();
-  if (!session || !config) return { ok: false, error: NO_SESSION };
+  if (!session) return { ok: false, error: NO_SESSION };
   if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: await readOnlyMessage() };
 
   const full = storageRefusal(await getStorageUsage(session), parsed.data.size);
   if (full) return { ok: false, error: full };
 
   const path = filePath(session.account.companyId, randomUUID(), parsed.data.name);
-  const { data, error } = await session.supabase.storage.from(FILES_BUCKET).createSignedUploadUrl(path);
+  const { data, error } = await session.db.storage.from(FILES_BUCKET).createSignedUploadUrl(path);
   if (error) return { ok: false, error: FAILED };
   // A chave publicável é feita para ir ao navegador; quem limita o envio é o token acima.
-  return { ok: true, url: config.url, key: config.key, path: data.path, token: data.token };
+  return { ok: true, ...session.files, path: data.path, token: data.token };
 }
 
 /** Confere que o caminho é de um arquivo da própria empresa. O banco confere de novo. */
@@ -58,7 +56,7 @@ async function own(path: string): Promise<{ error: string } | { session: Session
 export async function fileLink(path: string): Promise<{ ok: true; url: string } | Failure> {
   const current = await own(path);
   if ("error" in current) return { ok: false, error: current.error };
-  const { data, error } = await current.session.supabase.storage
+  const { data, error } = await current.session.db.storage
     .from(FILES_BUCKET)
     .createSignedUrl(path, 60, { download: fileName(path) });
   if (error) return { ok: false, error: FAILED };
@@ -69,7 +67,7 @@ export async function deleteFile(path: string): Promise<{ ok: true } | Failure> 
   const current = await own(path);
   if ("error" in current) return { ok: false, error: current.error };
   if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: await readOnlyMessage() };
-  const { data, error } = await current.session.supabase.storage.from(FILES_BUCKET).remove([path]);
+  const { data, error } = await current.session.db.storage.from(FILES_BUCKET).remove([path]);
   if (error || data.length === 0) return { ok: false, error: FAILED };
   revalidatePath("/dashboard/file-manager");
   return { ok: true };

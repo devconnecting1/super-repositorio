@@ -18,16 +18,16 @@ const AGENDA_KINDS = ["atendimentos", "visitas"] as const;
 const RECORD_KINDS = ["matriculas", "turmas", "processos", "prazos", "imoveis", "contratos"] as const;
 
 /** Apaga os exemplos que ninguém mudou. Com o login da pessoa: o banco só alcança a própria empresa. */
-export async function deleteSamples({ supabase }: Session) {
+export async function deleteSamples({ db }: Session) {
   for (const table of TABLES) {
-    const { error } = await supabase.from(table).delete().eq("sample", true);
+    const { error } = await db.from(table).delete().eq("sample", true);
     if (error) return error;
   }
   return null;
 }
 
 /** Grava os exemplos das telas que o segmento tem. */
-async function insertSamples({ supabase, account }: Session, segment: SegmentId, teamSize: string | null) {
+async function insertSamples({ db, account }: Session, segment: SegmentId, teamSize: string | null) {
   const demo = demoData(segment);
   const has = modulesOf(segment, teamSize);
   const company = { company_id: account.companyId, sample: true };
@@ -38,7 +38,7 @@ async function insertSamples({ supabase, account }: Session, segment: SegmentId,
     ? (await demo.listClients()).map((person) => ({ ...person, id: crypto.randomUUID() }))
     : [];
   if (people.length > 0) {
-    const added = await supabase.from("clients").insert(
+    const added = await db.from("clients").insert(
       people.map(({ id, name, phone, stage, origin, detail, lastContactDay, createdAt }) => ({
         ...company,
         id,
@@ -60,18 +60,18 @@ async function insertSamples({ supabase, account }: Session, segment: SegmentId,
     next ? [{ ...company, title: next.title, due_date: next.due, client_id: id }] : [],
   );
   writes.push(
-    supabase
+    db
       .from("tasks")
       .insert(
         tasks.map((task) => ({ ...company, title: task.title, due_date: task.due, done_at: task.doneAt ?? null })),
       ),
   );
-  if (steps.length > 0) writes.push(supabase.from("tasks").insert(steps));
+  if (steps.length > 0) writes.push(db.from("tasks").insert(steps));
 
   if (has("/dashboard/cobrancas")) {
     const charges = await demo.listCharges();
     writes.push(
-      supabase.from("charges").insert(
+      db.from("charges").insert(
         charges.map(({ person, description, value, due, paidAt }) => ({
           ...company,
           person,
@@ -94,7 +94,7 @@ async function insertSamples({ supabase, account }: Session, segment: SegmentId,
       detail,
       price,
     }));
-    writes.push(supabase.from("catalog_items").insert(items));
+    writes.push(db.from("catalog_items").insert(items));
   }
 
   for (const kind of BOARD_KINDS) {
@@ -108,7 +108,7 @@ async function insertSamples({ supabase, account }: Session, segment: SegmentId,
       value,
       stage,
     }));
-    writes.push(supabase.from("tickets").insert(tickets));
+    writes.push(db.from("tickets").insert(tickets));
   }
 
   for (const kind of AGENDA_KINDS) {
@@ -120,7 +120,7 @@ async function insertSamples({ supabase, account }: Session, segment: SegmentId,
       person,
       starts_at: start,
     }));
-    writes.push(supabase.from("events").insert(events));
+    writes.push(db.from("events").insert(events));
   }
 
   for (const kind of RECORD_KINDS) {
@@ -136,7 +136,7 @@ async function insertSamples({ supabase, account }: Session, segment: SegmentId,
       due_date: due ?? null,
       created_at: createdAt,
     }));
-    writes.push(supabase.from("records").insert(records));
+    writes.push(db.from("records").insert(records));
   }
 
   const results = await Promise.all(writes);

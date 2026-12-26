@@ -10,11 +10,18 @@ import { LOGIN_PATH } from "@/lib/auth-paths";
 import { messagesSchema } from "@/lib/messages";
 import { namesSchema, ORIGIN_LIMITS, STAGE_LIMITS } from "@/lib/pipeline";
 import { PRESENTATION_COOKIE, presentationAccount } from "@/lib/presentation";
-import { hasAuthCookie } from "@/lib/supabase/config";
+import { hasAuthCookie, supabaseConfig } from "@/lib/supabase/config";
 import { createClient, type SupabaseServer } from "@/lib/supabase/server";
 
+import { dataProject, userClient } from "./client-project/data";
+
 export interface Session {
+  /** O projeto central: login, mensalidade, equipe e a ficha da empresa. */
   supabase: SupabaseServer;
+  /** Onde moram os cadastros e arquivos da empresa: o projeto dela, quando pronto; senão, o central. */
+  db: SupabaseServer;
+  /** O endereço e a chave publicável que o navegador usa para enviar arquivos. */
+  files: { url: string; key: string };
   account: Account;
 }
 
@@ -63,9 +70,14 @@ export const getSession = cache(async (): Promise<Session | null> => {
   const { companies: company, company_id: companyId, role } = member.data;
   const email = typeof claims.email === "string" ? claims.email : "";
   const name: unknown = claims.user_metadata?.name;
+  const project = await dataProject(companyId);
+  const config = supabaseConfig();
+  if (!config) return null;
 
   return {
     supabase,
+    db: project ? userClient(project, { sub: claims.sub, email }) : supabase,
+    files: project ? { url: project.url, key: project.publishableKey } : config,
     account: {
       userId: claims.sub,
       email,

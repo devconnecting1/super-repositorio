@@ -7,7 +7,6 @@ import { z } from "zod";
 import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { MAX_PHOTO_BYTES, MAX_PHOTOS, PHOTOS_BUCKET, type Photo } from "@/lib/photos";
 import { storageRefusal } from "@/lib/storage";
-import { supabaseConfig } from "@/lib/supabase/config";
 import { youtubeLink } from "@/lib/video";
 
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
@@ -40,14 +39,14 @@ async function writer(): Promise<{ session: Session } | { error: string }> {
 }
 
 /** Quantas fotos cabem em cada imóvel desta empresa, e se o plano tem vídeo. */
-async function mediaLimits({ supabase }: Session) {
-  const { data } = await supabase.rpc("media_limits").maybeSingle();
+async function mediaLimits({ db }: Session) {
+  const { data } = await db.rpc("media_limits").maybeSingle();
   return { photos: Math.min(data?.photos ?? MAX_PHOTOS, MAX_PHOTOS), video: data?.video ?? false };
 }
 
 /** As fotos do imóvel, na ordem: a primeira é a capa. O banco só devolve as da própria empresa. */
-async function photosOf({ supabase }: Session, recordId: string) {
-  return supabase
+async function photosOf({ db }: Session, recordId: string) {
+  return db
     .from("record_photos")
     .select("id, path, position")
     .eq("record_id", recordId)
@@ -63,7 +62,7 @@ export async function listPhotos(recordId: string): Promise<PhotoList> {
   const [{ data, error }, limits, record] = await Promise.all([
     photosOf(session, recordId),
     mediaLimits(session),
-    session.supabase.from("records").select("video_url").eq("id", recordId).maybeSingle(),
+    session.db.from("records").select("video_url").eq("id", recordId).maybeSingle(),
   ]);
   if (error) return { ok: false, error: FAILED };
   const urls = await signedUrls(
@@ -86,17 +85,10 @@ export async function preparePhoto(input: z.input<typeof prepareSchema>): Promis
   if (!parsed.success) return { ok: false, error: FAILED };
   const current = await writer();
   if ("error" in current) return { ok: false, error: current.error };
-  const config = supabaseConfig();
-  if (!config) return { ok: false, error: NO_SESSION };
 
   const { session } = current;
   const { recordId } = parsed.data;
-  const record = await session.supabase
-    .from("records")
-    .select("id")
-    .eq("id", recordId)
-    .eq("kind", "imoveis")
-    .maybeSingle();
+  const record = await session.db.from("records").select("id").eq("id", recordId).eq("kind", "imoveis").maybeSingle();
   if (!record.data) return { ok: false, error: FAILED };
   const photos = await photosOf(session, recordId);
   if (photos.error) return { ok: false, error: FAILED };
@@ -107,10 +99,10 @@ export async function preparePhoto(input: z.input<typeof prepareSchema>): Promis
   if (noRoom) return { ok: false, error: noRoom };
 
   const path = `${session.account.companyId}/${recordId}/${randomUUID()}.jpg`;
-  const { data, error } = await session.supabase.storage.from(PHOTOS_BUCKET).createSignedUploadUrl(path);
+  const { data, error } = await session.db.storage.from(PHOTOS_BUCKET).createSignedUploadUrl(path);
   if (error) return { ok: false, error: FAILED };
   // A chave publicável é feita para ir ao navegador; quem limita o envio é o token acima.
-  return { ok: true, url: config.url, key: config.key, path: data.path, token: data.token };
+  return { ok: true, ...session.files, path: data.path, token: data.token };
 }
 
 const addSchema = z.object({ recordId: id, path: z.string().max(200) });
@@ -134,12 +126,12 @@ export async function addPhoto(input: z.input<typeof addSchema>): Promise<SaveRe
   const last = photos.data.at(-1)?.position ?? -1;
   const added = atLimit
     ? null
-    : await session.supabase
+    : await session.db
         .from("record_photos")
         .insert({ company_id: companyId, record_id: recordId, path, position: last + 1 });
   if (!added || added.error) {
     // Sem o registro, o arquivo enviado sobraria no depósito sem aparecer em lugar nenhum.
-    await session.supabase.storage.from(PHOTOS_BUCKET).remove([path]);
+    await session.db.storage.from(PHOTOS_BUCKET).remove([path]);
     return { ok: false, error: atLimit ? full(limit) : FAILED };
   }
 
@@ -153,7 +145,7 @@ export async function setCover(photoId: string): Promise<SaveResult> {
   const current = await writer();
   if ("error" in current) return { ok: false, error: current.error };
 
-  const { supabase } = current.session;
+  const { db: supabase } = current.session;
   const photo = await supabase.from("record_photos").select("record_id").eq("id", photoId).maybeSingle();
   if (!photo.data) return { ok: false, error: FAILED };
   const photos = await photosOf(current.session, photo.data.record_id);
@@ -174,7 +166,7 @@ export async function deletePhoto(photoId: string): Promise<SaveResult> {
   const current = await writer();
   if ("error" in current) return { ok: false, error: current.error };
 
-  const { supabase } = current.session;
+  const { db: supabase } = current.session;
   const { data, error } = await supabase.from("record_photos").delete().eq("id", photoId).select("path");
   if (error || data.length === 0) return { ok: false, error: FAILED };
   const removed = await supabase.storage.from(PHOTOS_BUCKET).remove([data[0].path]);
@@ -199,7 +191,7 @@ export async function saveVideo(input: z.input<typeof videoSchema>): Promise<Sav
   if (text && !link) return { ok: false, error: "Cole o link de um vídeo do YouTube." };
   if (link && !(await mediaLimits(session)).video) return { ok: false, error: NO_VIDEO };
 
-  const { data, error } = await session.supabase
+  const { data, error } = await session.db
     .from("records")
     .update({ video_url: link })
     .eq("id", parsed.data.recordId)

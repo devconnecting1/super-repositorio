@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { AsaasError, getPayment, type Payment } from "@/server/billing/asaas";
 import { billingConfig } from "@/server/billing/config";
 import { PAID, saveInvoices } from "@/server/billing/invoices";
+import { mirrorCompany } from "@/server/client-project/mirror";
 import { provisionUntilReady } from "@/server/provision/run";
 
 // Dá tempo de o projeto de um cliente novo subir depois da resposta.
@@ -37,8 +38,13 @@ export async function POST(request: Request) {
   } catch (error) {
     if (!(error instanceof AsaasError && error.status === 404)) throw error;
     // Cobrança que não existe mais deixa de contar como atraso.
-    const gone = await admin.from("invoices").update({ status: "cancelada" }).eq("asaas_payment_id", paymentId);
+    const gone = await admin
+      .from("invoices")
+      .update({ status: "cancelada" })
+      .eq("asaas_payment_id", paymentId)
+      .select("company_id");
     if (gone.error) throw new Error(gone.error.message);
+    for (const row of gone.data) await mirrorCompany(row.company_id);
     return received;
   }
   if (!payment.subscription) return received;

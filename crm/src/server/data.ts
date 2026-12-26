@@ -39,7 +39,7 @@ async function allRows<T>(page: (from: number, to: number) => PromiseLike<Parame
 
 /** Nome e telefone de cada cadastro, para os lembretes no WhatsApp. */
 async function contacts(session: Session) {
-  return allRows((from, to) => session.supabase.from("clients").select("name, phone").order("id").range(from, to));
+  return allRows((from, to) => session.db.from("clients").select("name, phone").order("id").range(from, to));
 }
 
 type Tables = Database["public"]["Tables"];
@@ -73,7 +73,7 @@ function toTask(row: Tables["tasks"]["Row"]): Task {
 
 /** Visitas e atendimentos, os mais novos primeiro. */
 async function appointments(session: Session) {
-  return rows(await session.supabase.from("events").select("*").order("starts_at", { ascending: false }));
+  return rows(await session.db.from("events").select("*").order("starts_at", { ascending: false }));
 }
 
 function toPersonEvent(row: Tables["events"]["Row"]): PersonEvent {
@@ -105,7 +105,7 @@ export async function listClients(): Promise<Client[] | null> {
 
   // O id desempata quem chegou no mesmo instante, para a virada de página não repetir nem pular ninguém.
   const people = await allRows((from, to) =>
-    session.supabase.from("clients").select("*").order("created_at", { ascending: false }).order("id").range(from, to),
+    session.db.from("clients").select("*").order("created_at", { ascending: false }).order("id").range(from, to),
   );
   return people.map(toClient);
 }
@@ -116,7 +116,7 @@ export async function listSearchPeople() {
   if (!session) return null;
 
   return allRows((from, to) =>
-    session.supabase.from("clients").select("id, name, phone").order("name").order("id").range(from, to),
+    session.db.from("clients").select("id, name, phone").order("name").order("id").range(from, to),
   );
 }
 
@@ -127,7 +127,7 @@ export async function listPeople(): Promise<Client[] | null> {
 
   const [people, tasks, events] = await Promise.all([
     listClients(),
-    session.supabase.from("tasks").select("*").order("created_at", { ascending: false }),
+    session.db.from("tasks").select("*").order("created_at", { ascending: false }),
     appointments(session),
   ]);
   if (!people) return null;
@@ -157,10 +157,10 @@ export async function getFicha(id: string): Promise<FichaData | null> {
   if (!session || !z.uuid().safeParse(id).success) return null;
 
   const [found, everyone, notes, tasks, events] = await Promise.all([
-    session.supabase.from("clients").select("*").eq("id", id).maybeSingle(),
+    session.db.from("clients").select("*").eq("id", id).maybeSingle(),
     contacts(session),
-    session.supabase.from("client_notes").select("*").eq("client_id", id),
-    session.supabase.from("tasks").select("*").eq("client_id", id).order("created_at"),
+    session.db.from("client_notes").select("*").eq("client_id", id),
+    session.db.from("tasks").select("*").eq("client_id", id).order("created_at"),
     appointments(session),
   ]);
   if (found.error) throw new Error(found.error.message);
@@ -192,7 +192,7 @@ export async function listCharges(): Promise<Charge[] | null> {
   if (!session) return null;
 
   const [result, people] = await Promise.all([
-    session.supabase.from("charges").select("*").order("created_at", { ascending: false }),
+    session.db.from("charges").select("*").order("created_at", { ascending: false }),
     contacts(session),
   ]);
   const today = todayInBrazil();
@@ -216,7 +216,7 @@ export async function listCatalog(kind: CatalogKind): Promise<CatalogItem[] | nu
   const session = await getSession();
   if (!session) return null;
 
-  const result = await session.supabase
+  const result = await session.db
     .from("catalog_items")
     .select("*")
     .eq("kind", kind)
@@ -235,11 +235,7 @@ export async function listTickets(kind: BoardKind): Promise<Ticket[] | null> {
   const session = await getSession();
   if (!session) return null;
 
-  const result = await session.supabase
-    .from("tickets")
-    .select("*")
-    .eq("kind", kind)
-    .order("number", { ascending: false });
+  const result = await session.db.from("tickets").select("*").eq("kind", kind).order("number", { ascending: false });
   return rows(result).map((row) => ({
     id: row.id,
     number: row.number,
@@ -256,7 +252,7 @@ export async function listEvents(kind: AgendaKind): Promise<SavedEvent[] | null>
   if (!session) return null;
 
   const [result, people] = await Promise.all([
-    session.supabase.from("events").select("*").eq("kind", kind).order("starts_at"),
+    session.db.from("events").select("*").eq("kind", kind).order("starts_at"),
     contacts(session),
   ]);
   return rows(result).map((row) => ({
@@ -273,7 +269,7 @@ export async function listRecords(kind: RecordKind): Promise<RecordItem[] | null
   if (!session) return null;
 
   const records = await allRows((from, to) =>
-    session.supabase
+    session.db
       .from("records")
       .select("*")
       .eq("kind", kind)
@@ -299,7 +295,7 @@ export async function listTasks(): Promise<Task[] | null> {
   const session = await getSession();
   if (!session) return null;
 
-  const result = await session.supabase.from("tasks").select("*").order("created_at", { ascending: false });
+  const result = await session.db.from("tasks").select("*").order("created_at", { ascending: false });
   return rows(result).map(toTask);
 }
 
@@ -309,7 +305,7 @@ export async function listFiles(): Promise<CompanyFile[] | null> {
   if (!session) return null;
 
   const { companyId } = session.account;
-  const result = await session.supabase.storage
+  const result = await session.db.storage
     .from(FILES_BUCKET)
     .list(companyId, { limit: 500, sortBy: { column: "created_at", order: "desc" } });
   if (result.error) throw new Error(result.error.message);

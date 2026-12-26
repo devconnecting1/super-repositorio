@@ -15,9 +15,12 @@ import {
   listSubscriptions,
 } from "./billing/asaas";
 import { type BillingConfig, billingConfig } from "./billing/config";
+import { dataAdmin } from "./client-project/data";
+import { mirrorCompany } from "./client-project/mirror";
 import { deleteWebhooksFor } from "./cobranca/asaas";
 import { getCompanyAsaas, webhookUrl } from "./cobranca/conta";
 import { type RevocableConnection, revokeIfUnused } from "./google/connections";
+import { managementApi } from "./provision/management";
 
 /** Um motivo para mostrar na tela. Nada da conta foi apagado no banco. */
 export class DeletionRefused extends Error {}
@@ -97,12 +100,42 @@ async function endBilling(admin: SupabaseAdmin, companyId: string) {
   }
 }
 
+/** O projeto do Supabase só desta empresa, se algum foi criado. */
+async function ownProject(admin: SupabaseAdmin, companyId: string) {
+  const found = await admin.from("client_projects").select("project_ref").eq("company_id", companyId).maybeSingle();
+  // Antes da migração a tabela não existe: não há projeto.
+  if (found.error && !["42P01", "PGRST205"].includes(found.error.code)) throw new Error(found.error.message);
+  return found.data?.project_ref ?? null;
+}
+
+/** O projeto é apagado inteiro: cadastros, arquivos e a cobrança do Supabase por ele. */
+async function eraseProject(admin: SupabaseAdmin, companyId: string, ref: string) {
+  const refuse = () =>
+    new DeletionRefused("Não consegui apagar os seus dados, então a conta continua. Fale pelo WhatsApp.");
+  const token = process.env.SUPABASE_ACCESS_TOKEN?.trim();
+  if (!token) throw refuse();
+  try {
+    await managementApi(token).remove(ref);
+  } catch (error) {
+    console.error("exclusão: não consegui apagar o projeto", error instanceof Error ? error.message : error);
+    throw refuse();
+  }
+  // Se o resto falhar, a conta não fica apontando para um projeto que não existe mais.
+  await admin
+    .from("client_projects")
+    .update({ status: "erro", copied_at: null, project_ref: null, detail: "Projeto apagado a pedido do dono." })
+    .eq("company_id", companyId);
+}
+
 /**
  * Apaga a conta de quem pediu. O dono leva a empresa inteira (cadastros, arquivos e o acesso da equipe);
  * quem foi convidado apaga só o próprio acesso, e as pessoas que ele atendia passam para o dono.
  */
 export async function eraseAccount(admin: SupabaseAdmin, { userId, companyId, role }: Account) {
   const owner = role === "owner";
+  // Lido antes: apagar a empresa no central leva esta linha junto.
+  const project = owner ? await ownProject(admin, companyId) : null;
+  const data = (await dataAdmin(companyId)) ?? admin;
   if (owner) {
     await endBilling(admin, companyId);
     await emptyFolder(admin, FILES_BUCKET, companyId);
@@ -114,11 +147,13 @@ export async function eraseAccount(admin: SupabaseAdmin, { userId, companyId, ro
     .from("google_connections")
     .select("user_id, service, google_sub, refresh_token_cipher")
     .eq(owner ? "company_id" : "user_id", owner ? companyId : userId);
-  const asaas = owner ? await getCompanyAsaas(companyId, admin).catch(() => null) : null;
+  const asaas = owner ? await getCompanyAsaas(companyId, data).catch(() => null) : null;
+  if (project) await eraseProject(admin, companyId, project);
 
   // Uma transação só: ou apaga tudo, ou nada muda (ver a migração *_excluir_conta.sql).
   const erased = await admin.rpc("delete_account", { target: userId });
   if (erased.error) throw new Error(erased.error.message);
+  if (!owner) await mirrorCompany(companyId);
 
   // Fora do banco. A conta já foi apagada: uma falha aqui fica só no registro do servidor.
   try {

@@ -31,13 +31,21 @@ export async function savePipeline(input: { stages: NameRow[]; origins: NameRow[
   if ("error" in origins) return { ok: false, error: origins.error };
 
   // Uma função no banco: as listas e os cadastros mudam juntos ou não muda nada.
-  const { error } = await session.supabase.rpc("save_pipeline", {
+  const { error } = await session.db.rpc("save_pipeline", {
     new_stages: stages.value,
     new_origins: origins.value,
     stage_renames: stages.renames,
     origin_renames: origins.renames,
   });
   if (error) return { ok: false, error: "Não consegui salvar. Tente de novo." };
+  if (session.db !== session.supabase) {
+    // No projeto do cliente a função já gravou; o central guarda as mesmas listas, que a sessão lê.
+    const saved = await session.db.from("companies").select("stages, origins").eq("id", account.companyId).single();
+    const copied = saved.data
+      ? await session.supabase.from("companies").update(saved.data).eq("id", account.companyId)
+      : saved;
+    if (copied.error) return { ok: false, error: "Não consegui salvar. Tente de novo." };
+  }
 
   revalidatePath("/dashboard", "layout");
   return { ok: true };

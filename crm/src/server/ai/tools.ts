@@ -578,7 +578,8 @@ export function buildServer({ supabase, userId, status }: AiContext) {
     hiddenModules: status.hidden_modules,
     role: status.role === "owner" ? ("owner" as const) : ("member" as const),
   };
-  const session: Session = { supabase, account };
+  // Só a Agenda usa esta sessão, para levar o compromisso ao Google; arquivos não passam pela IA.
+  const session: Session = { supabase, db: supabase, files: { url: "", key: "" }, account };
 
   const agendas: Record<AgendaKind, string> = { visitas: "visita", atendimentos: "atendimento" };
   for (const [kind, noun] of Object.entries(agendas) as [AgendaKind, string][]) {

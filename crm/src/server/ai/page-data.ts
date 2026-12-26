@@ -43,7 +43,7 @@ export async function getAiPageData(): Promise<AiPageData> {
   const [settings, connections, log, members] = await Promise.all([
     supabase.from("ai_settings").select("enabled, permissions").eq("company_id", account.companyId).maybeSingle(),
     supabase.from("ai_connections").select("*").order("created_at", { ascending: false }),
-    supabase.from("ai_log").select("*").order("id", { ascending: false }).limit(50),
+    session.db.from("ai_log").select("*").order("id", { ascending: false }).limit(50),
     supabase.from("company_members").select("user_id, name, email"),
   ]);
   if (settings.error) {

@@ -8,6 +8,7 @@ import { z } from "zod";
 import { AI_OPS, type AiPermissions, CONSENT_PATH, cleanPermissions, companyModules, knownApp } from "@/lib/ai";
 import { AI_PATH } from "@/lib/settings";
 
+import { mirrorCompany } from "./client-project/mirror";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
 
@@ -46,6 +47,7 @@ export async function saveAiSettings(input: { enabled: boolean; permissions: AiP
     console.error("ia: não consegui salvar", error.message);
     return { ok: false, error: FAILED };
   }
+  await mirrorCompany(account.companyId);
   revalidatePath(AI_PATH);
   return { ok: true };
 }
@@ -70,6 +72,7 @@ export async function disconnectAi(connectionId: string): Promise<SaveResult> {
     // Sem a autorização antiga para apagar, não há o que avisar: o banco já cortou o acesso.
     if (error) console.error("ia: autorização já não existia", error.message);
   }
+  await mirrorCompany(account.companyId);
   revalidatePath(AI_PATH);
   return { ok: true };
 }

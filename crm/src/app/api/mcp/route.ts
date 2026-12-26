@@ -38,7 +38,9 @@ async function handle(request: Request) {
   if (!caller.ok) return refuse(origin, caller.reason);
 
   // Um servidor por pedido, sem sessão guardada: atende o protocolo novo e o anterior.
-  const handler = createMcpHandler(() => buildServer(caller), { legacy: "stateless" });
+  // As ferramentas só mexem em dados da empresa: recebem o banco onde eles moram.
+  const context = { supabase: caller.db, userId: caller.userId, status: caller.status };
+  const handler = createMcpHandler(() => buildServer(context), { legacy: "stateless" });
   return handler.fetch(request);
 }
 
