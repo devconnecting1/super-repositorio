@@ -279,6 +279,28 @@ type SentEmailRow = {
   created_at: string;
 };
 
+export type ErrorRow = {
+  id: string;
+  fingerprint: string;
+  level: "erro" | "aviso";
+  source: "navegador" | "servidor";
+  name: string;
+  message: string;
+  frames: string;
+  route: string;
+  release: string;
+  device: string;
+  trail: string[];
+  publishable: boolean;
+  occurrences: number;
+  first_seen: string;
+  last_seen: string;
+  resolved_at: string | null;
+  issue_number: number | null;
+  issue_claimed_at: string | null;
+  issue_synced_at: string | null;
+};
+
 type AiSettingsRow = {
   company_id: string;
   enabled: boolean;
@@ -346,6 +368,7 @@ export type Database = {
       ai_settings: Table<AiSettingsRow, "company_id">;
       ai_connections: Table<AiConnectionRow, "company_id" | "user_id" | "client_id">;
       ai_log: Table<AiLogRow, "company_id" | "user_id" | "module" | "op">;
+      app_errors: Table<ErrorRow, "fingerprint" | "level" | "source", false>;
     };
     Views: { [name: string]: never };
     Functions: {
@@ -361,6 +384,27 @@ export type Database = {
       };
       /** Só responde a um app de IA conectado (token com client_id); para os outros, null. */
       ai_status: { Args: Record<string, never>; Returns: AiStatus | null };
+      /** Só o servidor, com a chave secreta. Guarda um erro ou soma mais uma vez no que já existe. */
+      record_app_error: {
+        Args: {
+          p_error: Pick<
+            ErrorRow,
+            | "fingerprint"
+            | "level"
+            | "source"
+            | "name"
+            | "message"
+            | "frames"
+            | "route"
+            | "release"
+            | "device"
+            | "trail"
+            | "publishable"
+          > & { issues: boolean };
+          p_ip_hash: string | null;
+        };
+        Returns: { saved: false } | { saved: true; sync: boolean; reopened: boolean; item: ErrorRow };
+      };
     };
     Enums: { [name: string]: never };
     CompositeTypes: { [name: string]: never };

@@ -10,6 +10,7 @@ import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { CUSTOM_PLAN, PLANS } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { parseAmount } from "@/lib/utils";
+import { reportWarning } from "@/server/errors/watch";
 
 import { updateSubscriptionValue } from "./billing/asaas";
 import { billingConfig } from "./billing/config";
@@ -69,12 +70,12 @@ export async function setAgreedPrice(input: z.input<typeof schema>): Promise<Sav
         .eq("company_id", companyId);
       if (saved.error) throw new Error(saved.error.message);
     } catch (error) {
-      console.error("valor combinado: não consegui mudar a assinatura", error);
+      reportWarning("valor combinado: não consegui mudar a assinatura", error);
       return { ok: false, error: "Não consegui mudar no Asaas. Tente de novo em instantes." };
     }
     // O valor já mudou lá. Se só a leitura das faturas falhar, o aviso do Asaas atualiza depois.
     await syncInvoices(admin, config, companyId, subscriptionId).catch((error) =>
-      console.error("valor combinado: não consegui atualizar as faturas", error),
+      reportWarning("valor combinado: não consegui atualizar as faturas", error),
     );
   }
 
@@ -126,11 +127,11 @@ export async function setCompanyPlan(input: z.input<typeof planSchema>): Promise
     const removed = await admin.from("agreed_prices").delete().eq("company_id", companyId);
     if (removed.error) throw new Error(removed.error.message);
   } catch (error) {
-    console.error("plano: não consegui mudar a assinatura", error);
+    reportWarning("plano: não consegui mudar a assinatura", error);
     return { ok: false, error: "Não consegui mudar no Asaas. Tente de novo em instantes." };
   }
   await syncInvoices(admin, config, companyId, subscriptionId).catch((error) =>
-    console.error("plano: não consegui atualizar as faturas", error),
+    reportWarning("plano: não consegui atualizar as faturas", error),
   );
 
   revalidatePath("/admin/assinaturas");

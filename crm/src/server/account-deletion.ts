@@ -1,9 +1,11 @@
 // Exclusão definitiva: o que precisa sair antes e depois de apagar a conta no banco.
+
 import type { Account } from "@/lib/account-context.client";
 import { todayInBrazil } from "@/lib/brazil-date";
 import { FILES_BUCKET } from "@/lib/files";
 import { PHOTOS_BUCKET } from "@/lib/photos";
 import type { SupabaseAdmin } from "@/lib/supabase/admin";
+import { reportWarning } from "@/server/errors/watch";
 
 import {
   AsaasError,
@@ -91,7 +93,7 @@ async function endBilling(admin: SupabaseAdmin, companyId: string) {
     if (stored) ids.add(stored);
     for (const id of ids) await closeSubscription(config, id);
   } catch (error) {
-    console.error("exclusão: não consegui encerrar a assinatura", error instanceof Error ? error.message : error);
+    reportWarning("exclusão: não consegui encerrar a assinatura", error);
     // Quem nunca chegou a assinar não fica preso se o Asaas estiver fora do ar.
     if (row.data) throw refuse();
   }
@@ -125,6 +127,6 @@ export async function eraseAccount(admin: SupabaseAdmin, { userId, companyId, ro
     for (const row of (google.data ?? []) as RevocableConnection[]) await revokeIfUnused(admin, row);
     if (asaas) await deleteWebhooksFor(asaas, webhookUrl(companyId));
   } catch (error) {
-    console.error("exclusão: sobrou um acesso externo", error instanceof Error ? error.message : error);
+    reportWarning("exclusão: sobrou um acesso externo", error);
   }
 }

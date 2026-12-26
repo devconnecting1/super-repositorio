@@ -1,6 +1,8 @@
 // A ligação entre a Agenda do SIGRA e a Google Agenda. O SIGRA é quem vale: uma falha no Google não
 // desfaz o que foi salvo, só vira um aviso na tela.
+
 import { createAdminClient, type SupabaseAdmin } from "@/lib/supabase/admin";
+import { reportWarning } from "@/server/errors/watch";
 
 import type { Session } from "../session";
 import { type GoogleEvent, listGoogleEvents, putGoogleEvent, removeGoogleEvent, type SigraEvent } from "./calendar";
@@ -31,7 +33,7 @@ export async function syncAgenda({ account }: Session, change: Change) {
   const results = await Promise.all(
     rows.map((row) =>
       apply(admin, row, change).catch((error: unknown) => {
-        console.error("google: agenda", error instanceof Error ? error.message : error);
+        reportWarning("google: agenda", error);
         return FAILED;
       }),
     ),
@@ -59,7 +61,7 @@ export async function copyToAgenda(token: string, events: SigraEvent[]) {
     try {
       await putGoogleEvent(token, event);
     } catch (error) {
-      console.error("google: agenda", error instanceof Error ? error.message : error);
+      reportWarning("google: agenda", error);
     }
   }
 }
@@ -87,7 +89,7 @@ export async function agendaFromGoogle(session: Session | null): Promise<AgendaF
     const events = await listGoogleEvents(token, new Date(now - 60 * DAY_MS), new Date(now + 180 * DAY_MS));
     return { status: "connected", email: row.google_email, events };
   } catch (error) {
-    console.error("google: agenda", error instanceof Error ? error.message : error);
+    reportWarning("google: agenda", error);
     return { status: "failed", email: row.google_email };
   }
 }
