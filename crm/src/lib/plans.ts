@@ -81,10 +81,6 @@ export interface Plan {
   features: readonly Feature[];
 }
 
-/** O que vem em cada projeto do Supabase, igual em todos os planos. */
-export const RECORDS_GB = 8;
-export const BACKUP_DAYS = 7;
-
 export type PlanId = (typeof PLANS)[number]["id"];
 export type AnyPlanId = PlanId | typeof CUSTOM_PLAN.id;
 
@@ -100,11 +96,17 @@ export function seatsLabel(id: AnyPlanId) {
   return `Mais de ${PLANS[PLANS.length - 1].seats} pessoas`;
 }
 
+/** Uma linha do cartão: o benefício e, embaixo, o que ele muda no dia a dia. */
+export interface Benefit {
+  text: string;
+  detail: string;
+}
+
 export interface PlanAdds {
-  /** O que o plano soma ao anterior, em qualquer segmento. */
-  items: string[];
+  /** O que o plano soma ao anterior, em qualquer segmento. Os limites saem de PLANS. */
+  items: Benefit[];
   /** O que só entra no segmento que tem a tela Cobranças. */
-  charges: string[];
+  charges: Benefit[];
   /** O nome do que falta no segmento sem essa tela. */
   without: string | null;
   /** A letra pequena no pé do cartão; a de Cobranças só aparece para quem tem a tela. */
@@ -117,31 +119,48 @@ export const PLAN_ADDS: Record<AnyPlanId, PlanAdds> = {
   essencial: { items: [], charges: [], without: null, note: "Cada conta usa um segmento.", chargesNote: null },
   profissional: {
     items: [
-      `Mais ${PLANS[1].seats - PLANS[0].seats} pessoas, cada uma com o seu acesso`,
-      "Resumo do dia separado entre o seu e o da equipe",
+      {
+        text: `Mais ${PLANS[1].seats - PLANS[0].seats} pessoas na equipe`,
+        detail: "Cada uma entra por um convite, com a própria senha, e vê os mesmos cadastros.",
+      },
+      {
+        text: "Resumo do dia separado",
+        detail: "Na tela inicial, veja só o que é seu ou o que é da equipe toda.",
+      },
     ],
     charges: [
-      "Pix e boleto gerados em cada cobrança",
-      "Baixa automática quando o cliente paga",
-      "Aviso ao cliente por e-mail, SMS ou WhatsApp",
+      { text: "Pix e boleto em cada cobrança", detail: "Gerados sem sair do SIGRA." },
+      { text: "Baixa automática", detail: "A cobrança vira paga sozinha quando o cliente paga." },
+      {
+        text: "Aviso ao cliente por e-mail, SMS ou WhatsApp",
+        detail: "Antes do vencimento e no atraso. O WhatsApp é cobrado por mensagem.",
+      },
     ],
     without: "Pix e boleto",
     note: null,
     chargesNote: "Pix e boleto saem da conta Asaas da sua empresa, que cobra as taxas dele.",
   },
   avancado: {
-    items: [`Mais ${PLANS[2].seats - PLANS[1].seats} pessoas na equipe`],
+    items: [
+      {
+        text: `Mais ${PLANS[2].seats - PLANS[1].seats} pessoas na equipe`,
+        detail: "Para dividir o atendimento sem ninguém usar o login do outro.",
+      },
+    ],
     charges: [
-      "Nota fiscal de serviço emitida a partir da cobrança",
-      "PDF e XML da nota para mandar ao cliente",
-      "Cancelamento da nota pelo próprio SIGRA",
+      { text: "Nota fiscal de serviço", detail: "Emitida a partir da cobrança, sem digitar tudo de novo." },
+      { text: "PDF e XML da nota", detail: "Prontos para mandar ao cliente." },
+      { text: "Cancelamento da nota", detail: "Se algo saiu errado, cancele pelo próprio SIGRA." },
     ],
     without: "nota fiscal",
     note: null,
     chargesNote: "A nota sai pela conta Asaas da sua empresa, que cobra por nota.",
   },
   empresarial: {
-    items: ["Mais pessoas na equipe", "Espaço, fotos, downloads e valor combinados conforme o tamanho da empresa"],
+    items: [
+      { text: "Mais pessoas na equipe", detail: "Quantas a empresa precisar, cada uma com o seu acesso." },
+      { text: "Valor combinado", detail: "Conversamos pelo WhatsApp sobre o tamanho da empresa antes de fechar." },
+    ],
     charges: [],
     without: null,
     note: null,
