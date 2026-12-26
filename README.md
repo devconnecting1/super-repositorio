@@ -7,6 +7,7 @@ Os projetos de Matheus Moraes num lugar só, cada um na sua pasta.
 | [`portfolio/`](portfolio) | Portfólio pessoal | https://host-matheus-moraes.vercel.app |
 | [`blocos/`](blocos) | Blocos de interface para shadcn/ui | https://host-blocos.vercel.app |
 | [`crm/`](crm) | SIGRA, CRM em português | https://host-sigra.vercel.app |
+| [`video/`](video) | Vídeos de apresentação, gerados em código | não vai para a Vercel |
 
 Cada pasta é independente: tem as próprias bibliotecas, o próprio arquivo de versões e a própria licença.
 Os comandos de cada projeto rodam dentro da pasta dele.
@@ -30,6 +31,7 @@ Ficam em [`.github/`](.github) e rodam no GitHub Actions:
 | --- | --- |
 | `workflows/projetos.yml` | Lint, formatação e build de cada projeto que mudou; pasta nova entra sozinha |
 | `workflows/blocos-instalacao.yml` | Instala os 23 blocos num projeto novo e compila, com o registro deste código e com o do site |
+| `workflows/video.yml` | Monta o MP4 quando a pasta `video/` muda, ou quando você pedir |
 | `workflows/seguranca.yml` | CodeQL a cada envio e toda segunda; revisão de bibliotecas novas nos pull requests |
 | `dependabot.yml` | Pull requests semanais com versões novas das bibliotecas e das Actions |
 

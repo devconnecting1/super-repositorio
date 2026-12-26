@@ -1,0 +1,48 @@
+# Monta os vídeos da pasta video/ e guarda o MP4 para baixar na página da execução.
+name: Vídeo
+
+on:
+  push:
+    branches: [main]
+    paths: ["video/**", ".github/workflows/video.yml"]
+  pull_request:
+    paths: ["video/**", ".github/workflows/video.yml"]
+  workflow_dispatch:
+    inputs:
+      video:
+        description: Pasta dentro de video/videos/
+        required: true
+        default: sigra-apresentacao
+
+permissions:
+  contents: read
+
+concurrency:
+  group: video-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  montar:
+    name: Montar o MP4
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VIDEO: ${{ inputs.video || 'sigra-apresentacao' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Instalar o ffmpeg e as bibliotecas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libegl1 libgl1
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -r video/requirements.txt
+      - name: Montar o vídeo
+        run: /tmp/venv/bin/python video/gerar.py "$VIDEO"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.VIDEO }}
+          path: video/saida/${{ env.VIDEO }}.mp4
+          if-no-files-found: error
+          retention-days: 30
