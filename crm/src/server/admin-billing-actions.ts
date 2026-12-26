@@ -65,7 +65,13 @@ export async function setAgreedPrice(input: z.input<typeof schema>): Promise<Sav
       if (updated.value !== value) return { ok: false, error: "O Asaas não mudou o valor. Ajuste no painel dele." };
       const saved = await admin
         .from("subscriptions")
-        .update({ value, plan: CUSTOM_PLAN.id, seats: CUSTOM_PLAN.seats, storage_gb: CUSTOM_PLAN.storageGb })
+        .update({
+          value,
+          plan: CUSTOM_PLAN.id,
+          seats: CUSTOM_PLAN.seats,
+          storage_gb: CUSTOM_PLAN.storageGb,
+          photos_per_record: CUSTOM_PLAN.photos,
+        })
         .eq("company_id", companyId);
       if (saved.error) throw new Error(saved.error.message);
     } catch (error) {
@@ -119,7 +125,13 @@ export async function setCompanyPlan(input: z.input<typeof planSchema>): Promise
     if (updated.value !== plan.price) return { ok: false, error: "O Asaas não mudou o valor. Ajuste no painel dele." };
     const saved = await admin
       .from("subscriptions")
-      .update({ value: plan.price, plan: plan.id, seats: plan.seats })
+      .update({
+        value: plan.price,
+        plan: plan.id,
+        seats: plan.seats,
+        storage_gb: plan.storageGb,
+        photos_per_record: plan.photos,
+      })
       .eq("company_id", companyId);
     if (saved.error) throw new Error(saved.error.message);
     // Sai o valor combinado: a empresa passou para um plano de preço fixo.

@@ -2,7 +2,7 @@
 
 import { type ReactNode, useState } from "react";
 
-import { Building2, Check, Minus, Plus, User, Users, UsersRound } from "lucide-react";
+import { ArrowUp, Building2, Check, Minus, Plus, User, Users, UsersRound } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -10,9 +10,17 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { APP_CONFIG } from "@/config/app-config";
 import type { SegmentId } from "@/data/segments";
 import { MAX_FILE_BYTES } from "@/lib/files";
-import { MAX_PHOTOS } from "@/lib/photos";
 import type { PlanSegment } from "@/lib/plan-segments";
-import { type AnyPlanId, BACKUP_DAYS, CUSTOM_PLAN, PLAN_ADDS, PLANS, RECORDS_GB, seatsLabel } from "@/lib/plans";
+import {
+  type AnyPlanId,
+  BACKUP_DAYS,
+  CUSTOM_PLAN,
+  PLAN_ADDS,
+  PLANS,
+  type Plan,
+  RECORDS_GB,
+  seatsLabel,
+} from "@/lib/plans";
 import { sizeText } from "@/lib/storage";
 import { formatCurrency } from "@/lib/utils";
 
@@ -22,48 +30,53 @@ const CARDS = [...PLANS, CUSTOM_PLAN];
 const whatsappAbout = (plan: string) =>
   `${APP_CONFIG.whatsapp}?text=${encodeURIComponent(`Olá! Quero saber do plano ${plan} do SIGRA.`)}`;
 
-function Item({ children, missing = false }: { children: ReactNode; missing?: boolean }) {
-  const Icon = missing ? Minus : Check;
+function Item({ children, icon: Icon = Check }: { children: ReactNode; icon?: typeof Check }) {
   return (
-    <li className={missing ? "text-muted-foreground flex gap-2.5 text-sm" : "flex gap-2.5 text-sm"}>
+    <li className={Icon === Minus ? "text-muted-foreground flex gap-2.5 text-sm" : "flex gap-2.5 text-sm"}>
       <Icon aria-hidden className="text-muted-foreground mt-0.5 size-4 shrink-0" />
       <span>{children}</span>
     </li>
   );
 }
 
-/** Os limites de cada plano, com as mesmas linhas em todos os cartões para dar para comparar. */
-function Limits({ index, segment }: { index: number; segment: PlanSegment }) {
-  const plan = CARDS[index];
-  const upTo = (gb: number | null) => (gb === null ? "A combinar" : `Até ${gb} GB`);
+/** Os limites do primeiro plano, que os outros herdam. */
+function baseLimits(segment: PlanSegment) {
+  const plan = PLANS[0];
   // Fotos e arquivos só aparecem para o segmento que envia algum.
   const uploads = segment.files || segment.photos;
-  const rows = [
-    uploads && ["Fotos e arquivos", upTo(plan.storageGb)],
-    uploads && ["Downloads por mês", upTo(plan.downloadGb)],
-    segment.files && ["Cada arquivo", `Até ${sizeText(MAX_FILE_BYTES)}`],
-    segment.photos && ["Fotos por imóvel", `Até ${MAX_PHOTOS}`],
-    ["Cadastros e histórico", upTo(plan.id === CUSTOM_PLAN.id ? null : RECORDS_GB)],
-    ["Cópia de segurança", `Todo dia, por ${BACKUP_DAYS} dias`],
-    ["Desempenho", plan.performance],
-  ].filter((row) => Array.isArray(row));
-
-  return (
-    <div className="bg-muted/50 flex flex-col gap-2 rounded-lg border p-3 text-xs">
-      <p className="font-medium">Limites do plano</p>
-      <dl className="flex flex-col gap-1.5">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex items-baseline justify-between gap-3">
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd className="text-right tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
+  return [
+    uploads && `${plan.storageGb} GB para fotos e arquivos`,
+    segment.photos && `Até ${plan.photos} fotos por imóvel`,
+    uploads && `${plan.downloadGb} GB de downloads por mês`,
+    segment.files && `Arquivos de até ${sizeText(MAX_FILE_BYTES)} cada`,
+    `Até ${RECORDS_GB} GB de cadastros e histórico`,
+    `Cópia de segurança todo dia, guardada por ${BACKUP_DAYS} dias`,
+    `Desempenho ${plan.performance.toLowerCase()}`,
+  ].filter((line) => typeof line === "string");
 }
 
-/** A lista do cartão: no primeiro, tudo o que o segmento tem; nos outros, só o que é novo. */
+/** O que melhora do plano anterior para este, com o valor de antes. */
+function raisedLimits(index: number, segment: PlanSegment) {
+  // O Empresarial é combinado: a linha dele já diz isso.
+  if (index === 0 || index >= PLANS.length) return [];
+  const plan: Plan = PLANS[index];
+  const before: Plan = PLANS[index - 1];
+  const uploads = segment.files || segment.photos;
+  return [
+    uploads &&
+      plan.storageGb !== before.storageGb &&
+      `Fotos e arquivos: de ${before.storageGb} para ${plan.storageGb} GB`,
+    segment.photos && plan.photos !== before.photos && `Fotos por imóvel: de ${before.photos} para ${plan.photos}`,
+    segment.photos && plan.video && !before.video && "1 vídeo por imóvel, pelo link do YouTube",
+    uploads &&
+      plan.downloadGb !== before.downloadGb &&
+      `Downloads por mês: de ${before.downloadGb} para ${plan.downloadGb} GB`,
+    plan.performance !== before.performance &&
+      `Desempenho: de ${before.performance.toLowerCase()} para ${plan.performance.toLowerCase()}`,
+  ].filter((line) => typeof line === "string");
+}
+
+/** A lista do cartão: no primeiro, tudo o que o segmento tem; nos outros, o que melhora e o que é novo. */
 function Items({ index, segment }: { index: number; segment: PlanSegment }) {
   const plan = CARDS[index];
   const previous = CARDS[index - 1];
@@ -76,13 +89,18 @@ function Items({ index, segment }: { index: number; segment: PlanSegment }) {
         {previous ? `Tudo do ${previous.name}, e mais:` : "Neste plano:"}
       </p>
       <ul className="flex flex-col gap-2.5">
-        {previous ? null : segment.included.map((item) => <Item key={item}>{item}</Item>)}
+        {previous ? null : [...baseLimits(segment), ...segment.included].map((item) => <Item key={item}>{item}</Item>)}
+        {raisedLimits(index, segment).map((item) => (
+          <Item key={item} icon={ArrowUp}>
+            {item}
+          </Item>
+        ))}
         {adds.items.map((item) => (
           <Item key={item}>{item}</Item>
         ))}
         {segment.charges && adds.charges.map((item) => <Item key={item}>{item}</Item>)}
         {!segment.charges && adds.without && (
-          <Item missing>
+          <Item icon={Minus}>
             Sem {adds.without} em {segment.name}
           </Item>
         )}
@@ -98,8 +116,8 @@ function PlanCard({ index, segment, action }: { index: number; segment: PlanSegm
   const price = "price" in plan ? plan.price : null;
 
   return (
-    // As seis faixas ficam alinhadas entre os cartões vizinhos.
-    <li className="bg-card row-span-6 grid grid-rows-subgrid gap-y-5 rounded-xl border p-5">
+    // As cinco faixas ficam alinhadas entre os cartões vizinhos.
+    <li className="bg-card row-span-5 grid grid-rows-subgrid gap-y-5 rounded-xl border p-5">
       <div className="from-muted -mx-5 -mt-5 flex flex-col gap-3 rounded-t-xl bg-linear-to-b to-transparent px-5 pt-5">
         <span className="bg-background flex size-9 items-center justify-center rounded-lg border">
           <Icon aria-hidden className="size-4" />
@@ -127,7 +145,6 @@ function PlanCard({ index, segment, action }: { index: number; segment: PlanSegm
           </Button>
         )}
       </div>
-      <Limits index={index} segment={segment} />
       <Items index={index} segment={segment} />
       <p className="text-muted-foreground self-end text-xs">
         {segment.charges ? (adds.chargesNote ?? adds.note) : adds.note}

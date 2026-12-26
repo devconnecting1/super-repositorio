@@ -8,6 +8,7 @@ import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { MAX_PHOTO_BYTES, MAX_PHOTOS, PHOTOS_BUCKET, type Photo } from "@/lib/photos";
 import { storageRefusal } from "@/lib/storage";
 import { supabaseConfig } from "@/lib/supabase/config";
+import { youtubeLink } from "@/lib/video";
 
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import type { SaveResult } from "./data-actions";
@@ -18,13 +19,15 @@ import { randomUUID } from "node:crypto";
 
 const NO_SESSION = "Sua sessão terminou. Entre de novo.";
 const FAILED = "Não consegui concluir. Tente de novo.";
-const FULL = `Cada imóvel guarda até ${MAX_PHOTOS} fotos.`;
+const full = (limit: number) => `Cada imóvel guarda até ${limit} fotos no seu plano.`;
+const NO_VIDEO = "O vídeo vem a partir do plano Profissional. Para mudar de plano, fale pelo WhatsApp.";
 const SCREEN = "/dashboard/imoveis";
 
 type Failure = { ok: false; error: string };
 
 export type PhotoTicket = { ok: true; url: string; key: string; path: string; token: string } | Failure;
-export type PhotoList = { ok: true; photos: Photo[] } | Failure;
+export type PhotoList =
+  { ok: true; photos: Photo[]; limit: number; video: { allowed: boolean; link: string | null } } | Failure;
 
 const id = z.uuid();
 
@@ -34,6 +37,12 @@ async function writer(): Promise<{ session: Session } | { error: string }> {
   if (!session) return { error: NO_SESSION };
   if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { error: await readOnlyMessage() };
   return { session };
+}
+
+/** Quantas fotos cabem em cada imóvel desta empresa, e se o plano tem vídeo. */
+async function mediaLimits({ supabase }: Session) {
+  const { data } = await supabase.rpc("media_limits").maybeSingle();
+  return { photos: Math.min(data?.photos ?? MAX_PHOTOS, MAX_PHOTOS), video: data?.video ?? false };
 }
 
 /** As fotos do imóvel, na ordem: a primeira é a capa. O banco só devolve as da própria empresa. */
@@ -51,13 +60,22 @@ export async function listPhotos(recordId: string): Promise<PhotoList> {
   const session = await getSession();
   if (!session || !id.safeParse(recordId).success) return { ok: false, error: NO_SESSION };
 
-  const { data, error } = await photosOf(session, recordId);
+  const [{ data, error }, limits, record] = await Promise.all([
+    photosOf(session, recordId),
+    mediaLimits(session),
+    session.supabase.from("records").select("video_url").eq("id", recordId).maybeSingle(),
+  ]);
   if (error) return { ok: false, error: FAILED };
   const urls = await signedUrls(
     session,
     data.map((row) => row.path),
   );
-  return { ok: true, photos: data.map((row, index) => ({ id: row.id, url: urls[index] })) };
+  return {
+    ok: true,
+    photos: data.map((row, index) => ({ id: row.id, url: urls[index] })),
+    limit: limits.photos,
+    video: { allowed: limits.video, link: record.data?.video_url ?? null },
+  };
 }
 
 const prepareSchema = z.object({ recordId: id, size: z.number().int().min(1).max(MAX_PHOTO_BYTES) });
@@ -82,10 +100,11 @@ export async function preparePhoto(input: z.input<typeof prepareSchema>): Promis
   if (!record.data) return { ok: false, error: FAILED };
   const photos = await photosOf(session, recordId);
   if (photos.error) return { ok: false, error: FAILED };
-  if (photos.data.length >= MAX_PHOTOS) return { ok: false, error: FULL };
+  const limit = (await mediaLimits(session)).photos;
+  if (photos.data.length >= limit) return { ok: false, error: full(limit) };
 
-  const full = storageRefusal(await getStorageUsage(session), parsed.data.size);
-  if (full) return { ok: false, error: full };
+  const noRoom = storageRefusal(await getStorageUsage(session), parsed.data.size);
+  if (noRoom) return { ok: false, error: noRoom };
 
   const path = `${session.account.companyId}/${recordId}/${randomUUID()}.jpg`;
   const { data, error } = await session.supabase.storage.from(PHOTOS_BUCKET).createSignedUploadUrl(path);
@@ -110,9 +129,10 @@ export async function addPhoto(input: z.input<typeof addSchema>): Promise<SaveRe
 
   const photos = await photosOf(session, recordId);
   if (photos.error) return { ok: false, error: FAILED };
-  const full = photos.data.length >= MAX_PHOTOS;
+  const limit = (await mediaLimits(session)).photos;
+  const atLimit = photos.data.length >= limit;
   const last = photos.data.at(-1)?.position ?? -1;
-  const added = full
+  const added = atLimit
     ? null
     : await session.supabase
         .from("record_photos")
@@ -120,7 +140,7 @@ export async function addPhoto(input: z.input<typeof addSchema>): Promise<SaveRe
   if (!added || added.error) {
     // Sem o registro, o arquivo enviado sobraria no depósito sem aparecer em lugar nenhum.
     await session.supabase.storage.from(PHOTOS_BUCKET).remove([path]);
-    return { ok: false, error: full ? FULL : FAILED };
+    return { ok: false, error: atLimit ? full(limit) : FAILED };
   }
 
   revalidatePath(SCREEN);
@@ -159,6 +179,33 @@ export async function deletePhoto(photoId: string): Promise<SaveResult> {
   if (error || data.length === 0) return { ok: false, error: FAILED };
   const removed = await supabase.storage.from(PHOTOS_BUCKET).remove([data[0].path]);
   if (removed.error) console.error("fotos: não consegui apagar o arquivo", removed.error.message);
+
+  revalidatePath(SCREEN);
+  return { ok: true };
+}
+
+const videoSchema = z.object({ recordId: id, link: z.string().max(200) });
+
+/** Guarda o link do vídeo do imóvel. Vazio tira o vídeo. */
+export async function saveVideo(input: z.input<typeof videoSchema>): Promise<SaveResult> {
+  const parsed = videoSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: FAILED };
+  const current = await writer();
+  if ("error" in current) return { ok: false, error: current.error };
+
+  const { session } = current;
+  const text = parsed.data.link.trim();
+  const link = text ? youtubeLink(text) : null;
+  if (text && !link) return { ok: false, error: "Cole o link de um vídeo do YouTube." };
+  if (link && !(await mediaLimits(session)).video) return { ok: false, error: NO_VIDEO };
+
+  const { data, error } = await session.supabase
+    .from("records")
+    .update({ video_url: link })
+    .eq("id", parsed.data.recordId)
+    .eq("kind", "imoveis")
+    .select("id");
+  if (error || data.length === 0) return { ok: false, error: FAILED };
 
   revalidatePath(SCREEN);
   return { ok: true };

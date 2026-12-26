@@ -1,6 +1,6 @@
 // Planos da mensalidade do SIGRA. Para mudar nome, preço ou o que cada um soma, é só aqui.
 // O que o primeiro plano já traz sai do menu de cada segmento (plan-segments.ts).
-// Quem já assinou continua no plano, no valor e no número de pessoas que contratou.
+// Quem já assinou continua no plano, no valor e nos limites que contratou.
 
 export type Feature = "pix" | "notas";
 
@@ -8,9 +8,11 @@ export const PLANS = [
   {
     id: "essencial",
     name: "Essencial",
-    price: 249.9,
+    price: 259.9,
     summary: "Para quem trabalha sozinho.",
     seats: 1,
+    photos: 5,
+    video: false,
     storageGb: 5,
     downloadGb: 10,
     performance: "Padrão",
@@ -22,6 +24,8 @@ export const PLANS = [
     price: 499.9,
     summary: "Para uma equipe pequena.",
     seats: 3,
+    photos: 10,
+    video: true,
     storageGb: 10,
     downloadGb: 20,
     performance: "Reforçado",
@@ -32,7 +36,9 @@ export const PLANS = [
     name: "Avançado",
     price: 749.9,
     summary: "Para uma equipe que está crescendo.",
-    seats: 6,
+    seats: 5,
+    photos: 25,
+    video: true,
     storageGb: 20,
     downloadGb: 40,
     performance: "Reforçado",
@@ -46,6 +52,8 @@ export const CUSTOM_PLAN = {
   name: "Empresarial",
   summary: "Para empresas maiores.",
   seats: null,
+  photos: null,
+  video: true,
   storageGb: null,
   downloadGb: null,
   performance: "Sob medida",
@@ -60,6 +68,10 @@ export interface Plan {
   summary: string;
   /** Quantas pessoas entram, contando o dono. null é sem limite. */
   seats: number | null;
+  /** Fotos em cada imóvel. null é combinado na conversa (vale o teto do SIGRA). O banco barra a que passa. */
+  photos: number | null;
+  /** 1 vídeo por imóvel, por link do YouTube: não ocupa o espaço do plano. */
+  video: boolean;
   /** Para fotos e arquivos. null é combinado na conversa. O banco barra o envio que passa. */
   storageGb: number | null;
   /** Downloads por mês. O SIGRA não barra: acompanha, porque a franquia é dividida com os outros clientes. */
@@ -129,7 +141,7 @@ export const PLAN_ADDS: Record<AnyPlanId, PlanAdds> = {
     chargesNote: "A nota sai pela conta Asaas da sua empresa, que cobra por nota.",
   },
   empresarial: {
-    items: ["Mais pessoas na equipe", "Limites e valor combinados conforme o tamanho da empresa"],
+    items: ["Mais pessoas na equipe", "Espaço, fotos, downloads e valor combinados conforme o tamanho da empresa"],
     charges: [],
     without: null,
     note: null,

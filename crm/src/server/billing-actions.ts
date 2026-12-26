@@ -74,7 +74,12 @@ export async function subscribe(input: z.input<typeof subscribeSchema>): Promise
   if (refusal) return { ok: false, error: refusal };
 
   // Uma linha por empresa antes de falar com o Asaas: dois cliques não viram duas assinaturas.
-  const contracted = { plan: chosen.id, seats: chosen.seats, storage_gb: chosen.storageGb };
+  const contracted = {
+    plan: chosen.id,
+    seats: chosen.seats,
+    storage_gb: chosen.storageGb,
+    photos_per_record: chosen.photos,
+  };
   const claim = await admin
     .from("subscriptions")
     .insert({ company_id: companyId, value: price, contact_phone: phone, ...contracted });

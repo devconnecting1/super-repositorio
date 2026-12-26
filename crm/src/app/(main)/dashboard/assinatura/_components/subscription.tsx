@@ -5,14 +5,12 @@ import { format, parseISO } from "date-fns";
 import { PlanCards } from "@/components/plan-cards";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { APP_CONFIG } from "@/config/app-config";
 import type { SegmentId } from "@/data/segments";
 import { firstDueDate, type Trial } from "@/lib/billing";
 import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
 import { planSegment } from "@/lib/plan-segments";
 import { PLANS, type PlanId } from "@/lib/plans";
-import { type StorageUsage, sizeText } from "@/lib/storage";
 import { formatCurrency } from "@/lib/utils";
 import type { BillingPage, InvoiceItem } from "@/server/billing/page-data";
 
@@ -45,28 +43,11 @@ interface Props {
   /** Cada conta usa um segmento: os cartões mostram só o que ele tem. */
   segment: SegmentId;
   chosen?: PlanId;
-  /** Só quem tem limite de espaço: assinante ou conta em teste. */
-  storage?: StorageUsage | null;
 }
 
-function Storage({ used, total }: StorageUsage) {
-  const percent = Math.min(100, Math.round((used / total) * 100));
-  return (
-    <SettingsSection title="Espaço" description="Fotos e arquivos do seu plano.">
-      <div className="flex max-w-lg flex-col gap-2">
-        <p className="text-sm tabular-nums">
-          {sizeText(used)} de {sizeText(total)} em uso
-        </p>
-        <Progress value={percent} aria-label="Espaço em uso" />
-      </div>
-    </SettingsSection>
-  );
-}
-
-export function Subscription({ data, presenting = false, segment, chosen, storage }: Props) {
+export function Subscription({ data, presenting = false, segment, chosen }: Props) {
   return (
     <div className="@container flex flex-col divide-y">
-      {storage && <Storage {...storage} />}
       <Content data={data} presenting={presenting} segment={segment} chosen={chosen} />
     </div>
   );
