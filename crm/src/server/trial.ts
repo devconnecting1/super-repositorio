@@ -1,4 +1,4 @@
-// O começo do teste grátis. Só com a assinatura aberta (ASAAS_API_KEY): sem ela, nada muda.
+// O começo do teste grátis. Só com a assinatura aberta (chaves da Stripe no servidor): sem ela, nada muda.
 import { addDays, format, parseISO } from "date-fns";
 
 import { TRIAL_DAYS } from "@/lib/billing";

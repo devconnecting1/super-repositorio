@@ -2,11 +2,9 @@
 
 import { type FormEvent, useState } from "react";
 
-import Link from "next/link";
-
 import { cn } from "cn";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
-import { Check, ExternalLink, FileCheck, MessageCircle, Plus, QrCode } from "lucide-react";
+import { Check, ExternalLink, Link2, MessageCircle, Plus } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +22,6 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import type { Segment } from "@/data/segments";
 import { useAccount } from "@/lib/account-context.client";
-import { NFSE_PATH } from "@/lib/nfse";
 import { useSegment } from "@/lib/segment-choice.client";
 import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
@@ -35,10 +32,9 @@ import type { Gateway } from "@/server/cobranca/page-data";
 import { addCharge, payCharge } from "@/server/data-actions";
 
 import { ModuleHeader } from "../../_components/module-header";
-import { EmitNoteButton } from "../../_components/nfse/emit-note-button";
-import { BoletoDialog } from "./boleto-dialog";
 import { type Charge, type ChargeStatus, chargeStatus, dueLabel, reminderText, sampleCharges } from "./data";
 import { GatewayPanel } from "./gateway-panel";
+import { LinkDialog } from "./link-dialog";
 
 const GROUPS: { status: ChargeStatus; title: string }[] = [
   { status: "Pendente", title: "A receber" },
@@ -58,11 +54,9 @@ interface Props {
   saved: Charge[] | null;
   gateway: Gateway;
   clientNames: string[];
-  /** Cobranças que já têm nota fiscal. */
-  noted: { chargeId: string }[];
 }
 
-export function Charges({ saved, gateway, clientNames, noted }: Props) {
+export function Charges({ saved, gateway, clientNames }: Props) {
   const segment = useSegment();
   // Cada segmento chama a cobrança de um jeito.
   const title = segment.menu.find((name) => name === "Mensalidades" || name === "Honorários") ?? "Cobranças";
@@ -80,7 +74,6 @@ export function Charges({ saved, gateway, clientNames, noted }: Props) {
         saved={saved}
         connected={gateway.state === "on"}
         clientNames={clientNames}
-        noted={new Set(noted.map((note) => note.chargeId))}
       />
     </div>
   );
@@ -88,8 +81,8 @@ export function Charges({ saved, gateway, clientNames, noted }: Props) {
 
 function newChargeHint(saved: boolean, connected: boolean) {
   if (!saved) return "Fica na lista até você sair da tela. Nada é cobrado nem salvo.";
-  if (connected) return "Salve e depois toque em Gerar Pix e boleto. Nada é cobrado sozinho.";
-  return "Fica salva na conta da sua empresa. Sem o Asaas ligado, o SIGRA não cobra ninguém.";
+  if (connected) return "Salve e depois toque em Gerar link de pagamento. Nada é cobrado sozinho.";
+  return "Fica salva na conta da sua empresa. Sem a Stripe ligada, o SIGRA não cobra ninguém.";
 }
 
 function ChargeList({
@@ -97,15 +90,13 @@ function ChargeList({
   saved,
   connected,
   clientNames,
-  noted,
 }: {
   segment: Segment;
   saved: Charge[] | null;
   connected: boolean;
   clientNames: string[];
-  noted: Set<string>;
 }) {
-  const [boletoFor, setBoletoFor] = useState<Charge | null>(null);
+  const [linkFor, setLinkFor] = useState<Charge | null>(null);
   const [samples, setSamples] = useState<Charge[]>(() => sampleCharges(segment.id));
   const charges = saved ?? samples;
   const { saving, run } = useSave();
@@ -191,13 +182,7 @@ function ChargeList({
                     <span className="text-muted-foreground text-xs">{dueLabel(charge)}</span>
                   </div>
                   <p className="hidden text-right text-sm tabular-nums md:block">{formatCurrency(charge.value)}</p>
-                  <ChargeActions
-                    charge={charge}
-                    connected={connected}
-                    noted={noted.has(charge.id)}
-                    demo={!saved}
-                    onBoleto={() => setBoletoFor(charge)}
-                  />
+                  <ChargeActions charge={charge} connected={connected} onLink={() => setLinkFor(charge)} />
                 </div>
                 <Button
                   size="icon-sm"
@@ -219,27 +204,15 @@ function ChargeList({
       )}
       <p className="text-muted-foreground text-xs">
         {connected
-          ? "Boleto pago recebe baixa sozinho. Recebeu por fora? Toque no ✓."
+          ? "Pagamento pelo link recebe baixa sozinho. Recebeu por fora? Toque no ✓."
           : "Toque no ✓ quando o pagamento chegar."}
       </p>
-      <BoletoDialog charge={boletoFor} onClose={() => setBoletoFor(null)} />
+      <LinkDialog charge={linkFor} onClose={() => setLinkFor(null)} />
     </>
   );
 }
 
-function ChargeActions({
-  charge,
-  connected,
-  noted,
-  demo,
-  onBoleto,
-}: {
-  charge: Charge;
-  connected: boolean;
-  noted: boolean;
-  demo: boolean;
-  onBoleto: () => void;
-}) {
+function ChargeActions({ charge, connected, onLink }: { charge: Charge; connected: boolean; onLink: () => void }) {
   const account = useAccount();
   const guard = useWhatsAppGuard();
 
@@ -249,14 +222,14 @@ function ChargeActions({
         <Button asChild size="xs" variant="outline">
           <a href={charge.paymentUrl} target="_blank" rel="noreferrer">
             <ExternalLink aria-hidden data-icon="inline-start" />
-            Abrir boleto
+            Abrir pagamento
           </a>
         </Button>
       )}
       {!charge.paid && !charge.paymentUrl && connected && (
-        <Button size="xs" variant="outline" onClick={onBoleto}>
-          <QrCode aria-hidden data-icon="inline-start" />
-          Gerar Pix e boleto
+        <Button size="xs" variant="outline" onClick={onLink}>
+          <Link2 aria-hidden data-icon="inline-start" />
+          Gerar link de pagamento
         </Button>
       )}
       {!charge.paid && (
@@ -273,16 +246,6 @@ function ChargeActions({
             Lembrar no WhatsApp
           </a>
         </Button>
-      )}
-      {noted ? (
-        <Button asChild size="xs" variant="secondary">
-          <Link href={NFSE_PATH} prefetch={false}>
-            <FileCheck aria-hidden data-icon="inline-start" />
-            Ver nota
-          </Link>
-        </Button>
-      ) : (
-        <EmitNoteButton charge={charge} demo={demo} />
       )}
     </div>
   );
@@ -357,7 +320,7 @@ function NewCharge({
                 list="charge-people"
                 aria-invalid={errors.person}
               />
-              {/* Escolher um cadastro liga a cobrança ao telefone e ao Asaas dele. */}
+              {/* Escolher um cadastro liga a cobrança ao telefone e ao cadastro dele na Stripe. */}
               <datalist id="charge-people">
                 {[...new Set(clientNames)].map((name) => (
                   <option key={name} value={name} />

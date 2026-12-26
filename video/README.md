@@ -29,8 +29,8 @@ python3 gerar.py sigra-apresentacao --quadros 5,30,62.5   # só imagens, para co
 | Telas do produto | `videos/sigra-apresentacao/telas/` |
 
 As telas usam dados de exemplo (modo de apresentação do SIGRA). Se o painel mudar, capture de novo com a
-janela em 1425 x 810 e o dobro de resolução. Na captura das cobranças, a faixa sobre o Asaas e o botão de
-nota fiscal foram apagados, porque Pix, boleto e nota ainda não foram testados com uma conta de verdade.
+janela em 1425 x 810 e o dobro de resolução. Na captura das cobranças, a faixa sobre o recebimento e o botão de
+nota fiscal foram apagados, porque o recebimento ainda não foi testado com uma conta de verdade.
 
 ## Um vídeo novo
 

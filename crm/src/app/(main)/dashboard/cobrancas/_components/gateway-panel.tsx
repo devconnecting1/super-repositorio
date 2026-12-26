@@ -12,36 +12,36 @@ import { useSave } from "@/lib/use-save.client";
 import type { Gateway } from "@/server/cobranca/page-data";
 import { refreshCharges } from "@/server/cobranca-actions";
 
-/** Situação do recebimento por Pix e boleto, na conta Asaas da própria empresa. */
+/** Situação do recebimento por boleto e cartão, na conta Stripe da própria empresa. */
 export function GatewayPanel({ gateway }: { gateway: Gateway }) {
   if (gateway.state === "demo" || gateway.state === "closed") {
     return (
       <p className="text-muted-foreground rounded-lg border p-3 text-sm">
         {gateway.state === "demo"
-          ? "Com conta, a sua empresa liga o Asaas dela e o SIGRA gera o Pix e o boleto de cada cobrança."
-          : "O recebimento por Pix e boleto ainda não está liberado."}
+          ? "Com conta, a sua empresa liga a Stripe dela e o SIGRA gera o link de pagamento de cada cobrança."
+          : "O recebimento por boleto e cartão ainda não está liberado."}
       </p>
     );
   }
 
   return (
-    <section aria-label="Pix e boleto" className="bg-card flex flex-wrap items-center gap-3 rounded-lg border p-3">
+    <section aria-label="Boleto e cartão" className="bg-card flex flex-wrap items-center gap-3 rounded-lg border p-3">
       <Landmark aria-hidden className="text-muted-foreground size-4 shrink-0" />
       <div className="min-w-0 flex-1 basis-56">
         {gateway.state === "off" ? (
           <>
-            <p className="text-sm font-medium">Receba por Pix e boleto</p>
+            <p className="text-sm font-medium">Receba por boleto e cartão</p>
             <p className="text-muted-foreground text-xs">
-              {gateway.locked ?? "O dinheiro cai na conta Asaas da sua empresa e a baixa é automática."}
+              {gateway.locked ?? "O dinheiro cai na conta Stripe da sua empresa e a baixa é automática."}
             </p>
           </>
         ) : (
           <>
             <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
-              Pix e boleto ligados
+              Boleto e cartão ligados
               {gateway.test && <Badge variant="outline">Modo de teste</Badge>}
             </p>
-            <p className="text-muted-foreground truncate text-xs">Conta Asaas: {gateway.accountName}</p>
+            <p className="text-muted-foreground truncate text-xs">Conta Stripe: {gateway.accountName}</p>
             {gateway.locked && <p className="text-muted-foreground text-xs">{gateway.locked}</p>}
           </>
         )}
@@ -52,7 +52,7 @@ export function GatewayPanel({ gateway }: { gateway: Gateway }) {
         (gateway.isOwner ? (
           <Button asChild>
             <Link href={RECEIVING_PATH} prefetch={false} scroll={false}>
-              Ligar conta do Asaas
+              Ligar conta da Stripe
             </Link>
           </Button>
         ) : (

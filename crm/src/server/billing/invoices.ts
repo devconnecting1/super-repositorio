@@ -1,43 +1,56 @@
-// Copia para o banco a situação das faturas que estão no Asaas.
+// Copia para o banco a situação das faturas da mensalidade que estão na Stripe.
+import { addDays, format, parseISO } from "date-fns";
+import type Stripe from "stripe";
+
 import type { SupabaseAdmin } from "@/lib/supabase/admin";
 
 import { mirrorCompany } from "../client-project/mirror";
-import { listPayments, type Payment } from "./asaas";
 import type { BillingConfig } from "./config";
+import { fromCents, stripeDay, stripeUrl } from "./stripe";
 
-export const PAID = new Set(["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH", "DUNNING_RECEIVED"]);
-export const CANCELED = new Set(["REFUNDED", "REFUND_REQUESTED", "REFUND_IN_PROGRESS"]);
+/** Quantos dias a pessoa tem para pagar quando a Stripe não dá vencimento (cobrança automática). */
+const DAYS_TO_PAY = 3;
 
-function invoiceStatus(payment: Payment) {
-  if (payment.deleted || CANCELED.has(payment.status)) return "cancelada";
-  return PAID.has(payment.status) ? "paga" : "pendente";
+/** Rascunho ainda muda, e fatura de R$ 0 (começo do teste grátis) não é cobrança: não entram. */
+export function isBillable(invoice: Stripe.Invoice) {
+  return invoice.status !== "draft" && (invoice.amount_due > 0 || invoice.status === "void");
 }
 
-/** Só guarda endereço https do próprio Asaas, que é o que a tela vai abrir. */
-export function asaasUrl(url: string | null | undefined) {
-  if (!url || !URL.canParse(url)) return "";
-  const { protocol, hostname, href } = new URL(url);
-  return protocol === "https:" && /(^|\.)asaas\.com$/.test(hostname) ? href : "";
+export function subscriptionOf(invoice: Stripe.Invoice) {
+  const subscription = invoice.parent?.subscription_details?.subscription;
+  return typeof subscription === "string" ? subscription : (subscription?.id ?? null);
 }
 
-function toRow(companyId: string, payment: Payment) {
-  const status = invoiceStatus(payment);
+function invoiceStatus(invoice: Stripe.Invoice) {
+  if (invoice.status === "paid") return "paga";
+  // "uncollectible" (dada como perdida) continua devida.
+  return invoice.status === "void" ? "cancelada" : "pendente";
+}
+
+function dueDay(invoice: Stripe.Invoice) {
+  if (invoice.due_date) return stripeDay(invoice.due_date);
+  return format(addDays(parseISO(stripeDay(invoice.created)), DAYS_TO_PAY), "yyyy-MM-dd");
+}
+
+function toRow(companyId: string, invoice: Stripe.Invoice) {
+  const status = invoiceStatus(invoice);
+  const paidAt = invoice.status_transitions.paid_at;
   return {
-    asaas_payment_id: payment.id,
+    stripe_invoice_id: invoice.id,
     company_id: companyId,
-    value: payment.value,
-    due_date: payment.dueDate,
+    value: fromCents(invoice.amount_due),
+    due_date: dueDay(invoice),
     status,
-    paid_at: status === "paga" ? (payment.clientPaymentDate ?? payment.paymentDate ?? null) : null,
-    invoice_url: asaasUrl(payment.invoiceUrl),
-    boleto_url: asaasUrl(payment.bankSlipUrl),
+    paid_at: status === "paga" && paidAt ? stripeDay(paidAt) : null,
+    invoice_url: stripeUrl(invoice.hosted_invoice_url),
     updated_at: new Date().toISOString(),
   } as const;
 }
 
-export async function saveInvoices(admin: SupabaseAdmin, companyId: string, payments: Payment[]) {
-  if (payments.length === 0) return;
-  const { error } = await admin.from("invoices").upsert(payments.map((payment) => toRow(companyId, payment)));
+export async function saveInvoices(admin: SupabaseAdmin, companyId: string, invoices: Stripe.Invoice[]) {
+  const rows = invoices.filter(isBillable).map((invoice) => toRow(companyId, invoice));
+  if (rows.length === 0) return;
+  const { error } = await admin.from("invoices").upsert(rows);
   if (error) throw new Error(error.message);
   await mirrorCompany(companyId);
 }
@@ -48,19 +61,6 @@ export async function syncInvoices(
   companyId: string,
   subscriptionId: string,
 ) {
-  const payments = await listPayments(config, subscriptionId);
-  await saveInvoices(admin, companyId, payments);
-
-  // Cobrança apagada no Asaas some da lista: aqui ela deixa de contar como atraso.
-  let stale = admin
-    .from("invoices")
-    .update({ status: "cancelada" })
-    .eq("company_id", companyId)
-    .eq("status", "pendente");
-  if (payments.length > 0) {
-    stale = stale.not("asaas_payment_id", "in", `(${payments.map((payment) => payment.id).join(",")})`);
-  }
-  const { error } = await stale;
-  if (error) throw new Error(error.message);
-  await mirrorCompany(companyId);
+  const { data } = await config.stripe.invoices.list({ subscription: subscriptionId, limit: 100 });
+  await saveInvoices(admin, companyId, data);
 }

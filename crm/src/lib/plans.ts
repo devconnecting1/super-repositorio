@@ -2,7 +2,7 @@
 // O que o primeiro plano já traz sai do menu de cada segmento (plan-segments.ts).
 // Quem já assinou continua no plano, no valor e nos limites que contratou.
 
-export type Feature = "pix" | "notas";
+export type Feature = "cobranca";
 
 export const PLANS = [
   {
@@ -29,7 +29,7 @@ export const PLANS = [
     storageGb: 10,
     downloadGb: 20,
     performance: "Reforçado",
-    features: ["pix"],
+    features: ["cobranca"],
   },
   {
     id: "avancado",
@@ -42,7 +42,7 @@ export const PLANS = [
     storageGb: 20,
     downloadGb: 40,
     performance: "Reforçado",
-    features: ["pix", "notas"],
+    features: ["cobranca"],
   },
 ] as const satisfies readonly Plan[];
 
@@ -57,7 +57,7 @@ export const CUSTOM_PLAN = {
   storageGb: null,
   downloadGb: null,
   performance: "Sob medida",
-  features: ["pix", "notas"],
+  features: ["cobranca"],
 } as const satisfies Omit<Plan, "price">;
 
 export interface Plan {
@@ -129,16 +129,16 @@ export const PLAN_ADDS: Record<AnyPlanId, PlanAdds> = {
       },
     ],
     charges: [
-      { text: "Pix e boleto em cada cobrança", detail: "Gerados sem sair do SIGRA." },
+      { text: "Boleto e cartão em cada cobrança", detail: "O link de pagamento sai sem sair do SIGRA." },
       { text: "Baixa automática", detail: "A cobrança vira paga sozinha quando o cliente paga." },
       {
-        text: "Aviso ao cliente por e-mail, SMS ou WhatsApp",
-        detail: "Antes do vencimento e no atraso. O WhatsApp é cobrado por mensagem.",
+        text: "Link por e-mail para o cliente",
+        detail: "Informe o e-mail ao gerar o link e a Stripe envia a cobrança.",
       },
     ],
-    without: "Pix e boleto",
+    without: "boleto e cartão",
     note: null,
-    chargesNote: "Pix e boleto saem da conta Asaas da sua empresa, que cobra as taxas dele.",
+    chargesNote: "Boleto e cartão saem da conta Stripe da sua empresa, que cobra as taxas dela.",
   },
   avancado: {
     items: [
@@ -147,14 +147,10 @@ export const PLAN_ADDS: Record<AnyPlanId, PlanAdds> = {
         detail: "Para dividir o atendimento sem ninguém usar o login do outro.",
       },
     ],
-    charges: [
-      { text: "Nota fiscal de serviço", detail: "Emitida a partir da cobrança, sem digitar tudo de novo." },
-      { text: "PDF e XML da nota", detail: "Prontos para mandar ao cliente." },
-      { text: "Cancelamento da nota", detail: "Se algo saiu errado, cancele pelo próprio SIGRA." },
-    ],
-    without: "nota fiscal",
+    charges: [],
+    without: null,
     note: null,
-    chargesNote: "A nota sai pela conta Asaas da sua empresa, que cobra por nota.",
+    chargesNote: null,
   },
   empresarial: {
     items: [

@@ -2,8 +2,11 @@
 
 import type { AiPermissions, AiStatus } from "@/lib/ai";
 import type { FeedbackTopic } from "@/lib/feedback";
-import type { NfseStatus } from "@/lib/nfse";
 import type { AnyPlanId } from "@/lib/plans";
+
+/** As tabelas de nota fiscal continuam no banco, com a emissão escondida até haver outro emissor. */
+type NfseStatus =
+  "emitindo" | "agendada" | "enviada" | "emitida" | "erro" | "cancelando" | "cancelada" | "cancelamento_negado";
 
 type Table<Row, Required extends keyof Row, Parent extends boolean = true> = {
   Row: Row;
@@ -85,11 +88,11 @@ type ChargeRow = Owned & {
   value: number;
   due_date: string;
   paid_at: string | null;
-  asaas_payment_id: string | null;
+  stripe_invoice_id: string | null;
   payment_url: string;
   gateway_status: "aberta" | "paga" | "estornada" | null;
   gateway_claimed_at: string | null;
-  paid_via: "manual" | "asaas" | null;
+  paid_via: "manual" | "stripe" | null;
   sample: boolean;
 };
 
@@ -97,18 +100,16 @@ type PaymentAccountRow = {
   company_id: string;
   environment: "producao" | "testes";
   account_name: string;
-  notify: "nenhum" | "email" | "whatsapp";
   api_key_cipher: string;
   webhook_id: string;
-  webhook_token_hash: string;
+  webhook_secret_cipher: string;
   connected_at: string;
 };
 
 type GatewayCustomerRow = {
   company_id: string;
   client_id: string;
-  asaas_customer_id: string;
-  notify: "nenhum" | "email" | "whatsapp" | "externo";
+  stripe_customer_id: string;
   created_at: string;
 };
 
@@ -168,8 +169,8 @@ type TaskRow = Owned & {
 
 type SubscriptionRow = {
   company_id: string;
-  asaas_customer_id: string | null;
-  asaas_subscription_id: string | null;
+  stripe_customer_id: string | null;
+  stripe_subscription_id: string | null;
   value: number;
   contact_phone: string;
   created_at: string;
@@ -196,14 +197,13 @@ type ClientProjectRow = {
 };
 
 type InvoiceRow = {
-  asaas_payment_id: string;
+  stripe_invoice_id: string;
   company_id: string;
   value: number;
   due_date: string;
   status: "pendente" | "paga" | "cancelada";
   paid_at: string | null;
   invoice_url: string;
-  boleto_url: string;
   updated_at: string;
 };
 
@@ -374,14 +374,14 @@ export type Database = {
       tasks: Table<TaskRow, "company_id" | "title">;
       record_photos: Table<PhotoRow, "company_id" | "record_id" | "path">;
       subscriptions: Table<SubscriptionRow, "company_id" | "value">;
-      invoices: Table<InvoiceRow, "asaas_payment_id" | "company_id" | "value" | "due_date" | "status">;
+      invoices: Table<InvoiceRow, "stripe_invoice_id" | "company_id" | "value" | "due_date" | "status">;
       agreed_prices: Table<AgreedPriceRow, "company_id" | "value">;
       admin_attempts: Table<AdminAttemptRow, "ip", false>;
       payment_accounts: Table<
         PaymentAccountRow,
-        "company_id" | "environment" | "api_key_cipher" | "webhook_token_hash"
+        "company_id" | "environment" | "api_key_cipher" | "webhook_secret_cipher"
       >;
-      gateway_customers: Table<GatewayCustomerRow, "company_id" | "client_id" | "asaas_customer_id" | "notify">;
+      gateway_customers: Table<GatewayCustomerRow, "company_id" | "client_id" | "stripe_customer_id">;
       nfse_settings: Table<NfseSettingsRow, "company_id" | "service_name">;
       nfse_notes: Table<NfseNoteRow, "company_id" | "person" | "description" | "value" | "issue_date">;
       google_connections: Table<

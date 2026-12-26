@@ -19,7 +19,7 @@ export interface Charge {
   paidAt?: string;
   /** Telefone do cadastro com o mesmo nome em Clientes. */
   phone?: string;
-  /** Página do boleto no Asaas da empresa. */
+  /** Página de pagamento na Stripe da empresa. */
   paymentUrl?: string;
   paymentStatus?: "aberta" | "paga" | "estornada";
 }
@@ -110,13 +110,13 @@ export function chargeStatus(charge: Charge): ChargeStatus {
   return charge.dueInDays < 0 ? "Atrasada" : "Pendente";
 }
 
-/** O lembrete que a pessoa envia pelo próprio WhatsApp, com o link do boleto quando houver. */
+/** O lembrete que a pessoa envia pelo próprio WhatsApp, com o link de pagamento quando houver. */
 export function reminderText(charge: Charge, company: string | null, today: Date) {
   const day = format(charge.due ? parseISO(charge.due) : addDays(today, charge.dueInDays), "dd/MM");
   const when = charge.dueInDays === 0 ? "vence hoje" : `${charge.dueInDays < 0 ? "venceu" : "vence"} em ${day}`;
   const from = company ? `Um lembrete de ${company}` : "Um lembrete";
   const value = formatCurrency(charge.value);
-  const link = charge.paymentUrl ? ` Para pagar por Pix ou boleto: ${charge.paymentUrl}` : "";
+  const link = charge.paymentUrl ? ` Para pagar por boleto ou cartão: ${charge.paymentUrl}` : "";
   return `Oi, ${firstName(charge.person)}! ${from}: ${charge.description}, ${value}, ${when}.${link}`;
 }
 

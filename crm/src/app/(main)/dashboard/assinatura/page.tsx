@@ -4,7 +4,7 @@ import { BILLING_PATH } from "@/lib/billing";
 
 export const metadata: Metadata = {
   title: "Assinatura",
-  description: "A mensalidade do SIGRA por Pix, boleto, crédito ou débito.",
+  description: "A mensalidade do SIGRA por cartão ou boleto.",
   alternates: {
     canonical: BILLING_PATH,
   },

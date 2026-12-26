@@ -6,10 +6,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { reportWarning } from "@/server/errors/watch";
 
 import { getSession, type Session } from "../session";
-import { getBoletoLine, getPixQrCode } from "./asaas";
-import { type BillingConfig, billingConfig } from "./config";
+import { billingConfig } from "./config";
 import { syncInvoices } from "./invoices";
 import { getTrialState } from "./state";
+import { adoptSubscription } from "./subscriptions";
 
 export interface InvoiceItem {
   id: string;
@@ -20,9 +20,8 @@ export interface InvoiceItem {
 }
 
 export interface OpenInvoice extends InvoiceItem {
-  pix: { image: string; code: string } | null;
-  boleto: { line: string; url: string } | null;
-  cardUrl: string;
+  /** A página da Stripe para pagar esta fatura, no cartão ou no boleto. */
+  payUrl: string;
 }
 
 export type BillingPage =
@@ -31,7 +30,6 @@ export type BillingPage =
   /** agreed: valor combinado com a empresa (plano Empresarial), quando houver. trial: o teste grátis, se houver. */
   | {
       state: "new";
-      company: string;
       isOwner: boolean;
       agreed: number | null;
       test: boolean;
@@ -44,18 +42,6 @@ export async function isOwner({ supabase, account }: Session) {
   return data?.role === "owner";
 }
 
-async function paymentDetails(config: BillingConfig, paymentId: string, boletoUrl: string) {
-  // Cada meio falha sozinho: sem chave Pix no Asaas, por exemplo, o boleto continua aparecendo.
-  const [pix, boleto] = await Promise.all([
-    getPixQrCode(config, paymentId).catch(() => null),
-    getBoletoLine(config, paymentId).catch(() => null),
-  ]);
-  return {
-    pix: pix && { image: pix.encodedImage, code: pix.payload },
-    boleto: boleto && { line: boleto.identificationField, url: boletoUrl },
-  };
-}
-
 export async function getBillingPage(): Promise<BillingPage> {
   const session = await getSession();
   if (!session) return { state: "demo" };
@@ -65,24 +51,35 @@ export async function getBillingPage(): Promise<BillingPage> {
   if (!config || !admin) return { state: "closed" };
 
   const [subscription, agreedPrice] = await Promise.all([
-    session.supabase.from("subscriptions").select("asaas_subscription_id, value, plan").maybeSingle(),
+    session.supabase
+      .from("subscriptions")
+      .select("stripe_customer_id, stripe_subscription_id, value, plan")
+      .maybeSingle(),
     session.supabase.from("agreed_prices").select("value").maybeSingle(),
   ]);
   const failed = subscription.error ?? agreedPrice.error;
   if (failed) throw new Error(failed.message);
 
   const agreed = agreedPrice.data?.value ?? null;
-  const subscriptionId = subscription.data?.asaas_subscription_id;
-  const { companyId, company } = session.account;
+  const { companyId } = session.account;
+  let subscriptionId = subscription.data?.stripe_subscription_id ?? null;
+  const customerId = subscription.data?.stripe_customer_id;
+  // Quem voltou da página de pagamento antes de o aviso da Stripe chegar.
+  if (!subscriptionId && customerId) {
+    subscriptionId = await adoptSubscription(admin, config, companyId, customerId).catch((error) => {
+      reportWarning("assinatura: não consegui conferir na Stripe", error);
+      return null;
+    });
+  }
   if (!subscriptionId) {
     const [owner, { trial }] = await Promise.all([isOwner(session), getTrialState()]);
-    return { state: "new", company, isOwner: owner, agreed, test: config.test, trial };
+    return { state: "new", isOwner: owner, agreed, test: config.test, trial };
   }
 
   try {
     await syncInvoices(admin, config, companyId, subscriptionId);
   } catch (error) {
-    // Com o Asaas fora do ar, a tela mostra o que o banco já tem.
+    // Com a Stripe fora do ar, a tela mostra o que o banco já tem.
     reportWarning("assinatura: não consegui atualizar as faturas", error);
   }
 
@@ -90,7 +87,7 @@ export async function getBillingPage(): Promise<BillingPage> {
   if (result.error) throw new Error(result.error.message);
 
   const history = result.data.map((row) => ({
-    id: row.asaas_payment_id,
+    id: row.stripe_invoice_id,
     value: row.value,
     due: row.due_date,
     status: row.status,
@@ -99,12 +96,11 @@ export async function getBillingPage(): Promise<BillingPage> {
   const oldest = result.data.findLast((row) => row.status === "pendente");
   const open = oldest
     ? {
-        id: oldest.asaas_payment_id,
+        id: oldest.stripe_invoice_id,
         value: oldest.value,
         due: oldest.due_date,
         status: oldest.status,
-        cardUrl: oldest.invoice_url,
-        ...(await paymentDetails(config, oldest.asaas_payment_id, oldest.boleto_url)),
+        payUrl: oldest.invoice_url,
       }
     : null;
 

@@ -11,9 +11,9 @@ export const getPlan = cache(async () => {
   if (!session) return null;
   const { data } = await session.supabase
     .from("subscriptions")
-    .select("asaas_subscription_id, plan, seats")
+    .select("stripe_subscription_id, plan, seats")
     .maybeSingle();
-  const plan = data?.asaas_subscription_id ? findPlan(data.plan) : null;
+  const plan = data?.stripe_subscription_id ? findPlan(data.plan) : null;
   // O número de pessoas vale o que foi contratado, que é o mesmo que o banco cobra nos convites.
   return plan && { id: plan.id, name: plan.name, features: plan.features as readonly Feature[], seats: data?.seats };
 });
@@ -22,8 +22,8 @@ export const getPlan = cache(async () => {
 export async function planRefusal(feature: Feature) {
   const plan = await getPlan();
   if (!plan || plan.features.includes(feature)) return null;
-  const what = feature === "pix" ? "Pix e boleto automáticos vêm" : "A nota fiscal de serviço vem";
-  return `${what} a partir do plano ${firstPlanWith(feature)}. Para mudar de plano, fale pelo WhatsApp.`;
+  const plano = firstPlanWith(feature);
+  return `Boleto e cartão automáticos vêm a partir do plano ${plano}. Para mudar de plano, fale pelo WhatsApp.`;
 }
 
 /** A frase para recusar um plano onde a equipe de hoje não cabe, ou null quando cabe. */

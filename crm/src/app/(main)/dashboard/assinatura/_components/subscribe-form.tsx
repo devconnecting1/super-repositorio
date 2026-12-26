@@ -53,14 +53,6 @@ function PlanChoice({ value, onChange }: { value: PlanId; onChange: (value: Plan
 // As mesmas regras do servidor (server/billing-actions.ts), para o erro aparecer no campo.
 const formSchema = z.object({
   plan: z.enum(PLANS.map((plan) => plan.id)),
-  name: z.string().trim().min(3, "Digite o nome completo ou a razão social.").max(120, "Use no máximo 120 caracteres."),
-  document: z
-    .string()
-    .trim()
-    .refine(
-      (text) => /^(\d{11}|[0-9A-Z]{12}\d{2})$/.test(text.replace(/[.\-/\s]/g, "").toUpperCase()),
-      "Confira o CPF ou CNPJ.",
-    ),
   phone: z
     .string()
     .trim()
@@ -71,13 +63,11 @@ type Values = z.infer<typeof formSchema>;
 
 /** agreed é o valor combinado com a empresa: com ele, não há plano para escolher. */
 export function SubscribeForm({
-  company,
   agreed,
   afterTrial,
   trialNote,
   initial = PLANS[0].id,
 }: {
-  company: string;
   agreed: number | null;
   /** O plano já marcado, quando a pessoa veio de um cartão. */
   initial?: PlanId;
@@ -87,16 +77,18 @@ export function SubscribeForm({
   trialNote?: string;
 }) {
   const { saving, run } = useSave();
-  const form = useForm<Values>({
-    resolver: zodResolver(formSchema),
-    defaultValues: { plan: initial, name: company, document: "", phone: "" },
-  });
+  const form = useForm<Values>({ resolver: zodResolver(formSchema), defaultValues: { plan: initial, phone: "" } });
   const plan = useWatch({ control: form.control, name: "plan" });
   const chosen = PLANS.find((item) => item.id === plan) ?? PLANS[0];
   const label = agreed === null ? `Assinar o ${chosen.name}` : "Assinar";
 
   function onSubmit(values: Values) {
-    run(() => subscribe(values));
+    run(async () => {
+      const result = await subscribe(values);
+      // O pagamento acontece na página da Stripe, que volta para cá no fim.
+      if (result.ok && result.url) window.location.assign(result.url);
+      return result;
+    });
   }
 
   return (
@@ -116,68 +108,41 @@ export function SubscribeForm({
           )}
         </SettingsSection>
 
-        <SettingsSection title="Dados para a cobrança" description="Quem aparece nas faturas.">
+        <SettingsSection
+          title="Contato"
+          description="Cartão, boleto e CPF ou CNPJ são digitados na página da Stripe. O SIGRA não vê o número do cartão."
+        >
           <FieldGroup>
-            <div className="grid gap-4 @md/field-group:grid-cols-2 @md/field-group:items-start">
-              <Controller
-                control={form.control}
-                name="name"
-                render={({ field, fieldState }) => (
-                  <Field className="col-span-full gap-1.5" data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="billing-name">Nome completo ou razão social</FieldLabel>
-                    <Input {...field} id="billing-name" maxLength={120} aria-invalid={fieldState.invalid} />
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                  </Field>
-                )}
-              />
-              <Controller
-                control={form.control}
-                name="document"
-                render={({ field, fieldState }) => (
-                  <Field className="gap-1.5" data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="billing-document">CPF ou CNPJ</FieldLabel>
-                    <Input
-                      {...field}
-                      id="billing-document"
-                      autoComplete="off"
-                      maxLength={18}
-                      aria-invalid={fieldState.invalid}
-                    />
-                    <FieldDescription>Vai para o Asaas, que processa o pagamento. O SIGRA não guarda.</FieldDescription>
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                  </Field>
-                )}
-              />
-              <Controller
-                control={form.control}
-                name="phone"
-                render={({ field, fieldState }) => (
-                  <Field className="gap-1.5" data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="billing-phone">WhatsApp com DDD (opcional)</FieldLabel>
-                    <Input
-                      {...field}
-                      id="billing-phone"
-                      type="tel"
-                      autoComplete="tel-national"
-                      maxLength={16}
-                      aria-invalid={fieldState.invalid}
-                    />
-                    <FieldDescription>Só para lembrar do vencimento.</FieldDescription>
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                  </Field>
-                )}
-              />
-            </div>
+            <Controller
+              control={form.control}
+              name="phone"
+              render={({ field, fieldState }) => (
+                <Field className="max-w-xs gap-1.5" data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="billing-phone">WhatsApp com DDD (opcional)</FieldLabel>
+                  <Input
+                    {...field}
+                    id="billing-phone"
+                    type="tel"
+                    autoComplete="tel-national"
+                    maxLength={16}
+                    aria-invalid={fieldState.invalid}
+                  />
+                  <FieldDescription>Só para lembrar do vencimento.</FieldDescription>
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
           </FieldGroup>
         </SettingsSection>
 
         <SettingsActions>
           <p className="text-muted-foreground mr-auto text-sm">
-            A primeira fatura vence {afterTrial ? `em ${afterTrial}, depois do teste` : "em 3 dias"}. Depois, uma por
-            mês, e você escolhe como pagar cada uma.
+            {afterTrial
+              ? `A primeira cobrança é em ${afterTrial}, depois do teste. Depois, uma por mês.`
+              : "A primeira cobrança é agora. Depois, uma por mês."}
           </p>
           <Button type="submit" disabled={saving}>
-            {saving ? "Criando..." : label}
+            {saving ? "Abrindo o pagamento..." : label}
           </Button>
         </SettingsActions>
       </SettingsPanel>

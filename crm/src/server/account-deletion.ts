@@ -1,26 +1,16 @@
 // Exclusão definitiva: o que precisa sair antes e depois de apagar a conta no banco.
 
 import type { Account } from "@/lib/account-context.client";
-import { todayInBrazil } from "@/lib/brazil-date";
 import { FILES_BUCKET } from "@/lib/files";
 import { PHOTOS_BUCKET } from "@/lib/photos";
 import type { SupabaseAdmin } from "@/lib/supabase/admin";
 import { reportWarning } from "@/server/errors/watch";
 
-import {
-  AsaasError,
-  deactivateSubscription,
-  deletePayment,
-  deleteSubscription,
-  getSubscription,
-  listPayments,
-  listSubscriptions,
-} from "./billing/asaas";
-import { type BillingConfig, billingConfig } from "./billing/config";
+import { billingConfig } from "./billing/config";
+import { closeBilling } from "./billing/subscriptions";
 import { dataAdmin } from "./client-project/data";
 import { mirrorCompany } from "./client-project/mirror";
-import { deleteWebhooksFor } from "./cobranca/asaas";
-import { getCompanyAsaas, webhookUrl } from "./cobranca/conta";
+import { getCompanyStripe, removeWebhooks } from "./cobranca/conta";
 import { type RevocableConnection, revokeIfUnused } from "./google/connections";
 import { managementApi } from "./provision/management";
 
@@ -46,59 +36,29 @@ async function emptyFolder(admin: SupabaseAdmin, bucket: string, folder: string)
   }
 }
 
-/**
- * Encerra uma assinatura. Sem atraso, ela é removida e leva junto a fatura ainda por vencer. Com fatura
- * vencida, só para de gerar novas: a dívida continua registrada no Asaas.
- */
-async function closeSubscription(config: BillingConfig, subscriptionId: string) {
-  try {
-    if ((await getSubscription(config, subscriptionId)).deleted) return;
-  } catch (error) {
-    if (error instanceof AsaasError && error.status === 404) return;
-    throw error;
-  }
-
-  const today = todayInBrazil();
-  const payments = (await listPayments(config, subscriptionId)).filter((payment) => !payment.deleted);
-  const late = payments.some(
-    (payment) => payment.status === "OVERDUE" || (payment.status === "PENDING" && payment.dueDate < today),
-  );
-  if (!late) {
-    await deleteSubscription(config, subscriptionId);
-    return;
-  }
-
-  await deactivateSubscription(config, subscriptionId);
-  for (const payment of payments) {
-    if (payment.status === "PENDING" && payment.dueDate >= today) await deletePayment(config, payment.id);
-  }
-}
-
 /** Ninguém é cobrado depois de apagar a conta: se não der para encerrar a assinatura, nada é apagado. */
 async function endBilling(admin: SupabaseAdmin, companyId: string) {
   const row = await admin
     .from("subscriptions")
-    .select("asaas_subscription_id")
+    .select("stripe_customer_id, stripe_subscription_id")
     .eq("company_id", companyId)
     .maybeSingle();
   if (row.error) throw new Error(row.error.message);
-  const stored = row.data?.asaas_subscription_id;
-  const config = billingConfig();
   const refuse = () =>
     new DeletionRefused("Não consegui encerrar a assinatura, então nada foi apagado. Fale pelo WhatsApp.");
+  const config = billingConfig();
   if (!config) {
-    if (stored) throw refuse();
+    if (row.data?.stripe_subscription_id) throw refuse();
     return;
   }
+  const customerId = row.data?.stripe_customer_id;
+  if (!customerId) return;
 
   try {
-    const ids = new Set((await listSubscriptions(config, companyId)).map((subscription) => subscription.id));
-    if (stored) ids.add(stored);
-    for (const id of ids) await closeSubscription(config, id);
+    await closeBilling(config, customerId);
   } catch (error) {
     reportWarning("exclusão: não consegui encerrar a assinatura", error);
-    // Quem nunca chegou a assinar não fica preso se o Asaas estiver fora do ar.
-    if (row.data) throw refuse();
+    throw refuse();
   }
 }
 
@@ -149,7 +109,7 @@ export async function eraseAccount(admin: SupabaseAdmin, { userId, companyId, ro
     .from("google_connections")
     .select("user_id, service, google_sub, refresh_token_cipher")
     .eq(owner ? "company_id" : "user_id", owner ? companyId : userId);
-  const asaas = owner ? await getCompanyAsaas(companyId, data).catch(() => null) : null;
+  const stripe = owner ? await getCompanyStripe(companyId, data).catch(() => null) : null;
   if (project) await eraseProject(admin, companyId, project);
 
   // Uma transação só: ou apaga tudo, ou nada muda (ver a migração *_excluir_conta.sql).
@@ -160,7 +120,7 @@ export async function eraseAccount(admin: SupabaseAdmin, { userId, companyId, ro
   // Fora do banco. A conta já foi apagada: uma falha aqui fica só no registro do servidor.
   try {
     for (const row of (google.data ?? []) as RevocableConnection[]) await revokeIfUnused(admin, row);
-    if (asaas) await deleteWebhooksFor(asaas, webhookUrl(companyId));
+    if (stripe) await removeWebhooks(stripe.client, companyId);
   } catch (error) {
     reportWarning("exclusão: sobrou um acesso externo", error);
   }
