@@ -12,11 +12,13 @@ import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { BILLING_PATH } from "@/lib/billing";
 import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
 import { CUSTOM_PLAN, findPlan, planName } from "@/lib/plans";
+import { sizeText } from "@/lib/storage";
 import { formatCurrency } from "@/lib/utils";
 import { type CompanyBilling, listCompanyBilling } from "@/server/billing/admin-list";
 import { getPresentation } from "@/server/session";
 
 import { AgreedPriceForm } from "./_components/agreed-price-form";
+import { ContinueProjects } from "./_components/continue-projects";
 import { PlanSelect } from "./_components/plan-select";
 import { SegmentSelect } from "./_components/segment-select";
 
@@ -24,6 +26,44 @@ export const metadata: Metadata = {
   title: "Quem pagou",
   robots: { index: false, follow: false },
 };
+
+// A criação de um projeto novo leva alguns minutos depois do botão.
+export const maxDuration = 300;
+
+const PROJECT_LABEL: Record<string, string> = {
+  fila: "Projeto na fila",
+  aguardando_org: "Projeto esperando o Pro",
+  criando: "Criando o projeto",
+  configurando: "Preparando o banco",
+  pronto: "Projeto pronto",
+  erro: "Erro no projeto",
+};
+
+function storageLabel({ storage }: CompanyBilling) {
+  if (!storage) return "";
+  const limit = storage.total === null ? "" : ` de ${sizeText(storage.total)}`;
+  const nearlyFull = storage.total !== null && storage.used >= storage.total * 0.8;
+  return `Fotos e arquivos: ${sizeText(storage.used)}${limit}${nearlyFull ? " (quase cheio)" : ""}`;
+}
+
+/** Os avisos do topo: o que espera o dono no painel do Supabase e o que deu errado. */
+function Projects({ companies }: { companies: CompanyBilling[] | null }) {
+  const stuck = (companies ?? []).filter(({ project }) => ["aguardando_org", "erro"].includes(project?.status ?? ""));
+  if (stuck.length === 0) return null;
+  const details = [...new Set(stuck.map(({ project }) => project?.detail).filter(Boolean))];
+
+  return (
+    <div className="bg-muted/50 flex flex-col gap-2 rounded-lg border p-3 text-sm">
+      <p className="font-medium">Projetos de clientes parados: {stuck.length}</p>
+      {details.map((detail) => (
+        <p key={detail} className="text-muted-foreground">
+          {detail}
+        </p>
+      ))}
+      <ContinueProjects />
+    </div>
+  );
+}
 
 const day = (date: string) => format(parseISO(date), "dd/MM");
 
@@ -70,6 +110,11 @@ function Companies({ companies }: { companies: CompanyBilling[] | null }) {
                 {payingLabel(company)}
                 {company.lastPaid ? ` · último pagamento em ${day(company.lastPaid)}` : ""}
               </p>
+              <p className="text-muted-foreground text-xs">
+                {[storageLabel(company), company.project && PROJECT_LABEL[company.project.status]]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
             </div>
             <div className="flex items-center gap-2">
               <Badge variant={late ? "destructive" : "secondary"}>{label}</Badge>
@@ -97,6 +142,7 @@ export default async function Page() {
 
   const cookieStore = await cookies();
   if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) redirect("/admin");
+  const companies = await listCompanyBilling();
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-10">
@@ -109,7 +155,8 @@ export default async function Page() {
         </p>
         <p className="text-muted-foreground text-sm">Cada conta usa um segmento; a troca, a pedido dela, é aqui.</p>
       </div>
-      <Companies companies={await listCompanyBilling()} />
+      <Projects companies={companies} />
+      <Companies companies={companies} />
       <Link href="/dashboard/crm" prefetch={false} className="text-sm underline underline-offset-4">
         Voltar ao painel
       </Link>

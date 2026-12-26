@@ -1,10 +1,16 @@
+import { after } from "next/server";
+
 import { z } from "zod";
 
 import { sameSecret } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { AsaasError, getPayment, type Payment } from "@/server/billing/asaas";
 import { billingConfig } from "@/server/billing/config";
-import { saveInvoices } from "@/server/billing/invoices";
+import { PAID, saveInvoices } from "@/server/billing/invoices";
+import { provisionUntilReady } from "@/server/provision/run";
+
+// Dá tempo de o projeto de um cliente novo subir depois da resposta.
+export const maxDuration = 300;
 
 const eventSchema = z.object({ event: z.string(), payment: z.object({ id: z.string().min(1) }).optional() });
 
@@ -44,6 +50,10 @@ export async function POST(request: Request) {
     .maybeSingle();
   if (subscription.error) throw new Error(subscription.error.message);
   // Cobranças criadas direto no Asaas, fora do SIGRA, são ignoradas.
-  if (subscription.data) await saveInvoices(admin, subscription.data.company_id, [payment]);
+  if (subscription.data) {
+    await saveInvoices(admin, subscription.data.company_id, [payment]);
+    // A fatura paga já pôs a empresa na fila (banco); aqui o projeto dela é criado, se isso estiver ligado.
+    if (PAID.has(payment.status)) after(() => provisionUntilReady());
+  }
   return received;
 }

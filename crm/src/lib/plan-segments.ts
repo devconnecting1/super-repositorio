@@ -8,6 +8,10 @@ export interface PlanSegment {
   name: string;
   /** Tem a tela Cobranças, de onde saem o Pix, o boleto e a nota. */
   charges: boolean;
+  /** Tem a tela Arquivos. */
+  files: boolean;
+  /** Tem fotos de imóvel. */
+  photos: boolean;
   /** O que o primeiro plano já traz. */
   included: string[];
 }
@@ -47,11 +51,15 @@ function describe(segment: Segment): PlanSegment {
   const included = [
     records.length > 0 && capitalize(list.format(records)),
     `${capitalize(segment.contact)}s com ficha e atalho para o WhatsApp`,
-    has("crm") && `${segment.funnel ?? "Funil de vendas"} para acompanhar cada etapa`,
+    `Link de captação para o ${segment.contact} se cadastrar sozinho`,
+    has("crm") && `${segment.funnel ?? "Funil de vendas"} com as etapas do seu jeito`,
     has("calendar") && "Agenda e tarefas, com lembrete pronto para o WhatsApp",
+    "Mensagens de WhatsApp com o texto da sua empresa",
     has("cobrancas") && "Controle do que vence e do que atrasou",
-    "Importar planilha, sem digitar tudo de novo",
+    "Importar e exportar planilha",
     extras.length > 0 && capitalize(list.format(extras)),
+    "No celular, como um app",
+    "Seus dados guardados separados das outras empresas",
     "Suporte pelo WhatsApp",
   ];
 
@@ -59,6 +67,8 @@ function describe(segment: Segment): PlanSegment {
     id: segment.id,
     name: segment.name,
     charges: has("cobrancas"),
+    files: has("file-manager"),
+    photos: has("imoveis"),
     included: included.filter((item) => typeof item === "string"),
   };
 }

@@ -1,6 +1,6 @@
 // Planos da mensalidade do SIGRA. Para mudar nome, preço ou o que cada um soma, é só aqui.
 // O que o primeiro plano já traz sai do menu de cada segmento (plan-segments.ts).
-// Quem já assinou continua no plano, no valor e no número de pessoas que contratou.
+// Quem já assinou continua no plano, no valor e nos limites que contratou.
 
 export type Feature = "pix" | "notas";
 
@@ -8,25 +8,40 @@ export const PLANS = [
   {
     id: "essencial",
     name: "Essencial",
-    price: 249.9,
+    price: 429.9,
     summary: "Para quem trabalha sozinho.",
     seats: 1,
+    photos: 5,
+    video: false,
+    storageGb: 5,
+    downloadGb: 10,
+    performance: "Padrão",
     features: [],
   },
   {
     id: "profissional",
     name: "Profissional",
-    price: 499.9,
+    price: 599.9,
     summary: "Para uma equipe pequena.",
     seats: 3,
+    photos: 10,
+    video: true,
+    storageGb: 10,
+    downloadGb: 20,
+    performance: "Reforçado",
     features: ["pix"],
   },
   {
     id: "avancado",
     name: "Avançado",
-    price: 749.9,
+    price: 899.9,
     summary: "Para uma equipe que está crescendo.",
-    seats: 6,
+    seats: 5,
+    photos: 25,
+    video: true,
+    storageGb: 20,
+    downloadGb: 40,
+    performance: "Reforçado",
     features: ["pix", "notas"],
   },
 ] as const satisfies readonly Plan[];
@@ -37,6 +52,11 @@ export const CUSTOM_PLAN = {
   name: "Empresarial",
   summary: "Para empresas maiores.",
   seats: null,
+  photos: null,
+  video: true,
+  storageGb: null,
+  downloadGb: null,
+  performance: "Sob medida",
   features: ["pix", "notas"],
 } as const satisfies Omit<Plan, "price">;
 
@@ -48,8 +68,22 @@ export interface Plan {
   summary: string;
   /** Quantas pessoas entram, contando o dono. null é sem limite. */
   seats: number | null;
+  /** Fotos em cada imóvel. null é combinado na conversa (vale o teto do SIGRA). O banco barra a que passa. */
+  photos: number | null;
+  /** 1 vídeo por imóvel, por link do YouTube: não ocupa o espaço do plano. */
+  video: boolean;
+  /** Para fotos e arquivos. null é combinado na conversa. O banco barra o envio que passa. */
+  storageGb: number | null;
+  /** Downloads por mês. O SIGRA não barra: acompanha, porque a franquia é dividida com os outros clientes. */
+  downloadGb: number | null;
+  /** O tamanho do servidor de cada cliente: "Padrão" é o Micro do Supabase, "Reforçado" é o Small. */
+  performance: "Padrão" | "Reforçado" | "Sob medida";
   features: readonly Feature[];
 }
+
+/** O que vem em cada projeto do Supabase, igual em todos os planos. */
+export const RECORDS_GB = 8;
+export const BACKUP_DAYS = 7;
 
 export type PlanId = (typeof PLANS)[number]["id"];
 export type AnyPlanId = PlanId | typeof CUSTOM_PLAN.id;
@@ -82,7 +116,10 @@ export interface PlanAdds {
 export const PLAN_ADDS: Record<AnyPlanId, PlanAdds> = {
   essencial: { items: [], charges: [], without: null, note: "Cada conta usa um segmento.", chargesNote: null },
   profissional: {
-    items: [`Mais ${PLANS[1].seats - PLANS[0].seats} pessoas, cada uma com o seu acesso`],
+    items: [
+      `Mais ${PLANS[1].seats - PLANS[0].seats} pessoas, cada uma com o seu acesso`,
+      "Resumo do dia separado entre o seu e o da equipe",
+    ],
     charges: [
       "Pix e boleto gerados em cada cobrança",
       "Baixa automática quando o cliente paga",
@@ -104,7 +141,7 @@ export const PLAN_ADDS: Record<AnyPlanId, PlanAdds> = {
     chargesNote: "A nota sai pela conta Asaas da sua empresa, que cobra por nota.",
   },
   empresarial: {
-    items: ["Acessos sem limite para a equipe", "Valor combinado conforme o tamanho da empresa"],
+    items: ["Mais pessoas na equipe", "Espaço, fotos, downloads e valor combinados conforme o tamanho da empresa"],
     charges: [],
     without: null,
     note: null,

@@ -11,6 +11,11 @@ const googleReady = [
 const nextConfig = {
   env: { SIGRA_GOOGLE: googleReady ? "1" : "" },
   reactCompiler: true,
+  // O SIGRA lê as migrações para montar o banco do projeto de cada cliente novo.
+  outputFileTracingIncludes: {
+    "/api/asaas/webhook": ["./supabase/migrations/**"],
+    "/admin/assinaturas": ["./supabase/migrations/**"],
+  },
   compiler: {
     removeConsole: process.env.NODE_ENV === "production",
   },

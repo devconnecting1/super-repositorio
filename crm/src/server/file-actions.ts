@@ -6,10 +6,12 @@ import { z } from "zod";
 
 import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { FILES_BUCKET, fileName, filePath, MAX_FILE_BYTES } from "@/lib/files";
+import { storageRefusal } from "@/lib/storage";
 import { supabaseConfig } from "@/lib/supabase/config";
 
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import { getSession, type Session } from "./session";
+import { getStorageUsage } from "./storage";
 import { randomUUID } from "node:crypto";
 
 const NO_SESSION = "Sua sessão terminou. Entre de novo.";
@@ -32,6 +34,9 @@ export async function prepareUpload(input: z.input<typeof uploadSchema>): Promis
   const config = supabaseConfig();
   if (!session || !config) return { ok: false, error: NO_SESSION };
   if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: await readOnlyMessage() };
+
+  const full = storageRefusal(await getStorageUsage(session), parsed.data.size);
+  if (full) return { ok: false, error: full };
 
   const path = filePath(session.account.companyId, randomUUID(), parsed.data.name);
   const { data, error } = await session.supabase.storage.from(FILES_BUCKET).createSignedUploadUrl(path);

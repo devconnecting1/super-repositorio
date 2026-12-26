@@ -5,7 +5,7 @@ import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:cr
 const VERSION = "v1";
 
 /** Cada uso tem a própria chave, derivada do mesmo segredo. */
-type Purpose = "chave-asaas" | "token-google";
+type Purpose = "chave-asaas" | "token-google" | "senha-banco";
 
 function masterKey(purpose: Purpose) {
   const secret = process.env.SIGRA_COFRE_KEY?.trim() ?? "";
