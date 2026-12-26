@@ -9,6 +9,7 @@ import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
 import { isVaultReady, seal } from "@/lib/cofre";
 import { findByName } from "@/lib/people";
 import type { SupabaseAdmin } from "@/lib/supabase/admin";
+import { reportWarning } from "@/server/errors/watch";
 
 import { AsaasError, getPayment } from "./billing/asaas";
 import { asaasUrl } from "./billing/invoices";
@@ -94,7 +95,7 @@ export async function connectAsaas(input: z.input<typeof connectSchema>): Promis
     await deleteWebhooksFor(auth, url);
     webhookId = (await createWebhook(auth, { url, email, authToken: token })).id;
   } catch (error) {
-    console.error("cobrança: não consegui ligar a conta", error instanceof Error ? error.message : error);
+    reportWarning("cobrança: não consegui ligar a conta", error);
     return { ok: false, error: explainAsaas(error) };
   }
 
@@ -286,7 +287,7 @@ export async function createCharge(input: z.input<typeof boletoSchema>): Promise
       .eq("company_id", companyId);
     if (saved.error) throw new Error(saved.error.message);
   } catch (error) {
-    console.error("cobrança: não consegui criar o boleto", error instanceof Error ? error.message : error);
+    reportWarning("cobrança: não consegui criar o boleto", error);
     await admin.from("charges").update({ gateway_claimed_at: null }).eq("id", chargeId).eq("company_id", companyId);
     return { ok: false, error: explainAsaas(error) };
   }
@@ -324,7 +325,7 @@ export async function refreshCharges(): Promise<SaveResult> {
       }
     }
   } catch (error) {
-    console.error("cobrança: não consegui conferir", error instanceof Error ? error.message : error);
+    reportWarning("cobrança: não consegui conferir", error);
     return { ok: false, error: explainAsaas(error) };
   }
 

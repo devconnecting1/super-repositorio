@@ -9,6 +9,7 @@ import { open } from "@/lib/cofre";
 import { createAdminClient, type SupabaseAdmin } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
 import type { SupabaseServer } from "@/lib/supabase/server";
+import { watchedFetch } from "@/server/errors/watch";
 
 export interface DataProject {
   url: string;
@@ -52,12 +53,16 @@ export const dataProject = cache(async (companyId: string): Promise<DataProject 
 export function userClient(project: DataProject, claims: Claims) {
   return createClient<Database>(project.url, project.publishableKey, {
     accessToken: async () => signToken(project.signingKey, claims),
+    global: { fetch: watchedFetch },
   }) as unknown as SupabaseServer;
 }
 
 /** Com a chave secreta do projeto do cliente, que passa por cima do RLS. */
 export function serviceClient(url: string, secretKey: string): SupabaseAdmin {
-  return createClient<Database>(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  return createClient<Database>(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: watchedFetch },
+  });
 }
 
 /** O acesso com chave secreta aos dados desta empresa, onde quer que eles estejam. */

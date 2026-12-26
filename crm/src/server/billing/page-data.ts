@@ -1,7 +1,9 @@
 // O que a tela Assinatura mostra.
+
 import type { Trial } from "@/lib/billing";
 import { findPlan, planName } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { reportWarning } from "@/server/errors/watch";
 
 import { getSession, type Session } from "../session";
 import { getBoletoLine, getPixQrCode } from "./asaas";
@@ -81,7 +83,7 @@ export async function getBillingPage(): Promise<BillingPage> {
     await syncInvoices(admin, config, companyId, subscriptionId);
   } catch (error) {
     // Com o Asaas fora do ar, a tela mostra o que o banco já tem.
-    console.error("assinatura: não consegui atualizar as faturas", error);
+    reportWarning("assinatura: não consegui atualizar as faturas", error);
   }
 
   const result = await session.supabase.from("invoices").select("*").order("due_date", { ascending: false });
