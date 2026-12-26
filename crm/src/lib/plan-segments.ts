@@ -47,11 +47,14 @@ function describe(segment: Segment): PlanSegment {
   const included = [
     records.length > 0 && capitalize(list.format(records)),
     `${capitalize(segment.contact)}s com ficha e atalho para o WhatsApp`,
-    has("crm") && `${segment.funnel ?? "Funil de vendas"} para acompanhar cada etapa`,
+    `Link de captação para o ${segment.contact} se cadastrar sozinho`,
+    has("crm") && `${segment.funnel ?? "Funil de vendas"} com as etapas do seu jeito`,
     has("calendar") && "Agenda e tarefas, com lembrete pronto para o WhatsApp",
+    "Mensagens de WhatsApp com o texto da sua empresa",
     has("cobrancas") && "Controle do que vence e do que atrasou",
-    "Importar planilha, sem digitar tudo de novo",
+    "Importar e exportar planilha",
     extras.length > 0 && capitalize(list.format(extras)),
+    "No celular, como um app",
     "Suporte pelo WhatsApp",
   ];
 

@@ -82,7 +82,10 @@ export interface PlanAdds {
 export const PLAN_ADDS: Record<AnyPlanId, PlanAdds> = {
   essencial: { items: [], charges: [], without: null, note: "Cada conta usa um segmento.", chargesNote: null },
   profissional: {
-    items: [`Mais ${PLANS[1].seats - PLANS[0].seats} pessoas, cada uma com o seu acesso`],
+    items: [
+      `Mais ${PLANS[1].seats - PLANS[0].seats} pessoas, cada uma com o seu acesso`,
+      "Resumo do dia separado entre o seu e o da equipe",
+    ],
     charges: [
       "Pix e boleto gerados em cada cobrança",
       "Baixa automática quando o cliente paga",
