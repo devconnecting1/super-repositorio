@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--fundo);
+  --color-foreground: var(--texto);
+  --color-aviso: var(--fundo-do-aviso);
+  --font-sans: var(--font-geist-sans);
+}
+
+:root {
+  --fundo: #000000;
+  --texto: #d4d4d4;
+  --fundo-do-aviso: #202020;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --fundo: #ffffff;
+  --texto: #262626;
+  --fundo-do-aviso: #f0f0f0;
+  color-scheme: light;
+}
+
+/* Abztract supplies its own seed-aware actions and shares settings by URL. */
+.dialkit-root .dialkit-panel {
+  --toolbar-height: 0px;
+}
+
+.dialkit-root .dialkit-panel .dialkit-panel-controls > .dialkit-panel-header > .dialkit-panel-actions,
+.dialkit-root .dialkit-tools,
+.dialkit-root .dialkit-pin,
+.dialkit-root .dialkit-tick {
+  display: none;
+}
