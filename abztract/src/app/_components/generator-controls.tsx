@@ -48,6 +48,8 @@ function applyEdits<T extends Record<string, string | number | boolean>>(
 
 export function GeneratorControls({ values, theme, onChange, onCopy, onDownload }: ControlsProps) {
   const [ready, setReady] = useState(false);
+  // No celular o painel começa recolhido, para não cobrir o desenho.
+  const [startOpen] = useState(() => window.matchMedia("(min-width: 761px)").matches);
   const { family, style } = values.shape;
   const { overlay, layers } = values.composition;
   const layered = layers > 1;
@@ -123,5 +125,5 @@ export function GeneratorControls({ values, theme, onChange, onCopy, onDownload 
     onChange(edited);
   }, [config, controls, getValues, labels, onChange]);
 
-  return ready ? <DialRoot theme={theme} productionEnabled /> : null;
+  return ready ? <DialRoot theme={theme} defaultOpen={startOpen} productionEnabled /> : null;
 }
