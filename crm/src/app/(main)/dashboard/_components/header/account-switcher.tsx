@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useState } from "react";
+import { useState } from "react";
 
 import Link from "next/link";
 
@@ -8,6 +8,7 @@ import { cn } from "cn";
 import { Bell, Check, CreditCard, Download, LogIn, LogOut, Settings } from "lucide-react";
 
 import { InstallHelp, useInstallApp } from "@/components/install-app";
+import { SignOutDialog } from "@/components/sign-out-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -23,7 +24,6 @@ import { BILLING_PATH } from "@/lib/billing";
 import { useMe } from "@/lib/profile-choice.client";
 import { PROFILE_PATH } from "@/lib/settings";
 import { getInitials } from "@/lib/utils";
-import { signOut } from "@/server/auth-actions";
 
 const ROLE_LABELS: Record<string, string> = { administrator: "Administrador", admin: "Admin", owner: "Dono da conta" };
 
@@ -42,6 +42,7 @@ export function AccountSwitcher({
   const account = useAccount();
   const adminView = useAdminView();
   const app = useInstallApp();
+  const [leaving, setLeaving] = useState(false);
   const [activeId, setActiveId] = useState(users[0]?.id);
   // Com conta aparece só ela; sem conta, o usuário de exemplo leva o nome e a foto de quem está usando.
   const people = account
@@ -127,7 +128,7 @@ export function AccountSwitcher({
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           {account ? (
-            <DropdownMenuItem onSelect={() => startTransition(signOut)}>
+            <DropdownMenuItem onSelect={() => setLeaving(true)}>
               <LogOut />
               Sair
             </DropdownMenuItem>
@@ -142,6 +143,7 @@ export function AccountSwitcher({
         </DropdownMenuContent>
       </DropdownMenu>
       <InstallHelp open={app.helpOpen} onOpenChange={app.setHelpOpen} />
+      <SignOutDialog open={leaving} onOpenChange={setLeaving} />
     </>
   );
 }

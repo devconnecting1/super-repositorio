@@ -1,10 +1,13 @@
 "use client";
 
+import { useState } from "react";
+
 import Link from "next/link";
 
 import { EllipsisVertical, LogOut, Settings, UserRound } from "lucide-react";
 import { siFacebook, siInstagram, siWhatsapp } from "simple-icons";
 
+import { SignOutDialog } from "@/components/sign-out-dialog";
 import { SimpleIcon } from "@/components/simple-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -44,6 +47,7 @@ export function ChatSidebar() {
   const me = useMe();
   const { state } = useSidebar();
   const _isCollapsed = state === "collapsed";
+  const [leaving, setLeaving] = useState(false);
 
   return (
     <Sidebar
@@ -148,7 +152,7 @@ export function ChatSidebar() {
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setLeaving(true)}>
                   <LogOut />
                   Sair
                 </DropdownMenuItem>
@@ -157,6 +161,7 @@ export function ChatSidebar() {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
+      <SignOutDialog open={leaving} onOpenChange={setLeaving} />
     </Sidebar>
   );
 }

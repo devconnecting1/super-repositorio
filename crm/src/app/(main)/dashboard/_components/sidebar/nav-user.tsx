@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition } from "react";
+import { useState } from "react";
 
 import Link from "next/link";
 
@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { InstallHelp, useInstallApp } from "@/components/install-app";
+import { SignOutDialog } from "@/components/sign-out-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -34,7 +35,6 @@ import { BILLING_PATH } from "@/lib/billing";
 import { leaveAdminView } from "@/lib/leave-admin-view.client";
 import { PROFILE_PATH } from "@/lib/settings";
 import { getInitials } from "@/lib/utils";
-import { signOut } from "@/server/auth-actions";
 
 export function NavUser({
   user,
@@ -50,6 +50,7 @@ export function NavUser({
   const { isMobile, setOpenMobile } = useSidebar();
   const account = useAccount();
   const app = useInstallApp();
+  const [leaving, setLeaving] = useState(false);
 
   return (
     <SidebarMenu>
@@ -132,7 +133,7 @@ export function NavUser({
               </DropdownMenuGroup>
             ) : null}
             {account ? (
-              <DropdownMenuItem onSelect={() => startTransition(signOut)}>
+              <DropdownMenuItem onSelect={() => setLeaving(true)}>
                 <LogOut />
                 Sair
               </DropdownMenuItem>
@@ -155,6 +156,7 @@ export function NavUser({
           </DropdownMenuContent>
         </DropdownMenu>
         <InstallHelp open={app.helpOpen} onOpenChange={app.setHelpOpen} />
+        <SignOutDialog open={leaving} onOpenChange={setLeaving} />
       </SidebarMenuItem>
     </SidebarMenu>
   );
