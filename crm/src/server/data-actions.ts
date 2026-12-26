@@ -14,6 +14,7 @@ import { PHOTOS_BUCKET } from "@/lib/photos";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
+import { mirrorCompany } from "./client-project/mirror";
 import { settleOutsideAsaas } from "./cobranca/settle";
 import { setCompanyCookies } from "./company-cookies";
 import { syncAgenda } from "./google/agenda";
@@ -94,17 +95,17 @@ const newClientSchema = clientSchema.extend({
 });
 
 export async function addClient(input: z.input<typeof newClientSchema>): Promise<SaveResult> {
-  return save(newClientSchema, input, "/dashboard/clientes", async (data, { supabase, account }) => {
+  return save(newClientSchema, input, "/dashboard/clientes", async (data, { db, account }) => {
     const { nextStep, nextDue, ...person } = data;
     const row = { ...toRow(person), company_id: account.companyId };
-    if (!nextStep) return supabase.from("clients").insert(row);
+    if (!nextStep) return db.from("clients").insert(row);
 
-    const added = await supabase.from("clients").insert(row).select("id").single();
+    const added = await db.from("clients").insert(row).select("id").single();
     if (added.error) return added;
     const task = { title: nextStep, due_date: nextDue, client_id: added.data.id, company_id: account.companyId };
-    const step = await supabase.from("tasks").insert(task);
+    const step = await db.from("tasks").insert(task);
     // Sem o passo, desfaz o cadastro: tentar de novo não pode criar a pessoa duas vezes.
-    if (step.error) await supabase.from("clients").delete().eq("id", added.data.id);
+    if (step.error) await db.from("clients").delete().eq("id", added.data.id);
     return step;
   });
 }
@@ -122,7 +123,7 @@ const importClientsSchema = batch(clientSchema.extend({ note: z.string().trim().
 
 /** Cadastra as pessoas de uma planilha. As anotações vão para o histórico de cada uma. */
 export async function importClients(input: z.input<typeof importClientsSchema>): Promise<SaveResult> {
-  return save(importClientsSchema, input, "/dashboard/clientes", async (people, { supabase, account }) => {
+  return save(importClientsSchema, input, "/dashboard/clientes", async (people, { db, account }) => {
     const createdAt = inSheetOrder();
     const rows = people.map(({ note, responsibleId, ...person }, index) => ({
       ...person,
@@ -132,7 +133,7 @@ export async function importClients(input: z.input<typeof importClientsSchema>):
       responsible_id: responsibleId ?? account.userId,
       created_at: createdAt(index),
     }));
-    const added = await supabase.from("clients").insert(rows);
+    const added = await db.from("clients").insert(rows);
     if (added.error) return added;
 
     const day = todayInBrazil();
@@ -150,10 +151,10 @@ export async function importClients(input: z.input<typeof importClientsSchema>):
         : [],
     );
     if (notes.length === 0) return added;
-    const noted = await supabase.from("client_notes").insert(notes);
+    const noted = await db.from("client_notes").insert(notes);
     // Sem as anotações, desfaz a parte: tentar de novo não pode criar as pessoas duas vezes.
     if (noted.error) {
-      await supabase
+      await db
         .from("clients")
         .delete()
         .in(
@@ -168,8 +169,8 @@ export async function importClients(input: z.input<typeof importClientsSchema>):
 const clientUpdateSchema = clientSchema.extend({ id });
 
 export async function updateClient(input: z.input<typeof clientUpdateSchema>): Promise<SaveResult> {
-  return save(clientUpdateSchema, input, "/dashboard/clientes", ({ id: clientId, ...data }, { supabase }) =>
-    supabase.from("clients").update(toRow(data)).eq("id", clientId),
+  return save(clientUpdateSchema, input, "/dashboard/clientes", ({ id: clientId, ...data }, { db }) =>
+    db.from("clients").update(toRow(data)).eq("id", clientId),
   );
 }
 
@@ -177,8 +178,8 @@ const moveSchema = z.object({ id, stage: z.string().trim().min(1).max(40) });
 
 /** Muda a etapa pelo funil. */
 export async function moveClient(input: z.input<typeof moveSchema>): Promise<SaveResult> {
-  return save(moveSchema, input, "/dashboard/crm", (data, { supabase }) =>
-    supabase.from("clients").update({ stage: data.stage }).eq("id", data.id),
+  return save(moveSchema, input, "/dashboard/crm", (data, { db }) =>
+    db.from("clients").update({ stage: data.stage }).eq("id", data.id),
   );
 }
 
@@ -192,11 +193,11 @@ const lostSchema = z.object({
 
 /** Tira a pessoa do funil, com o motivo anotado no histórico. Nada é apagado. */
 export async function markLost(input: z.input<typeof lostSchema>): Promise<SaveResult> {
-  return save(lostSchema, input, "/dashboard/clientes", async (data, { supabase, account }) => {
+  return save(lostSchema, input, "/dashboard/clientes", async (data, { db, account }) => {
     const today = todayInBrazil();
-    const lost = await supabase.from("clients").update({ lost_on: today, lost_reason: data.reason }).eq("id", data.id);
+    const lost = await db.from("clients").update({ lost_on: today, lost_reason: data.reason }).eq("id", data.id);
     if (lost.error) return lost;
-    const note = await supabase.from("client_notes").insert({
+    const note = await db.from("client_notes").insert({
       client_id: data.id,
       kind: "anotacao",
       body: lostNote(data.reason, data.detail),
@@ -204,20 +205,16 @@ export async function markLost(input: z.input<typeof lostSchema>): Promise<SaveR
       company_id: account.companyId,
     });
     if (note.error || !data.closeSteps) return note;
-    return supabase
-      .from("tasks")
-      .update({ done_at: new Date().toISOString() })
-      .eq("client_id", data.id)
-      .is("done_at", null);
+    return db.from("tasks").update({ done_at: new Date().toISOString() }).eq("client_id", data.id).is("done_at", null);
   });
 }
 
 /** Volta a pessoa para o funil, na etapa em que estava. */
 export async function reopenClient(clientId: string): Promise<SaveResult> {
-  return save(id, clientId, "/dashboard/clientes", async (data, { supabase, account }) => {
-    const back = await supabase.from("clients").update({ lost_on: null, lost_reason: "" }).eq("id", data);
+  return save(id, clientId, "/dashboard/clientes", async (data, { db, account }) => {
+    const back = await db.from("clients").update({ lost_on: null, lost_reason: "" }).eq("id", data);
     if (back.error) return back;
-    return supabase.from("client_notes").insert({
+    return db.from("client_notes").insert({
       client_id: data,
       kind: "anotacao",
       body: "Voltou para o funil.",
@@ -228,18 +225,16 @@ export async function reopenClient(clientId: string): Promise<SaveResult> {
 }
 
 export async function deleteClient(clientId: string): Promise<SaveResult> {
-  return save(id, clientId, "/dashboard/clientes", (data, { supabase }) =>
-    supabase.from("clients").delete().eq("id", data),
-  );
+  return save(id, clientId, "/dashboard/clientes", (data, { db }) => db.from("clients").delete().eq("id", data));
 }
 
 const chargeSchema = z.object({ person: name, description: long, value: money, due: day });
 
 export async function addCharge(input: z.input<typeof chargeSchema>): Promise<SaveResult> {
-  return save(chargeSchema, input, "/dashboard/cobrancas", (data, { supabase, account }) => {
+  return save(chargeSchema, input, "/dashboard/cobrancas", (data, { db, account }) => {
     const { due, description, ...charge } = data;
     const row = { ...charge, description: description || "Cobrança", due_date: due, company_id: account.companyId };
-    return supabase.from("charges").insert(row);
+    return db.from("charges").insert(row);
   });
 }
 
@@ -248,7 +243,7 @@ export async function payCharge(chargeId: string): Promise<SaveResult> {
     // Com boleto aberto no Asaas, ele é encerrado lá antes, para o cliente não continuar sendo avisado.
     const problem = await settleOutsideAsaas(session, data);
     if (problem) return { error: { message: problem, show: true } };
-    return session.supabase.from("charges").update({ paid_at: new Date().toISOString() }).eq("id", data);
+    return session.db.from("charges").update({ paid_at: new Date().toISOString() }).eq("id", data);
   });
 }
 
@@ -262,35 +257,35 @@ const catalogSchema = z.object({
 });
 
 export async function saveCatalogItem(input: z.input<typeof catalogSchema>): Promise<SaveResult> {
-  return save(catalogSchema, input, `/dashboard/${input.kind}`, (data, { supabase, account }) => {
+  return save(catalogSchema, input, `/dashboard/${input.kind}`, (data, { db, account }) => {
     const { id: itemId, ...item } = data;
-    if (itemId) return supabase.from("catalog_items").update(item).eq("id", itemId);
-    return supabase.from("catalog_items").insert({ ...item, company_id: account.companyId });
+    if (itemId) return db.from("catalog_items").update(item).eq("id", itemId);
+    return db.from("catalog_items").insert({ ...item, company_id: account.companyId });
   });
 }
 
 const activeSchema = z.object({ kind: catalogKind, id, active: z.boolean() });
 
 export async function setCatalogItemActive(input: z.input<typeof activeSchema>): Promise<SaveResult> {
-  return save(activeSchema, input, `/dashboard/${input.kind}`, (data, { supabase }) =>
-    supabase.from("catalog_items").update({ active: data.active }).eq("id", data.id),
+  return save(activeSchema, input, `/dashboard/${input.kind}`, (data, { db }) =>
+    db.from("catalog_items").update({ active: data.active }).eq("id", data.id),
   );
 }
 
 const ticketSchema = z.object({ kind: boardKind, person: name, description: long, value: amount });
 
 export async function addTicket(input: z.input<typeof ticketSchema>): Promise<SaveResult> {
-  return save(ticketSchema, input, `/dashboard/${input.kind}`, (data, { supabase, account }) => {
+  return save(ticketSchema, input, `/dashboard/${input.kind}`, (data, { db, account }) => {
     const description = data.description || "Sem descrição";
-    return supabase.from("tickets").insert({ ...data, description, company_id: account.companyId });
+    return db.from("tickets").insert({ ...data, description, company_id: account.companyId });
   });
 }
 
 const stageSchema = z.object({ kind: boardKind, id, stage: z.number().int().min(0).max(3) });
 
 export async function moveTicket(input: z.input<typeof stageSchema>): Promise<SaveResult> {
-  return save(stageSchema, input, `/dashboard/${input.kind}`, (data, { supabase }) =>
-    supabase.from("tickets").update({ stage: data.stage }).eq("id", data.id),
+  return save(stageSchema, input, `/dashboard/${input.kind}`, (data, { db }) =>
+    db.from("tickets").update({ stage: data.stage }).eq("id", data.id),
   );
 }
 
@@ -306,7 +301,7 @@ export async function addEvent(input: z.input<typeof eventSchema>): Promise<Save
   const result = await save(eventSchema, input, `/dashboard/${input.kind}`, async (data, session) => {
     const { startsAt, ...event } = data;
     const row = { ...event, starts_at: startsAt, company_id: session.account.companyId };
-    const added = await session.supabase.from("events").insert(row).select("id").single();
+    const added = await session.db.from("events").insert(row).select("id").single();
     if (!added.error) warning = await syncAgenda(session, { put: { ...event, id: added.data.id, startsAt } });
     return added;
   });
@@ -319,7 +314,7 @@ const moveEventSchema = z.object({ kind: agendaKind, id, startsAt: z.iso.datetim
 export async function moveEvent(input: z.input<typeof moveEventSchema>): Promise<SaveResult> {
   let warning: string | undefined;
   const result = await save(moveEventSchema, input, `/dashboard/${input.kind}`, async (data, session) => {
-    const moved = await session.supabase
+    const moved = await session.db
       .from("events")
       .update({ starts_at: data.startsAt })
       .eq("id", data.id)
@@ -340,7 +335,7 @@ const removeEventSchema = z.object({ kind: agendaKind, id });
 export async function deleteEvent(input: z.input<typeof removeEventSchema>): Promise<SaveResult> {
   let warning: string | undefined;
   const result = await save(removeEventSchema, input, `/dashboard/${input.kind}`, async (data, session) => {
-    const removed = await session.supabase.from("events").delete().eq("id", data.id).select("id");
+    const removed = await session.db.from("events").delete().eq("id", data.id).select("id");
     // Só tira do Google o que saiu mesmo daqui.
     if (removed.data?.length) warning = await syncAgenda(session, { remove: data.id });
     return removed;
@@ -359,9 +354,9 @@ const recordSchema = z.object({
 });
 
 export async function addRecord(input: z.input<typeof recordSchema>): Promise<SaveResult> {
-  return save(recordSchema, input, `/dashboard/${input.kind}`, (data, { supabase, account }) => {
+  return save(recordSchema, input, `/dashboard/${input.kind}`, (data, { db, account }) => {
     const { due, ...record } = data;
-    return supabase.from("records").insert({ ...record, due_date: due, company_id: account.companyId });
+    return db.from("records").insert({ ...record, due_date: due, company_id: account.companyId });
   });
 }
 
@@ -371,7 +366,7 @@ const importPropertiesSchema = batch(
 
 /** Cadastra os imóveis de uma planilha. */
 export async function importProperties(input: z.input<typeof importPropertiesSchema>): Promise<SaveResult> {
-  return save(importPropertiesSchema, input, "/dashboard/imoveis", (properties, { supabase, account }) => {
+  return save(importPropertiesSchema, input, "/dashboard/imoveis", (properties, { db, account }) => {
     const createdAt = inSheetOrder();
     const rows = properties.map((property, index) => ({
       ...property,
@@ -380,30 +375,30 @@ export async function importProperties(input: z.input<typeof importPropertiesSch
       company_id: account.companyId,
       created_at: createdAt(index),
     }));
-    return supabase.from("records").insert(rows);
+    return db.from("records").insert(rows);
   });
 }
 
 const recordUpdateSchema = recordSchema.extend({ id });
 
 export async function updateRecord(input: z.input<typeof recordUpdateSchema>): Promise<SaveResult> {
-  return save(recordUpdateSchema, input, `/dashboard/${input.kind}`, (data, { supabase }) => {
+  return save(recordUpdateSchema, input, `/dashboard/${input.kind}`, (data, { db }) => {
     const { id: recordId, kind, due, value, deal, ...record } = data;
     // Campo apagado no formulário é apagado no banco.
     const row = { ...record, due_date: due ?? null, value: value ?? null, deal: deal ?? null };
-    return supabase.from("records").update(row).eq("id", recordId).eq("kind", kind);
+    return db.from("records").update(row).eq("id", recordId).eq("kind", kind);
   });
 }
 
 const removeRecordSchema = z.object({ kind: recordKind, id });
 
 export async function deleteRecord(input: z.input<typeof removeRecordSchema>): Promise<SaveResult> {
-  return save(removeRecordSchema, input, `/dashboard/${input.kind}`, async (data, { supabase }) => {
+  return save(removeRecordSchema, input, `/dashboard/${input.kind}`, async (data, { db }) => {
     // As linhas das fotos saem junto com o imóvel no banco; os arquivos precisam sair daqui.
-    const photos = await supabase.from("record_photos").select("path").eq("record_id", data.id);
-    const removed = await supabase.from("records").delete().eq("id", data.id).eq("kind", data.kind);
+    const photos = await db.from("record_photos").select("path").eq("record_id", data.id);
+    const removed = await db.from("records").delete().eq("id", data.id).eq("kind", data.kind);
     if (!removed.error && photos.data?.length) {
-      await supabase.storage.from(PHOTOS_BUCKET).remove(photos.data.map((photo) => photo.path));
+      await db.storage.from(PHOTOS_BUCKET).remove(photos.data.map((photo) => photo.path));
     }
     return removed;
   });
@@ -412,8 +407,8 @@ export async function deleteRecord(input: z.input<typeof removeRecordSchema>): P
 const statusSchema = z.object({ kind: recordKind, id, status: z.string().trim().min(1).max(40) });
 
 export async function setRecordStatus(input: z.input<typeof statusSchema>): Promise<SaveResult> {
-  return save(statusSchema, input, `/dashboard/${input.kind}`, (data, { supabase }) =>
-    supabase.from("records").update({ status: data.status }).eq("id", data.id),
+  return save(statusSchema, input, `/dashboard/${input.kind}`, (data, { db }) =>
+    db.from("records").update({ status: data.status }).eq("id", data.id),
   );
 }
 
@@ -445,6 +440,7 @@ export async function saveCompany(input: z.input<typeof companySchema>): Promise
   if (result.ok) {
     await setCompanyCookies(input.segment, input.teamSize);
     if (before) {
+      await mirrorCompany(before.account.companyId);
       await prepareSamples(before, input.segment, input.teamSize);
       revalidatePath("/dashboard", "layout");
     }
@@ -455,8 +451,10 @@ export async function saveCompany(input: z.input<typeof companySchema>): Promise
 const profileSchema = z.string().trim().min(1).max(60);
 
 export async function saveDisplayName(value: string): Promise<SaveResult> {
-  const write = async (data: string, { supabase }: Session) => {
+  const write = async (data: string, { supabase, account }: Session) => {
     const { error } = await supabase.auth.updateUser({ data: { name: data } });
+    // O nome aparece na equipe, que o projeto do cliente espelha.
+    if (!error) await mirrorCompany(account.companyId);
     return { error };
   };
   return save(profileSchema, value, "/dashboard/profile", write, { evenWhenOverdue: true });
@@ -470,19 +468,19 @@ const taskSchema = z.object({
 });
 
 export async function addTask(input: z.input<typeof taskSchema>): Promise<SaveResult> {
-  return save(taskSchema, input, "/dashboard/tasks", (data, { supabase, account }) => {
+  return save(taskSchema, input, "/dashboard/tasks", (data, { db, account }) => {
     const { title, due, clientId } = data;
     // Sem pessoa, a coluna nem vai no pedido.
     const row = { title, due_date: due, client_id: clientId, company_id: account.companyId };
-    return supabase.from("tasks").insert(row);
+    return db.from("tasks").insert(row);
   });
 }
 
 const doneSchema = z.object({ id, done: z.boolean() });
 
 export async function setTaskDone(input: z.input<typeof doneSchema>): Promise<SaveResult> {
-  return save(doneSchema, input, "/dashboard/tasks", (data, { supabase }) =>
-    supabase
+  return save(doneSchema, input, "/dashboard/tasks", (data, { db }) =>
+    db
       .from("tasks")
       .update({ done_at: data.done ? new Date().toISOString() : null })
       .eq("id", data.id),
@@ -490,7 +488,7 @@ export async function setTaskDone(input: z.input<typeof doneSchema>): Promise<Sa
 }
 
 export async function deleteTask(taskId: string): Promise<SaveResult> {
-  return save(id, taskId, "/dashboard/tasks", (data, { supabase }) => supabase.from("tasks").delete().eq("id", data));
+  return save(id, taskId, "/dashboard/tasks", (data, { db }) => db.from("tasks").delete().eq("id", data));
 }
 
 const noteSchema = z
@@ -505,8 +503,8 @@ const noteSchema = z
 
 /** Registra um contato ou uma anotação na ficha. O banco atualiza o último contato. */
 export async function addNote(input: z.input<typeof noteSchema>): Promise<SaveResult> {
-  return save(noteSchema, input, "/dashboard/clientes", (data, { supabase, account }) =>
-    supabase.from("client_notes").insert({
+  return save(noteSchema, input, "/dashboard/clientes", (data, { db, account }) =>
+    db.from("client_notes").insert({
       client_id: data.clientId,
       kind: data.kind,
       body: data.body,
@@ -517,7 +515,5 @@ export async function addNote(input: z.input<typeof noteSchema>): Promise<SaveRe
 }
 
 export async function deleteNote(noteId: string): Promise<SaveResult> {
-  return save(id, noteId, "/dashboard/clientes", (data, { supabase }) =>
-    supabase.from("client_notes").delete().eq("id", data),
-  );
+  return save(id, noteId, "/dashboard/clientes", (data, { db }) => db.from("client_notes").delete().eq("id", data));
 }

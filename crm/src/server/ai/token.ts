@@ -5,10 +5,11 @@ import type { AiStatus } from "@/lib/ai";
 import { supabaseConfig } from "@/lib/supabase/config";
 import type { Database } from "@/lib/supabase/database.types";
 import type { SupabaseServer } from "@/lib/supabase/server";
+import { dataProject, userClient } from "@/server/client-project/data";
 import { reportWarning } from "@/server/errors/watch";
 
 export type Caller =
-  | { ok: true; supabase: SupabaseServer; userId: string; status: AiStatus }
+  | { ok: true; supabase: SupabaseServer; db: SupabaseServer; userId: string; status: AiStatus }
   | { ok: false; reason: "no-token" | "invalid" | "disconnected" | "unavailable" };
 
 export async function identifyCaller(authorization: string | null): Promise<Caller> {
@@ -36,5 +37,9 @@ export async function identifyCaller(authorization: string | null): Promise<Call
   }
   if (!status.data) return { ok: false, reason: "disconnected" };
 
-  return { ok: true, supabase, userId: claims.sub, status: status.data };
+  const project = await dataProject(status.data.company_id);
+  const db = project
+    ? userClient(project, { sub: claims.sub, email: claims.email, client_id: String(claims.client_id) })
+    : supabase;
+  return { ok: true, supabase, db, userId: claims.sub, status: status.data };
 }

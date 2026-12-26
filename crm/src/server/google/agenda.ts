@@ -42,7 +42,7 @@ export async function syncAgenda({ account }: Session, change: Change) {
 }
 
 /** Os compromissos de hoje em diante, para irem ao Google assim que a pessoa conecta. */
-export async function upcomingEvents({ supabase }: Session): Promise<SigraEvent[]> {
+export async function upcomingEvents({ db: supabase }: Session): Promise<SigraEvent[]> {
   const { data } = await supabase
     .from("events")
     .select("*")

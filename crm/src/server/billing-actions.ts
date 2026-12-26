@@ -22,6 +22,7 @@ import { syncInvoices } from "./billing/invoices";
 import { isOwner } from "./billing/page-data";
 import { seatsRefusal } from "./billing/plan";
 import { getTrialState } from "./billing/state";
+import { mirrorCompany } from "./client-project/mirror";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
 
@@ -75,7 +76,12 @@ export async function subscribe(input: z.input<typeof subscribeSchema>): Promise
   if (refusal) return { ok: false, error: refusal };
 
   // Uma linha por empresa antes de falar com o Asaas: dois cliques não viram duas assinaturas.
-  const contracted = { plan: chosen.id, seats: chosen.seats };
+  const contracted = {
+    plan: chosen.id,
+    seats: chosen.seats,
+    storage_gb: chosen.storageGb,
+    photos_per_record: chosen.photos,
+  };
   const claim = await admin
     .from("subscriptions")
     .insert({ company_id: companyId, value: price, contact_phone: phone, ...contracted });
@@ -88,6 +94,7 @@ export async function subscribe(input: z.input<typeof subscribeSchema>): Promise
       .single();
     if (current.error) return { ok: false, error: UNAVAILABLE };
     if (current.data.asaas_subscription_id) {
+      await mirrorCompany(companyId);
       revalidatePath(BILLING_PATH);
       return { ok: true };
     }
@@ -133,6 +140,7 @@ export async function subscribe(input: z.input<typeof subscribeSchema>): Promise
   }
 
   // A tela recarrega e busca a primeira fatura.
+  await mirrorCompany(companyId);
   revalidatePath(BILLING_PATH);
   return { ok: true };
 }

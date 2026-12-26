@@ -7,6 +7,7 @@ import { z } from "zod";
 import { MODULES } from "@/data/modules";
 import { ALWAYS_ON } from "@/lib/access";
 
+import { mirrorCompany } from "./client-project/mirror";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
 
@@ -30,6 +31,7 @@ export async function saveHiddenModules(hidden: string[]): Promise<SaveResult> {
     .eq("id", session.account.companyId);
   if (error) return { ok: false, error: "Não consegui salvar. Tente de novo." };
 
+  await mirrorCompany(session.account.companyId);
   revalidatePath("/dashboard", "layout");
   return { ok: true };
 }

@@ -1,12 +1,12 @@
 // O que a tela Notas fiscais e o botão "Emitir nota" mostram.
 
 import { NFSE_PENDING, type NfseNote } from "@/lib/nfse";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { type CompanyAsaas, getCompanyAsaas } from "@/server/cobranca/conta";
 import { reportWarning } from "@/server/errors/watch";
 
 import { isOwner } from "../billing/page-data";
 import { planRefusal } from "../billing/plan";
+import { dataAdmin } from "../client-project/data";
 import { getSession, type Session } from "../session";
 import { type AsaasConnection, hasFiscalInfo, listServices, type MunicipalService } from "./api";
 import { type NfseSettings, refreshNote } from "./emit";
@@ -25,7 +25,7 @@ export interface NfseSetup {
 
 export type NfsePage = { state: "demo" } | (NfseSetup & { state: "ready"; notes: NfseNote[] });
 
-export async function getSettings({ supabase }: Session): Promise<NfseSettings | null> {
+export async function getSettings({ db: supabase }: Session): Promise<NfseSettings | null> {
   const { data, error } = await supabase.from("nfse_settings").select("*").maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) return null;
@@ -45,9 +45,9 @@ export async function getSettings({ supabase }: Session): Promise<NfseSettings |
 
 /** Pergunta ao Asaas como estão as notas que ainda podem mudar. */
 export async function refreshPending(session: Session, conn: AsaasConnection) {
-  const admin = createAdminClient();
+  const admin = await dataAdmin(session.account.companyId);
   if (!admin) return;
-  const { data, error } = await session.supabase
+  const { data, error } = await session.db
     .from("nfse_notes")
     .select("id, asaas_invoice_id, created_at")
     .in("status", NFSE_PENDING)
@@ -66,7 +66,7 @@ export async function refreshPending(session: Session, conn: AsaasConnection) {
   }
 }
 
-export async function listNotes({ supabase }: Session): Promise<NfseNote[]> {
+export async function listNotes({ db: supabase }: Session): Promise<NfseNote[]> {
   const { data, error } = await supabase
     .from("nfse_notes")
     .select("*")
@@ -138,7 +138,7 @@ export async function getNfsePage(): Promise<NfsePage> {
 export async function listNotedCharges() {
   const session = await getSession();
   if (!session) return null;
-  const { data, error } = await session.supabase
+  const { data, error } = await session.db
     .from("nfse_notes")
     .select("charge_id, status")
     .not("status", "in", "(erro,cancelada)");

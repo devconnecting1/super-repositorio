@@ -10,6 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { reportWarning } from "@/server/errors/watch";
 
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
+import { dataAdmin } from "./client-project/data";
 import type { SaveResult } from "./data-actions";
 import { isGoogleReady } from "./google/config";
 import { accessTokenFor, removeConnection, storedConnections } from "./google/connections";
@@ -66,7 +67,8 @@ export async function sendEmail(input: z.input<typeof emailSchema>): Promise<Sav
   }
 
   const { to, subject, body } = parsed.data;
-  const logged = await admin.from("sent_emails").insert({
+  const data = await dataAdmin(companyId);
+  const logged = await (data ?? admin).from("sent_emails").insert({
     company_id: companyId,
     user_id: userId,
     from_email: row.google_email,

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { messagesSchema, type ReadyMessage } from "@/lib/messages";
 
+import { mirrorCompany } from "./client-project/mirror";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
 
@@ -25,6 +26,7 @@ export async function saveReadyMessages(messages: ReadyMessage[] | null): Promis
     .eq("id", session.account.companyId);
   if (error) return { ok: false, error: "Não consegui salvar. Tente de novo." };
 
+  await mirrorCompany(session.account.companyId);
   revalidatePath("/dashboard", "layout");
   return { ok: true };
 }

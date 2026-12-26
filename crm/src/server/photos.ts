@@ -9,11 +9,11 @@ const PAGE = 1000;
 const BATCH = 100;
 
 /** Um link para cada caminho, na mesma ordem; "" quando não deu. */
-export async function signedUrls({ supabase }: Session, paths: string[]) {
+export async function signedUrls({ db }: Session, paths: string[]) {
   const urls: string[] = [];
   for (let from = 0; from < paths.length; from += BATCH) {
     const chunk = paths.slice(from, from + BATCH);
-    const { data } = await supabase.storage.from(PHOTOS_BUCKET).createSignedUrls(chunk, HOUR);
+    const { data } = await db.storage.from(PHOTOS_BUCKET).createSignedUrls(chunk, HOUR);
     urls.push(...chunk.map((_, index) => data?.[index]?.signedUrl ?? ""));
   }
   return urls;
@@ -26,7 +26,7 @@ export async function listCovers(): Promise<Covers | null> {
 
   const found = new Map<string, { path: string; count: number }>();
   for (let from = 0; ; from += PAGE) {
-    const { data, error } = await session.supabase
+    const { data, error } = await session.db
       .from("record_photos")
       .select("record_id, path")
       .order("position")

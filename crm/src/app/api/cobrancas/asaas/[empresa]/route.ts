@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 import { sameSecret } from "@/lib/admin";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { AsaasError, getPayment, type Payment } from "@/server/billing/asaas";
+import { dataAdmin } from "@/server/client-project/data";
 import { getCompanyAsaas } from "@/server/cobranca/conta";
 import { applyPayment } from "@/server/cobranca/sync";
 
@@ -15,7 +15,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ emp
   const { empresa } = await params;
   const received = Response.json({ received: true });
   if (!z.uuid().safeParse(empresa).success) return new Response(null, { status: 404 });
-  const admin = createAdminClient();
+  const admin = await dataAdmin(empresa);
   // Sem configuração, o erro faz o Asaas tentar de novo depois, em vez de o aviso se perder.
   if (!admin) return new Response(null, { status: 503 });
 

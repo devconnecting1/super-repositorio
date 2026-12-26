@@ -149,6 +149,7 @@ type RecordRow = Owned & {
   due_date: string | null;
   deal: "venda" | "aluguel" | null;
   sample: boolean;
+  video_url: string | null;
 };
 
 type PhotoRow = Owned & {
@@ -174,6 +175,24 @@ type SubscriptionRow = {
   created_at: string;
   plan: AnyPlanId | null;
   seats: number | null;
+  storage_gb: number | null;
+  photos_per_record: number | null;
+};
+
+type ClientProjectRow = {
+  company_id: string;
+  status: "fila" | "aguardando_org" | "criando" | "configurando" | "pronto" | "erro";
+  org_name: string | null;
+  project_ref: string | null;
+  db_password: string | null;
+  publishable_key: string | null;
+  secret_key: string | null;
+  signing_key: string | null;
+  signing_key_id: string | null;
+  copied_at: string | null;
+  detail: string | null;
+  created_at: string;
+  updated_at: string;
 };
 
 type InvoiceRow = {
@@ -378,10 +397,30 @@ export type Database = {
       ai_log: Table<AiLogRow, "company_id" | "user_id" | "module" | "op">;
       app_errors: Table<ErrorRow, "fingerprint" | "level" | "source", false>;
       profit_sheets: Table<ProfitSheetRow, "file_name" | "sheets", false>;
+      client_projects: Table<ClientProjectRow, "company_id">;
     };
     Views: { [name: string]: never };
     Functions: {
       delete_account: { Args: { target: string }; Returns: undefined };
+      storage_usage: { Args: Record<string, never>; Returns: { used: number; total: number | null }[] };
+      media_limits: { Args: Record<string, never>; Returns: { photos: number | null; video: boolean }[] };
+      plan_usage: {
+        Args: Record<string, never>;
+        Returns: {
+          people: number;
+          seats: number | null;
+          storage_used: number;
+          storage_total: number | null;
+          most_photos: number;
+          photo_limit: number | null;
+          videos: number;
+          video_allowed: boolean;
+        }[];
+      };
+      companies_storage: {
+        Args: Record<string, never>;
+        Returns: { company_id: string; used: number; total: number | null }[];
+      };
       save_pipeline: {
         Args: {
           new_stages: string[] | null;

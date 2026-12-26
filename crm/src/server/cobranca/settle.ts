@@ -9,8 +9,8 @@ import { explainAsaas, receiveInCash } from "./asaas";
 import { getCompanyAsaas } from "./conta";
 
 /** Encerra o boleto no Asaas. Devolve a mensagem para a pessoa quando não deu, e nada é marcado. */
-export async function settleOutsideAsaas({ supabase, account }: Session, chargeId: string) {
-  const charge = await supabase.from("charges").select("*").eq("id", chargeId).maybeSingle();
+export async function settleOutsideAsaas({ db, account }: Session, chargeId: string) {
+  const charge = await db.from("charges").select("*").eq("id", chargeId).maybeSingle();
   const paymentId = charge.data?.asaas_payment_id;
   if (!paymentId || charge.data?.paid_at) return null;
 

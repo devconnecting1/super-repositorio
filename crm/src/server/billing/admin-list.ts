@@ -2,6 +2,7 @@
 import { findSegment, type SegmentId } from "@/data/segments";
 import type { AnyPlanId } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { dataAdmin } from "@/server/client-project/data";
 
 export interface CompanyBilling {
   id: string;
@@ -16,20 +17,39 @@ export interface CompanyBilling {
   phone: string;
   open: { value: number; due: string } | null;
   lastPaid: string | null;
+  /** Fotos e arquivos guardados, em bytes; total null é sem limite. */
+  storage: { used: number; total: number | null } | null;
+  /** O projeto do Supabase só desta empresa, quando ela já entrou na fila. */
+  project: { status: string; org_name: string | null; detail: string | null } | null;
 }
 
 export async function listCompanyBilling(): Promise<CompanyBilling[] | null> {
   const admin = createAdminClient();
   if (!admin) return null;
 
-  const [companies, subscriptions, invoices, agreedPrices] = await Promise.all([
+  const [companies, subscriptions, invoices, agreedPrices, storage, projects] = await Promise.all([
     admin.from("companies").select("id, name, segment").order("created_at", { ascending: false }),
     admin.from("subscriptions").select("company_id, value, contact_phone, asaas_subscription_id, plan"),
     admin.from("invoices").select("company_id, value, due_date, status, paid_at").order("due_date"),
     admin.from("agreed_prices").select("company_id, value"),
+    // As duas só existem depois das migrações: sem elas, a lista continua aparecendo.
+    admin.rpc("companies_storage"),
+    admin.from("client_projects").select("company_id, status, org_name, detail"),
   ]);
   const failed = companies.error ?? subscriptions.error ?? invoices.error ?? agreedPrices.error;
   if (failed) throw new Error(failed.message);
+
+  const projectStorage = new Map<string, CompanyBilling["storage"]>();
+  await Promise.all(
+    (projects.data ?? [])
+      .filter((project) => project.status === "pronto")
+      .map(async ({ company_id: companyId }) => {
+        const data = await dataAdmin(companyId).catch(() => null);
+        const found = await data?.rpc("companies_storage");
+        const row = found?.data?.find((item) => item.company_id === companyId);
+        if (row) projectStorage.set(companyId, row);
+      }),
+  );
 
   return (companies.data ?? []).map((company) => {
     const subscription = subscriptions.data?.find(
@@ -50,6 +70,8 @@ export async function listCompanyBilling(): Promise<CompanyBilling[] | null> {
       phone: subscription?.contact_phone ?? "",
       open: open ? { value: open.value, due: open.due_date } : null,
       lastPaid: own.findLast((invoice) => invoice.status === "paga")?.paid_at ?? null,
+      storage: projectStorage.get(company.id) ?? storage.data?.find((item) => item.company_id === company.id) ?? null,
+      project: projects.data?.find((item) => item.company_id === company.id) ?? null,
     };
   });
 }

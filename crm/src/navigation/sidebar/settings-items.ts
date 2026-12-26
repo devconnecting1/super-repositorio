@@ -2,6 +2,7 @@ import {
   Bot,
   Building2,
   CreditCard,
+  Gauge,
   Landmark,
   LayoutGrid,
   ListOrdered,
@@ -26,6 +27,7 @@ import {
   RECEIVING_PATH,
   SECURITY_PATH,
   TEAM_PATH,
+  USAGE_PATH,
 } from "@/lib/settings";
 
 import type { NavGroup, NavMainLinkItem } from "./sidebar-items";
@@ -117,6 +119,13 @@ export const settingsItems: SettingsGroup[] = [
         url: BILLING_PATH,
         icon: CreditCard,
         description: "A mensalidade do SIGRA, por Pix, boleto, crédito ou débito.",
+      },
+      {
+        id: "usage",
+        title: "Uso do plano",
+        url: USAGE_PATH,
+        icon: Gauge,
+        description: "Quanto do seu plano já está em uso. Atualiza sozinho.",
       },
       {
         id: "integrations",

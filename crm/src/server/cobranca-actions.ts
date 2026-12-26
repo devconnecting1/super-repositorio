@@ -8,7 +8,7 @@ import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
 import { isVaultReady, seal } from "@/lib/cofre";
 import { findByName } from "@/lib/people";
-import { createAdminClient, type SupabaseAdmin } from "@/lib/supabase/admin";
+import type { SupabaseAdmin } from "@/lib/supabase/admin";
 import { reportWarning } from "@/server/errors/watch";
 
 import { AsaasError, getPayment } from "./billing/asaas";
@@ -16,6 +16,7 @@ import { asaasUrl } from "./billing/invoices";
 import { isOwner } from "./billing/page-data";
 import { planRefusal } from "./billing/plan";
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
+import { dataAdmin } from "./client-project/data";
 import {
   accountStatus,
   applyNotify,
@@ -52,7 +53,7 @@ type Context = { error: string } | { session: Session; admin: SupabaseAdmin };
 async function context({ ownerOnly = false } = {}): Promise<Context> {
   const session = await getSession();
   if (!session) return { error: NO_SESSION };
-  const admin = createAdminClient();
+  const admin = await dataAdmin(session.account.companyId);
   if (!admin || !isVaultReady()) return { error: CLOSED };
   if (ownerOnly && !(await isOwner(session))) return { error: ONLY_OWNER };
   return { session, admin };
@@ -191,7 +192,7 @@ export async function isKnownCustomer(chargeId: string): Promise<boolean> {
   const current = await context();
   if ("error" in current || !z.uuid().safeParse(chargeId).success) return false;
   const { session, admin } = current;
-  const charge = await session.supabase.from("charges").select("person").eq("id", chargeId).maybeSingle();
+  const charge = await session.db.from("charges").select("person").eq("id", chargeId).maybeSingle();
   if (!charge.data) return false;
   const { customer } = await knownCustomer(admin, session.account.companyId, charge.data.person);
   return customer !== null;
@@ -212,7 +213,7 @@ export async function createCharge(input: z.input<typeof boletoSchema>): Promise
   const { chargeId, document, email, phone } = parsed.data;
 
   // Lida com o login da pessoa: o banco só devolve cobrança da própria empresa.
-  const charge = await session.supabase.from("charges").select("*").eq("id", chargeId).maybeSingle();
+  const charge = await session.db.from("charges").select("*").eq("id", chargeId).maybeSingle();
   if (charge.error || !charge.data) return { ok: false, error: "Não encontrei esta cobrança." };
   if (charge.data.paid_at) return { ok: false, error: "Esta cobrança já está paga." };
   if (charge.data.asaas_payment_id) {
@@ -304,7 +305,7 @@ export async function refreshCharges(): Promise<SaveResult> {
   const account = await getCompanyAsaas(companyId, admin);
   if (!account) return { ok: false, error: "Ligue a conta do Asaas antes." };
 
-  const open = await session.supabase
+  const open = await session.db
     .from("charges")
     .select("asaas_payment_id")
     .not("asaas_payment_id", "is", null)

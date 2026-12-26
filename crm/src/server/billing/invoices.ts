@@ -1,6 +1,7 @@
 // Copia para o banco a situação das faturas que estão no Asaas.
 import type { SupabaseAdmin } from "@/lib/supabase/admin";
 
+import { mirrorCompany } from "../client-project/mirror";
 import { listPayments, type Payment } from "./asaas";
 import type { BillingConfig } from "./config";
 
@@ -38,6 +39,7 @@ export async function saveInvoices(admin: SupabaseAdmin, companyId: string, paym
   if (payments.length === 0) return;
   const { error } = await admin.from("invoices").upsert(payments.map((payment) => toRow(companyId, payment)));
   if (error) throw new Error(error.message);
+  await mirrorCompany(companyId);
 }
 
 export async function syncInvoices(
@@ -60,4 +62,5 @@ export async function syncInvoices(
   }
   const { error } = await stale;
   if (error) throw new Error(error.message);
+  await mirrorCompany(companyId);
 }

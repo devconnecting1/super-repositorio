@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
+import { mirrorCompany } from "@/server/client-project/mirror";
 import { clearAdminView, setCompanyCookies } from "@/server/company-cookies";
 
 /** Para onde leva o link do e-mail de confirmação. */
@@ -12,7 +13,9 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       await clearAdminView();
-      const { data } = await supabase.from("companies").select("segment, team_size").maybeSingle();
+      const { data } = await supabase.from("companies").select("id, segment, team_size").maybeSingle();
+      // Quem chegou por convite precisa da cópia da conta no projeto da empresa.
+      if (data) await mirrorCompany(data.id);
       if (data) await setCompanyCookies(data.segment, data.team_size);
       return NextResponse.redirect(new URL("/boas-vindas", request.url));
     }

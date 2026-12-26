@@ -14,6 +14,7 @@ export const PIPELINE_PATH = "/dashboard/etapas";
 export const RECEIVING_PATH = "/dashboard/recebimento";
 export const SECURITY_PATH = "/dashboard/seguranca";
 export const APPEARANCE_PATH = "/dashboard/aparencia";
+export const USAGE_PATH = "/dashboard/uso";
 
 export const SETTINGS_PATHS: readonly string[] = [
   PROFILE_PATH,
@@ -28,6 +29,7 @@ export const SETTINGS_PATHS: readonly string[] = [
   BILLING_PATH,
   INTEGRATIONS_PATH,
   AI_PATH,
+  USAGE_PATH,
 ];
 
 export function isSettingsPath(pathname: string) {

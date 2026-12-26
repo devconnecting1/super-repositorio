@@ -10,5 +10,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   // O botão "Escolher" de um cartão volta aqui com o plano no endereço.
   const { plano } = await searchParams;
   const chosen = PLANS.find((plan) => plan.id === plano)?.id;
-  return <Subscription data={await getBillingPage()} presenting={presenting} segment={segment} chosen={chosen} />;
+  const data = await getBillingPage();
+  return <Subscription data={data} presenting={presenting} segment={segment} chosen={chosen} />;
 }

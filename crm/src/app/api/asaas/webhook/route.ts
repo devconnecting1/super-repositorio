@@ -1,10 +1,17 @@
+import { after } from "next/server";
+
 import { z } from "zod";
 
 import { sameSecret } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { AsaasError, getPayment, type Payment } from "@/server/billing/asaas";
 import { billingConfig } from "@/server/billing/config";
-import { saveInvoices } from "@/server/billing/invoices";
+import { PAID, saveInvoices } from "@/server/billing/invoices";
+import { mirrorCompany } from "@/server/client-project/mirror";
+import { provisionUntilReady } from "@/server/provision/run";
+
+// Dá tempo de o projeto de um cliente novo subir depois da resposta.
+export const maxDuration = 300;
 
 const eventSchema = z.object({ event: z.string(), payment: z.object({ id: z.string().min(1) }).optional() });
 
@@ -31,8 +38,13 @@ export async function POST(request: Request) {
   } catch (error) {
     if (!(error instanceof AsaasError && error.status === 404)) throw error;
     // Cobrança que não existe mais deixa de contar como atraso.
-    const gone = await admin.from("invoices").update({ status: "cancelada" }).eq("asaas_payment_id", paymentId);
+    const gone = await admin
+      .from("invoices")
+      .update({ status: "cancelada" })
+      .eq("asaas_payment_id", paymentId)
+      .select("company_id");
     if (gone.error) throw new Error(gone.error.message);
+    for (const row of gone.data) await mirrorCompany(row.company_id);
     return received;
   }
   if (!payment.subscription) return received;
@@ -44,6 +56,10 @@ export async function POST(request: Request) {
     .maybeSingle();
   if (subscription.error) throw new Error(subscription.error.message);
   // Cobranças criadas direto no Asaas, fora do SIGRA, são ignoradas.
-  if (subscription.data) await saveInvoices(admin, subscription.data.company_id, [payment]);
+  if (subscription.data) {
+    await saveInvoices(admin, subscription.data.company_id, [payment]);
+    // A fatura paga já pôs a empresa na fila (banco); aqui o projeto dela é criado, se isso estiver ligado.
+    if (PAID.has(payment.status)) after(() => provisionUntilReady());
+  }
   return received;
 }

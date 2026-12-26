@@ -1,6 +1,6 @@
 "use client";
 
-import { type ChangeEvent, useEffect, useRef, useState, useTransition } from "react";
+import { type ChangeEvent, type FormEvent, useEffect, useRef, useState, useTransition } from "react";
 
 import { Camera, ChevronLeft, ChevronRight, ImagePlus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -25,9 +25,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { type Covers, MAX_PHOTOS, PHOTOS_BUCKET, type Photo, shrinkPhoto } from "@/lib/photos";
-import { addPhoto, deletePhoto, listPhotos, preparePhoto, setCover } from "@/server/photo-actions";
+import { addPhoto, deletePhoto, listPhotos, preparePhoto, saveVideo, setCover } from "@/server/photo-actions";
 
 /** A capa na lista, ou o convite para colocar fotos. */
 export function CoverButton({ name, cover, onClick }: { name: string; cover?: Covers[string]; onClick: () => void }) {
@@ -182,6 +184,9 @@ function Gallery({
 /** Todas as fotos de um imóvel: colocar, ver, escolher a capa e apagar. */
 export function PhotosDialog({ record, onClose }: { record: { id: string; name: string }; onClose: () => void }) {
   const [photos, setPhotos] = useState<Photo[] | null>(null);
+  // O limite do plano vem com a lista; até lá vale o teto do SIGRA.
+  const [limit, setLimit] = useState(MAX_PHOTOS);
+  const [video, setVideo] = useState<{ allowed: boolean; link: string | null } | null>(null);
   const [progress, setProgress] = useState("");
   const [viewing, setViewing] = useState<number | null>(null);
   const [removing, setRemoving] = useState<Photo | null>(null);
@@ -191,7 +196,11 @@ export function PhotosDialog({ record, onClose }: { record: { id: string; name: 
 
   async function load() {
     const result = await listPhotos(record.id).catch(() => null);
-    if (result?.ok) return setPhotos(result.photos);
+    if (result?.ok) {
+      setLimit(result.limit);
+      setVideo(result.video);
+      return setPhotos(result.photos);
+    }
     toast.error(result?.error ?? "Sem conexão com o servidor. Tente de novo.");
     setPhotos((current) => current ?? []);
   }
@@ -205,8 +214,8 @@ export function PhotosDialog({ record, onClose }: { record: { id: string; name: 
     const files = [...(event.currentTarget.files ?? [])];
     event.currentTarget.value = "";
     if (files.length === 0) return;
-    const room = MAX_PHOTOS - (photos?.length ?? 0);
-    if (files.length > room) toast.error(`Cada imóvel guarda até ${MAX_PHOTOS} fotos.`);
+    const room = Math.max(0, limit - (photos?.length ?? 0));
+    if (files.length > room) toast.error(`Cada imóvel guarda até ${limit} fotos no seu plano.`);
 
     for (const [index, file] of files.slice(0, room).entries()) {
       setProgress(`Enviando ${index + 1} de ${Math.min(files.length, room)}...`);
@@ -235,7 +244,7 @@ export function PhotosDialog({ record, onClose }: { record: { id: string; name: 
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="pr-6">Fotos de {record.name}</DialogTitle>
-          <DialogDescription>A primeira é a capa. Até {MAX_PHOTOS} fotos por imóvel.</DialogDescription>
+          <DialogDescription>A primeira é a capa. Até {limit} fotos por imóvel.</DialogDescription>
         </DialogHeader>
 
         {current && photos && viewing !== null ? (
@@ -250,6 +259,15 @@ export function PhotosDialog({ record, onClose }: { record: { id: string; name: 
           />
         )}
 
+        {current === undefined && video && (
+          <Video
+            key={video.link ?? ""}
+            {...video}
+            busy={busy}
+            onSave={(link) => change(() => saveVideo({ recordId: record.id, link }))}
+          />
+        )}
+
         {current === undefined && (
           <DialogFooter>
             <input
@@ -261,10 +279,7 @@ export function PhotosDialog({ record, onClose }: { record: { id: string; name: 
               tabIndex={-1}
               onChange={choose}
             />
-            <Button
-              disabled={busy || photos === null || photos.length >= MAX_PHOTOS}
-              onClick={() => input.current?.click()}
-            >
+            <Button disabled={busy || photos === null || photos.length >= limit} onClick={() => input.current?.click()}>
               <ImagePlus aria-hidden data-icon="inline-start" />
               {progress || "Adicionar fotos"}
             </Button>
@@ -293,5 +308,55 @@ export function PhotosDialog({ record, onClose }: { record: { id: string; name: 
         </AlertDialog>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** O vídeo do imóvel, por link do YouTube. */
+function Video({
+  allowed,
+  link,
+  busy,
+  onSave,
+}: {
+  allowed: boolean;
+  link: string | null;
+  busy: boolean;
+  onSave: (link: string) => void;
+}) {
+  const [text, setText] = useState(link ?? "");
+
+  if (!allowed && !link) {
+    return <p className="text-muted-foreground border-t pt-4 text-sm">O vídeo vem a partir do plano Profissional.</p>;
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    onSave(text);
+  }
+
+  return (
+    <form noValidate onSubmit={submit} className="flex flex-col gap-2 border-t pt-4">
+      <Field className="gap-1.5">
+        <FieldLabel htmlFor="record-video">Vídeo do imóvel (link do YouTube)</FieldLabel>
+        <div className="flex gap-2">
+          <Input
+            id="record-video"
+            type="url"
+            autoComplete="off"
+            placeholder="https://youtu.be/..."
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+          />
+          <Button type="submit" variant="outline" disabled={busy || text.trim() === (link ?? "")}>
+            Salvar
+          </Button>
+        </div>
+      </Field>
+      {link && (
+        <a href={link} target="_blank" rel="noreferrer" className="w-fit text-sm underline underline-offset-4">
+          Assistir o vídeo
+        </a>
+      )}
+    </form>
   );
 }
