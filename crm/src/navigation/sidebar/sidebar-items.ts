@@ -3,6 +3,7 @@ import {
   Bitcoin,
   Calendar,
   ChartBar,
+  ChartLine,
   CheckSquare,
   ContactRound,
   CreditCard,
@@ -263,6 +264,12 @@ export const sidebarItems: NavGroup[] = [
         title: "Quem pagou",
         url: "/admin/assinaturas",
         icon: Wallet,
+      },
+      {
+        id: "profit-admin",
+        title: "Lucro",
+        url: "/admin/lucro",
+        icon: ChartLine,
       },
       {
         id: "users",

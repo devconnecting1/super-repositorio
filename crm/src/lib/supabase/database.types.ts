@@ -309,6 +309,14 @@ type AiLogRow = {
   created_at: string;
 };
 
+/** A planilha que o administrador envia em /admin/lucro. Uma linha só (id 1). */
+type ProfitSheetRow = {
+  id: number;
+  file_name: string;
+  sheets: unknown;
+  updated_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -346,6 +354,7 @@ export type Database = {
       ai_settings: Table<AiSettingsRow, "company_id">;
       ai_connections: Table<AiConnectionRow, "company_id" | "user_id" | "client_id">;
       ai_log: Table<AiLogRow, "company_id" | "user_id" | "module" | "op">;
+      profit_sheets: Table<ProfitSheetRow, "file_name" | "sheets", false>;
     };
     Views: { [name: string]: never };
     Functions: {
