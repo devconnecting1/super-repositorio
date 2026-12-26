@@ -65,7 +65,7 @@ export async function setAgreedPrice(input: z.input<typeof schema>): Promise<Sav
       if (updated.value !== value) return { ok: false, error: "O Asaas não mudou o valor. Ajuste no painel dele." };
       const saved = await admin
         .from("subscriptions")
-        .update({ value, plan: CUSTOM_PLAN.id, seats: CUSTOM_PLAN.seats })
+        .update({ value, plan: CUSTOM_PLAN.id, seats: CUSTOM_PLAN.seats, storage_gb: CUSTOM_PLAN.storageGb })
         .eq("company_id", companyId);
       if (saved.error) throw new Error(saved.error.message);
     } catch (error) {

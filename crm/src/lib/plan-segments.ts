@@ -2,12 +2,15 @@
 import { MODULES } from "@/data/modules";
 import { findSegment, SEGMENTS, type Segment, type SegmentId } from "@/data/segments";
 import { clientMenu } from "@/lib/access";
+import { MAX_PHOTOS } from "@/lib/photos";
 
 export interface PlanSegment {
   id: SegmentId;
   name: string;
   /** Tem a tela Cobranças, de onde saem o Pix, o boleto e a nota. */
   charges: boolean;
+  /** Tem a tela Arquivos: é onde o espaço de cada plano aparece no cartão. */
+  files: boolean;
   /** O que o primeiro plano já traz. */
   included: string[];
 }
@@ -19,7 +22,7 @@ const OWN_LINE = new Set(
 
 /** "Planos" é o que a academia vende: numa página de preços, o nome sozinho confunde. */
 const RECORD_NAMES: Record<string, string> = {
-  Imóveis: "imóveis com fotos",
+  Imóveis: `imóveis com até ${MAX_PHOTOS} fotos cada`,
   Planos: "os planos que você vende",
   Serviços: "cadastro de serviços",
   Atendimentos: "registro de atendimentos",
@@ -55,6 +58,8 @@ function describe(segment: Segment): PlanSegment {
     "Importar e exportar planilha",
     extras.length > 0 && capitalize(list.format(extras)),
     "No celular, como um app",
+    "Banco de dados só da sua empresa",
+    "Cópia de segurança diária dos cadastros",
     "Suporte pelo WhatsApp",
   ];
 
@@ -62,6 +67,7 @@ function describe(segment: Segment): PlanSegment {
     id: segment.id,
     name: segment.name,
     charges: has("cobrancas"),
+    files: has("file-manager"),
     included: included.filter((item) => typeof item === "string"),
   };
 }

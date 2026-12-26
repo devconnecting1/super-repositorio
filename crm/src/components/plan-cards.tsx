@@ -34,6 +34,8 @@ function Items({ index, segment }: { index: number; segment: PlanSegment }) {
   const plan = CARDS[index];
   const previous = CARDS[index - 1];
   const adds = PLAN_ADDS[plan.id];
+  // O espaço só interessa a quem tem a tela Arquivos; o do valor combinado vai na lista do próprio plano.
+  const storage = segment.files && plan.storageGb;
 
   return (
     <div className="flex flex-col gap-3">
@@ -46,6 +48,7 @@ function Items({ index, segment }: { index: number; segment: PlanSegment }) {
         {adds.items.map((item) => (
           <Item key={item}>{item}</Item>
         ))}
+        {storage ? <Item>{storage} GB para fotos e arquivos</Item> : null}
         {segment.charges && adds.charges.map((item) => <Item key={item}>{item}</Item>)}
         {!segment.charges && adds.without && (
           <Item missing>

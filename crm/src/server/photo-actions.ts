@@ -6,12 +6,14 @@ import { z } from "zod";
 
 import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { MAX_PHOTO_BYTES, MAX_PHOTOS, PHOTOS_BUCKET, type Photo } from "@/lib/photos";
+import { storageRefusal } from "@/lib/storage";
 import { supabaseConfig } from "@/lib/supabase/config";
 
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import type { SaveResult } from "./data-actions";
 import { signedUrls } from "./photos";
 import { getSession, type Session } from "./session";
+import { getStorageUsage } from "./storage";
 import { randomUUID } from "node:crypto";
 
 const NO_SESSION = "Sua sessão terminou. Entre de novo.";
@@ -81,6 +83,9 @@ export async function preparePhoto(input: z.input<typeof prepareSchema>): Promis
   const photos = await photosOf(session, recordId);
   if (photos.error) return { ok: false, error: FAILED };
   if (photos.data.length >= MAX_PHOTOS) return { ok: false, error: FULL };
+
+  const full = storageRefusal(await getStorageUsage(session), parsed.data.size);
+  if (full) return { ok: false, error: full };
 
   const path = `${session.account.companyId}/${recordId}/${randomUUID()}.jpg`;
   const { data, error } = await session.supabase.storage.from(PHOTOS_BUCKET).createSignedUploadUrl(path);

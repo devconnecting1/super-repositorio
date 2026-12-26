@@ -174,6 +174,7 @@ type SubscriptionRow = {
   created_at: string;
   plan: AnyPlanId | null;
   seats: number | null;
+  storage_gb: number | null;
 };
 
 type InvoiceRow = {
@@ -350,6 +351,7 @@ export type Database = {
     Views: { [name: string]: never };
     Functions: {
       delete_account: { Args: { target: string }; Returns: undefined };
+      storage_usage: { Args: Record<string, never>; Returns: { used: number; total: number | null }[] };
       save_pipeline: {
         Args: {
           new_stages: string[] | null;

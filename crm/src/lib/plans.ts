@@ -11,6 +11,7 @@ export const PLANS = [
     price: 249.9,
     summary: "Para quem trabalha sozinho.",
     seats: 1,
+    storageGb: 5,
     features: [],
   },
   {
@@ -19,6 +20,7 @@ export const PLANS = [
     price: 499.9,
     summary: "Para uma equipe pequena.",
     seats: 3,
+    storageGb: 15,
     features: ["pix"],
   },
   {
@@ -27,6 +29,7 @@ export const PLANS = [
     price: 749.9,
     summary: "Para uma equipe que está crescendo.",
     seats: 6,
+    storageGb: 40,
     features: ["pix", "notas"],
   },
 ] as const satisfies readonly Plan[];
@@ -37,6 +40,7 @@ export const CUSTOM_PLAN = {
   name: "Empresarial",
   summary: "Para empresas maiores.",
   seats: null,
+  storageGb: null,
   features: ["pix", "notas"],
 } as const satisfies Omit<Plan, "price">;
 
@@ -48,6 +52,8 @@ export interface Plan {
   summary: string;
   /** Quantas pessoas entram, contando o dono. null é sem limite. */
   seats: number | null;
+  /** Para fotos e arquivos. null é combinado na conversa. */
+  storageGb: number | null;
   features: readonly Feature[];
 }
 
@@ -96,7 +102,7 @@ export const PLAN_ADDS: Record<AnyPlanId, PlanAdds> = {
     chargesNote: "Pix e boleto saem da conta Asaas da sua empresa, que cobra as taxas dele.",
   },
   avancado: {
-    items: [`Mais ${PLANS[2].seats - PLANS[1].seats} pessoas na equipe`],
+    items: [`Mais ${PLANS[2].seats - PLANS[1].seats} pessoas na equipe`, "Servidor com o dobro de memória"],
     charges: [
       "Nota fiscal de serviço emitida a partir da cobrança",
       "PDF e XML da nota para mandar ao cliente",
@@ -107,7 +113,11 @@ export const PLAN_ADDS: Record<AnyPlanId, PlanAdds> = {
     chargesNote: "A nota sai pela conta Asaas da sua empresa, que cobra por nota.",
   },
   empresarial: {
-    items: ["Acessos sem limite para a equipe", "Valor combinado conforme o tamanho da empresa"],
+    items: [
+      "Acessos sem limite para a equipe",
+      "Espaço e servidor sob medida",
+      "Valor combinado conforme o tamanho da empresa",
+    ],
     charges: [],
     without: null,
     note: null,
