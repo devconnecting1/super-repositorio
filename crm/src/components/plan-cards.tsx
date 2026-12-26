@@ -9,8 +9,11 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { APP_CONFIG } from "@/config/app-config";
 import type { SegmentId } from "@/data/segments";
+import { MAX_FILE_BYTES } from "@/lib/files";
+import { MAX_PHOTOS } from "@/lib/photos";
 import type { PlanSegment } from "@/lib/plan-segments";
-import { type AnyPlanId, CUSTOM_PLAN, PLAN_ADDS, PLANS, seatsLabel } from "@/lib/plans";
+import { type AnyPlanId, BACKUP_DAYS, CUSTOM_PLAN, PLAN_ADDS, PLANS, RECORDS_GB, seatsLabel } from "@/lib/plans";
+import { sizeText } from "@/lib/storage";
 import { formatCurrency } from "@/lib/utils";
 
 const ICONS = { essencial: User, profissional: Users, avancado: UsersRound, empresarial: Building2 };
@@ -29,13 +32,42 @@ function Item({ children, missing = false }: { children: ReactNode; missing?: bo
   );
 }
 
+/** Os limites de cada plano, com as mesmas linhas em todos os cartões para dar para comparar. */
+function Limits({ index, segment }: { index: number; segment: PlanSegment }) {
+  const plan = CARDS[index];
+  const upTo = (gb: number | null) => (gb === null ? "A combinar" : `Até ${gb} GB`);
+  // Fotos e arquivos só aparecem para o segmento que envia algum.
+  const uploads = segment.files || segment.photos;
+  const rows = [
+    uploads && ["Fotos e arquivos", upTo(plan.storageGb)],
+    uploads && ["Downloads por mês", upTo(plan.downloadGb)],
+    segment.files && ["Cada arquivo", `Até ${sizeText(MAX_FILE_BYTES)}`],
+    segment.photos && ["Fotos por imóvel", `Até ${MAX_PHOTOS}`],
+    ["Cadastros e histórico", upTo(plan.id === CUSTOM_PLAN.id ? null : RECORDS_GB)],
+    ["Cópia de segurança", `Todo dia, por ${BACKUP_DAYS} dias`],
+    ["Desempenho", plan.performance],
+  ].filter((row) => Array.isArray(row));
+
+  return (
+    <div className="bg-muted/50 flex flex-col gap-2 rounded-lg border p-3 text-xs">
+      <p className="font-medium">Limites do plano</p>
+      <dl className="flex flex-col gap-1.5">
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex items-baseline justify-between gap-3">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="text-right tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 /** A lista do cartão: no primeiro, tudo o que o segmento tem; nos outros, só o que é novo. */
 function Items({ index, segment }: { index: number; segment: PlanSegment }) {
   const plan = CARDS[index];
   const previous = CARDS[index - 1];
   const adds = PLAN_ADDS[plan.id];
-  // O espaço só interessa a quem tem a tela Arquivos; o do valor combinado vai na lista do próprio plano.
-  const storage = segment.files && plan.storageGb;
 
   return (
     <div className="flex flex-col gap-3">
@@ -48,7 +80,6 @@ function Items({ index, segment }: { index: number; segment: PlanSegment }) {
         {adds.items.map((item) => (
           <Item key={item}>{item}</Item>
         ))}
-        {storage ? <Item>{storage} GB para fotos e arquivos</Item> : null}
         {segment.charges && adds.charges.map((item) => <Item key={item}>{item}</Item>)}
         {!segment.charges && adds.without && (
           <Item missing>
@@ -67,8 +98,8 @@ function PlanCard({ index, segment, action }: { index: number; segment: PlanSegm
   const price = "price" in plan ? plan.price : null;
 
   return (
-    // As cinco faixas ficam alinhadas entre os cartões vizinhos.
-    <li className="bg-card row-span-5 grid grid-rows-subgrid gap-y-5 rounded-xl border p-5">
+    // As seis faixas ficam alinhadas entre os cartões vizinhos.
+    <li className="bg-card row-span-6 grid grid-rows-subgrid gap-y-5 rounded-xl border p-5">
       <div className="from-muted -mx-5 -mt-5 flex flex-col gap-3 rounded-t-xl bg-linear-to-b to-transparent px-5 pt-5">
         <span className="bg-background flex size-9 items-center justify-center rounded-lg border">
           <Icon aria-hidden className="size-4" />
@@ -96,6 +127,7 @@ function PlanCard({ index, segment, action }: { index: number; segment: PlanSegm
           </Button>
         )}
       </div>
+      <Limits index={index} segment={segment} />
       <Items index={index} segment={segment} />
       <p className="text-muted-foreground self-end text-xs">
         {segment.charges ? (adds.chargesNote ?? adds.note) : adds.note}

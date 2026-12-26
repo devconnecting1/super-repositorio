@@ -3,7 +3,7 @@
 alter table public.subscriptions add column storage_gb integer check (storage_gb > 0);
 
 update public.subscriptions
-set storage_gb = case plan when 'essencial' then 5 when 'profissional' then 15 when 'avancado' then 40 end;
+set storage_gb = case plan when 'essencial' then 5 when 'profissional' then 10 when 'avancado' then 20 end;
 
 -- Quanto a empresa já guarda, em bytes.
 create function private.storage_used(company uuid) returns bigint

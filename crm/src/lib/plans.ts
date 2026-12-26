@@ -12,6 +12,8 @@ export const PLANS = [
     summary: "Para quem trabalha sozinho.",
     seats: 1,
     storageGb: 5,
+    downloadGb: 10,
+    performance: "Padrão",
     features: [],
   },
   {
@@ -20,7 +22,9 @@ export const PLANS = [
     price: 499.9,
     summary: "Para uma equipe pequena.",
     seats: 3,
-    storageGb: 15,
+    storageGb: 10,
+    downloadGb: 20,
+    performance: "Reforçado",
     features: ["pix"],
   },
   {
@@ -29,7 +33,9 @@ export const PLANS = [
     price: 749.9,
     summary: "Para uma equipe que está crescendo.",
     seats: 6,
-    storageGb: 40,
+    storageGb: 20,
+    downloadGb: 40,
+    performance: "Reforçado",
     features: ["pix", "notas"],
   },
 ] as const satisfies readonly Plan[];
@@ -41,6 +47,8 @@ export const CUSTOM_PLAN = {
   summary: "Para empresas maiores.",
   seats: null,
   storageGb: null,
+  downloadGb: null,
+  performance: "Sob medida",
   features: ["pix", "notas"],
 } as const satisfies Omit<Plan, "price">;
 
@@ -52,10 +60,18 @@ export interface Plan {
   summary: string;
   /** Quantas pessoas entram, contando o dono. null é sem limite. */
   seats: number | null;
-  /** Para fotos e arquivos. null é combinado na conversa. */
+  /** Para fotos e arquivos. null é combinado na conversa. O banco barra o envio que passa. */
   storageGb: number | null;
+  /** Downloads por mês. O SIGRA não barra: acompanha, porque a franquia é dividida com os outros clientes. */
+  downloadGb: number | null;
+  /** O tamanho do servidor de cada cliente: "Padrão" é o Micro do Supabase, "Reforçado" é o Small. */
+  performance: "Padrão" | "Reforçado" | "Sob medida";
   features: readonly Feature[];
 }
+
+/** O que vem em cada projeto do Supabase, igual em todos os planos. */
+export const RECORDS_GB = 8;
+export const BACKUP_DAYS = 7;
 
 export type PlanId = (typeof PLANS)[number]["id"];
 export type AnyPlanId = PlanId | typeof CUSTOM_PLAN.id;
@@ -102,7 +118,7 @@ export const PLAN_ADDS: Record<AnyPlanId, PlanAdds> = {
     chargesNote: "Pix e boleto saem da conta Asaas da sua empresa, que cobra as taxas dele.",
   },
   avancado: {
-    items: [`Mais ${PLANS[2].seats - PLANS[1].seats} pessoas na equipe`, "Servidor com o dobro de memória"],
+    items: [`Mais ${PLANS[2].seats - PLANS[1].seats} pessoas na equipe`],
     charges: [
       "Nota fiscal de serviço emitida a partir da cobrança",
       "PDF e XML da nota para mandar ao cliente",
@@ -113,11 +129,7 @@ export const PLAN_ADDS: Record<AnyPlanId, PlanAdds> = {
     chargesNote: "A nota sai pela conta Asaas da sua empresa, que cobra por nota.",
   },
   empresarial: {
-    items: [
-      "Acessos sem limite para a equipe",
-      "Espaço e servidor sob medida",
-      "Valor combinado conforme o tamanho da empresa",
-    ],
+    items: ["Mais pessoas na equipe", "Limites e valor combinados conforme o tamanho da empresa"],
     charges: [],
     without: null,
     note: null,
