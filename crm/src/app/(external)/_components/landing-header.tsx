@@ -14,7 +14,7 @@ export function LandingHeader() {
         aria-label={`Início do ${APP_CONFIG.name}`}
         prefetch={false}
       >
-        <AppLogo className="size-4 shrink-0" />
+        <AppLogo className="size-5 shrink-0" />
         <span>{APP_CONFIG.name}</span>
       </Link>
       <div className="flex items-center gap-4">

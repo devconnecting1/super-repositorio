@@ -1,7 +1,8 @@
 import Link from "next/link";
 
-import { Command } from "lucide-react";
 import type { Metadata } from "next";
+
+import { AppLogo } from "@/components/app-logo";
 
 import { LoginForm } from "../../_components/login-form";
 
@@ -19,7 +20,7 @@ export default function LoginV1() {
       <div className="bg-primary hidden lg:flex lg:w-1/3 lg:flex-col">
         <div className="flex flex-1 flex-col items-center justify-center p-12 text-center">
           <div className="space-y-6">
-            <Command className="text-primary-foreground mx-auto size-12" />
+            <AppLogo className="text-primary-foreground mx-auto size-12" />
             <div className="space-y-2">
               <h1 className="text-primary-foreground text-5xl font-light">Que bom te ver</h1>
               <p className="text-primary-foreground/80 text-xl">Entre para continuar</p>

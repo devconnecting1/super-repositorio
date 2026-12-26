@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 
 import Link from "next/link";
 
-import { Command } from "lucide-react";
 import { siWhatsapp } from "simple-icons";
 
+import { AppLogo } from "@/components/app-logo";
 import { SimpleIcon } from "@/components/simple-icon";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -98,7 +98,7 @@ export function OnboardingFlow() {
     <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-8 px-4 py-6 sm:py-10">
       <header className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 font-medium">
-          <Command aria-hidden className="size-4" />
+          <AppLogo className="size-5" />
           {APP_CONFIG.name}
         </div>
         <Button asChild variant="ghost" size="sm">

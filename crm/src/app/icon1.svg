@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="69 69 362 362">
+  <title>SIGRA</title>
+  <style>g{fill:#0a0a0a;stroke:#0a0a0a}@media (prefers-color-scheme:dark){g{fill:#fafafa;stroke:#fafafa}}</style>
+  <g stroke-width="4" stroke-linejoin="round">
+    <path d="M326.15 213.59L250 257.55L173.85 213.59L173.85 125.66L250 81.70L326.15 125.66Z"/>
+    <path d="M266.66 374.34L266.66 286.41L342.81 242.45L418.96 286.41L418.96 374.34L342.81 418.30Z"/>
+    <path d="M157.19 242.45L233.34 286.41L233.34 374.34L157.19 418.30L81.04 374.34L81.04 286.41Z"/>
+  </g>
+</svg>

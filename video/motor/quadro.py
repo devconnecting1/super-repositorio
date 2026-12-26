@@ -225,9 +225,11 @@ class Quadro:
         lado = tamanho * 0.72
         self.c.save()
         self.c.translate(x + (tamanho - lado) / 2, y + (tamanho - lado) / 2)
-        self.c.scale(lado / 308, lado / 308)
-        self.c.translate(-96, -96)
-        self.c.drawPath(_caminho_da_marca(), tinta(desenho, alfa))
+        self.c.scale(lado / 362, lado / 362)
+        self.c.translate(-69, -69)
+        paint = tinta(desenho, alfa, Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=7.5)
+        paint.setStrokeJoin(skia.Paint.kRound_Join)
+        self.c.drawPath(_caminho_da_marca(), paint)
         self.c.restore()
 
     def cursor(self, x, y, clique=0.0, alfa=1.0, escala=1.0):
@@ -298,23 +300,16 @@ def _svg_para_imagem(svg, lado):
 
 @lru_cache(maxsize=1)
 def _caminho_da_marca():
-    """Losango arredondado com um furo redondo no meio, em um quadro de 500 por 500."""
-    contorno = (
-        "200.26 97.87|208.55 90.27|216.84 84.05|225.13 79.22|233.42 75.76|241.71 73.69|250 73|258.29 73.69|"
-        "266.58 75.76|274.87 79.22|283.16 84.05|291.45 90.27|299.74 97.87|402.13 200.26|409.73 208.55|"
-        "415.95 216.84|420.78 225.13|424.24 233.42|426.31 241.71|427 250|426.31 258.29|424.24 266.58|"
-        "420.78 274.87|415.95 283.16|409.73 291.45|402.13 299.74|299.74 402.13|291.45 409.73|283.16 415.95|"
-        "274.87 420.78|266.58 424.24|258.29 426.31|250 427|241.71 426.31|233.42 424.24|225.13 420.78|"
-        "216.84 415.95|208.55 409.73|200.26 402.13|97.87 299.74|90.27 291.45|84.05 283.16|79.22 274.87|"
-        "75.76 266.58|73.69 258.29|73 250|73.69 241.71|75.76 233.42|79.22 225.13|84.05 216.84|90.27 208.55|"
-        "97.87 200.26"
-    )
-    pontos = [tuple(map(float, p.split())) for p in contorno.split("|")]
+    """Os três cubos do logotipo, no mesmo quadro de 500 por 500 do site."""
     caminho = skia.Path()
-    caminho.moveTo(*pontos[0])
-    for p in pontos[1:]:
-        caminho.lineTo(*p)
-    caminho.close()
-    caminho.addCircle(250, 250, 95.634)
-    caminho.setFillType(skia.PathFillType.kEvenOdd)
+    for contorno in (
+        "333.68 217.94|250 266.25|166.32 217.94|166.32 121.31|250 73|333.68 121.31",
+        "259.13 378.69|259.13 282.06|342.81 233.75|426.49 282.06|426.49 378.69|342.81 427",
+        "157.19 233.75|240.87 282.06|240.87 378.69|157.19 427|73.51 378.69|73.51 282.06",
+    ):
+        pontos = [tuple(map(float, p.split())) for p in contorno.split("|")]
+        caminho.moveTo(*pontos[0])
+        for p in pontos[1:]:
+            caminho.lineTo(*p)
+        caminho.close()
     return caminho

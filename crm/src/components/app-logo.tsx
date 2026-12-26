@@ -1,21 +1,46 @@
 import type { SVGProps } from "react";
 
-export function AppLogo(props: SVGProps<SVGSVGElement>) {
+/*
+ * O logotipo do SIGRA: três cubos cheios. Herda a cor do texto, então fica preto no tema claro e
+ * branco no escuro. O nome "SIGRA" vai sempre ao lado, nunca dentro do desenho.
+ */
+
+function Cubes({ children, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="96 96 308 308"
+      viewBox="69 69 362 362"
       width={500}
       height={500}
       fill="currentColor"
-      fillRule="evenodd"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
       {...props}
     >
-      <path
-        transform="rotate(45 250 250)"
-        d="M200.26 97.87L208.55 90.27L216.84 84.05L225.13 79.22L233.42 75.76L241.71 73.69L250.00 73.00L258.29 73.69L266.58 75.76L274.87 79.22L283.16 84.05L291.45 90.27L299.74 97.87L402.13 200.26L409.73 208.55L415.95 216.84L420.78 225.13L424.24 233.42L426.31 241.71L427.00 250.00L426.31 258.29L424.24 266.58L420.78 274.87L415.95 283.16L409.73 291.45L402.13 299.74L299.74 402.13L291.45 409.73L283.16 415.95L274.87 420.78L266.58 424.24L258.29 426.31L250.00 427.00L241.71 426.31L233.42 424.24L225.13 420.78L216.84 415.95L208.55 409.73L200.26 402.13L97.87 299.74L90.27 291.45L84.05 283.16L79.22 274.87L75.76 266.58L73.69 258.29L73.00 250.00L73.69 241.71L75.76 233.42L79.22 225.13L84.05 216.84L90.27 208.55L97.87 200.26ZM345.634 250a95.634 95.634 0 1 0 -191.268 0a95.634 95.634 0 1 0 191.268 0Z"
-      />
+      {children}
     </svg>
+  );
+}
+
+export function AppLogo(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Cubes strokeWidth={7.5} {...props}>
+      <path d="M333.68 217.94L250 266.25L166.32 217.94L166.32 121.31L250 73L333.68 121.31Z" />
+      <path d="M259.13 378.69L259.13 282.06L342.81 233.75L426.49 282.06L426.49 378.69L342.81 427Z" />
+      <path d="M157.19 233.75L240.87 282.06L240.87 378.69L157.19 427L73.51 378.69L73.51 282.06Z" />
+    </Cubes>
+  );
+}
+
+/** Só para 16 px: os mesmos cubos um pouco menores, para a fresta entre eles não sumir. */
+export function AppLogoSmall(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Cubes strokeWidth={4} {...props}>
+      <path d="M326.15 213.59L250 257.55L173.85 213.59L173.85 125.66L250 81.70L326.15 125.66Z" />
+      <path d="M266.66 374.34L266.66 286.41L342.81 242.45L418.96 286.41L418.96 374.34L342.81 418.30Z" />
+      <path d="M157.19 242.45L233.34 286.41L233.34 374.34L157.19 418.30L81.04 374.34L81.04 286.41Z" />
+    </Cubes>
   );
 }
