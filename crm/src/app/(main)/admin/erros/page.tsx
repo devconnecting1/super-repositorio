@@ -56,7 +56,7 @@ function Item({ item }: { readonly item: ErrorRow }) {
         <p className="text-muted-foreground text-xs">
           {[
             item.source === "navegador" ? "No navegador" : "No servidor",
-            `${times.format(item.occurrences)} ${item.occurrences === 1 ? "vez" : "vezes"}`,
+            `${times.format(item.occurrences)} ${Number(item.occurrences) === 1 ? "vez" : "vezes"}`,
             `última em ${at.format(new Date(item.last_seen))}`,
           ].join(" · ")}
         </p>
