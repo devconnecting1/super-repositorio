@@ -1,8 +1,8 @@
 import type { ComponentType, ReactNode } from "react";
 
 import { AcendaALampada } from "@/components/ui/acenda-a-lampada";
+import { DaEquacaoAoDesenho } from "@/components/ui/da-equacao-ao-desenho";
 import { MatematicaDeMaquina } from "@/components/ui/matematica-de-maquina";
-import { OndaDePixels } from "@/components/ui/onda-de-pixels";
 import { ProblemaAoPlano } from "@/components/ui/problema-ao-plano";
 import { whatsappNumber } from "@/config/contact";
 
@@ -26,12 +26,11 @@ export const componentDemos: ComponentDemo[] = [
     ),
   },
   {
-    slug: "onda-de-pixels",
-    // A onda cobre a moldura inteira, por cima do respiro dela.
+    slug: "da-equacao-ao-desenho",
     Demo: () => (
-      <div className="flex">
-        <OndaDePixels className="-m-6 h-[calc(100cqh+3rem)] w-[calc(100cqw+3rem)] rounded-[7px]" />
-      </div>
+      <Quadro>
+        <DaEquacaoAoDesenho />
+      </Quadro>
     ),
   },
   {
