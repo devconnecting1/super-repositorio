@@ -19,4 +19,10 @@ export const projects: Project[] = [
       "CRM em português com funil de vendas, finanças, agenda e caixa, feito com Next.js e shadcn/ui. Demonstração com dados de exemplo.",
     href: "https://host-sigra.vercel.app",
   },
+  {
+    title: "Abztract",
+    description:
+      "Gerador de formas abstratas em português, com 45 famílias de desenhos para ajustar e baixar em SVG ou PNG.",
+    href: "https://host-abztract.vercel.app",
+  },
 ];
