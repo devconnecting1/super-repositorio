@@ -7,7 +7,7 @@
       "name": "matematica-de-maquina",
       "type": "registry:ui",
       "title": "Matemática de Máquina",
-      "description": "Três problemas que um modelo da OpenAI diz ter resolvido, em palavras simples.",
+      "description": "Frações egípcias: um problema que um modelo da OpenAI diz ter resolvido, em palavras simples.",
       "files": [
         {
           "path": "src/components/ui/matematica-de-maquina.tsx",
