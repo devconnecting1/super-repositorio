@@ -48,6 +48,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
               ? "Depois de entrar, o painel mostra todos os módulos, até você sair ou trocar de conta."
               : "A visão de administrador ainda não foi configurada neste site."}
           </p>
+          {signedIn ? (
+            <p className="text-muted-foreground text-sm">
+              Se você apagar a sua conta e criar de novo com o mesmo e-mail neste navegador, a visão volta sozinha.
+            </p>
+          ) : null}
           {(withGithub || withCode) && !loggedIn ? (
             <p className="text-sm">
               Para ver o painel ou apresentar,{" "}

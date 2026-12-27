@@ -12,7 +12,7 @@ import { createClient, type SupabaseServer } from "@/lib/supabase/server";
 import { reportWarning } from "@/server/errors/watch";
 
 import { DeletionRefused, eraseAccount } from "./account-deletion";
-import { clearAdminView, clearCompanyCookies } from "./company-cookies";
+import { clearAdminView, clearCompanyCookies, keepAdminForNewAccount } from "./company-cookies";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
 
@@ -105,6 +105,7 @@ export async function deleteAccount(input: z.input<typeof deleteSchema>): Promis
   for (const { name } of cookieStore.getAll()) if (name.startsWith("sb-")) cookieStore.delete(name);
   cookieStore.delete(SHORT_SESSION_COOKIE);
   cookieStore.delete(PRESENTATION_COOKIE);
+  await keepAdminForNewAccount(session.account.email);
   await clearAdminView();
   await clearCompanyCookies();
   return { ok: true };

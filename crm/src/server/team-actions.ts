@@ -19,7 +19,7 @@ import { INVITE_PATH } from "@/lib/team";
 import { getPlan } from "./billing/plan";
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import { mirrorCompany } from "./client-project/mirror";
-import { clearAdminView, clearCompanyCookies, setCompanyCookies } from "./company-cookies";
+import { clearAdminView, clearCompanyCookies, restoreAdminView, setCompanyCookies } from "./company-cookies";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
 import { inviteHash, listInvites, listTeam } from "./team";
@@ -153,6 +153,7 @@ export async function acceptInvite(input: z.input<typeof acceptSchema>): Promise
   cookieStore.delete(SHORT_SESSION_COOKIE);
   cookieStore.delete(PRESENTATION_COOKIE);
   await clearAdminView();
+  await restoreAdminView(data.user?.email);
   const company = await supabase.from("companies").select("id, segment, team_size").maybeSingle();
   if (company.data) {
     await mirrorCompany(company.data.id);
