@@ -23,7 +23,8 @@ python3 gerar.py sigra-apresentacao --quadros 5,30,62.5   # só imagens, para co
 
 | Para mudar | Onde |
 | --- | --- |
-| Frases, preços, telefone, endereço | `videos/sigra-apresentacao/roteiro.py` |
+| Frases, telefone, endereço | `videos/sigra-apresentacao/roteiro.py` |
+| Preços e pessoas por plano | saem de `crm/src/lib/plans.ts`, o mesmo do site; mudou lá, o vídeo é montado de novo |
 | Tirar a cena dos preços | `MOSTRAR_PRECOS = False` no mesmo arquivo |
 | Ordem, duração e animação das cenas | `videos/sigra-apresentacao/cenas.py` (lista `CENAS` no fim) |
 | Telas do produto | `videos/sigra-apresentacao/telas/` |
