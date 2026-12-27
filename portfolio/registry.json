@@ -19,7 +19,7 @@
       "name": "da-equacao-ao-desenho",
       "type": "registry:ui",
       "title": "Da Equação ao Desenho",
-      "description": "Curvas em SVG desenhadas a partir de uma conta, que abrem no Abztract.",
+      "description": "Curvas em SVG desenhadas a partir de uma conta, que abrem na Semente.",
       "files": [
         {
           "path": "src/components/ui/da-equacao-ao-desenho.tsx",

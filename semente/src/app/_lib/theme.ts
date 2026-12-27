@@ -6,7 +6,7 @@ export const THEME_COLORS: Record<Theme, { color: string; background: string }> 
   light: { color: "#000000", background: "#ffffff" },
 };
 
-export const THEME_STORAGE_KEY = "abztract-tema";
+export const THEME_STORAGE_KEY = "semente-tema";
 
 // Roda antes da página aparecer, para o tema claro não piscar em preto.
 export const THEME_SCRIPT = `try{var b=(new URLSearchParams(location.search).get("background")||"").toLowerCase(),s=localStorage.getItem("${THEME_STORAGE_KEY}");document.documentElement.dataset.theme=b==="#ffffff"?"light":b==="#000000"?"dark":s==="light"||s==="dark"?s:matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}catch(e){}`;

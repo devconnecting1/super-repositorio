@@ -55,7 +55,7 @@ function serialize({ svg, seed, settings, transparent, size }: ExportOptions, fo
   }
 
   const metadata = document.createElementNS(SVG_NS, "metadata");
-  metadata.textContent = JSON.stringify({ generator: "abztract", version: 1, seed, settings });
+  metadata.textContent = JSON.stringify({ generator: "semente", version: 1, seed, settings });
   copy.append(metadata);
   return new XMLSerializer().serializeToString(copy);
 }
@@ -113,7 +113,7 @@ export async function copyArtworkSvg(options: ExportOptions) {
 export async function downloadArtwork(format: ExportFormat, options: ExportOptions) {
   const source = serialize(options, format);
   const seed = options.seed.replace(/[^a-z0-9_-]/gi, "-").slice(0, 40) || "forma";
-  const filename = `abztract-${options.settings.family}-${seed}.${format}`;
+  const filename = `semente-${options.settings.family}-${seed}.${format}`;
   const blob =
     format === "svg"
       ? new Blob([source], { type: "image/svg+xml;charset=utf-8" })

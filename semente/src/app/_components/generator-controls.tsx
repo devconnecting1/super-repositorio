@@ -61,7 +61,7 @@ export function GeneratorControls({ values, theme, onChange, onCopy, onDownload 
     values: controls,
     getValues,
     setValues,
-  } = useDialKitController("Abztract", config, {
+  } = useDialKitController("Semente", config, {
     onAction(path) {
       switch (path) {
         case "sortear":

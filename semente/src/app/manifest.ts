@@ -4,8 +4,8 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Abztract",
-    short_name: "Abztract",
+    name: "Semente",
+    short_name: "Semente",
     description: "Crie símbolos abstratos a partir de uma semente.",
     lang: "pt-BR",
     start_url: "/",

@@ -58,7 +58,7 @@ export function Generator() {
   }
 
   return (
-    <main style={{ backgroundColor: settings.background }} aria-label="Gerador de formas Abztract">
+    <main style={{ backgroundColor: settings.background }} aria-label="Gerador de formas Semente">
       <div className="grid min-h-svh place-items-center p-6">
         <Artwork
           settings={settings}

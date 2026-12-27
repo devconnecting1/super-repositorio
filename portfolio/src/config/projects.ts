@@ -20,9 +20,8 @@ export const projects: Project[] = [
     href: "https://host-sigra.vercel.app",
   },
   {
-    title: "Abztract",
-    description:
-      "Gerador de formas abstratas em português, com 45 famílias de desenhos para ajustar e baixar em SVG ou PNG.",
-    href: "https://host-abztract.vercel.app",
+    title: "Semente",
+    description: "Cada palavra vira um desenho: 45 famílias de formas abstratas para ajustar e baixar em SVG ou PNG.",
+    href: "https://host-semente.vercel.app",
   },
 ];
