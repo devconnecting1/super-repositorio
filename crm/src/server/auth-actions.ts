@@ -99,7 +99,7 @@ export async function signIn(input: z.input<typeof signInSchema>): Promise<AuthR
   const supabase = await createClient({ shortSession: !remember });
   if (!supabase) return { ok: false, error: UNAVAILABLE };
 
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return fail(error);
 
   const cookieStore = await cookies();
@@ -107,7 +107,7 @@ export async function signIn(input: z.input<typeof signInSchema>): Promise<AuthR
   else cookieStore.set(SHORT_SESSION_COOKIE, "1", { path: "/", sameSite: "lax", httpOnly: true });
   cookieStore.delete(PRESENTATION_COOKIE);
   await clearAdminView();
-  await restoreAdminView(data.user.email);
+  await restoreAdminView(email);
   await rememberCompany(supabase);
   return { ok: true, next: "painel" };
 }
