@@ -6,6 +6,8 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 export const ADMIN_COOKIE = "sigra-admin";
+/** Fica no navegador em que o administrador apagou a própria conta, até ela ser criada de novo. */
+export const ADMIN_RETURN_COOKIE = "sigra-admin-volta";
 /** Quanto tempo a visão de administrador dura neste navegador, em segundos. */
 export const ADMIN_MAX_AGE = 60 * 60 * 24 * 30;
 /** A única conta do GitHub que abre o administrador: devconnecting1. O número não muda se o nome mudar. */
@@ -77,4 +79,41 @@ export function isAdminToken(value: string | undefined) {
   if (value === undefined) return false;
   const token = adminToken();
   return (token !== null && sameSecret(value, token)) || isGithubAdminToken(value);
+}
+
+type AdminKind = "code" | "github";
+
+/** O segredo que assina a marca de volta é o mesmo do jeito de entrar: trocar o segredo derruba a marca. */
+function returnSecret(kind: AdminKind) {
+  return kind === "github" ? (githubLogin()?.clientSecret ?? null) : adminCode();
+}
+
+function signReturn(secret: string, expires: number, email: string) {
+  return createHmac("sha256", secret)
+    .update(`sigra-admin-volta-v1:${expires}:${email.trim().toLowerCase()}`)
+    .digest("hex");
+}
+
+/**
+ * A marca deixada quando o administrador apaga a conta, ou null para quem não está como administrador.
+ * Vale só para o mesmo e-mail, que não vai escrito nela: só a assinatura.
+ */
+export function adminReturnMark(token: string | undefined, email: string) {
+  if (token === undefined || !isAdminToken(token)) return null;
+  const kind: AdminKind = token.startsWith("github.") ? "github" : "code";
+  const secret = returnSecret(kind);
+  if (!secret) return null;
+  const expires = Math.floor(Date.now() / 1000) + ADMIN_MAX_AGE;
+  return `${kind}.${expires}.${signReturn(secret, expires, email)}`;
+}
+
+/** O passe de administrador para quem recriou a conta, ou null se a marca é de outro e-mail ou já venceu. */
+export function adminTokenFromReturn(mark: string | undefined, email: string) {
+  const [kind, expires, signature, extra] = mark?.split(".") ?? [];
+  if ((kind !== "code" && kind !== "github") || !signature || extra !== undefined) return null;
+  const secret = returnSecret(kind);
+  const until = Number(expires);
+  if (!secret || !Number.isInteger(until) || until * 1000 <= Date.now()) return null;
+  if (!sameSecret(signature, signReturn(secret, until, email))) return null;
+  return kind === "github" ? githubAdminToken() : adminToken();
 }
