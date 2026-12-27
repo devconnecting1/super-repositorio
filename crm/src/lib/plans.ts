@@ -96,17 +96,11 @@ export function seatsLabel(id: AnyPlanId) {
   return `Mais de ${PLANS[PLANS.length - 1].seats} pessoas`;
 }
 
-/** Uma linha do cartão: o benefício e, embaixo, o que ele muda no dia a dia. */
-export interface Benefit {
-  text: string;
-  detail: string;
-}
-
 export interface PlanAdds {
-  /** O que o plano soma ao anterior, em qualquer segmento. Os limites saem de PLANS. */
-  items: Benefit[];
+  /** O que o plano soma ao anterior, em qualquer segmento, em uma linha cada. Os limites saem de PLANS. */
+  items: string[];
   /** O que só entra no segmento que tem a tela Cobranças. */
-  charges: Benefit[];
+  charges: string[];
   /** O nome do que falta no segmento sem essa tela. */
   without: string | null;
   /** A letra pequena no pé do cartão; a de Cobranças só aparece para quem tem a tela. */
@@ -118,45 +112,25 @@ export interface PlanAdds {
 export const PLAN_ADDS: Record<AnyPlanId, PlanAdds> = {
   essencial: { items: [], charges: [], without: null, note: "Cada conta usa um segmento.", chargesNote: null },
   profissional: {
-    items: [
-      {
-        text: `Mais ${PLANS[1].seats - PLANS[0].seats} pessoas na equipe`,
-        detail: "Cada uma entra por um convite, com a própria senha, e vê os mesmos cadastros.",
-      },
-      {
-        text: "Resumo do dia separado",
-        detail: "Na tela inicial, veja só o que é seu ou o que é da equipe toda.",
-      },
-    ],
+    items: [`Mais ${PLANS[1].seats - PLANS[0].seats} pessoas na equipe`, "Resumo do dia só seu ou da equipe"],
     charges: [
-      { text: "Boleto e cartão em cada cobrança", detail: "O link de pagamento sai sem sair do SIGRA." },
-      { text: "Baixa automática", detail: "A cobrança vira paga sozinha quando o cliente paga." },
-      {
-        text: "Link por e-mail para o cliente",
-        detail: "Informe o e-mail ao gerar o link e a Stripe envia a cobrança.",
-      },
+      "Boleto e cartão em cada cobrança",
+      "Cobrança marcada como paga sozinha",
+      "Link por e-mail para o cliente",
     ],
     without: "boleto e cartão",
     note: null,
     chargesNote: "Boleto e cartão saem da conta Stripe da sua empresa, que cobra as taxas dela.",
   },
   avancado: {
-    items: [
-      {
-        text: `Mais ${PLANS[2].seats - PLANS[1].seats} pessoas na equipe`,
-        detail: "Para dividir o atendimento sem ninguém usar o login do outro.",
-      },
-    ],
+    items: [`Mais ${PLANS[2].seats - PLANS[1].seats} pessoas na equipe`],
     charges: [],
     without: null,
     note: null,
     chargesNote: null,
   },
   empresarial: {
-    items: [
-      { text: "Mais pessoas na equipe", detail: "Quantas a empresa precisar, cada uma com o seu acesso." },
-      { text: "Valor combinado", detail: "Conversamos pelo WhatsApp sobre o tamanho da empresa antes de fechar." },
-    ],
+    items: ["Mais pessoas na equipe", "Valor combinado pelo WhatsApp"],
     charges: [],
     without: null,
     note: null,

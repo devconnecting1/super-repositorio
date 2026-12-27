@@ -47,6 +47,7 @@ export default function Page() {
         <PlanCards
           segments={planSegments()}
           initial="imobiliaria"
+          recommended="profissional"
           actions={{ essencial: signUp, profissional: signUp, avancado: signUp }}
         />
         <Separator />
