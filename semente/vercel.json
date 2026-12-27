@@ -6,15 +6,15 @@
   "outputDirectory": "out",
   "redirects": [
     {
-      "source": "/:caminho*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "host-abztract.vercel.app" }],
-      "destination": "https://host-semente.vercel.app/:caminho*",
+      "destination": "https://host-semente.vercel.app/$1",
       "permanent": true
     },
     {
-      "source": "/:caminho*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "abztract.vercel.app" }],
-      "destination": "https://host-semente.vercel.app/:caminho*",
+      "destination": "https://host-semente.vercel.app/$1",
       "permanent": true
     }
   ],
