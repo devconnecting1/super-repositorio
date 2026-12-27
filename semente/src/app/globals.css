@@ -21,7 +21,7 @@
   color-scheme: light;
 }
 
-/* Abztract supplies its own seed-aware actions and shares settings by URL. */
+/* Semente supplies its own seed-aware actions and shares settings by URL. */
 .dialkit-root .dialkit-panel {
   --toolbar-height: 0px;
 }

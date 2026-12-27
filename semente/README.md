@@ -1,4 +1,4 @@
-# Abztract
+# Semente
 
 Gerador de formas abstratas a partir de uma semente. São 45 famílias de formas, ajuste fino da geometria e exportação em SVG ou PNG.
 
@@ -46,7 +46,7 @@ Os dois primeiros controles de forma mudam de nome conforme a família. Na Espir
 Todos os ajustes ficam no endereço: semente, família, estilo, geometria, cores, composição, tamanho do PNG e transparência. Os nomes dos parâmetros são em inglês, para continuar valendo para links antigos.
 
 ```text
-/?seed=abztract&family=cubes
+/?seed=girassol&family=cubes
 ```
 
 O que faltar no link vem da semente. Valores inválidos voltam ao padrão ou são limitados ao intervalo aceito.
@@ -58,7 +58,7 @@ As formas saem de curvas matemáticas, grades, polígonos e curvas de Bézier. F
 Precisa de Node.js 22.12 ou mais novo.
 
 ```bash
-cd abztract
+cd semente
 npm ci
 npm run dev
 ```
@@ -75,7 +75,7 @@ Abra [localhost:3000](http://localhost:3000).
 
 ## Publicação
 
-O build é um site estático. Na Vercel, basta um projeto ligado a este repositório com **Root Directory** igual a `abztract`; o `vercel.json` já traz o resto. O endereço do site é lido da própria Vercel no build.
+O build é um site estático. Na Vercel, basta um projeto ligado a este repositório com **Root Directory** igual a `semente`; o `vercel.json` já traz o resto. O endereço público fica em `src/app/_lib/site.ts`, e os endereços antigos redirecionam pelo `vercel.json`.
 
 ## Código
 

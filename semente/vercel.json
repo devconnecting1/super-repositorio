@@ -4,6 +4,20 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "out",
+  "redirects": [
+    {
+      "source": "/:caminho*",
+      "has": [{ "type": "host", "value": "host-abztract.vercel.app" }],
+      "destination": "https://host-semente.vercel.app/:caminho*",
+      "permanent": true
+    },
+    {
+      "source": "/:caminho*",
+      "has": [{ "type": "host", "value": "abztract.vercel.app" }],
+      "destination": "https://host-semente.vercel.app/:caminho*",
+      "permanent": true
+    }
+  ],
   "git": {
     "deploymentEnabled": {
       "dependabot/**": false,

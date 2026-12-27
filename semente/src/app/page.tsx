@@ -22,7 +22,7 @@ const application = {
 export default function Home() {
   return (
     <>
-      <h1 className="sr-only">Abztract: gerador de arte geométrica</h1>
+      <h1 className="sr-only">Semente: gerador de arte geométrica</h1>
       <p className="sr-only">{SITE.description}</p>
       <script
         type="application/ld+json"

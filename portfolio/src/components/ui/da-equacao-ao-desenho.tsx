@@ -3,9 +3,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 // Cada desenho é uma curva calculada na hora e traçada em SVG: a conta que aparece embaixo é a mesma que faz a linha.
-// São três famílias de formas do Abztract, por isso o mesmo desenho abre lá para ajustar e baixar.
+// São três famílias de formas da Semente, por isso o mesmo desenho abre lá para ajustar e baixar.
 
-const ABZTRACT = "https://host-abztract.vercel.app/";
+const SEMENTE = "https://host-semente.vercel.app/";
 const VOLTA = Math.PI * 2;
 const ORDEM = ["spiro", "lissajous", "rose"] as const;
 // Quanto as duas ondas da figura de Lissajous começam defasadas, em graus.
@@ -89,7 +89,7 @@ function conta(desenho: Desenho): [string, string] {
   return [`x = ${a}·cos t + ${distancia}·cos(${angulo})`, `y = ${a}·sen t − ${distancia}·sen(${angulo})`];
 }
 
-// O Abztract guarda o desenho no endereço, então os mesmos números abrem a mesma forma lá.
+// A Semente guarda o desenho no endereço, então os mesmos números abrem a mesma forma lá.
 function endereco({ familia, a, b, ajuste }: Desenho) {
   const busca = new URLSearchParams({
     seed: "portfolio",
@@ -102,7 +102,7 @@ function endereco({ familia, a, b, ajuste }: Desenho) {
     stroke: "2.5",
     rotation: "0",
   });
-  return `${ABZTRACT}?${busca}`;
+  return `${SEMENTE}?${busca}`;
 }
 
 export function DaEquacaoAoDesenho({ className = "" }: { className?: string }) {
@@ -192,7 +192,7 @@ export function DaEquacaoAoDesenho({ className = "" }: { className?: string }) {
           rel="noopener"
           className="underline underline-offset-2 hover:text-neutral-900"
         >
-          Abrir no Abztract
+          Abrir na Semente
         </a>
         <button type="button" onClick={() => setDesenho(sortear)} className="cursor-pointer hover:text-neutral-900">
           Outro desenho

@@ -2,7 +2,7 @@ import { DEFAULT_SETTINGS, getFamily } from "./families";
 import { greatestCommonDivisor } from "./geometry";
 import type { FamilyId } from "./types";
 
-export const INITIAL_SEED = "abztract";
+export const INITIAL_SEED = "girassol";
 
 // FNV-1a-style hashing of Unicode code points, kept stable for existing seeds.
 function hashText(text: string): number {
