@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Command } from "lucide-react";
-
+import { AppLogo } from "@/components/app-logo";
 import { Separator } from "@/components/ui/separator";
 import { APP_CONFIG } from "@/config/app-config";
 
@@ -12,7 +11,7 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
         {/* O painel tem sempre a altura da tela e acompanha a rolagem, em vez de esticar com o formulário. */}
         <div className="bg-primary order-2 hidden rounded-3xl lg:sticky lg:top-2 lg:flex lg:h-[calc(100dvh-1rem)] lg:self-start">
           <div className="text-primary-foreground absolute top-10 space-y-1 px-10">
-            <Command className="size-10" />
+            <AppLogo className="size-10" />
             <h1 className="text-2xl font-medium">{APP_CONFIG.name}</h1>
             <p className="text-sm">Criar. Construir. Lançar. Repetir.</p>
           </div>
