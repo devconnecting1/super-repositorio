@@ -40,15 +40,24 @@ function trialNote({ daysLeft, endsAt }: Trial) {
 interface Props {
   data: BillingPage;
   presenting?: boolean;
+  /** Voltando da página de pagamento. */
+  paid?: boolean;
   /** Cada conta usa um segmento: os cartões mostram só o que ele tem. */
   segment: SegmentId;
   chosen?: PlanId;
 }
 
-export function Subscription({ data, presenting = false, segment, chosen }: Props) {
+export function Subscription({ paid = false, ...props }: Props) {
   return (
     <div className="@container flex flex-col divide-y">
-      <Content data={data} presenting={presenting} segment={segment} chosen={chosen} />
+      {paid && props.data.state !== "demo" && (
+        <div className="py-4">
+          <p role="status" className="bg-muted/50 rounded-lg border p-3 text-sm">
+            Pedido recebido. Cartão é confirmado na hora e boleto leva até 3 dias úteis.
+          </p>
+        </div>
+      )}
+      <Content {...props} />
     </div>
   );
 }
@@ -67,7 +76,7 @@ function chooseActions() {
   );
 }
 
-function Content({ data, presenting = false, segment, chosen }: Props) {
+function Content({ data, presenting = false, segment, chosen }: Omit<Props, "paid">) {
   const cards = [planSegment(segment)];
 
   if (data.state === "demo") {
@@ -80,7 +89,7 @@ function Content({ data, presenting = false, segment, chosen }: Props) {
           </div>
           <PlanCards segments={cards} />
         </div>
-        <SettingsSection title="Como pagar" description="Cada fatura aceita Pix, boleto ou cartão.">
+        <SettingsSection title="Como pagar" description="Cada fatura aceita cartão ou boleto.">
           <div className="max-w-lg">
             <PaymentMethods invoice={null} />
           </div>
@@ -140,7 +149,6 @@ function Content({ data, presenting = false, segment, chosen }: Props) {
             <SubscribeForm
               key={chosen}
               initial={chosen}
-              company={data.company}
               agreed={data.agreed}
               trialNote={data.trial ? trialNote(data.trial) : undefined}
               afterTrial={

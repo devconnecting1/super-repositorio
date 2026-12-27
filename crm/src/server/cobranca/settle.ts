@@ -1,29 +1,29 @@
-// "Marcar como paga" numa cobrança com boleto: o pagamento veio por fora do Asaas.
-
-import { todayInBrazil } from "@/lib/brazil-date";
-import { AsaasError } from "@/server/billing/asaas";
+// "Marcar como paga" numa cobrança com link de pagamento: o dinheiro veio por fora da Stripe.
+import { explainStripe, isMissing } from "@/server/billing/stripe";
 import { reportWarning } from "@/server/errors/watch";
 import type { Session } from "@/server/session";
 
-import { explainAsaas, receiveInCash } from "./asaas";
-import { getCompanyAsaas } from "./conta";
+import { getCompanyStripe } from "./conta";
 
-/** Encerra o boleto no Asaas. Devolve a mensagem para a pessoa quando não deu, e nada é marcado. */
-export async function settleOutsideAsaas({ db, account }: Session, chargeId: string) {
+/** Encerra a fatura na Stripe. Devolve a mensagem para a pessoa quando não deu, e nada é marcado. */
+export async function settleOutsideStripe({ db, account }: Session, chargeId: string) {
   const charge = await db.from("charges").select("*").eq("id", chargeId).maybeSingle();
-  const paymentId = charge.data?.asaas_payment_id;
-  if (!paymentId || charge.data?.paid_at) return null;
+  const invoiceId = charge.data?.stripe_invoice_id;
+  if (!invoiceId || charge.data?.paid_at) return null;
 
   // Sem a conta ligada não há o que encerrar: a baixa fica só no SIGRA.
-  const asaas = await getCompanyAsaas(account.companyId);
-  if (!asaas) return null;
+  const stripe = await getCompanyStripe(account.companyId);
+  if (!stripe) return null;
   try {
-    await receiveInCash(asaas, paymentId, charge.data?.value ?? 0, todayInBrazil());
+    const invoice = await stripe.client.invoices.retrieve(invoiceId);
+    if (invoice.status === "open" || invoice.status === "uncollectible") {
+      await stripe.client.invoices.pay(invoiceId, { paid_out_of_band: true });
+    }
     return null;
   } catch (error) {
-    // Boleto de outra conta do Asaas, ou apagado lá: não há o que encerrar por aqui.
-    if (error instanceof AsaasError && error.status === 404) return null;
+    // Fatura de outra conta, ou apagada lá: não há o que encerrar por aqui.
+    if (isMissing(error)) return null;
     reportWarning("cobrança: não consegui dar baixa", error);
-    return `O Asaas não deu baixa no boleto, então nada foi marcado. ${explainAsaas(error)}`;
+    return `A Stripe não encerrou o link, então nada foi marcado. ${explainStripe(error)}`;
   }
 }

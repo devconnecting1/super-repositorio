@@ -106,10 +106,10 @@ export const settingsItems: SettingsGroup[] = [
       },
       {
         id: "receiving",
-        title: "Pix, boleto e nota",
+        title: "Boleto e cartão",
         url: RECEIVING_PATH,
         icon: Landmark,
-        description: "A conta que recebe pela sua empresa e os dados da nota fiscal.",
+        description: "A conta Stripe que recebe pela sua empresa.",
         needs: "/dashboard/cobrancas",
       },
       { id: "team", title: "Equipe", url: TEAM_PATH, icon: Users, description: "Quem usa o SIGRA na sua empresa." },
@@ -118,7 +118,7 @@ export const settingsItems: SettingsGroup[] = [
         title: "Assinatura",
         url: BILLING_PATH,
         icon: CreditCard,
-        description: "A mensalidade do SIGRA, por Pix, boleto, crédito ou débito.",
+        description: "A mensalidade do SIGRA, por cartão ou boleto.",
       },
       {
         id: "usage",

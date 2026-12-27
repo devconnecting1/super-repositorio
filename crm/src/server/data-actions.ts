@@ -15,7 +15,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import { mirrorCompany } from "./client-project/mirror";
-import { settleOutsideAsaas } from "./cobranca/settle";
+import { settleOutsideStripe } from "./cobranca/settle";
 import { setCompanyCookies } from "./company-cookies";
 import { syncAgenda } from "./google/agenda";
 import { prepareSamples } from "./samples";
@@ -240,8 +240,8 @@ export async function addCharge(input: z.input<typeof chargeSchema>): Promise<Sa
 
 export async function payCharge(chargeId: string): Promise<SaveResult> {
   return save(id, chargeId, "/dashboard/cobrancas", async (data, session) => {
-    // Com boleto aberto no Asaas, ele é encerrado lá antes, para o cliente não continuar sendo avisado.
-    const problem = await settleOutsideAsaas(session, data);
+    // Com link de pagamento aberto na Stripe, ele é encerrado lá antes, para o cliente não pagar duas vezes.
+    const problem = await settleOutsideStripe(session, data);
     if (problem) return { error: { message: problem, show: true } };
     return session.db.from("charges").update({ paid_at: new Date().toISOString() }).eq("id", data);
   });

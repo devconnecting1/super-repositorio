@@ -29,7 +29,7 @@ export async function listCompanyBilling(): Promise<CompanyBilling[] | null> {
 
   const [companies, subscriptions, invoices, agreedPrices, storage, projects] = await Promise.all([
     admin.from("companies").select("id, name, segment").order("created_at", { ascending: false }),
-    admin.from("subscriptions").select("company_id, value, contact_phone, asaas_subscription_id, plan"),
+    admin.from("subscriptions").select("company_id, value, contact_phone, stripe_subscription_id, plan"),
     admin.from("invoices").select("company_id, value, due_date, status, paid_at").order("due_date"),
     admin.from("agreed_prices").select("company_id, value"),
     // As duas só existem depois das migrações: sem elas, a lista continua aparecendo.
@@ -53,18 +53,16 @@ export async function listCompanyBilling(): Promise<CompanyBilling[] | null> {
 
   return (companies.data ?? []).map((company) => {
     const subscription = subscriptions.data?.find(
-      (item) => item.company_id === company.id && item.asaas_subscription_id,
+      (item) => item.company_id === company.id && item.stripe_subscription_id,
     );
     const own = invoices.data?.filter((invoice) => invoice.company_id === company.id) ?? [];
     const open = own.find((invoice) => invoice.status === "pendente");
-    // O valor da fatura mais nova é o que o Asaas está cobrando hoje.
-    const billed = own.findLast((invoice) => invoice.status !== "cancelada")?.value ?? subscription?.value;
-
     return {
       id: company.id,
       name: company.name,
       segment: findSegment(company.segment as SegmentId).id,
-      value: subscription ? (billed ?? null) : null,
+      // O valor da assinatura, que as trocas de plano na visão de administrador atualizam na hora.
+      value: subscription?.value ?? null,
       agreed: agreedPrices.data?.find((item) => item.company_id === company.id)?.value ?? null,
       plan: subscription?.plan ?? null,
       phone: subscription?.contact_phone ?? "",

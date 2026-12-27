@@ -40,7 +40,7 @@ export function scrub(text: string, max = MESSAGE_MAX) {
       .replace(/\beyJ[\w-]+\.[\w-]+(\.[\w-]+)?/g, "[token]")
       .replace(/\bBearer\s+\S+/gi, "Bearer [token]")
       .replace(
-        /(\$aact_|\bsb_(?:secret|publishable)_|\bsk_|\bghp_|\bgithub_pat_|\bAIza|\bya29\.)[\w.$=+/-]+/g,
+        /(\$aact_|\bsb_(?:secret|publishable)_|\bsk_|\brk_|\bwhsec_|\bghp_|\bgithub_pat_|\bAIza|\bya29\.)[\w.$=+/-]+/g,
         "[chave]",
       )
       .replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s"'<>)]+/gi, "[link]")

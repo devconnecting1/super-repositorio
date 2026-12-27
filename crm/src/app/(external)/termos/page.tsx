@@ -50,20 +50,20 @@ export default function Page() {
         <p>As cobranças que você anota no SIGRA são um controle seu. O SIGRA não recebe dinheiro dos seus clientes.</p>
       </LegalSection>
 
-      <LegalSection title="Pix e boleto para os seus clientes">
+      <LegalSection title="Boleto e cartão para os seus clientes">
         <LegalList>
           <li>
-            Se a sua empresa ligar a própria conta do Asaas, o SIGRA cria nela, a seu pedido, as cobranças que você
+            Se a sua empresa ligar a própria conta da Stripe, o SIGRA cria nela, a seu pedido, as cobranças que você
             mandar gerar. O dinheiro vai direto para a sua conta, e o SIGRA não fica com parte.
           </li>
           <li>
-            As taxas de cada pagamento e de cada aviso são cobradas pelo Asaas da sua conta, pelas regras dele, que você
-            aceita com o Asaas.
+            As taxas de cada pagamento são cobradas pela Stripe da sua conta, pelas regras dela, que você aceita com a
+            Stripe.
           </li>
           <li>
             Só cobre quem deve à sua empresa. Os dados de quem paga e o conteúdo da cobrança são responsabilidade dela.
           </li>
-          <li>Você pode desligar a ligação quando quiser. Os boletos já criados continuam valendo no Asaas.</li>
+          <li>Você pode desligar a ligação quando quiser. Os links já criados continuam valendo na Stripe.</li>
         </LegalList>
       </LegalSection>
 
@@ -82,8 +82,9 @@ export default function Page() {
             <Term>Valor:</Term> aparece na tela Assinatura antes de você assinar. Sem assinar, nada é cobrado.
           </li>
           <li>
-            <Term>Cobrança:</Term> uma vez por mês, pelo Asaas, com Pix, boleto, crédito ou débito. A primeira fatura
-            vence em 3 dias.
+            <Term>Cobrança:</Term> uma vez por mês, pela Stripe. No cartão, o valor é cobrado sozinho todo mês até a
+            assinatura ser cancelada. No boleto, sai um boleto novo por mês, para você pagar. A primeira cobrança é na
+            assinatura ou, assinando durante o teste grátis, depois dele.
           </li>
           <li>
             <Term>Reajuste:</Term> se o valor mudar, avisamos pelo menos 30 dias antes.

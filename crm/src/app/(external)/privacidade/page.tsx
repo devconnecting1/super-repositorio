@@ -51,20 +51,16 @@ export default function Page() {
             arquivos que você enviar, para o sistema funcionar.
           </li>
           <li>
-            <Term>Assinatura:</Term> nome ou razão social, CPF ou CNPJ, e-mail e WhatsApp (opcional). O CPF ou CNPJ vai
-            para o Asaas e o SIGRA não guarda. No SIGRA ficam o valor, os vencimentos, a situação das faturas e o
-            WhatsApp.
+            <Term>Assinatura:</Term> nome da empresa, e-mail e WhatsApp (opcional). O nome e o e-mail vão para a Stripe,
+            com o WhatsApp, se informado. O cartão e, no boleto, o CPF ou CNPJ e o endereço são digitados na página da
+            Stripe, e o SIGRA não recebe nem guarda. No SIGRA ficam o valor, os vencimentos, a situação das faturas, o
+            código do cliente na Stripe e o WhatsApp.
           </li>
           <li>
-            <Term>Pix e boleto para os seus clientes:</Term> se a sua empresa ligar a conta dela no Asaas, o SIGRA
-            guarda a chave dessa conta cifrada. O nome, o CPF ou CNPJ e, se informados, o e-mail e o celular de quem
-            paga vão para o Asaas da sua empresa. O SIGRA não guarda o CPF ou CNPJ; guarda o código do cliente no Asaas,
-            o endereço do boleto e se ele foi pago.
-          </li>
-          <li>
-            <Term>Nota fiscal de serviço:</Term> se a sua empresa emitir, o nome e o CPF ou CNPJ de quem recebe a nota,
-            a descrição e o valor vão para o Asaas da sua empresa, que manda a nota à prefeitura ou ao sistema nacional.
-            O SIGRA não guarda o CPF ou CNPJ; guarda o nome, a descrição, o valor, a situação e os links da nota.
+            <Term>Boleto e cartão para os seus clientes:</Term> se a sua empresa ligar a conta dela na Stripe, o SIGRA
+            guarda a chave dessa conta cifrada. O nome de quem paga e, se informado, o e-mail vão para a Stripe da sua
+            empresa. O cartão, o CPF ou CNPJ e o endereço são digitados na página da Stripe. O SIGRA guarda o código do
+            cliente na Stripe, o link de pagamento e se ele foi pago.
           </li>
           <li>
             <Term>Feedback:</Term> se você enviar um pelo painel, as opções marcadas, o texto e, só se pedir para ser
@@ -176,9 +172,8 @@ export default function Page() {
             <Term>Gmail (Google):</Term> envia o link para criar uma senha nova, então o seu e-mail passa por ele.
           </li>
           <li>
-            <Term>Asaas:</Term> cobrança da mensalidade e, se a sua empresa ligar a conta dela, o Pix, o boleto e a nota
-            fiscal dos clientes dela. É o Asaas que envia os avisos de vencimento por e-mail, SMS ou WhatsApp que a
-            empresa escolher. Os dados do cartão são digitados na página do Asaas, e o SIGRA não os recebe.
+            <Term>Stripe:</Term> cobrança da mensalidade e, se a sua empresa ligar a conta dela, o boleto e o cartão dos
+            clientes dela. Os dados do cartão são digitados na página da Stripe, e o SIGRA não os recebe.
           </li>
           <li>
             <Term>WhatsApp:</Term> quando você abre uma conversa por um link, inclusive os lembretes que a sua empresa
@@ -204,8 +199,8 @@ export default function Page() {
           </li>
         </LegalList>
         <p>
-          Supabase, Vercel, WhatsApp, Google, Anthropic, GitHub e OpenAI são de empresas de fora do Brasil, então parte
-          do tratamento pode acontecer em outros países.
+          Supabase, Vercel, Stripe, WhatsApp, Google, Anthropic, GitHub e OpenAI são de empresas de fora do Brasil,
+          então parte do tratamento pode acontecer em outros países.
         </p>
       </LegalSection>
 
@@ -236,7 +231,7 @@ export default function Page() {
           empresa em Configurações &gt; Segurança, e quem foi convidado apaga o próprio acesso no mesmo lugar. Não há
           como recuperar depois. Para comprovar o pedido, guardamos a data e um resumo embaralhado do e-mail, que não
           mostra o endereço. O que a lei exigir, como registros de pagamento, pode ser guardado pelo prazo legal, no
-          SIGRA ou no Asaas. Em caso de dúvida, fale pelo <WhatsAppLink />.
+          SIGRA ou na Stripe. Em caso de dúvida, fale pelo <WhatsAppLink />.
         </p>
       </LegalSection>
 

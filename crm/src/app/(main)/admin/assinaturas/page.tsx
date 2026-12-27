@@ -81,7 +81,7 @@ function reminderLink({ name, phone, open }: CompanyBilling) {
   const verb = daysBetween(todayInBrazil(), open.due) < 0 ? "venceu" : "vence";
   const text =
     `Olá! A mensalidade do SIGRA de ${name}, de ${formatCurrency(open.value)}, ${verb} em ${day(open.due)}. ` +
-    `Dá para pagar por Pix, boleto ou cartão em ${APP_CONFIG.url}${BILLING_PATH}`;
+    `Dá para pagar por cartão ou boleto em ${APP_CONFIG.url}${BILLING_PATH}`;
   return `https://wa.me/55${phone}?text=${encodeURIComponent(text)}`;
 }
 

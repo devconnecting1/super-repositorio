@@ -11,12 +11,10 @@ export const TEAM_COOKIE = "sigra-equipe";
 export const ADMIN_VIEW_COOKIE = "sigra-visao";
 
 /** O que todo segmento tem além dos módulos principais e do funil. */
-const COMMON = ["Notas fiscais", "Agenda", "Tarefas", "Chat", "Finanças"];
+const COMMON = ["Agenda", "Tarefas", "Chat", "Finanças"];
 
 /** Telas que só têm o que mostrar quando o segmento tem pelo menos uma destas outras. */
 const NEEDS: Record<string, string[]> = {
-  // A nota é emitida a partir de uma cobrança.
-  "/dashboard/notas": ["/dashboard/cobrancas"],
   // Finanças soma os valores destes cadastros.
   "/dashboard/finance": ["contratos", "matriculas", "cobrancas", "pedidos", "orcamentos", "ordens", "chamados"].map(
     (screen) => `/dashboard/${screen}`,

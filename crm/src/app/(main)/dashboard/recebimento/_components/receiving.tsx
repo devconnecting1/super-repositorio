@@ -2,17 +2,14 @@
 
 import { clientUrls } from "@/lib/access";
 import { useAccount, useAdminView } from "@/lib/account-context.client";
-import { NFSE_PATH } from "@/lib/nfse";
 import { useSegment, useTeamSize } from "@/lib/segment-choice.client";
 import type { Gateway } from "@/server/cobranca/page-data";
-import type { NfseSetup } from "@/server/nfse/page-data";
 
 import { SettingsPanel, SettingsSection } from "../../_components/settings/settings-form";
-import { AsaasSection } from "./asaas-section";
-import { NoteDataSection } from "./note-data-section";
+import { StripeSection } from "./stripe-section";
 
-/** Onde a empresa liga o Asaas dela e diz o que vai em toda nota. */
-export function Receiving({ gateway, note }: { gateway: Gateway; note: NfseSetup | null }) {
+/** Onde a empresa liga a Stripe dela. */
+export function Receiving({ gateway }: { gateway: Gateway }) {
   const account = useAccount();
   const adminView = useAdminView();
   const urls = clientUrls(useSegment(), useTeamSize(), account?.hiddenModules);
@@ -31,11 +28,7 @@ export function Receiving({ gateway, note }: { gateway: Gateway; note: NfseSetup
 
   return (
     <SettingsPanel>
-      <AsaasSection gateway={gateway} />
-      {(adminView || urls.has(NFSE_PATH)) && (
-        // A chave recomeça o formulário com o que ficou salvo.
-        <NoteDataSection key={JSON.stringify(note?.settings)} setup={note} />
-      )}
+      <StripeSection gateway={gateway} />
     </SettingsPanel>
   );
 }

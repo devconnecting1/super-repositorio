@@ -12,20 +12,21 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { parseAmount } from "@/lib/utils";
 import { reportWarning } from "@/server/errors/watch";
 
-import { updateSubscriptionValue } from "./billing/asaas";
 import { billingConfig } from "./billing/config";
 import { syncInvoices } from "./billing/invoices";
 import { seatsRefusal } from "./billing/plan";
+import { changePrice } from "./billing/subscriptions";
 import { mirrorCompany } from "./client-project/mirror";
 import type { SaveResult } from "./data-actions";
 import { getPresentation } from "./session";
 
 const schema = z.object({ companyId: z.uuid(), value: z.string().trim().max(20) });
 const FAILED = "Não consegui salvar. Tente de novo.";
+const NO_KEY = "Faltam as chaves da Stripe neste site.";
 
 /**
  * Lança o valor combinado com uma empresa (plano Empresarial). Vazio tira o valor combinado.
- * Em quem já assinou, muda a assinatura no Asaas antes de gravar aqui.
+ * Em quem já assinou, muda a assinatura na Stripe antes de gravar aqui.
  */
 export async function setAgreedPrice(input: z.input<typeof schema>): Promise<SaveResult> {
   const cookieStore = await cookies();
@@ -53,19 +54,17 @@ export async function setAgreedPrice(input: z.input<typeof schema>): Promise<Sav
 
   const current = await admin
     .from("subscriptions")
-    .select("asaas_subscription_id")
+    .select("stripe_subscription_id")
     .eq("company_id", companyId)
     .maybeSingle();
   if (current.error) return { ok: false, error: FAILED };
 
-  const subscriptionId = current.data?.asaas_subscription_id;
+  const subscriptionId = current.data?.stripe_subscription_id;
   if (subscriptionId) {
     const config = billingConfig();
-    if (!config) return { ok: false, error: "Falta a chave do Asaas neste site. O valor não mudou." };
+    if (!config) return { ok: false, error: `${NO_KEY} O valor não mudou.` };
     try {
-      const description = `Mensalidade do SIGRA, plano ${CUSTOM_PLAN.name}`;
-      const updated = await updateSubscriptionValue(config, subscriptionId, value, description);
-      if (updated.value !== value) return { ok: false, error: "O Asaas não mudou o valor. Ajuste no painel dele." };
+      await changePrice(config, subscriptionId, value, `Mensalidade do SIGRA, plano ${CUSTOM_PLAN.name}`);
       const saved = await admin
         .from("subscriptions")
         .update({
@@ -79,9 +78,9 @@ export async function setAgreedPrice(input: z.input<typeof schema>): Promise<Sav
       if (saved.error) throw new Error(saved.error.message);
     } catch (error) {
       reportWarning("valor combinado: não consegui mudar a assinatura", error);
-      return { ok: false, error: "Não consegui mudar no Asaas. Tente de novo em instantes." };
+      return { ok: false, error: "Não consegui mudar na Stripe. Tente de novo em instantes." };
     }
-    // O valor já mudou lá. Se só a leitura das faturas falhar, o aviso do Asaas atualiza depois.
+    // O valor já mudou lá. Se só a leitura das faturas falhar, o aviso da Stripe atualiza depois.
     await syncInvoices(admin, config, companyId, subscriptionId).catch((error) =>
       reportWarning("valor combinado: não consegui atualizar as faturas", error),
     );
@@ -99,7 +98,7 @@ export async function setAgreedPrice(input: z.input<typeof schema>): Promise<Sav
 
 const planSchema = z.object({ companyId: z.uuid(), plan: z.enum(PLANS.map((plan) => plan.id)) });
 
-/** Troca o plano de quem já assinou: muda o valor no Asaas e o que a conta libera. */
+/** Troca o plano de quem já assinou: muda o valor na Stripe e o que a conta libera. */
 export async function setCompanyPlan(input: z.input<typeof planSchema>): Promise<SaveResult> {
   const cookieStore = await cookies();
   if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) return { ok: false, error: "Entre de novo em /admin." };
@@ -109,24 +108,22 @@ export async function setCompanyPlan(input: z.input<typeof planSchema>): Promise
   const admin = createAdminClient();
   const config = billingConfig();
   if (!parsed.success || !admin) return { ok: false, error: FAILED };
-  if (!config) return { ok: false, error: "Falta a chave do Asaas neste site. O plano não mudou." };
+  if (!config) return { ok: false, error: `${NO_KEY} O plano não mudou.` };
   const { companyId } = parsed.data;
   const plan = PLANS.find((item) => item.id === parsed.data.plan) ?? PLANS[0];
 
   const current = await admin
     .from("subscriptions")
-    .select("asaas_subscription_id")
+    .select("stripe_subscription_id")
     .eq("company_id", companyId)
     .maybeSingle();
-  const subscriptionId = current.data?.asaas_subscription_id;
+  const subscriptionId = current.data?.stripe_subscription_id;
   if (current.error || !subscriptionId) return { ok: false, error: FAILED };
   const refusal = await seatsRefusal(admin, companyId, plan);
   if (refusal) return { ok: false, error: refusal };
 
   try {
-    const description = `Mensalidade do SIGRA, plano ${plan.name}`;
-    const updated = await updateSubscriptionValue(config, subscriptionId, plan.price, description);
-    if (updated.value !== plan.price) return { ok: false, error: "O Asaas não mudou o valor. Ajuste no painel dele." };
+    await changePrice(config, subscriptionId, plan.price, `Mensalidade do SIGRA, plano ${plan.name}`);
     const saved = await admin
       .from("subscriptions")
       .update({
@@ -143,7 +140,7 @@ export async function setCompanyPlan(input: z.input<typeof planSchema>): Promise
     if (removed.error) throw new Error(removed.error.message);
   } catch (error) {
     reportWarning("plano: não consegui mudar a assinatura", error);
-    return { ok: false, error: "Não consegui mudar no Asaas. Tente de novo em instantes." };
+    return { ok: false, error: "Não consegui mudar na Stripe. Tente de novo em instantes." };
   }
   await syncInvoices(admin, config, companyId, subscriptionId).catch((error) =>
     reportWarning("plano: não consegui atualizar as faturas", error),
