@@ -38,7 +38,7 @@
   ],
   "redirects": [
     {
-      "source": "/things/:antigo(radial-intro|playful-todolist|radial-menu|compass-nav)",
+      "source": "/things/:antigo(radial-intro|playful-todolist|radial-menu|compass-nav|onda-de-pixels)",
       "destination": "/",
       "permanent": false
     }
