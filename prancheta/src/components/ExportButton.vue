@@ -1,6 +1,6 @@
 <template>
 	<Button
-		variant="solid"
+		:variant="publishingEnabled ? 'subtle' : 'solid'"
 		:size="size"
 		:loading="working"
 		:disabled="!pageId"
@@ -12,6 +12,7 @@
 </template>
 <script setup lang="ts">
 import { downloadPageHtml } from "@/local/files";
+import { publishingEnabled } from "@/publicado/config";
 import usePageStore from "@/stores/pageStore";
 import { __ } from "@/translation";
 import { toast } from "frappe-ui";

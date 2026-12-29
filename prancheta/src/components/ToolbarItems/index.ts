@@ -1,5 +1,6 @@
 import MainMenu from "@/components/MainMenu.vue";
 import ExportButton from "@/components/ExportButton.vue";
+import PublishButton from "@/components/PublishButton.vue";
 import ModeSwitcher from "@/components/ToolbarItems/ModeSwitcher.vue";
 import PageTitlePopover from "@/components/ToolbarItems/PageTitlePopover.vue";
 import ToolbarActions from "@/components/ToolbarItems/ToolbarActions.vue";
@@ -22,3 +23,4 @@ toolbarItems.register({ name: "page", region: "center", component: PageTitlePopo
 // one item, not five: the icons share a gap-2 group inside a gap-4 region
 toolbarItems.register({ name: "actions", region: "right", component: ToolbarActions });
 toolbarItems.register({ name: "export", region: "right", component: ExportButton });
+toolbarItems.register({ name: "publish", region: "right", component: PublishButton });

@@ -1,3 +1,4 @@
+import { canvasTag } from "@/utils/safeHtml";
 import useCanvasStore from "@/stores/canvasStore";
 import useComponentStore from "@/stores/componentStore";
 import {
@@ -599,7 +600,7 @@ class Block implements BlockOptions {
 		if (this.isButton() || this.isLink()) {
 			return "div";
 		}
-		return this.getElement() || "div";
+		return canvasTag(this.getElement() || "div");
 	}
 	getComponentTag() {
 		return this.referenceComponent?.getTag() || "div";

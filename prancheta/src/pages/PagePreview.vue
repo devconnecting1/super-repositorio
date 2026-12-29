@@ -47,6 +47,7 @@
 					:tooltip="actions.darkMode.label"
 					@click="actions.darkMode.onClick" />
 				<ExportButton />
+				<PublishButton />
 			</div>
 		</div>
 		<div
@@ -89,6 +90,7 @@ import { __ } from "@/translation";
 import PanelResizer from "@/components/PanelResizer.vue";
 import PreviewFloatingToolbar from "@/components/PreviewFloatingToolbar.vue";
 import ExportButton from "@/components/ExportButton.vue";
+import PublishButton from "@/components/PublishButton.vue";
 import { pageHtml } from "@/local/files";
 import router from "@/router";
 import useBuilderStore from "@/stores/builderStore";

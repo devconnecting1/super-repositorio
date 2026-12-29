@@ -29,6 +29,7 @@
 </template>
 
 <script setup lang="ts">
+import { canvasHtml, inertBody } from "@/utils/safeHtml";
 import type Block from "@/block";
 import TextBlockBubbleMenu from "@/components/TextBlockBubbleMenu.vue";
 import useBuilderStore from "@/stores/builderStore";
@@ -87,8 +88,7 @@ const FontFamilyPasteRule = Extension.create({
 				key: new PluginKey("fontFamilyPasteRule"),
 				props: {
 					transformPastedHTML(html) {
-						const div = document.createElement("div");
-						div.innerHTML = html;
+						const div = inertBody(html);
 						const removeFontFamily = (element: HTMLElement) => {
 							if (element.style) {
 								element.style.fontFamily = "";
@@ -119,7 +119,7 @@ const textContent = computed(() => {
 	if (dynamicContent) {
 		innerHTML = dynamicContent;
 	}
-	return String(innerHTML ?? "");
+	return canvasHtml(String(innerHTML ?? ""));
 });
 
 const getDynamicContent = () => {
@@ -173,8 +173,7 @@ watch(
 		const hasStyles = /<[^>]+style=/.test(innerHTML) || /<(em|strong|i|b|u)/.test(innerHTML);
 
 		if (isPlainText && hasStyles && newValue.trim()) {
-			const tempDiv = document.createElement("div");
-			tempDiv.innerHTML = innerHTML;
+			const tempDiv = inertBody(innerHTML);
 
 			if (tempDiv.textContent !== newValue) {
 				// Update only the text content, preserving all HTML tags

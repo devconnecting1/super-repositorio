@@ -4,7 +4,10 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/p/(.*)", "destination": "/p.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -18,7 +21,8 @@
   "git": {
     "deploymentEnabled": {
       "dependabot/**": false,
-      "sigra/**": false
+      "sigra/**": false,
+      "prancheta/**": false
     }
   },
   "ignoreCommand": "p=$VERCEL_GIT_PREVIOUS_SHA; [ -n \"$p\" ] && [ \"$p\" != \"$VERCEL_GIT_COMMIT_SHA\" ] && { git cat-file -e \"$p\" 2>/dev/null || git fetch -q --depth=1 https://github.com/devconnecting1/super-repositorio \"$p\"; } && git diff --quiet \"$p\" HEAD -- . || exit 1"
