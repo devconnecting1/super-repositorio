@@ -9,22 +9,22 @@
     "registry:build": "node scripts/generate-registry.mjs && shadcn build registry.json --output public/r && node scripts/rewrite-registry-imports.mjs"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@blocos/blocks-ui": "workspace:*",
-    "@hookform/resolvers": "^7.0.20",
-    "@keyline-icons/react": "^3.8.0",
+    "@hookform/resolvers": "^7.0.24",
+    "@keyline-icons/react": "^3.9.2",
     "@supabase/supabase-js": "^2.121.0",
-    "@tanstack/react-table": "^9.3.1",
-    "@thesvg/react": "^4.1.4",
+    "@tanstack/react-table": "^9.3.3",
+    "@thesvg/react": "^4.1.7",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "date-fns": "^4.4.0",
-    "lucide-react": "^1.92.0",
-    "next": "^16.5.2",
+    "lucide-react": "^1.94.0",
+    "next": "^16.5.3",
     "react": "^19.3.1",
     "react-day-picker": "^10.0.3",
     "react-dom": "^19.3.1",
-    "react-hook-form": "^7.93.0",
+    "react-hook-form": "^7.94.0",
     "react-intersection-observer": "^11.0.1",
     "recharts": "3.11.3",
     "shadcn": "^4.24.1",
@@ -38,6 +38,6 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }
