@@ -3,18 +3,20 @@
 import { clientUrls } from "@/lib/access";
 import { useAccount, useAdminView } from "@/lib/account-context.client";
 import { useSegment, useTeamSize } from "@/lib/segment-choice.client";
-import type { Gateway } from "@/server/cobranca/page-data";
+import type { Receiving as ReceivingData } from "@/server/cobranca/page-data";
 
 import { SettingsPanel, SettingsSection } from "../../_components/settings/settings-form";
-import { StripeSection } from "./stripe-section";
+import { PixSection } from "./pix-section";
 
-/** Onde a empresa liga a Stripe dela. */
-export function Receiving({ gateway }: { gateway: Gateway }) {
+/** Onde a empresa cadastra a chave PIX dela. */
+export function Receiving({ receiving }: { receiving: ReceivingData }) {
   const account = useAccount();
   const adminView = useAdminView();
-  const urls = clientUrls(useSegment(), useTeamSize(), account?.hiddenModules);
+  const segment = useSegment();
+  const urls = clientUrls(segment, useTeamSize(), account?.hiddenModules);
 
-  if (!adminView && !urls.has("/dashboard/cobrancas")) {
+  // A conta do desenvolvedor cadastra aqui a chave que recebe as mensalidades, com ou sem Cobranças no menu.
+  if (!adminView && !segment.internal && !urls.has("/dashboard/cobrancas")) {
     return (
       <SettingsPanel>
         <SettingsSection title="Cobranças">
@@ -28,7 +30,7 @@ export function Receiving({ gateway }: { gateway: Gateway }) {
 
   return (
     <SettingsPanel>
-      <StripeSection gateway={gateway} />
+      <PixSection receiving={receiving} />
     </SettingsPanel>
   );
 }

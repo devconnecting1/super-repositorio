@@ -50,20 +50,21 @@ export default function Page() {
         <p>As cobranças que você anota no SIGRA são um controle seu. O SIGRA não recebe dinheiro dos seus clientes.</p>
       </LegalSection>
 
-      <LegalSection title="Boleto e cartão para os seus clientes">
+      <LegalSection title="PIX para os seus clientes">
         <LegalList>
           <li>
-            Se a sua empresa ligar a própria conta da Stripe, o SIGRA cria nela, a seu pedido, as cobranças que você
-            mandar gerar. O dinheiro vai direto para a sua conta, e o SIGRA não fica com parte.
+            Se a sua empresa cadastrar a chave PIX dela, o SIGRA monta o QR e o copia e cola de cada cobrança. O
+            dinheiro vai direto da conta de quem paga para a sua: o SIGRA não passa por ele nem fica com parte.
           </li>
+          <li>O SIGRA não vê se o PIX chegou. Confira no seu banco e marque a cobrança como paga.</li>
           <li>
-            As taxas de cada pagamento são cobradas pela Stripe da sua conta, pelas regras dela, que você aceita com a
-            Stripe.
+            Quem cadastra e troca a chave é o dono da conta. Confira a chave e o nome que o banco mostra antes de
+            cobrar.
           </li>
+          <li>Tarifas que o seu banco cobrar pelos PIX recebidos são por conta da sua empresa.</li>
           <li>
             Só cobre quem deve à sua empresa. Os dados de quem paga e o conteúdo da cobrança são responsabilidade dela.
           </li>
-          <li>Você pode desligar a ligação quando quiser. Os links já criados continuam valendo na Stripe.</li>
         </LegalList>
       </LegalSection>
 
@@ -82,9 +83,9 @@ export default function Page() {
             <Term>Valor:</Term> aparece na tela Assinatura antes de você assinar. Sem assinar, nada é cobrado.
           </li>
           <li>
-            <Term>Cobrança:</Term> uma vez por mês, pela Stripe. No cartão, o valor é cobrado sozinho todo mês até a
-            assinatura ser cancelada. No boleto, sai um boleto novo por mês, para você pagar. A primeira cobrança é na
-            assinatura ou, assinando durante o teste grátis, depois dele.
+            <Term>Cobrança:</Term> por PIX, uma vez por mês. A tela mostra o QR e o copia e cola, e você paga no app do
+            seu banco: nada é debitado sozinho. A assinatura começa quando o primeiro pagamento é conferido, e quem paga
+            durante o teste grátis só começa a contar o mês quando o teste termina.
           </li>
           <li>
             <Term>Reajuste:</Term> se o valor mudar, avisamos pelo menos 30 dias antes.

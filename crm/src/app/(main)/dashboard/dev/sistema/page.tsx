@@ -21,8 +21,9 @@ const SHORTCUTS = [
   { href: "/dashboard/admin/lucro", label: "Lucro" },
 ];
 
-function System({ data }: { data: DevSecurity }) {
+async function System({ data }: { data: DevSecurity }) {
   const release = process.env.SIGRA_RELEASE;
+  const settings = await serverSettings();
   return (
     <>
       <Stats>
@@ -45,9 +46,9 @@ function System({ data }: { data: DevSecurity }) {
         {counted(data.open_invites, "convite aberto", "convites abertos")}.
       </p>
       <div className="grid gap-6 lg:grid-cols-2">
-        <Section title="Chaves do servidor" description="Só se cada uma existe na Vercel. O valor nunca aparece.">
+        <Section title="Chaves" description="Só se cada uma existe. O valor nunca aparece.">
           <Rows>
-            {serverSettings().map((setting) => (
+            {settings.map((setting) => (
               <Row key={setting.name} title={setting.use} detail={setting.name}>
                 <Badge variant={setting.ready ? "secondary" : "destructive"}>
                   {setting.ready ? "Configurada" : "Falta"}

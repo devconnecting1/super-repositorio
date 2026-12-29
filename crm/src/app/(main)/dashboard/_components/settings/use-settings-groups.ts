@@ -15,6 +15,7 @@ export function useSettingsGroups() {
   const urls = clientUrls(segment, teamSize, account?.hiddenModules, account?.products);
   return settingsItems.map((group) => ({
     ...group,
-    items: group.items.filter((item) => !item.needs || urls.has(item.needs)),
+    // A conta do desenvolvedor cadastra a chave PIX que recebe as mensalidades, com ou sem Cobranças no menu.
+    items: group.items.filter((item) => !item.needs || urls.has(item.needs) || !!segment.internal),
   }));
 }

@@ -206,9 +206,6 @@ export async function listCharges(): Promise<Charge[] | null> {
     paid: row.paid_at !== null,
     paidAt: row.paid_at ?? undefined,
     phone: findByName(people, row.person)?.phone,
-    // Antes da migração da cobrança estas colunas não existem.
-    paymentUrl: row.payment_url || undefined,
-    paymentStatus: row.gateway_status ?? undefined,
   }));
 }
 

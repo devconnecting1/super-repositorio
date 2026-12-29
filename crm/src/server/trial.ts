@@ -1,16 +1,16 @@
-// O começo do teste grátis. Só com a assinatura aberta (chaves da Stripe no servidor): sem ela, nada muda.
+// O começo do teste grátis. Só com a assinatura aberta (chave PIX do SIGRA cadastrada): sem ela, nada muda.
 import { addDays, format, parseISO } from "date-fns";
 
 import { TRIAL_DAYS } from "@/lib/billing";
 import { todayInBrazil } from "@/lib/brazil-date";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-import { billingConfig } from "./billing/config";
+import { sigraPix } from "./billing/config";
 
 /** Chamado logo depois do cadastro de uma empresa nova. Convidados entram na empresa que já existe. */
 export async function startTrial(userId: string) {
   const admin = createAdminClient();
-  if (!billingConfig() || !admin) return;
+  if (!admin || !(await sigraPix())) return;
 
   const member = await admin.from("company_members").select("company_id, role").eq("user_id", userId).maybeSingle();
   if (member.data?.role !== "owner") return;

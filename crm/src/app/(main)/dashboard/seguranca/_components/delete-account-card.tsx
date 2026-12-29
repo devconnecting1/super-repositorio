@@ -41,9 +41,9 @@ function consequences({ role, company }: Account, others: number) {
   return [
     `A empresa ${company} com todos os cadastros, arquivos e fotos.`,
     ...(others > 0 ? [team] : []),
-    "As ligações com o Google e a Stripe e o histórico de e-mails.",
+    "A chave PIX, a ligação com o Google e o histórico de e-mails.",
     "A assinatura é encerrada e nada novo é cobrado. Mensalidade já vencida continua devida.",
-    "Cobranças na sua Stripe e compromissos na sua Google Agenda continuam lá.",
+    "Os PIX já enviados continuam valendo para a chave, e os compromissos na sua Google Agenda continuam lá.",
   ];
 }
 

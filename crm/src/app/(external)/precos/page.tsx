@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { TRIAL_DAYS } from "@/lib/billing";
 import { planSegments } from "@/lib/plan-segments";
-import { billingConfig } from "@/server/billing/config";
+import { sigraPix } from "@/server/billing/config";
 
 import { Footer } from "../_components/footer";
 import { LandingHeader } from "../_components/landing-header";
@@ -19,9 +19,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/precos" },
 };
 
-export default function Page() {
+export default async function Page() {
   // O teste grátis só existe com a assinatura aberta.
-  const open = billingConfig() !== null;
+  const open = (await sigraPix()) !== null;
   const signUp = (
     <Button asChild className="w-full">
       <Link href="/auth/v2/register" prefetch={false}>

@@ -14,7 +14,6 @@ const nextConfig = {
   reactCompiler: true,
   // O SIGRA lê as migrações para montar o banco do projeto de cada cliente novo.
   outputFileTracingIncludes: {
-    "/api/stripe/webhook": ["./supabase/migrations/**"],
     "/dashboard/admin/assinaturas": ["./supabase/migrations/**"],
   },
   compiler: {

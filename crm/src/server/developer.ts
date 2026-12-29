@@ -12,6 +12,7 @@ import type { DevPanels } from "@/lib/developer";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { reportWarning } from "@/server/errors/watch";
 
+import { sigraPix } from "./billing/config";
 import { getSession } from "./session";
 
 /** null: não é a conta do desenvolvedor. "falta-codigo": é ela, mas o código não foi digitado neste navegador. */
@@ -42,18 +43,21 @@ export async function readPanel<Name extends keyof DevPanels>(name: Name): Promi
   return { state: "ok", data: data as unknown as DevPanels[Name] };
 }
 
-/** Só diz se cada chave do servidor existe. O valor nunca sai daqui. */
+/** Só diz se cada chave existe. O valor nunca sai daqui. */
 const SETTINGS: { name: string; use: string }[] = [
   { name: "SUPABASE_SECRET_KEY", use: "Ler o banco no servidor" },
   { name: "SIGRA_ADMIN_CODE", use: "Entrar como administrador" },
-  { name: "STRIPE_SECRET_KEY", use: "Cobrar a mensalidade" },
-  { name: "STRIPE_WEBHOOK_SECRET", use: "Dar baixa nas faturas" },
   { name: "SIGRA_COFRE_KEY", use: "Guardar as chaves dos clientes cifradas" },
   { name: "GOOGLE_CLIENT_ID", use: "Google Agenda e Gmail" },
   { name: "GOOGLE_CLIENT_SECRET", use: "Google Agenda e Gmail" },
   { name: "SIGRA_ERROS_TOKEN", use: "Mandar os erros para os Issues" },
 ];
 
-export function serverSettings() {
-  return SETTINGS.map((setting) => ({ ...setting, ready: Boolean(process.env[setting.name]?.trim()) }));
+export async function serverSettings() {
+  const pix = {
+    name: "Chave PIX, em Recebimento",
+    use: "Receber a mensalidade",
+    ready: (await sigraPix()) !== null,
+  };
+  return [...SETTINGS.map((setting) => ({ ...setting, ready: Boolean(process.env[setting.name]?.trim()) })), pix];
 }

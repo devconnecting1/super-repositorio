@@ -12,8 +12,7 @@ import { Bars, StatCard } from "../../_components/stats";
 import { counted, DevPage, Meter, numberText, Stats } from "./panel";
 
 /** O que vale olhar agora, do mais urgente ao menos. Cada item leva à tela onde se resolve. */
-function pending(data: DevOverview) {
-  const missing = serverSettings().filter((setting) => !setting.ready).length;
+function pending(data: DevOverview, missing: number) {
   const items = [
     data.open_errors > 0 && {
       text: counted(data.open_errors, "erro em aberto", "erros em aberto"),
@@ -40,7 +39,7 @@ function pending(data: DevOverview) {
       href: "/dashboard/dev/banco",
     },
     missing > 0 && {
-      text: counted(missing, "chave do servidor faltando", "chaves do servidor faltando"),
+      text: counted(missing, "chave faltando", "chaves faltando"),
       href: "/dashboard/dev/sistema",
     },
   ];
@@ -49,8 +48,9 @@ function pending(data: DevOverview) {
 
 const weekDay = (day: string) => `${day.slice(8)}/${day.slice(5, 7)}`;
 
-function Overview({ data }: { data: DevOverview }) {
-  const todo = pending(data);
+async function Overview({ data }: { data: DevOverview }) {
+  const settings = await serverSettings();
+  const todo = pending(data, settings.filter((setting) => !setting.ready).length);
   return (
     <>
       <Stats>

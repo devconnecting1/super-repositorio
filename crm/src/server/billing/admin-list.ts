@@ -10,12 +10,14 @@ export interface CompanyBilling {
   segment: SegmentId;
   /** null quando a empresa não assinou. */
   value: number | null;
+  /** O pedido à espera do primeiro PIX. */
+  requested: { value: number; plan: AnyPlanId | null } | null;
   /** Valor combinado (plano Empresarial), quando houver. */
   agreed: number | null;
   /** O plano de quem assinou. */
   plan: AnyPlanId | null;
   phone: string;
-  open: { value: number; due: string } | null;
+  open: { id: string; value: number; due: string } | null;
   lastPaid: string | null;
   /** Fotos e arquivos guardados, em bytes; total null é sem limite. */
   storage: { used: number; total: number | null } | null;
@@ -34,8 +36,8 @@ export async function listCompanyBilling(): Promise<CompanyBilling[] | null> {
       .select("id, name, segment")
       .neq("segment", DEVELOPER_SEGMENT)
       .order("created_at", { ascending: false }),
-    admin.from("subscriptions").select("company_id, value, contact_phone, stripe_subscription_id, plan"),
-    admin.from("invoices").select("company_id, value, due_date, status, paid_at").order("due_date"),
+    admin.from("subscriptions").select("company_id, value, contact_phone, active_since, ended_at, plan"),
+    admin.from("invoices").select("id, company_id, value, due_date, status, paid_at").order("due_date"),
     admin.from("agreed_prices").select("company_id, value"),
     // As duas só existem depois das migrações: sem elas, a lista continua aparecendo.
     admin.rpc("companies_storage"),
@@ -57,9 +59,9 @@ export async function listCompanyBilling(): Promise<CompanyBilling[] | null> {
   );
 
   return (companies.data ?? []).map((company) => {
-    const subscription = subscriptions.data?.find(
-      (item) => item.company_id === company.id && item.stripe_subscription_id,
-    );
+    const row = subscriptions.data?.find((item) => item.company_id === company.id);
+    const subscription = row?.active_since ? row : null;
+    const requested = row && !row.active_since && !row.ended_at ? row : null;
     const own = invoices.data?.filter((invoice) => invoice.company_id === company.id) ?? [];
     const open = own.find((invoice) => invoice.status === "pendente");
     return {
@@ -68,10 +70,11 @@ export async function listCompanyBilling(): Promise<CompanyBilling[] | null> {
       segment: findSegment(company.segment as SegmentId).id,
       // O valor da assinatura, que as trocas de plano na visão de administrador atualizam na hora.
       value: subscription?.value ?? null,
+      requested: requested ? { value: requested.value, plan: requested.plan } : null,
       agreed: agreedPrices.data?.find((item) => item.company_id === company.id)?.value ?? null,
       plan: subscription?.plan ?? null,
-      phone: subscription?.contact_phone ?? "",
-      open: open ? { value: open.value, due: open.due_date } : null,
+      phone: row?.contact_phone ?? "",
+      open: open ? { id: open.id, value: open.value, due: open.due_date } : null,
       lastPaid: own.findLast((invoice) => invoice.status === "paga")?.paid_at ?? null,
       storage: projectStorage.get(company.id) ?? storage.data?.find((item) => item.company_id === company.id) ?? null,
       project: projects.data?.find((item) => item.company_id === company.id) ?? null,

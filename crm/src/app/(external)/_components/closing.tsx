@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Download, KeyRound, Plus, ShieldCheck } from "lucide-react";
 
 import { TRIAL_DAYS } from "@/lib/billing";
-import { billingConfig } from "@/server/billing/config";
+import { sigraPix } from "@/server/billing/config";
 
 import { CallToAction } from "./call-to-action";
 
@@ -22,9 +22,9 @@ const DATA_FACTS = [
 const linkStyle = "text-foreground underline underline-offset-4";
 
 /** As respostas repetem o que os Termos de Uso e as telas fazem hoje: mudou lá, mude aqui. */
-function questions(): { question: string; answer: ReactNode }[] {
+async function questions(): Promise<{ question: string; answer: ReactNode }[]> {
   // O teste grátis só existe com a assinatura aberta.
-  const open = billingConfig() !== null;
+  const open = (await sigraPix()) !== null;
 
   return [
     {
@@ -64,7 +64,8 @@ function questions(): { question: string; answer: ReactNode }[] {
   ];
 }
 
-export function Closing() {
+export async function Closing() {
+  const items = await questions();
   return (
     <div className="flex flex-col gap-10">
       <section aria-labelledby="dados-titulo" className="flex flex-col gap-5">
@@ -97,7 +98,7 @@ export function Closing() {
           Perguntas frequentes
         </h2>
         <div>
-          {questions().map((item) => (
+          {items.map((item) => (
             <details key={item.question} className="group border-b">
               <summary className="focus-visible:ring-ring/50 flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-3 text-sm font-medium outline-none focus-visible:ring-3 [&::-webkit-details-marker]:hidden">
                 {item.question}

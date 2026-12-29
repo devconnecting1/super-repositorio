@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { AI_OPERATIONS, type DevIntegrations, GOOGLE_SERVICES, STRIPE_ENVIRONMENTS } from "@/lib/developer";
+import { AI_OPERATIONS, type DevIntegrations, GOOGLE_SERVICES } from "@/lib/developer";
 import { readPanel } from "@/server/developer";
 
 import { EmptyList, StatCard } from "../../_components/stats";
@@ -75,16 +75,12 @@ function Integrations({ data }: { data: DevIntegrations }) {
             </Rows>
           )}
         </Section>
-        <Section title="Stripe das empresas" description="A conta em que cada uma cobra os próprios clientes.">
-          {data.stripe.length === 0 ? (
-            <EmptyList>Nenhuma empresa ligou a Stripe.</EmptyList>
+        <Section title="PIX das empresas" description="A chave em que cada uma recebe dos próprios clientes.">
+          {data.pix === 0 ? (
+            <EmptyList>Nenhuma empresa cadastrou a chave PIX.</EmptyList>
           ) : (
             <Rows>
-              {data.stripe.map((item) => (
-                <Row key={item.environment} title={STRIPE_ENVIRONMENTS[item.environment] ?? item.environment}>
-                  {companies(item.total)}
-                </Row>
-              ))}
+              <Row title="Com a chave cadastrada">{companies(data.pix)}</Row>
             </Rows>
           )}
         </Section>

@@ -29,13 +29,13 @@ export const getTrialState = cache(async (): Promise<{ trial: Trial | null; samp
   // Numa leitura à parte: se as colunas ainda não existirem, o resto do painel continua funcionando.
   const [company, subscription] = await Promise.all([
     session.supabase.from("companies").select("trial_ends_at, samples_seeded_at, samples_removed_at").maybeSingle(),
-    session.supabase.from("subscriptions").select("stripe_subscription_id").maybeSingle(),
+    session.supabase.from("subscriptions").select("active_since").maybeSingle(),
   ]);
   const data = company.data;
   const samples = !!data?.samples_seeded_at && !data.samples_removed_at;
   const endsAt = data?.trial_ends_at;
   // Assinou, o teste deixa de valer.
-  if (!endsAt || subscription.data?.stripe_subscription_id) return { trial: null, samples };
+  if (!endsAt || subscription.data?.active_since) return { trial: null, samples };
   return { trial: { endsAt, daysLeft: daysBetween(todayInBrazil(), endsAt) }, samples };
 });
 
