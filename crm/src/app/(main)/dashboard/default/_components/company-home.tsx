@@ -198,7 +198,7 @@ export async function CompanyHome({ account }: { account: Account }) {
           <StatCard
             label="Prazos a cumprir"
             value={String(openDeadlines.length)}
-            hint={`${openDeadlines.filter((item) => (item.dueInDays ?? 0) < 0).length} vencidos`}
+            hint={lateText(openDeadlines.filter((item) => (item.dueInDays ?? 0) < 0).length)}
             href="/dashboard/prazos"
           />
         )}
@@ -321,6 +321,10 @@ function DeadlineAlert({ deadlines }: { deadlines: RecordItem[] }) {
       </AlertDescription>
     </Alert>
   );
+}
+
+function lateText(late: number) {
+  return late === 1 ? "1 vencido" : `${late} vencidos`;
 }
 
 function sum(items: { value?: number }[]) {
