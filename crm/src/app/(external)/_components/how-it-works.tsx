@@ -1,5 +1,5 @@
 import { APP_CONFIG } from "@/config/app-config";
-import { SEGMENTS, type Segment } from "@/data/segments";
+import { PUBLIC_SEGMENTS, type Segment } from "@/data/segments";
 import { clientMenu } from "@/lib/access";
 
 const STEPS = [
@@ -60,7 +60,7 @@ export function HowItWorks() {
           </h2>
         </div>
         <ul className="grid grid-cols-2 gap-3">
-          {SEGMENTS.filter((segment) => segment.id !== "outro").map((segment) => (
+          {PUBLIC_SEGMENTS.filter((segment) => segment.id !== "outro").map((segment) => (
             <li key={segment.id} className="bg-card flex flex-col gap-3 rounded-xl border p-4 sm:flex-row">
               <span className="bg-background flex size-9 shrink-0 items-center justify-center rounded-lg border">
                 <segment.icon aria-hidden className="size-4" />

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { SEGMENTS } from "@/data/segments";
+import { PUBLIC_SEGMENTS } from "@/data/segments";
 import { ADMIN_COOKIE, githubLogin, isAdminToken, isCodeConfigured } from "@/lib/admin";
 import { LOGIN_PATH } from "@/lib/auth-paths";
 import { PRESENTATION_EXIT_PATH, PRESENTATION_PATH } from "@/lib/presentation";
@@ -107,7 +107,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
                     defaultValue={presenting ?? "imobiliaria"}
                     className="w-full"
                   >
-                    {SEGMENTS.map((item) => (
+                    {PUBLIC_SEGMENTS.map((item) => (
                       <NativeSelectOption key={item.id} value={item.id}>
                         {item.name}
                       </NativeSelectOption>

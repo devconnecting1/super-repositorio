@@ -23,6 +23,8 @@ const NEEDS: Record<string, string[]> = {
 
 /** Tudo o que o segmento tem, com as telas que ainda são só exemplo. */
 export function segmentMenu(segment: Segment, teamSize: string | null) {
+  if (segment.internal) return { core: segment.menu, extras: segment.extras };
+
   const used = new Set(segment.menu.map((name) => MODULES[name]?.url));
   const wanted = [segment.funnel ?? "Funil de vendas", ...COMMON, ...segment.extras, ...teamModules(teamSize)];
 

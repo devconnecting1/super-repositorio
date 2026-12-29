@@ -99,6 +99,20 @@ function getClientItems(segment: Segment, teamSize: string | null, hidden?: stri
   ];
 }
 
+/** Na visão de administrador, o menu completo; o segmento do desenvolvedor entra na frente. */
+function getAdminItems(segment: Segment): SearchItem[] {
+  if (!segment.internal) return searchItems;
+  const own = [...segment.menu, ...segment.extras].map((name) => ({
+    id: name,
+    group: segment.name,
+    label: name,
+    url: MODULES[name]?.url ?? "",
+    icon: MODULES[name]?.icon,
+  }));
+  const shown = new Set(own.map((item) => item.url));
+  return [...own, ...searchItems.filter((item) => !shown.has(item.url))];
+}
+
 /** Os cadastros da empresa, lidos quando a busca abre. Sem conta ou na apresentação, os exemplos. */
 function usePeople(open: boolean, segment: Segment) {
   const presentation = useAccount()?.presentation;
@@ -137,7 +151,7 @@ export function SearchDialog({ isAdmin }: { readonly isAdmin: boolean }) {
   const segment = useSegment();
   const teamSize = useTeamSize();
   const hidden = useAccount()?.hiddenModules;
-  const items = isAdmin ? searchItems : getClientItems(segment, teamSize, hidden);
+  const items = isAdmin ? getAdminItems(segment) : getClientItems(segment, teamSize, hidden);
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const router = useRouter();

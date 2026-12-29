@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 
+import { getDeveloperAccess } from "@/server/developer";
 import { requireAccount } from "@/server/session";
 
+import { DeveloperOverview } from "../dev/_components/overview";
 import { CompanyHome } from "./_components/company-home";
 
 export const metadata: Metadata = {
@@ -13,5 +15,8 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  return <CompanyHome account={await requireAccount()} />;
+  const account = await requireAccount();
+  // Na conta do desenvolvedor, o Início é o SIGRA inteiro.
+  if (await getDeveloperAccess()) return <DeveloperOverview />;
+  return <CompanyHome account={account} />;
 }
