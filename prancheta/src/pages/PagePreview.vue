@@ -17,10 +17,14 @@
 					@click="action.onClick" />
 			</div>
 			<div class="flex gap-1">
-				<div
+				<button
+					type="button"
 					class="w-auto cursor-pointer rounded-5 p-1 px-[8px]"
 					v-for="breakpoint in deviceBreakpoints"
 					:key="breakpoint.device"
+					:aria-label="breakpoint.label"
+					:title="breakpoint.label"
+					:aria-pressed="activeBreakpoint === breakpoint.device"
 					:class="{
 						'bg-surface-gray-2': activeBreakpoint === breakpoint.device,
 					}"
@@ -32,7 +36,7 @@
 							{ 'text-ink-gray-9': activeBreakpoint === breakpoint.device },
 						]"
 						aria-hidden="true" />
-				</div>
+				</button>
 			</div>
 			<div class="flex items-center justify-end gap-4">
 				<Button
@@ -130,16 +134,19 @@ const deviceBreakpoints = [
 	{
 		icon: "lucide-monitor",
 		device: "desktop",
+		label: "Computador",
 		width: 1400,
 	},
 	{
 		icon: "lucide-tablet",
 		device: "tablet",
+		label: "Tablet",
 		width: 800,
 	},
 	{
 		icon: "lucide-smartphone",
 		device: "mobile",
+		label: "Celular",
 		width: 420,
 	},
 ];
