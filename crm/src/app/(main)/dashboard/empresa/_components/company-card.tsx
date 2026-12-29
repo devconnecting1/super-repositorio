@@ -9,7 +9,15 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { isSegmentFixed, SEGMENT_FIXED, SEGMENTS, type SegmentId, TEAM_SIZES } from "@/data/segments";
+import {
+  DEVELOPER_SEGMENT,
+  isSegmentFixed,
+  PUBLIC_SEGMENTS,
+  SEGMENT_FIXED,
+  SEGMENTS,
+  type SegmentId,
+  TEAM_SIZES,
+} from "@/data/segments";
 import { type Account, useAccount, useAdminView } from "@/lib/account-context.client";
 import { useSave } from "@/lib/use-save.client";
 import { saveCompany } from "@/server/data-actions";
@@ -62,6 +70,8 @@ function CompanyForm({ account }: { account: Account }) {
   const { saving, run } = useSave();
   const adminView = useAdminView();
   const fixed = isSegmentFixed(account.segment) && !adminView;
+  // Na visão de administrador dá para voltar ao segmento do desenvolvedor.
+  const segments = adminView || account.segment === DEVELOPER_SEGMENT ? SEGMENTS : PUBLIC_SEGMENTS;
   const form = useForm<Values>({
     resolver: zodResolver(formSchema),
     defaultValues: { company: account.company, segment: account.segment, team: account.teamSize ?? "" },
@@ -116,7 +126,7 @@ function CompanyForm({ account }: { account: Account }) {
                   <Field className="gap-1.5">
                     <FieldLabel htmlFor="company-segment">Segmento</FieldLabel>
                     <NativeSelect {...field} id="company-segment" className="w-full" disabled={fixed}>
-                      {SEGMENTS.map((item) => (
+                      {segments.map((item) => (
                         <NativeSelectOption key={item.id} value={item.id}>
                           {item.name}
                         </NativeSelectOption>

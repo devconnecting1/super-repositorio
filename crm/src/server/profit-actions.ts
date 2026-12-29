@@ -14,7 +14,7 @@ import { getPresentation } from "./session";
 const MAX_BYTES = 900_000;
 const FAILED = "Não consegui salvar. Tente de novo.";
 
-/** Troca a planilha mostrada em /admin/lucro pela que o administrador escolheu. */
+/** Troca a planilha mostrada na tela Lucro pela que o administrador escolheu. */
 export async function saveProfitSheet(form: FormData): Promise<SaveResult> {
   const cookieStore = await cookies();
   if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) return { ok: false, error: "Entre de novo em /admin." };
@@ -41,6 +41,6 @@ export async function saveProfitSheet(form: FormData): Promise<SaveResult> {
     return { ok: false, error: FAILED };
   }
 
-  revalidatePath("/admin/lucro");
+  revalidatePath("/dashboard/admin/lucro");
   return { ok: true };
 }

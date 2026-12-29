@@ -28,6 +28,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useAdminView } from "@/lib/account-context.client";
+import { useSegment } from "@/lib/segment-choice.client";
 import { useScreenPath } from "@/lib/use-screen-path.client";
 import type {
   NavBadge,
@@ -89,6 +90,8 @@ export function NavMain({ items }: NavMainProps) {
   // Com a janela de Configurações aberta, continua marcada a tela de trás.
   const path = useScreenPath();
   const adminView = useAdminView();
+  // O segmento do desenvolvedor só mostra números: sem "Criar rápido" nem a fileira de cima.
+  const developer = useSegment().internal === true;
 
   const isItemActive = (item: NavMainItem) => {
     if (hasSubItems(item)) {
@@ -109,25 +112,27 @@ export function NavMain({ items }: NavMainProps) {
 
   return (
     <>
-      <SidebarGroup>
-        <SidebarGroupContent className="flex flex-col gap-2">
-          <SidebarMenu>
-            <SidebarMenuItem className="flex items-center gap-2">
-              <QuickCreate />
-              {adminView && (
-                <Button
-                  size="icon"
-                  className="h-9 w-9 shrink-0 group-data-[collapsible=icon]:opacity-0"
-                  variant="outline"
-                >
-                  <MailIcon />
-                  <span className="sr-only">Caixa de entrada</span>
-                </Button>
-              )}
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroupContent>
-      </SidebarGroup>
+      {!developer && (
+        <SidebarGroup>
+          <SidebarGroupContent className="flex flex-col gap-2">
+            <SidebarMenu>
+              <SidebarMenuItem className="flex items-center gap-2">
+                <QuickCreate />
+                {adminView && (
+                  <Button
+                    size="icon"
+                    className="h-9 w-9 shrink-0 group-data-[collapsible=icon]:opacity-0"
+                    variant="outline"
+                  >
+                    <MailIcon />
+                    <span className="sr-only">Caixa de entrada</span>
+                  </Button>
+                )}
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      )}
       {items.map((group) => (
         <SidebarGroup key={group.id}>
           {group.label && (

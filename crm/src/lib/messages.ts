@@ -2,7 +2,7 @@
 // aparelho dela. Cada segmento tem as suas, e o dono pode trocar em Configurações > Mensagens.
 import { z } from "zod";
 
-import type { SegmentId } from "@/data/segments";
+import { type SegmentId, withDeveloper } from "@/data/segments";
 import { firstName } from "@/lib/whatsapp";
 
 export const MAX_MESSAGES = 12;
@@ -34,7 +34,7 @@ const FOLLOW_UP: ReadyMessage = {
   body: "Passando para saber se ficou alguma dúvida. Posso ajudar?",
 };
 
-const BY_SEGMENT: Record<SegmentId, ReadyMessage[]> = {
+const BY_SEGMENT: Record<SegmentId, ReadyMessage[]> = withDeveloper({
   loja: [
     { id: "orcamento", title: "Enviar orçamento", body: "Separei o orçamento que você pediu. Posso te mandar?" },
     { id: "pedido", title: "Pedido pronto", body: "Seu pedido está pronto. Que dia você passa para retirar?" },
@@ -112,7 +112,7 @@ const BY_SEGMENT: Record<SegmentId, ReadyMessage[]> = {
     { id: "proposta", title: "Enviar proposta", body: "Preparei a sua proposta. Posso te enviar?" },
     { id: "conversa", title: "Marcar conversa", body: "Que dia e horário ficam bons para conversarmos?" },
   ],
-};
+});
 
 /** As mensagens que vêm com o SIGRA para o segmento. */
 export function defaultMessages(segment: SegmentId): ReadyMessage[] {

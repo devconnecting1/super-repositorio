@@ -7,9 +7,11 @@ import { cn } from "cn";
 import { AppSidebar } from "@/app/(main)/dashboard/_components/sidebar/app-sidebar";
 import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { DEVELOPER_SEGMENT } from "@/data/segments";
 import { users } from "@/data/users";
 import { AccountProvider } from "@/lib/account-provider";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
+import { ADMIN_MENU_COOKIE, readAdminMenu } from "@/lib/admin-menu";
 import { getInvoiceDays, getTrialState } from "@/server/billing/state";
 import { getPreference } from "@/server/server-actions";
 import { getPresentation, requireAccount } from "@/server/session";
@@ -46,6 +48,8 @@ export default async function Layout({
     getTrialState(),
   ]);
 
+  const adminMenu = readAdminMenu(cookieStore.get(ADMIN_MENU_COOKIE)?.value, account.segment === DEVELOPER_SEGMENT);
+
   // As duas visões especiais têm um aviso fixo no topo.
   const hasTopBar = presenting !== null || isAdmin;
 
@@ -59,7 +63,7 @@ export default async function Layout({
           } as React.CSSProperties
         }
       >
-        <AppSidebar variant={variant} collapsible={collapsible} isAdmin={isAdmin} />
+        <AppSidebar variant={variant} collapsible={collapsible} isAdmin={isAdmin} adminMenu={adminMenu} />
         <SidebarInset
           className={cn(
             "[html[data-content-layout=centered]_&>*]:mx-auto",
@@ -88,7 +92,7 @@ export default async function Layout({
                   orientation="vertical"
                   className="mx-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center"
                 />
-                <SearchDialog isAdmin={isAdmin} />
+                <SearchDialog isAdmin={isAdmin} adminMenu={adminMenu} />
               </div>
               <div className="flex items-center gap-2">
                 <ThemeSwitcher />

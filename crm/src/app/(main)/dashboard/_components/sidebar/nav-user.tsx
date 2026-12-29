@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
 import { useAccount } from "@/lib/account-context.client";
+import { ADMIN_PATH } from "@/lib/admin-menu";
 import { BILLING_PATH } from "@/lib/billing";
 import { leaveAdminView } from "@/lib/leave-admin-view.client";
 import { PROFILE_PATH } from "@/lib/settings";
@@ -121,7 +122,7 @@ export function NavUser({
             {isAdmin ? (
               <DropdownMenuGroup>
                 <DropdownMenuItem asChild>
-                  <Link href="/admin" prefetch={false}>
+                  <Link href={ADMIN_PATH} prefetch={false}>
                     <Presentation />
                     Apresentar a um cliente
                   </Link>

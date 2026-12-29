@@ -1,6 +1,6 @@
 // O que cada segmento tem de verdade, tirado do mesmo menu que o cliente vê.
 import { MODULES } from "@/data/modules";
-import { findSegment, SEGMENTS, type Segment, type SegmentId } from "@/data/segments";
+import { findSegment, PUBLIC_SEGMENTS, type Segment, type SegmentId } from "@/data/segments";
 import { clientMenu } from "@/lib/access";
 
 export interface PlanSegment {
@@ -73,5 +73,6 @@ function describe(segment: Segment): PlanSegment {
   };
 }
 
-export const planSegment = (id: SegmentId) => describe(findSegment(id));
-export const planSegments = () => SEGMENTS.map(describe);
+/** O segmento do desenvolvedor não se vende: na tela de assinatura dele, vale "Outro". */
+export const planSegment = (id: SegmentId) => describe(findSegment(findSegment(id).internal ? "outro" : id));
+export const planSegments = () => PUBLIC_SEGMENTS.map(describe);
