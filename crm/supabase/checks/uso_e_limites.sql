@@ -42,10 +42,10 @@ select 'fotos', company_id::text || '/capa.jpg', '{"size": 7000}'::jsonb
 from ids where user_id = '00000000-0000-0000-0000-0000000000b2';
 
 insert into public.records (id, company_id, kind, name, status, video_url)
-select '00000000-0000-0000-0000-00000000d0a1', company_id, 'imoveis', 'Casa da Rua das Acácias', 'Disponível', null
+select '00000000-0000-0000-0000-00000000d0a1'::uuid, company_id, 'imoveis', 'Casa da Rua das Acácias', 'Disponível', null
 from ids where user_id = '00000000-0000-0000-0000-0000000000a1'
 union all
-select '00000000-0000-0000-0000-00000000d0b2', company_id, 'imoveis', 'Apartamento do Centro', 'Disponível',
+select '00000000-0000-0000-0000-00000000d0b2'::uuid, company_id, 'imoveis', 'Apartamento do Centro', 'Disponível',
   'https://youtu.be/abcdefghijk'
 from ids where user_id = '00000000-0000-0000-0000-0000000000b2';
 
