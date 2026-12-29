@@ -84,6 +84,9 @@ jobs:
       - name: Tipos
         if: contains(matrix.projeto.scripts, 'typecheck')
         run: ${{ matrix.projeto.gerenciador }} run typecheck
+      - name: Testes
+        if: contains(matrix.projeto.scripts, 'test')
+        run: ${{ matrix.projeto.gerenciador }} run test
       # O build do Next.js também confere os tipos do TypeScript.
       - name: Build
         if: contains(matrix.projeto.scripts, 'build')

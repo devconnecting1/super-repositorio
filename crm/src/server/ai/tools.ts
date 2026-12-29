@@ -527,7 +527,7 @@ export function buildServer({ supabase, userId, status }: AiContext) {
       "criar_cobranca",
       {
         title: "Criar cobrança",
-        description: "Anota um valor a receber. Não gera link de pagamento e não envia nada ao cliente.",
+        description: "Anota um valor a receber. Não cobra ninguém e não envia nada ao cliente.",
         inputSchema: z.object({ pessoa: name, descricao: long.optional(), valor: money, vencimento: day }),
         annotations: createHints,
       },
@@ -548,17 +548,15 @@ export function buildServer({ supabase, userId, status }: AiContext) {
       "marcar_cobranca_paga",
       {
         title: "Dar baixa numa cobrança",
-        description: "Marca como paga. Cobrança com link de pagamento da Stripe só recebe baixa pelo SIGRA.",
+        description: "Marca como paga. O PIX é conferido por quem recebeu, no banco.",
         inputSchema: z.object({ id }),
         annotations: changeHints,
       },
       async (input) => {
-        const found = await supabase.from("charges").select("stripe_invoice_id, paid_at").eq("id", input.id);
+        const found = await supabase.from("charges").select("paid_at").eq("id", input.id);
         const [charge] = found.data ?? [];
         if (!charge) return refuse(NOT_FOUND);
         if (charge.paid_at) return refuse("Essa cobrança já está paga.");
-        if (charge.stripe_invoice_id)
-          return refuse("Essa cobrança tem link de pagamento da Stripe: dê a baixa pelo SIGRA.");
         const paid_at = new Date().toISOString();
         return write(
           () => supabase.from("charges").update({ paid_at }).eq("id", input.id).select("id"),

@@ -6,7 +6,7 @@ import { clientMenu } from "@/lib/access";
 export interface PlanSegment {
   id: SegmentId;
   name: string;
-  /** Tem a tela Cobranças, de onde saem o boleto e o cartão. */
+  /** Tem a tela Cobranças, de onde sai o PIX. */
   charges: boolean;
   /** Tem a tela Arquivos. */
   files: boolean;

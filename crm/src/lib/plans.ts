@@ -114,13 +114,13 @@ export const PLAN_ADDS: Record<AnyPlanId, PlanAdds> = {
   profissional: {
     items: [`Mais ${PLANS[1].seats - PLANS[0].seats} pessoas na equipe`, "Resumo do dia só seu ou da equipe"],
     charges: [
-      "Boleto e cartão em cada cobrança",
-      "Cobrança marcada como paga sozinha",
-      "Link por e-mail para o cliente",
+      "QR e PIX copia e cola em cada cobrança",
+      "O dinheiro cai direto na sua conta",
+      "Código pronto para mandar no WhatsApp",
     ],
-    without: "boleto e cartão",
+    without: "PIX na cobrança",
     note: null,
-    chargesNote: "Boleto e cartão saem da conta Stripe da sua empresa, que cobra as taxas dela.",
+    chargesNote: "O PIX cai direto na conta da sua empresa, e você marca a cobrança como paga.",
   },
   avancado: {
     items: [`Mais ${PLANS[2].seats - PLANS[1].seats} pessoas na equipe`],

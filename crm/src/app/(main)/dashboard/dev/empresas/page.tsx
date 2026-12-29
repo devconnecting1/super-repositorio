@@ -71,7 +71,7 @@ function Companies({ companies }: { companies: DevCompany[] }) {
                 <Badge variant={variant}>{label}</Badge>
                 {company.ai && <Badge variant="outline">IA ligada</Badge>}
                 {company.google && <Badge variant="outline">Google</Badge>}
-                {company.stripe && <Badge variant="outline">Stripe própria</Badge>}
+                {company.pix && <Badge variant="outline">PIX próprio</Badge>}
               </Row>
             );
           })}

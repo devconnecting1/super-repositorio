@@ -23,7 +23,7 @@ function messageOf(error: unknown) {
   return "";
 }
 
-/** `where` diz o que se tentava fazer: "cobrança: não consegui criar o boleto". */
+/** `where` diz o que se tentava fazer: "assinatura: não consegui registrar o pedido". */
 export function reportWarning(where: string, error?: unknown) {
   // As duas primeiras linhas são a mensagem e este arquivo.
   const stack = new Error().stack?.split("\n").slice(2).join("\n");

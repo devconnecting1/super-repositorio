@@ -4,12 +4,12 @@ import { getPresentation, requireAccount } from "@/server/session";
 
 import { Subscription } from "../../assinatura/_components/subscription";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ plano?: string; pago?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ plano?: string }> }) {
   const presenting = (await getPresentation()) !== null;
   const { segment } = await requireAccount();
   // O botão "Escolher" de um cartão volta aqui com o plano no endereço.
-  const { plano, pago } = await searchParams;
+  const { plano } = await searchParams;
   const chosen = PLANS.find((plan) => plan.id === plano)?.id;
   const data = await getBillingPage();
-  return <Subscription data={data} presenting={presenting} segment={segment} chosen={chosen} paid={pago === "1"} />;
+  return <Subscription data={data} presenting={presenting} segment={segment} chosen={chosen} />;
 }

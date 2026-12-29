@@ -46,7 +46,7 @@ export interface DevCompany {
   storage_bytes: number;
   ai: boolean;
   google: boolean;
-  stripe: boolean;
+  pix: boolean;
   own_project: boolean;
 }
 
@@ -79,7 +79,8 @@ export interface DevIntegrations {
   ai_apps: { name: string; total: number; active: number; last_used: string | null }[];
   ai_changes: { op: string; total: number }[];
   google: { service: string; total: number; broken: number }[];
-  stripe: { environment: string; total: number }[];
+  /** Empresas com a chave PIX cadastrada. */
+  pix: number;
   capture_links: number;
   capture_30d: number;
 }
@@ -146,5 +147,3 @@ export const MODULE_NAMES: Record<string, string> = {
 export const AI_OPERATIONS: Record<string, string> = { criar: "Criar", alterar: "Alterar", excluir: "Excluir" };
 
 export const GOOGLE_SERVICES: Record<string, string> = { agenda: "Google Agenda", gmail: "Gmail" };
-
-export const STRIPE_ENVIRONMENTS: Record<string, string> = { producao: "Cobrando de verdade", testes: "Em teste" };

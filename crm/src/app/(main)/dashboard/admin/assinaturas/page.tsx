@@ -20,6 +20,7 @@ import { getPresentation, getSession } from "@/server/session";
 import { PageTitle } from "../../_components/stats";
 import { AgreedPriceForm } from "./_components/agreed-price-form";
 import { ContinueProjects } from "./_components/continue-projects";
+import { PaymentActions } from "./_components/payment-actions";
 import { PlanSelect } from "./_components/plan-select";
 import { SegmentSelect } from "./_components/segment-select";
 
@@ -69,11 +70,18 @@ function Projects({ companies }: { companies: CompanyBilling[] | null }) {
 const day = (date: string) => format(parseISO(date), "dd/MM");
 
 function situation(company: CompanyBilling) {
-  if (company.value === null) return { label: "Sem assinatura", late: false };
+  if (company.requested) return { label: "Esperando o PIX", late: false };
+  if (company.value === null && !company.open) return { label: "Sem assinatura", late: false };
   if (!company.open) return { label: "Em dia", late: false };
   const late = daysBetween(company.open.due, todayInBrazil());
   if (late > 0) return { label: late === 1 ? "Atrasada há 1 dia" : `Atrasada há ${late} dias`, late: true };
   return { label: `Vence em ${day(company.open.due)}`, late: false };
+}
+
+/** O próximo PIX que se espera desta empresa. */
+function expected({ requested, open }: CompanyBilling) {
+  if (requested) return { invoice: null, value: requested.value, label: "primeiro pagamento" };
+  return open && { invoice: open.id, value: open.value, label: `vencimento ${day(open.due)}` };
 }
 
 /** Abre o WhatsApp com o texto pronto. Nada é enviado sem o administrador tocar em enviar. */
@@ -82,11 +90,15 @@ function reminderLink({ name, phone, open }: CompanyBilling) {
   const verb = daysBetween(todayInBrazil(), open.due) < 0 ? "venceu" : "vence";
   const text =
     `Olá! A mensalidade do SIGRA de ${name}, de ${formatCurrency(open.value)}, ${verb} em ${day(open.due)}. ` +
-    `Dá para pagar por cartão ou boleto em ${APP_CONFIG.url}${BILLING_PATH}`;
+    `Dá para pagar por PIX em ${APP_CONFIG.url}${BILLING_PATH}`;
   return `https://wa.me/55${phone}?text=${encodeURIComponent(text)}`;
 }
 
-function payingLabel({ value, agreed, plan: contracted }: CompanyBilling) {
+function payingLabel({ value, agreed, plan: contracted, requested }: CompanyBilling) {
+  if (requested) {
+    const plan = findPlan(requested.plan)?.name ?? planName(requested.value, agreed);
+    return `Pediu ${plan ? `o plano ${plan}` : "a assinatura"}: ${formatCurrency(requested.value)} por mês`;
+  }
   if (value === null) {
     return agreed === null ? "Ainda não paga nada" : `Combinado: ${formatCurrency(agreed)}, falta assinar`;
   }
@@ -117,8 +129,14 @@ function Companies({ companies, ownId }: { companies: CompanyBilling[] | null; o
                   .join(" · ")}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Badge variant={late ? "destructive" : "secondary"}>{label}</Badge>
+              <PaymentActions
+                companyId={company.id}
+                name={company.name}
+                due={expected(company)}
+                contracted={company.value !== null || company.requested !== null}
+              />
               {link && (
                 <Button asChild size="sm" variant="outline">
                   <a href={link} target="_blank" rel="noreferrer">
@@ -159,6 +177,9 @@ export default async function Page() {
           próximas. Salvar o campo vazio só apaga o registro: o que a empresa já paga não muda.
         </p>
         <p className="text-muted-foreground text-sm">Cada conta usa um segmento; a troca, a pedido dela, é aqui.</p>
+        <p className="text-muted-foreground text-sm">
+          O PIX cai na sua conta. Toque em "Recebi o PIX" só depois de conferir no banco: é isso que libera a conta.
+        </p>
       </div>
       <Projects companies={companies} />
       <Companies companies={companies} ownId={session?.account.companyId ?? null} />

@@ -1,11 +1,11 @@
-// Guarda cifradas a chave da conta Stripe de cada empresa e o acesso à conta Google de cada pessoa. Sem
-// SIGRA_COFRE_KEY (32 caracteres ou mais), as duas ligações ficam fechadas. Só o servidor usa.
+// Guarda cifrados o acesso à conta Google de cada pessoa e as chaves do projeto de cada cliente. Sem
+// SIGRA_COFRE_KEY (32 caracteres ou mais), essas partes ficam fechadas. Só o servidor usa.
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
 
 const VERSION = "v1";
 
 /** Cada uso tem a própria chave, derivada do mesmo segredo. */
-type Purpose = "chave-stripe" | "aviso-stripe" | "token-google" | "senha-banco" | "chave-secreta" | "chave-crachas";
+type Purpose = "token-google" | "senha-banco" | "chave-secreta" | "chave-crachas";
 
 function masterKey(purpose: Purpose) {
   const secret = process.env.SIGRA_COFRE_KEY?.trim() ?? "";
@@ -14,11 +14,11 @@ function masterKey(purpose: Purpose) {
 }
 
 export function isVaultReady() {
-  return masterKey("chave-stripe") !== null;
+  return masterKey("chave-secreta") !== null;
 }
 
 /** `owner` amarra o texto cifrado ao dono: copiado para outra linha, não abre. */
-export function seal(text: string, owner: string, purpose: Purpose = "chave-stripe") {
+export function seal(text: string, owner: string, purpose: Purpose) {
   const key = masterKey(purpose);
   if (!key) throw new Error("SIGRA_COFRE_KEY ausente");
   const iv = randomBytes(12);
@@ -31,7 +31,7 @@ export function seal(text: string, owner: string, purpose: Purpose = "chave-stri
 }
 
 /** null quando a chave do cofre mudou ou o texto foi alterado. */
-export function open(sealed: string, owner: string, purpose: Purpose = "chave-stripe") {
+export function open(sealed: string, owner: string, purpose: Purpose) {
   const key = masterKey(purpose);
   const [version, iv, tag, data] = sealed.split(".");
   if (!key || version !== VERSION || !iv || !tag || !data) return null;

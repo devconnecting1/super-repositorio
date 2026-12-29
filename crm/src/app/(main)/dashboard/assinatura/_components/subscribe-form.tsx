@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
@@ -64,15 +65,18 @@ type Values = z.infer<typeof formSchema>;
 /** agreed é o valor combinado com a empresa: com ele, não há plano para escolher. */
 export function SubscribeForm({
   agreed,
-  afterTrial,
+  pending,
+  secondDue,
   trialNote,
   initial = PLANS[0].id,
 }: {
   agreed: number | null;
+  /** Já há um pedido à espera do PIX: aqui dá para trocar o plano. */
+  pending: boolean;
   /** O plano já marcado, quando a pessoa veio de um cartão. */
   initial?: PlanId;
-  /** Assinando durante o teste grátis, o dia do primeiro vencimento, "06/01/2027". */
-  afterTrial?: string;
+  /** Assinando durante o teste grátis, o dia do segundo vencimento, "06/02/2027". */
+  secondDue?: string;
   /** Até quando vai o teste grátis, ou que ele terminou. */
   trialNote?: string;
 }) {
@@ -80,21 +84,24 @@ export function SubscribeForm({
   const form = useForm<Values>({ resolver: zodResolver(formSchema), defaultValues: { plan: initial, phone: "" } });
   const plan = useWatch({ control: form.control, name: "plan" });
   const chosen = PLANS.find((item) => item.id === plan) ?? PLANS[0];
-  const label = agreed === null ? `Assinar o ${chosen.name}` : "Assinar";
+  const subscribeLabel = agreed === null ? `Assinar o ${chosen.name}` : "Assinar";
+  const label = pending ? "Atualizar o pedido" : subscribeLabel;
+  const planTitle = agreed === null ? "Plano" : "Mensalidade";
 
   function onSubmit(values: Values) {
-    run(async () => {
-      const result = await subscribe(values);
-      // O pagamento acontece na página da Stripe, que volta para cá no fim.
-      if (result.ok && result.url) window.location.assign(result.url);
-      return result;
-    });
+    run(
+      () => subscribe(values),
+      () => {
+        toast.success("Pedido feito. O PIX está no alto da tela.");
+        document.getElementById("pagar")?.scrollIntoView({ behavior: "smooth" });
+      },
+    );
   }
 
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
       <SettingsPanel>
-        <SettingsSection title={agreed === null ? "Plano" : "Mensalidade"} description={trialNote}>
+        <SettingsSection title={pending ? "Mudar o pedido" : planTitle} description={trialNote}>
           {agreed === null ? (
             <Controller
               control={form.control}
@@ -110,7 +117,7 @@ export function SubscribeForm({
 
         <SettingsSection
           title="Contato"
-          description="Cartão, boleto e CPF ou CNPJ são digitados na página da Stripe. O SIGRA não vê o número do cartão."
+          description="O pagamento é por PIX, no app do seu banco. O SIGRA não pede cartão nem dados da conta."
         >
           <FieldGroup>
             <Controller
@@ -137,12 +144,12 @@ export function SubscribeForm({
 
         <SettingsActions>
           <p className="text-muted-foreground mr-auto text-sm">
-            {afterTrial
-              ? `A primeira cobrança é em ${afterTrial}, depois do teste. Depois, uma por mês.`
-              : "A primeira cobrança é agora. Depois, uma por mês."}
+            {secondDue
+              ? `O PIX aparece depois do pedido. A segunda cobrança vence em ${secondDue}, depois do teste.`
+              : "O PIX aparece depois do pedido. Depois, uma cobrança por mês."}
           </p>
           <Button type="submit" disabled={saving}>
-            {saving ? "Abrindo o pagamento..." : label}
+            {saving ? "Enviando..." : label}
           </Button>
         </SettingsActions>
       </SettingsPanel>
