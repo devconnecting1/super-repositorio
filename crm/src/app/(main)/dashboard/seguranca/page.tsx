@@ -4,7 +4,7 @@ import { SECURITY_PATH } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Segurança",
-  description: "Troque a senha, saia dos outros aparelhos ou exclua a sua conta do SIGRA.",
+  description: "Troque a senha, veja os aparelhos conectados ou exclua a sua conta do SIGRA.",
   alternates: {
     canonical: SECURITY_PATH,
   },

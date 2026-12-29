@@ -429,6 +429,23 @@ export type Database = {
     Views: { [name: string]: never };
     Functions: {
       delete_account: { Args: { target: string }; Returns: undefined };
+      // Aparelhos conectados: gravar é só do servidor; listar e encerrar, só as sessões da própria pessoa.
+      record_session_device: {
+        Args: { target_session: string; target_user: string; agent: string; address: string | null };
+        Returns: undefined;
+      };
+      list_my_sessions: {
+        Args: Record<string, never>;
+        Returns: {
+          id: string;
+          current: boolean;
+          created_at: string;
+          last_seen: string;
+          user_agent: string | null;
+          ip: string | null;
+        }[];
+      };
+      end_my_session: { Args: { target: string }; Returns: boolean };
       // Mensalidade por PIX: só o servidor. Sem `invoice`, é o primeiro pagamento.
       confirm_pix_payment: { Args: { target: string; invoice?: string | null }; Returns: undefined };
       end_pix_subscription: { Args: { target: string }; Returns: undefined };

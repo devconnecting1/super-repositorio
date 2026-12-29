@@ -139,6 +139,17 @@ As colunas e tabelas da Stripe continuam no banco, sem uso.
 A emissão de nota está escondida: ela saía pela conta Asaas de cada empresa, que o SIGRA não usa mais. As tabelas
 `nfse_settings` e `nfse_notes` continuam no banco para quando houver outro emissor.
 
+## Aparelhos conectados
+
+Em Configurações > Segurança, cada pessoa vê onde a própria conta está aberta e encerra um acesso por vez. O login
+passa pelo servidor do SIGRA, então `auth.sessions` guarda o navegador e o IP do servidor (`node`), não os da
+pessoa. Por isso o `src/proxy.ts` anota o que chegou no pedido dela em `session_devices` (na primeira página, quando
+muda e de hora em hora), pela função `record_session_device`, que só a chave secreta chama. `list_my_sessions` e
+`end_my_session` só alcançam as sessões de quem pede, nunca a em uso no caso de encerrar, e não valem para tokens de
+apps de IA. Um acesso encerrado continua com o token atual por até 1 hora (o prazo dele no Supabase).
+
+O CI roda `checks/aparelhos.sql`.
+
 ## Equipe
 
 O dono convida em Perfil e empresa: o SIGRA cria um link que serve uma vez e vale 7 dias, para mandar pelo
