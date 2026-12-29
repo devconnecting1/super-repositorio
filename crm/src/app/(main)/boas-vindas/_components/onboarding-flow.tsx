@@ -36,7 +36,7 @@ import { SegmentModules } from "./segment-modules";
 const STEPS = [
   {
     id: "products",
-    title: "Qual tipo de produto SIGRA você quer?",
+    title: "O que você quer usar no SIGRA?",
     description: "Isso decide o que aparece no seu painel.",
   },
   {
@@ -72,8 +72,8 @@ export function OnboardingFlow() {
     priority: null,
     channels: [],
   });
-  // Conta nova escolhe do zero; quem já passou por aqui vê o que tinha marcado.
-  const [products, setProducts] = useState<ProductId[]>(fixed ? (account?.products ?? DEFAULT_PRODUCTS) : []);
+  // Conta nova vem com o CRM marcado, que já funciona; quem já passou por aqui vê o que tinha escolhido.
+  const [products, setProducts] = useState<ProductId[]>(account?.products ?? DEFAULT_PRODUCTS);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const { saving, run } = useSave();
   const heading = useRef<HTMLHeadingElement>(null);

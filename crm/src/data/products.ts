@@ -9,7 +9,7 @@ export const DEFAULT_PRODUCTS: ProductId[] = ["crm"];
 /** A tela da Caixa de Entrada no painel. Abre para qualquer conta; só entra no menu de quem escolheu o produto. */
 export const INBOX = { name: "Caixa de Entrada", path: "/dashboard/caixa" };
 
-export const PRODUCTS: { id: ProductId; name: string; hint: string; about: string }[] = [
+export const PRODUCTS: { id: ProductId; name: string; hint: string; about: string; soon?: boolean }[] = [
   {
     id: "crm",
     name: "CRM",
@@ -21,6 +21,7 @@ export const PRODUCTS: { id: ProductId; name: string; hint: string; about: strin
     id: "caixa",
     name: INBOX.name,
     hint: "As conversas da empresa num lugar só.",
+    soon: true,
     about:
       "Vai juntar num lugar só as mensagens de WhatsApp, Instagram, Messenger, e-mail e outros canais, para a equipe responder sem deixar ninguém esperando. Está em construção: a conexão com os canais ainda não funciona.",
   },

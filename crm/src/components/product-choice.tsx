@@ -2,6 +2,7 @@
 
 import { CircleHelp } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -37,7 +38,10 @@ export function ProductChoice({ values, onChange }: { values: ProductId[]; onCha
                   }}
                 />
                 <FieldContent className="pr-8">
-                  <FieldTitle>{product.name}</FieldTitle>
+                  <FieldTitle>
+                    {product.name}
+                    {product.soon && <Badge variant="outline">Em breve</Badge>}
+                  </FieldTitle>
                   <FieldDescription>{product.hint}</FieldDescription>
                 </FieldContent>
               </Field>
@@ -62,6 +66,12 @@ export function ProductChoice({ values, onChange }: { values: ProductId[]; onCha
           </div>
         ))}
       </div>
+      {/* Só avisa: a escolha continua sendo da pessoa. */}
+      <p role="status" className="bg-muted/50 rounded-lg border p-3 text-sm empty:hidden">
+        {values.length === 1 && values[0] === "caixa"
+          ? "A Caixa de Entrada ainda não funciona. Marque também o CRM para já usar o SIGRA."
+          : ""}
+      </p>
     </FieldSet>
   );
 }
