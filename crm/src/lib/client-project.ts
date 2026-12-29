@@ -76,6 +76,7 @@ export const DATA_TABLES = [
   { table: "tickets", key: "id" },
   { table: "events", key: "id" },
   { table: "records", key: "id" },
+  { table: "record_notes", key: "id" },
   { table: "record_photos", key: "id" },
   { table: "payment_accounts", key: "company_id" },
   { table: "gateway_customers", key: "client_id" },

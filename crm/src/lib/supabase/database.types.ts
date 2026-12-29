@@ -153,6 +153,15 @@ type RecordRow = Owned & {
   deal: "venda" | "aluguel" | null;
   sample: boolean;
   video_url: string | null;
+  case_number: string | null;
+  court: string | null;
+  process_id: string | null;
+};
+
+type RecordNoteRow = Owned & {
+  record_id: string;
+  body: string;
+  happened_on: string;
 };
 
 type PhotoRow = Owned & {
@@ -375,6 +384,7 @@ export type Database = {
       records: Table<RecordRow, "company_id" | "kind" | "name" | "status">;
       tasks: Table<TaskRow, "company_id" | "title">;
       record_photos: Table<PhotoRow, "company_id" | "record_id" | "path">;
+      record_notes: Table<RecordNoteRow, "company_id" | "record_id" | "body">;
       subscriptions: Table<SubscriptionRow, "company_id" | "value">;
       invoices: Table<InvoiceRow, "stripe_invoice_id" | "company_id" | "value" | "due_date" | "status">;
       agreed_prices: Table<AgreedPriceRow, "company_id" | "value">;

@@ -46,6 +46,7 @@ const amount = z.number().min(0).max(9_999_999_999);
 const day = z.iso.date();
 /** Toda ficha, seja de quem for. */
 const FICHA = "/(main)/dashboard/clientes/[id]";
+const PROCESS = "/(main)/dashboard/processos/[id]";
 
 const catalogKind = z.enum(["cardapio", "servicos", "planos"]);
 const boardKind = z.enum(["pedidos", "orcamentos", "ordens", "chamados"]);
@@ -79,6 +80,7 @@ async function save<T>(
   revalidatePath(path);
   // Quase toda gravação muda algo que a ficha mostra: a pessoa, o passo, o histórico.
   revalidatePath(FICHA, "page");
+  revalidatePath(PROCESS, "page");
   return { ok: true } satisfies SaveResult;
 }
 
@@ -359,12 +361,24 @@ const recordSchema = z.object({
   value: money.optional(),
   due: day.optional(),
   deal: z.enum(["venda", "aluguel"]).optional(),
+  // Número e vara só nos processos; o processo do prazo só nos prazos.
+  caseNumber: z.string().trim().max(40).optional(),
+  court: z.string().trim().max(160).optional(),
+  processId: id.optional(),
 });
 
 export async function addRecord(input: z.input<typeof recordSchema>): Promise<SaveResult> {
   return save(recordSchema, input, `/dashboard/${input.kind}`, (data, { db, account }) => {
-    const { due, ...record } = data;
-    return db.from("records").insert({ ...record, due_date: due, company_id: account.companyId });
+    const { due, caseNumber, court, processId, ...record } = data;
+    return db.from("records").insert({
+      ...record,
+      due_date: due,
+      company_id: account.companyId,
+      // Só vão quando preenchidos, para os outros cadastros não dependerem destas colunas.
+      ...(record.kind === "processos" && caseNumber && { case_number: caseNumber }),
+      ...(record.kind === "processos" && court && { court }),
+      ...(record.kind === "prazos" && processId && { process_id: processId }),
+    });
   });
 }
 
@@ -391,9 +405,16 @@ const recordUpdateSchema = recordSchema.extend({ id });
 
 export async function updateRecord(input: z.input<typeof recordUpdateSchema>): Promise<SaveResult> {
   return save(recordUpdateSchema, input, `/dashboard/${input.kind}`, (data, { db }) => {
-    const { id: recordId, kind, due, value, deal, ...record } = data;
+    const { id: recordId, kind, due, value, deal, caseNumber, court, processId, ...record } = data;
     // Campo apagado no formulário é apagado no banco.
-    const row = { ...record, due_date: due ?? null, value: value ?? null, deal: deal ?? null };
+    const row = {
+      ...record,
+      due_date: due ?? null,
+      value: value ?? null,
+      deal: deal ?? null,
+      ...(kind === "processos" && { case_number: caseNumber || null, court: court || null }),
+      ...(kind === "prazos" && { process_id: processId ?? null }),
+    };
     return db.from("records").update(row).eq("id", recordId).eq("kind", kind);
   });
 }
@@ -417,6 +438,29 @@ const statusSchema = z.object({ kind: recordKind, id, status: z.string().trim().
 export async function setRecordStatus(input: z.input<typeof statusSchema>): Promise<SaveResult> {
   return save(statusSchema, input, `/dashboard/${input.kind}`, (data, { db }) =>
     db.from("records").update({ status: data.status }).eq("id", data.id),
+  );
+}
+
+const processNoteSchema = z.object({ recordId: id, body: z.string().trim().min(1).max(1000), day });
+
+/** Um andamento anotado à mão no processo. */
+export async function addProcessNote(input: z.input<typeof processNoteSchema>): Promise<SaveResult> {
+  return save(
+    processNoteSchema,
+    input,
+    "/dashboard/processos",
+    ({ recordId, body, day: happenedOn }, { db, account }) =>
+      db
+        .from("record_notes")
+        .insert({ record_id: recordId, body, happened_on: happenedOn, company_id: account.companyId }),
+  );
+}
+
+const removeNoteSchema = z.object({ id });
+
+export async function deleteProcessNote(input: z.input<typeof removeNoteSchema>): Promise<SaveResult> {
+  return save(removeNoteSchema, input, "/dashboard/processos", ({ id: noteId }, { db }) =>
+    db.from("record_notes").delete().eq("id", noteId),
   );
 }
 

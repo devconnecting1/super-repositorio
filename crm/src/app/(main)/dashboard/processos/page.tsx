@@ -11,5 +11,6 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  return <Records kind="processos" saved={await listRecords("processos")} />;
+  const [saved, deadlines] = await Promise.all([listRecords("processos"), listRecords("prazos")]);
+  return <Records kind="processos" saved={saved} deadlines={deadlines} />;
 }

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
+  CalendarClock,
   CalendarDays,
   Check,
   CircleCheck,
@@ -37,15 +38,17 @@ import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useSave } from "@/lib/use-save.client";
 import { formatCurrency } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
-import { addNote, setTaskDone } from "@/server/data-actions";
+import { addNote, setRecordStatus, setTaskDone } from "@/server/data-actions";
 
 import { agendaEvent, reminderText as eventReminder } from "../../_components/module-agenda/data";
+import { dueText } from "../../_components/records/data";
 import { WhatsAppMenu } from "../../_components/whatsapp-menu";
 import { reminderText as chargeReminder, dueLabel } from "../../cobrancas/_components/data";
 
 const GROUPS: { id: TodayGroup; title: string; summary: (count: number) => string }[] = [
   { id: "atrasado", title: "Atrasado", summary: (count) => `${count} atrasado${count > 1 ? "s" : ""}` },
   { id: "hoje", title: "Para hoje", summary: (count) => `${count} para hoje` },
+  { id: "proximos", title: "Próximos prazos", summary: (count) => `${count} nos próximos dias` },
   { id: "parado", title: "Sem retorno", summary: (count) => `${count} sem retorno` },
 ];
 
@@ -63,6 +66,7 @@ const ICONS: Record<TodayItem["kind"], LucideIcon> = {
   event: CalendarDays,
   charge: Wallet,
   stale: Clock,
+  deadline: CalendarClock,
 };
 
 const hour = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
@@ -205,6 +209,19 @@ function Row({
   const Icon = ICONS[item.kind];
   const href = item.personId ? `/dashboard/clientes/${item.personId}` : fallbackPath(item, agendaPath);
 
+  function fulfill() {
+    if (demo || item.kind !== "deadline") return onDone();
+    const id = item.recordId;
+    run(
+      () => setRecordStatus({ kind: "prazos", id, status: "Cumprido" }),
+      () => {
+        onDone();
+        router.refresh();
+        toast.success("Prazo cumprido.");
+      },
+    );
+  }
+
   function complete() {
     if (demo || item.kind !== "step" || !item.taskId) return onDone();
     const id = item.taskId;
@@ -271,6 +288,12 @@ function Row({
         {(item.kind === "step" || item.kind === "stale") && item.personId && (
           <WhatsAppMenu name={item.name} phone={item.phone} segmentId={segmentId} />
         )}
+        {item.kind === "deadline" && (
+          <Button size="sm" variant="secondary" disabled={saving} onClick={fulfill}>
+            <Check aria-hidden data-icon="inline-start" />
+            Cumprido
+          </Button>
+        )}
         {item.kind === "step" && (demo || item.taskId !== undefined) && (
           <Button size="sm" variant="secondary" disabled={saving} onClick={complete}>
             <Check aria-hidden data-icon="inline-start" />
@@ -301,6 +324,7 @@ function Row({
 }
 
 function fallbackPath(item: TodayItem, agendaPath: string) {
+  if (item.kind === "deadline") return item.processId ? `/dashboard/processos/${item.processId}` : "/dashboard/prazos";
   if (item.kind === "event") return agendaPath;
   if (item.kind === "charge") return "/dashboard/cobrancas";
   return "/dashboard/tasks";
@@ -308,6 +332,9 @@ function fallbackPath(item: TodayItem, agendaPath: string) {
 
 /** A linha de baixo de cada item: o que é e para quando. */
 function detail(item: TodayItem) {
+  if (item.kind === "deadline") {
+    return [item.about, `${dueText(item.days).toLowerCase()}, ${formatDay(item.due)}`].filter(Boolean).join(" · ");
+  }
   if (item.kind === "event") return `${hour.format(new Date(item.start))} · ${item.subject}`;
   if (item.kind === "charge") return `${formatCurrency(item.charge.value)} · ${dueLabel(item.charge)}`;
   if (item.kind === "stale") return `Parado há ${item.days} dias · ${item.stage}`;

@@ -7,11 +7,17 @@ import {
   type SavedEvent,
   SLOTS,
 } from "@/app/(main)/dashboard/_components/module-agenda/data";
-import { RECORDS, type RecordItem, type RecordKind } from "@/app/(main)/dashboard/_components/records/data";
+import {
+  RECORDS,
+  type RecordItem,
+  type RecordKind,
+  SAMPLE_NOTES,
+} from "@/app/(main)/dashboard/_components/records/data";
 import { type Client, dayFromToday, sampleClients } from "@/app/(main)/dashboard/clientes/_components/data";
 import type { FichaData, PersonEvent } from "@/app/(main)/dashboard/clientes/[id]/_components/data";
 import { type Charge, sampleCharges } from "@/app/(main)/dashboard/cobrancas/_components/data";
 import type { CompanyFile } from "@/app/(main)/dashboard/file-manager/_components/company-data";
+import type { ProcessData } from "@/app/(main)/dashboard/processos/[id]/_components/data";
 import type { Task } from "@/app/(main)/dashboard/tasks/_components/company-data";
 import { SAMPLE_NAMES } from "@/data/sample-names";
 import { findSegment, type SegmentId, withDeveloper } from "@/data/segments";
@@ -172,6 +178,14 @@ export function demoData(segmentId: SegmentId) {
   const people = async (): Promise<Client[]> =>
     sampleClients(segment).map((client, index) => ({ ...client, createdAt: ago(index * 13 + 1) }));
 
+  const records = async (kind: RecordKind): Promise<RecordItem[]> =>
+    RECORDS[kind].items.map((item, index) => ({
+      ...item,
+      id: String(index + 1),
+      createdAt: ago(index * 23 + 3),
+      due: item.dueInDays === undefined ? undefined : dayFromToday(item.dueInDays),
+    }));
+
   return {
     listClients: people,
     listPeople: people,
@@ -184,13 +198,22 @@ export function demoData(segmentId: SegmentId) {
         paidAt: charge.paid ? ago(2) : undefined,
       })),
 
-    listRecords: async (kind: RecordKind): Promise<RecordItem[]> =>
-      RECORDS[kind].items.map((item, index) => ({
-        ...item,
-        id: String(index + 1),
-        createdAt: ago(index * 23 + 3),
-        due: item.dueInDays === undefined ? undefined : dayFromToday(item.dueInDays),
-      })),
+    listRecords: records,
+
+    getProcess: async (id: string): Promise<ProcessData | null> => {
+      const process = (await records("processos")).find((item) => item.id === id);
+      if (!process) return null;
+      return {
+        process,
+        deadlines: (await records("prazos")).filter((item) => item.processId === id),
+        notes: (SAMPLE_NOTES[id] ?? []).map((note, index) => ({
+          id: `${id}-${index}`,
+          day: dayFromToday(-note.daysAgo),
+          body: note.body,
+          createdAt: ago(note.daysAgo),
+        })),
+      };
+    },
 
     listEvents: async (kind: AgendaKind): Promise<SavedEvent[]> => events(segmentId, kind),
 
