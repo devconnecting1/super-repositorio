@@ -80,6 +80,11 @@ export default function Page() {
             <Term>Registros técnicos:</Term> endereço IP, data, hora e navegador, para o site funcionar e se proteger.
             Quem erra o código da área de administração tem o IP anotado.
           </li>
+          <li>
+            <Term>Aparelhos conectados:</Term> o tipo de aparelho, o navegador, o sistema, o endereço IP, a data em que
+            entrou e o último acesso de cada lugar onde a sua conta está aberta, para você ver e encerrar em
+            Configurações &gt; Segurança. Só você vê essa lista, e o registro some quando o acesso é encerrado.
+          </li>
         </LegalList>
         <p>
           Usamos esses dados para cumprir o contrato com você, para cumprir obrigações legais e para a segurança do site
