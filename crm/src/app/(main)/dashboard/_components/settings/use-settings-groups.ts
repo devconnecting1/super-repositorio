@@ -9,10 +9,10 @@ import { settingsItems } from "@/navigation/sidebar/settings-items";
 export function useSettingsGroups() {
   const segment = useSegment();
   const teamSize = useTeamSize();
-  const hidden = useAccount()?.hiddenModules;
+  const account = useAccount();
   if (useAdminView()) return settingsItems;
 
-  const urls = clientUrls(segment, teamSize, hidden);
+  const urls = clientUrls(segment, teamSize, account?.hiddenModules, account?.products);
   return settingsItems.map((group) => ({
     ...group,
     items: group.items.filter((item) => !item.needs || urls.has(item.needs)),

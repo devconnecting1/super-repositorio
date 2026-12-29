@@ -42,8 +42,8 @@ export function QuickCreate() {
   const { setOpenMobile } = useSidebar();
   const segment = useSegment();
   const teamSize = useTeamSize();
-  const hidden = useAccount()?.hiddenModules;
-  const menu = clientMenu(segment, teamSize, hidden);
+  const account = useAccount();
+  const menu = clientMenu(segment, teamSize, account?.hiddenModules, account?.products);
   const labels: Record<string, string> = { ...CREATE_LABELS, "/dashboard/clientes": `Novo ${segment.contact}` };
 
   // Só o que o segmento usa, na ordem do menu.

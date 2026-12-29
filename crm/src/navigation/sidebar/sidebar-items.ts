@@ -14,6 +14,7 @@ import {
   GraduationCap,
   HeartPulse,
   Hotel,
+  Inbox,
   Kanban,
   LayoutDashboard,
   ListTodo,
@@ -210,6 +211,12 @@ export const sidebarItems: NavGroup[] = [
         title: "Chat",
         url: "/dashboard/chat",
         icon: MessageSquare,
+      },
+      {
+        id: "inbox",
+        title: "Caixa de Entrada",
+        url: "/dashboard/caixa",
+        icon: Inbox,
       },
       {
         id: "calendar",

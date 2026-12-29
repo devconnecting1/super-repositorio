@@ -57,10 +57,12 @@ export function AppSidebar({
   const segment = useSegment();
   const teamSize = useTeamSize();
   const me = useMe();
-  const hidden = useAccount()?.hiddenModules;
+  const account = useAccount();
+  const hidden = account?.hiddenModules;
+  const products = account?.products;
 
   // Cliente vê só o que é do segmento e funciona; o administrador vê os módulos do segmento e o menu completo.
-  const menu = isAdmin ? segmentMenu(segment, teamSize) : clientMenu(segment, teamSize, hidden);
+  const menu = isAdmin ? segmentMenu(segment, teamSize) : clientMenu(segment, teamSize, hidden, products);
   const segmentGroup: NavGroup = {
     id: 0,
     label: segment.id === "outro" ? "Seu negócio" : `Seu segmento: ${segment.name}`,

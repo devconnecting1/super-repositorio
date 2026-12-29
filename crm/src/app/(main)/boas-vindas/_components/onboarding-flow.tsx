@@ -7,10 +7,12 @@ import Link from "next/link";
 import { siWhatsapp } from "simple-icons";
 
 import { AppLogo } from "@/components/app-logo";
+import { ProductChoice } from "@/components/product-choice";
 import { SimpleIcon } from "@/components/simple-icon";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { APP_CONFIG } from "@/config/app-config";
+import { DEFAULT_PRODUCTS, type ProductId } from "@/data/products";
 import {
   type Answers,
   findSegment,
@@ -24,7 +26,7 @@ import {
 } from "@/data/segments";
 import { useAccount } from "@/lib/account-context.client";
 import { useSave } from "@/lib/use-save.client";
-import { addClient, saveCompany } from "@/server/data-actions";
+import { addClient, saveCompany, saveProducts } from "@/server/data-actions";
 
 import { MultiChoice, SingleChoice } from "./choice-cards";
 import { type Contact, FirstSteps } from "./first-steps";
@@ -32,15 +34,32 @@ import { PanelPreview } from "./panel-preview";
 import { SegmentModules } from "./segment-modules";
 
 const STEPS = [
-  { title: "Conte sobre o seu negócio", description: "Assim o SIGRA mostra os módulos e os nomes do seu segmento." },
-  { title: "O que você quer resolver primeiro?", description: "Isso decide o que aparece primeiro no painel." },
-  { title: "De onde vêm os seus clientes?", description: "Pode marcar mais de um." },
-  { title: "Seu painel está pronto", description: "Uma prévia do que aparece no menu da sua empresa." },
-  { title: "Primeiros passos", description: "Faça agora ou deixe para depois." },
-];
+  {
+    id: "products",
+    title: "Qual tipo de produto SIGRA você quer?",
+    description: "Isso decide o que aparece no seu painel.",
+  },
+  {
+    id: "segment",
+    title: "Conte sobre o seu negócio",
+    description: "Assim o SIGRA mostra os módulos e os nomes do seu segmento.",
+  },
+  {
+    id: "priority",
+    title: "O que você quer resolver primeiro?",
+    description: "Isso decide o que aparece primeiro no painel.",
+  },
+  { id: "channels", title: "De onde vêm os seus clientes?", description: "Pode marcar mais de um." },
+  { id: "preview", title: "Seu painel está pronto", description: "Uma prévia do que aparece no menu da sua empresa." },
+  { id: "first", title: "Primeiros passos", description: "Faça agora ou deixe para depois." },
+] as const;
 
-// Os três primeiros passos são perguntas; "Pular" apaga a resposta do passo e segue.
-const CLEARED: Partial<Answers>[] = [{ segment: null, teamSize: null }, { priority: null }, { channels: [] }];
+// Passos que são perguntas e dá para pular: "Pular" apaga a resposta e segue. O produto não se pula.
+const CLEARED: Partial<Record<(typeof STEPS)[number]["id"], Partial<Answers>>> = {
+  segment: { segment: null, teamSize: null },
+  priority: { priority: null },
+  channels: { channels: [] },
+};
 
 export function OnboardingFlow() {
   const [step, setStep] = useState(0);
@@ -53,6 +72,8 @@ export function OnboardingFlow() {
     priority: null,
     channels: [],
   });
+  // Conta nova escolhe do zero; quem já passou por aqui vê o que tinha marcado.
+  const [products, setProducts] = useState<ProductId[]>(fixed ? (account?.products ?? DEFAULT_PRODUCTS) : []);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const { saving, run } = useSave();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -67,10 +88,16 @@ export function OnboardingFlow() {
   }, [step]);
 
   const update = (changes: Partial<Answers>) => setAnswers((current) => ({ ...current, ...changes }));
-  const advance = () => setStep((current) => Math.min(current + 1, STEPS.length - 1));
-  // O segmento e o tamanho da equipe ficam salvos na empresa assim que são respondidos.
+  // A prioridade é sobre o CRM: quem escolheu só a Caixa de Entrada não passa por ela.
+  const steps = STEPS.filter((item) => item.id !== "priority" || products.length === 0 || products.includes("crm"));
+  const current = steps[step];
+  const advance = () => setStep((value) => Math.min(value + 1, steps.length - 1));
+  // O produto, o segmento e o tamanho da equipe ficam salvos na empresa assim que são respondidos.
   const next = () => {
-    if (step !== 0 || !answers.segment) return advance();
+    if (current.id === "products") {
+      return run(() => saveProducts(products), advance);
+    }
+    if (current.id !== "segment" || !answers.segment) return advance();
     const choice = { segment: answers.segment, teamSize: answers.teamSize };
     run(
       () => saveCompany(choice),
@@ -80,17 +107,17 @@ export function OnboardingFlow() {
       },
     );
   };
-  const back = () => setStep((current) => Math.max(current - 1, 0));
+  const back = () => setStep((value) => Math.max(value - 1, 0));
   const skip = () => {
-    update(step === 0 && fixed ? { teamSize: null } : CLEARED[step]);
+    update(current.id === "segment" && fixed ? { teamSize: null } : (CLEARED[current.id] ?? {}));
     advance();
   };
 
   const segment = findSegment(answers.segment);
   // A pergunta sobre a origem usa o nome que o segmento dá a quem atende.
-  const title = step === 2 ? `De onde vêm os seus ${segment.contact}s?` : STEPS[step].title;
-  const isQuestion = step < CLEARED.length;
-  const isLast = step === STEPS.length - 1;
+  const title = current.id === "channels" ? `De onde vêm os seus ${segment.contact}s?` : current.title;
+  const isQuestion = current.id in CLEARED;
+  const isLast = step === steps.length - 1;
   // O primeiro lugar é o Início, que mostra o que falta cadastrar.
   const panelUrl = "/dashboard/default";
 
@@ -110,9 +137,9 @@ export function OnboardingFlow() {
 
       <div className="space-y-2">
         <p className="text-muted-foreground text-xs tabular-nums">
-          Passo {step + 1} de {STEPS.length}
+          Passo {step + 1} de {steps.length}
         </p>
-        <Progress value={((step + 1) / STEPS.length) * 100} aria-label="Andamento do cadastro" />
+        <Progress value={((step + 1) / steps.length) * 100} aria-label="Andamento do cadastro" />
       </div>
 
       <section className="flex flex-1 flex-col gap-6">
@@ -120,10 +147,16 @@ export function OnboardingFlow() {
           <h1 ref={heading} tabIndex={-1} className="text-2xl font-medium tracking-tight outline-none">
             {title}
           </h1>
-          <p className="text-muted-foreground text-sm">{STEPS[step].description}</p>
+          <p className="text-muted-foreground text-sm">{current.description}</p>
         </div>
 
-        {step === 0 && (
+        {current.id === "products" && (
+          <div className="flex flex-col gap-3">
+            <ProductChoice values={products} onChange={setProducts} />
+            <p className="text-muted-foreground text-xs">Dá para mudar depois em Configurações, na parte Empresa.</p>
+          </div>
+        )}
+        {current.id === "segment" && (
           <div className="flex flex-col gap-6">
             {fixed ? (
               <p className="text-sm">
@@ -151,10 +184,11 @@ export function OnboardingFlow() {
             <SegmentModules
               segment={SEGMENTS.find((segment) => segment.id === answers.segment)}
               teamSize={answers.teamSize}
+              products={products.length > 0 ? products : DEFAULT_PRODUCTS}
             />
           </div>
         )}
-        {step === 1 && (
+        {current.id === "priority" && (
           <SingleChoice
             name="priority"
             legend="Escolha um"
@@ -163,7 +197,7 @@ export function OnboardingFlow() {
             onChange={(value) => update({ priority: value as PriorityId })}
           />
         )}
-        {step === 2 && (
+        {current.id === "channels" && (
           <MultiChoice
             name="channel"
             legend="Canais"
@@ -172,8 +206,10 @@ export function OnboardingFlow() {
             onChange={(channels) => update({ channels })}
           />
         )}
-        {step === 3 && <PanelPreview answers={answers} />}
-        {step === 4 && (
+        {current.id === "preview" && (
+          <PanelPreview answers={answers} products={products.length > 0 ? products : DEFAULT_PRODUCTS} />
+        )}
+        {current.id === "first" && (
           <FirstSteps
             contactNoun={segment.contact}
             statuses={segment.stages}
@@ -214,7 +250,11 @@ export function OnboardingFlow() {
                 </Link>
               </Button>
             ) : (
-              <Button type="button" onClick={next} disabled={saving}>
+              <Button
+                type="button"
+                onClick={next}
+                disabled={saving || (current.id === "products" && products.length === 0)}
+              >
                 Continuar
               </Button>
             )}

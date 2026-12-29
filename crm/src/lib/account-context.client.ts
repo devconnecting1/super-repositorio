@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from "react";
 
+import type { ProductId } from "@/data/products";
 import type { SegmentId } from "@/data/segments";
 import type { ReadyMessage } from "@/lib/messages";
 
@@ -14,6 +15,8 @@ export interface Account {
   company: string;
   segment: SegmentId;
   teamSize: string | null;
+  /** Produtos do SIGRA escolhidos no cadastro. Sem o campo, vale só o CRM. */
+  products?: ProductId[];
   /** Telas que o dono tirou do menu da empresa. */
   hiddenModules?: string[];
   /** Mensagens de WhatsApp escritas pelo dono. null usa as do segmento. */

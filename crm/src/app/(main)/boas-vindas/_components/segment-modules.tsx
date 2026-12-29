@@ -1,9 +1,18 @@
 import { Badge } from "@/components/ui/badge";
+import type { ProductId } from "@/data/products";
 import type { Segment } from "@/data/segments";
 import { clientMenu } from "@/lib/access";
 
-export function SegmentModules({ segment, teamSize }: { segment?: Segment; teamSize: string | null }) {
-  const menu = segment ? clientMenu(segment, teamSize) : null;
+export function SegmentModules({
+  segment,
+  teamSize,
+  products,
+}: {
+  segment?: Segment;
+  teamSize: string | null;
+  products: ProductId[];
+}) {
+  const menu = segment ? clientMenu(segment, teamSize, [], products) : null;
 
   return (
     <div aria-live="polite">

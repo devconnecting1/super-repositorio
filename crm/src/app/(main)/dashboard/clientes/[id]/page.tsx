@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const account = await requireAccount();
-  const has = modulesOf(account.segment, account.teamSize);
+  const has = modulesOf(account.segment, account.teamSize, [], account.products);
   const visits = has("/dashboard/visitas");
   // O mesmo cadastro de compromissos da Agenda: visitas, atendimentos ou assunto livre.
   const kind = visits ? "visitas" : "atendimentos";

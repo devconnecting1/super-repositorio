@@ -15,6 +15,7 @@ import {
   Gavel,
   Headset,
   House,
+  Inbox,
   Kanban,
   LayoutDashboard,
   ListTodo,
@@ -37,6 +38,8 @@ import {
   Wallet,
   Wrench,
 } from "lucide-react";
+
+import { INBOX } from "@/data/products";
 
 export interface Module {
   icon: LucideIcon;
@@ -86,6 +89,7 @@ export const MODULES: Record<string, Module> = {
   Arquivos: { icon: FolderOpen, url: "/dashboard/file-manager" },
   "E-mail": { icon: Mail, url: "/dashboard/mail" },
   Chat: { icon: MessageSquare, url: "/dashboard/chat" },
+  [INBOX.name]: { icon: Inbox, url: INBOX.path },
   Kanban: { icon: Kanban, url: "/dashboard/kanban" },
   Produtividade: { icon: ListTodo, url: "/dashboard/productivity" },
   Usuários: { icon: Users, url: "/dashboard/users" },

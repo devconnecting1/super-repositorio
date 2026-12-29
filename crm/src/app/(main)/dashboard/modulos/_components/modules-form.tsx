@@ -33,7 +33,7 @@ function Form({ account }: { account: Account }) {
   const owner = account.role === "owner";
   const hidden = account.hiddenModules ?? [];
   // O menu inteiro do segmento, também o que está desligado.
-  const menu = clientMenu(findSegment(account.segment), account.teamSize);
+  const menu = clientMenu(findSegment(account.segment), account.teamSize, [], account.products);
   const toOptions = (names: string[]) =>
     names.flatMap((name) => {
       const { url, icon } = MODULES[name] ?? {};

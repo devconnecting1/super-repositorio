@@ -1,0 +1,67 @@
+"use client";
+
+import { CircleHelp } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from "@/components/ui/field";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { PRODUCTS, type ProductId } from "@/data/products";
+
+/** CRM, Caixa de Entrada ou os dois, com um "?" que explica cada um. */
+export function ProductChoice({ values, onChange }: { values: ProductId[]; onChange: (values: ProductId[]) => void }) {
+  return (
+    <FieldSet>
+      <FieldLegend className="sr-only">Produtos do SIGRA</FieldLegend>
+      <FieldDescription>Marque um ou os dois.</FieldDescription>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {PRODUCTS.map((product) => (
+          // O "?" fica fora do rótulo para não marcar a caixa junto.
+          <div key={product.id} className="relative">
+            <FieldLabel htmlFor={`product-${product.id}`} className="h-full">
+              <Field orientation="horizontal">
+                <Checkbox
+                  id={`product-${product.id}`}
+                  checked={values.includes(product.id)}
+                  onCheckedChange={(checked) => {
+                    const next = checked === true ? [...values, product.id] : values.filter((id) => id !== product.id);
+                    onChange(PRODUCTS.map((item) => item.id).filter((id) => next.includes(id)));
+                  }}
+                />
+                <FieldContent className="pr-8">
+                  <FieldTitle>{product.name}</FieldTitle>
+                  <FieldDescription>{product.hint}</FieldDescription>
+                </FieldContent>
+              </Field>
+            </FieldLabel>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`O que é ${product.name}?`}
+                  className="text-muted-foreground absolute top-1.5 right-1.5"
+                >
+                  <CircleHelp aria-hidden />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="p-3">
+                <p className="font-medium">{product.name}</p>
+                <p className="text-muted-foreground leading-6">{product.about}</p>
+              </PopoverContent>
+            </Popover>
+          </div>
+        ))}
+      </div>
+    </FieldSet>
+  );
+}
