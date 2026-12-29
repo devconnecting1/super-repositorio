@@ -54,7 +54,7 @@ function adminGroups(segment: Segment, menu: { core: string[]; extras: string[] 
   const shown = new Set([...menu.core, ...menu.extras].map((name) => MODULES[name]?.url));
   const rest = sidebarItems.map((group) => ({
     ...group,
-    items: group.items.filter((item) => item.subItems || !shown.has(item.url)),
+    items: group.items.filter((item) => item.subItems !== undefined || !shown.has(item.url)),
   }));
   return [{ id: 5, label: "Atender", items: menu.extras.map(toNavItem) }, ...rest];
 }
