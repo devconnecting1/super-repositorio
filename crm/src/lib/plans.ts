@@ -8,7 +8,7 @@ export const PLANS = [
   {
     id: "essencial",
     name: "Essencial",
-    price: 429.9,
+    price: 299,
     summary: "Para quem trabalha sozinho.",
     seats: 1,
     photos: 5,
@@ -21,7 +21,7 @@ export const PLANS = [
   {
     id: "profissional",
     name: "Profissional",
-    price: 599.9,
+    price: 449,
     summary: "Para uma equipe pequena.",
     seats: 3,
     photos: 10,
@@ -34,7 +34,7 @@ export const PLANS = [
   {
     id: "avancado",
     name: "Avançado",
-    price: 899.9,
+    price: 649,
     summary: "Para uma equipe que está crescendo.",
     seats: 5,
     photos: 25,
@@ -76,7 +76,7 @@ export interface Plan {
   storageGb: number | null;
   /** Downloads por mês. O SIGRA não barra: acompanha, porque a franquia é dividida com os outros clientes. */
   downloadGb: number | null;
-  /** O tamanho do servidor de cada cliente: "Padrão" é o Micro do Supabase, "Reforçado" é o Small. */
+  /** Não aparece no site. Na Contabo, todos os clientes dividem o mesmo Supabase, e o servidor cresce com eles. */
   performance: "Padrão" | "Reforçado" | "Sob medida";
   features: readonly Feature[];
 }

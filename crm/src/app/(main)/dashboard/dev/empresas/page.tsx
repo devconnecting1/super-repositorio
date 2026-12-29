@@ -76,7 +76,7 @@ function Companies({ companies }: { companies: DevCompany[] }) {
             );
           })}
         </Rows>
-        <Link href="/admin/assinaturas" prefetch={false} className="text-sm underline underline-offset-4">
+        <Link href="/dashboard/admin/assinaturas" prefetch={false} className="text-sm underline underline-offset-4">
           Trocar plano ou segmento em Quem pagou
         </Link>
       </Section>

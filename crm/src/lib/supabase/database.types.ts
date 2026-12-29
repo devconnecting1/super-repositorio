@@ -352,7 +352,7 @@ type AiLogRow = {
   created_at: string;
 };
 
-/** A planilha que o administrador envia em /admin/lucro. Uma linha só (id 1). */
+/** A planilha que o administrador envia na tela Lucro. Uma linha só (id 1). */
 type ProfitSheetRow = {
   id: number;
   file_name: string;

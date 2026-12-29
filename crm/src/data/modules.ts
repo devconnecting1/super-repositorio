@@ -113,8 +113,8 @@ export const MODULES: Record<string, Module> = {
   "Integrações e IA": { icon: Plug, url: "/dashboard/dev/integracoes" },
   Banco: { icon: Database, url: "/dashboard/dev/banco" },
   Sistema: { icon: ServerCog, url: "/dashboard/dev/sistema" },
-  Erros: { icon: Bug, url: "/admin/erros" },
-  Feedback: { icon: MessageSquareHeart, url: "/admin/feedback" },
-  "Quem pagou": { icon: Wallet, url: "/admin/assinaturas" },
-  Lucro: { icon: ChartLine, url: "/admin/lucro" },
+  Erros: { icon: Bug, url: "/dashboard/admin/erros" },
+  Feedback: { icon: MessageSquareHeart, url: "/dashboard/admin/feedback" },
+  "Quem pagou": { icon: Wallet, url: "/dashboard/admin/assinaturas" },
+  Lucro: { icon: ChartLine, url: "/dashboard/admin/lucro" },
 };

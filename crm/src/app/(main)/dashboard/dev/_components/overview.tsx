@@ -17,19 +17,19 @@ function pending(data: DevOverview) {
   const items = [
     data.open_errors > 0 && {
       text: counted(data.open_errors, "erro em aberto", "erros em aberto"),
-      href: "/admin/erros",
+      href: "/dashboard/admin/erros",
     },
     data.late_invoices > 0 && {
       text: counted(data.late_invoices, "fatura atrasada", "faturas atrasadas"),
-      href: "/admin/assinaturas",
+      href: "/dashboard/admin/assinaturas",
     },
     data.projects_stuck > 0 && {
       text: counted(data.projects_stuck, "projeto de cliente parado", "projetos de clientes parados"),
-      href: "/admin/assinaturas",
+      href: "/dashboard/admin/assinaturas",
     },
     data.open_feedback > 0 && {
       text: counted(data.open_feedback, "feedback sem resposta", "feedbacks sem resposta"),
-      href: "/admin/feedback",
+      href: "/dashboard/admin/feedback",
     },
     data.database_bytes >= FREE_DATABASE_BYTES * 0.8 && {
       text: "O banco está quase cheio",
@@ -69,9 +69,13 @@ function Overview({ data }: { data: DevOverview }) {
         />
         <StatCard label="Receita por mês" value={formatCurrency(data.monthly_revenue)} href="/dashboard/dev/receita" />
         <StatCard label="Entraram em 7 dias" value={numberText(data.signed_in_7d)} href="/dashboard/dev/contas" />
-        <StatCard label="Erros em aberto" value={numberText(data.open_errors)} href="/admin/erros" />
-        <StatCard label="Feedback em aberto" value={numberText(data.open_feedback)} href="/admin/feedback" />
-        <StatCard label="Faturas atrasadas" value={numberText(data.late_invoices)} href="/admin/assinaturas" />
+        <StatCard label="Erros em aberto" value={numberText(data.open_errors)} href="/dashboard/admin/erros" />
+        <StatCard label="Feedback em aberto" value={numberText(data.open_feedback)} href="/dashboard/admin/feedback" />
+        <StatCard
+          label="Faturas atrasadas"
+          value={numberText(data.late_invoices)}
+          href="/dashboard/admin/assinaturas"
+        />
       </Stats>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -130,7 +134,7 @@ export async function DeveloperOverview() {
   return (
     <DevPage
       title="Visão geral"
-      description="O SIGRA por dentro, em números. Só você vê."
+      description="O SIGRA por dentro, em números, sem contar a sua conta. Só você vê."
       panel={await readPanel("dev_overview")}
     >
       {(data) => <Overview data={data} />}

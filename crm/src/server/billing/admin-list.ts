@@ -1,5 +1,5 @@
 // Quem pagou e quem deve. Só a visão de administrador chama: lê todas as empresas com a chave secreta.
-import { findSegment, type SegmentId } from "@/data/segments";
+import { DEVELOPER_SEGMENT, findSegment, type SegmentId } from "@/data/segments";
 import type { AnyPlanId } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { dataAdmin } from "@/server/client-project/data";
@@ -28,7 +28,12 @@ export async function listCompanyBilling(): Promise<CompanyBilling[] | null> {
   if (!admin) return null;
 
   const [companies, subscriptions, invoices, agreedPrices, storage, projects] = await Promise.all([
-    admin.from("companies").select("id, name, segment").order("created_at", { ascending: false }),
+    // A conta do desenvolvedor não é cliente: fica fora da lista.
+    admin
+      .from("companies")
+      .select("id, name, segment")
+      .neq("segment", DEVELOPER_SEGMENT)
+      .order("created_at", { ascending: false }),
     admin.from("subscriptions").select("company_id, value, contact_phone, stripe_subscription_id, plan"),
     admin.from("invoices").select("company_id, value, due_date, status, paid_at").order("due_date"),
     admin.from("agreed_prices").select("company_id, value"),

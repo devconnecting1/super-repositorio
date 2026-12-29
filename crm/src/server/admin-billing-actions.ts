@@ -42,7 +42,7 @@ export async function setAgreedPrice(input: z.input<typeof schema>): Promise<Sav
     const removed = await admin.from("agreed_prices").delete().eq("company_id", companyId);
     if (removed.error) return { ok: false, error: FAILED };
     await mirrorCompany(companyId);
-    revalidatePath("/admin/assinaturas");
+    revalidatePath("/dashboard/admin/assinaturas");
     return { ok: true };
   }
 
@@ -92,7 +92,7 @@ export async function setAgreedPrice(input: z.input<typeof schema>): Promise<Sav
   if (stored.error) return { ok: false, error: FAILED };
 
   await mirrorCompany(parsed.data.companyId);
-  revalidatePath("/admin/assinaturas");
+  revalidatePath("/dashboard/admin/assinaturas");
   return { ok: true };
 }
 
@@ -147,7 +147,7 @@ export async function setCompanyPlan(input: z.input<typeof planSchema>): Promise
   );
 
   await mirrorCompany(parsed.data.companyId);
-  revalidatePath("/admin/assinaturas");
+  revalidatePath("/dashboard/admin/assinaturas");
   return { ok: true };
 }
 
@@ -174,6 +174,6 @@ export async function setCompanySegment(input: z.input<typeof segmentSchema>): P
   if (saved.error) return { ok: false, error: FAILED };
 
   await mirrorCompany(parsed.data.companyId);
-  revalidatePath("/admin/assinaturas");
+  revalidatePath("/dashboard/admin/assinaturas");
   return { ok: true };
 }

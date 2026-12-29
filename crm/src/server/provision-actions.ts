@@ -27,6 +27,6 @@ export async function continueProjects(): Promise<SaveResult> {
   if (fresh.error || started.error) return { ok: false, error: "Não consegui continuar. Tente de novo." };
 
   after(() => provisionUntilReady());
-  revalidatePath("/admin/assinaturas");
+  revalidatePath("/dashboard/admin/assinaturas");
   return { ok: true };
 }

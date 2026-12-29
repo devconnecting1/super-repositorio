@@ -16,7 +16,7 @@ import { setIssueState, syncIssue } from "./errors/issues";
 import { errorStore, recordError } from "./errors/record";
 import { getPresentation } from "./session";
 
-const PATH = "/admin/erros";
+const PATH = "/dashboard/admin/erros";
 
 async function refusal() {
   const cookieStore = await cookies();

@@ -41,7 +41,7 @@ export default async function Page() {
   return (
     <DevPage
       title="Contas"
-      description="Quem tem acesso ao SIGRA. Senhas não aparecem: o banco nem as guarda em texto."
+      description="As contas de clientes. Senhas não aparecem: o banco nem as guarda em texto."
       panel={await readPanel("dev_accounts")}
     >
       {(accounts) => <Accounts accounts={accounts} />}
