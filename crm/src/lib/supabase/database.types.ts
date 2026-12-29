@@ -42,6 +42,7 @@ type CompanyRow = {
   samples_seeded_at: string | null;
   samples_removed_at: string | null;
   hidden_modules: string[];
+  products: string[];
   ready_messages: { id: string; title: string; body: string }[] | null;
   stages: string[] | null;
   origins: string[] | null;

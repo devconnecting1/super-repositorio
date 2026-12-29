@@ -3,15 +3,16 @@ import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { MODULES } from "@/data/modules";
+import type { ProductId } from "@/data/products";
 import { type Answers, findSegment, segmentPriorities } from "@/data/segments";
 import { clientMenu } from "@/lib/access";
 
-export function PanelPreview({ answers }: { answers: Answers }) {
+export function PanelPreview({ answers, products }: { answers: Answers; products: ProductId[] }) {
   const segment = findSegment(answers.segment);
   const priority = segmentPriorities(segment).find((item) => item.id === answers.priority);
   // Um canal marcado antes de trocar de segmento só aparece se o segmento novo também o tiver.
   const channels = segment.channels.filter((channel) => answers.channels.includes(channel.id));
-  const menu = clientMenu(segment, answers.teamSize);
+  const menu = clientMenu(segment, answers.teamSize, [], products);
   // Só aponta para uma tela que o menu tem; o que ainda não existe vira o Início.
   const wanted = MODULES[priority?.firstView ?? ""]?.url;
   const first = [...menu.core, ...menu.extras].find((item) => MODULES[item]?.url === wanted) ?? "Início";
@@ -39,7 +40,8 @@ export function PanelPreview({ answers }: { answers: Answers }) {
             <p className="font-medium">{first}</p>
           </div>
 
-          <div className="space-y-2">
+          {/* As etapas são do funil, que só existe no CRM. */}
+          <div className={cn("space-y-2", !products.includes("crm") && "hidden")}>
             <p className="text-muted-foreground text-xs font-medium">Etapas de cada {segment.contact}</p>
             <ol className="grid grid-cols-2 gap-2 md:grid-cols-4">
               {segment.stages.map((stage, index) => (

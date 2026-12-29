@@ -1,6 +1,7 @@
 // Quem vê o quê: o cliente vê, do segmento dele, só o que funciona; o administrador vê tudo.
 // Vale no menu, na busca e no servidor (src/proxy.ts).
 import { MODULES } from "@/data/modules";
+import { DEFAULT_PRODUCTS, INBOX, type ProductId } from "@/data/products";
 import { findSegment, type Segment, type SegmentId, teamModules } from "@/data/segments";
 import { READY_SCREENS } from "@/lib/screens";
 import { SETTINGS_PATHS } from "@/lib/settings";
@@ -42,34 +43,51 @@ export function segmentMenu(segment: Segment, teamSize: string | null) {
 /** Ficam sempre no menu: o Início e o cadastro de pessoas. */
 export const ALWAYS_ON: ReadonlySet<string> = new Set(["/dashboard/default", "/dashboard/clientes"]);
 
+/** Sem o CRM, do menu do segmento ficam só o Início, as pessoas e o E-mail. */
+const WITHOUT_CRM: ReadonlySet<string> = new Set([...ALWAYS_ON, "/dashboard/mail"]);
+
 /**
  * O menu do cliente: sai o que é só exemplo, o que, no segmento dele, nunca teria o que mostrar
- * e o que o dono desligou em Configurações (hidden).
+ * e o que o dono desligou em Configurações (hidden). products é o que a empresa escolheu no cadastro.
  */
-export function clientMenu(segment: Segment, teamSize: string | null, hidden: readonly string[] = []) {
+export function clientMenu(
+  segment: Segment,
+  teamSize: string | null,
+  hidden: readonly string[] = [],
+  products: readonly ProductId[] = DEFAULT_PRODUCTS,
+) {
   const { core, extras } = segmentMenu(segment, teamSize);
   const urls = new Set([...core, ...extras].map((name) => MODULES[name]?.url));
+  // O painel do desenvolvedor não é um produto: a escolha de produtos não mexe nele.
+  const chosen = segment.internal ? DEFAULT_PRODUCTS : products;
 
   const works = (name: string) => {
     const url = MODULES[name]?.url;
     if (!url || !READY_SCREENS.has(url)) return false;
+    if (!chosen.includes("crm") && !WITHOUT_CRM.has(url)) return false;
     if (hidden.includes(url) && !ALWAYS_ON.has(url)) return false;
     return NEEDS[url]?.some((needed) => urls.has(needed)) ?? true;
   };
 
-  return { core: core.filter(works), extras: extras.filter(works) };
+  const inbox = chosen.includes("caixa") && !hidden.includes(INBOX.path) ? [INBOX.name] : [];
+  return { core: [...core.filter(works), ...inbox], extras: extras.filter(works) };
 }
 
 /** Os endereços das telas que estão no menu do cliente. */
-export function clientUrls(segment: Segment, teamSize: string | null, hidden: readonly string[] = []) {
-  const { core, extras } = clientMenu(segment, teamSize, hidden);
+export function clientUrls(
+  segment: Segment,
+  teamSize: string | null,
+  hidden: readonly string[] = [],
+  products: readonly ProductId[] = DEFAULT_PRODUCTS,
+) {
+  const { core, extras } = clientMenu(segment, teamSize, hidden, products);
   return new Set([...core, ...extras].flatMap((name) => MODULES[name]?.url ?? []));
 }
 
 export function isClientPath(pathname: string, segmentId: string | undefined, teamSize: string | undefined) {
   const segment = findSegment((segmentId ?? null) as SegmentId | null);
-  // Configurações valem para qualquer segmento.
-  const urls = [...clientUrls(segment, teamSize ?? null), ...SETTINGS_PATHS];
+  // Configurações e a Caixa de Entrada (só informa o que vem) abrem para qualquer segmento.
+  const urls = [...clientUrls(segment, teamSize ?? null), ...SETTINGS_PATHS, INBOX.path];
 
   // /chat é a mesma tela aberta fora do painel. /mail ficou só como demonstração: o cliente usa /dashboard/mail.
   const path = pathname.replace(/^\/chat(?=\/|$)/, "/dashboard/chat");

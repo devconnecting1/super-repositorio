@@ -3,6 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { readProducts } from "@/data/products";
 import { findSegment, SEGMENTS, type SegmentId } from "@/data/segments";
 import type { Account } from "@/lib/account-context.client";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
@@ -86,6 +87,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
       company: company.name,
       segment: findSegment(company.segment as SegmentId).id,
       teamSize: company.team_size,
+      products: readProducts(company.products),
       hiddenModules: company.hidden_modules ?? [],
       // Sem a coluna, ou com algo fora do formato, valem as do segmento.
       readyMessages: messagesSchema.safeParse(company.ready_messages).data ?? null,

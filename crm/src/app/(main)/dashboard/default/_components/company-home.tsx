@@ -30,7 +30,7 @@ export async function CompanyHome({ account }: { account: Account }) {
   const segment = companySegment(account.segment, account);
   // inSegment é o que o ramo tem; has, o que a empresa deixou ligado. Módulo desligado não aparece aqui.
   const inSegment = modulesOf(account.segment, account.teamSize);
-  const has = modulesOf(account.segment, account.teamSize, account.hiddenModules);
+  const has = modulesOf(account.segment, account.teamSize, account.hiddenModules, account.products);
   const agenda = inSegment("/dashboard/visitas") ? "visitas" : "atendimentos";
   const agendaOn = !inSegment(`/dashboard/${agenda}`) || has(`/dashboard/${agenda}`);
   const tasksOn = has("/dashboard/tasks");

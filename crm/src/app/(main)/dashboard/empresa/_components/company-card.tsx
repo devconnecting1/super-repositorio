@@ -5,10 +5,12 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { ProductChoice } from "@/components/product-choice";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { DEFAULT_PRODUCTS, PRODUCT_IDS } from "@/data/products";
 import {
   DEVELOPER_SEGMENT,
   isSegmentFixed,
@@ -20,7 +22,7 @@ import {
 } from "@/data/segments";
 import { type Account, useAccount, useAdminView } from "@/lib/account-context.client";
 import { useSave } from "@/lib/use-save.client";
-import { saveCompany } from "@/server/data-actions";
+import { saveCompany, saveProducts } from "@/server/data-actions";
 
 import { SettingsActions, SettingsPanel, SettingsSection } from "../../_components/settings/settings-form";
 
@@ -55,13 +57,15 @@ export function CompanyCard() {
   }
 
   // A chave recomeça o formulário com o que ficou salvo.
-  return <CompanyForm key={`${account.company}:${account.segment}:${account.teamSize}`} account={account} />;
+  const key = `${account.company}:${account.segment}:${account.teamSize}:${account.products?.join()}`;
+  return <CompanyForm key={key} account={account} />;
 }
 
 const formSchema = z.object({
   company: z.string().trim().min(1, "Digite o nome da empresa.").max(120, "Use no máximo 120 caracteres."),
   segment: z.string(),
   team: z.string(),
+  products: z.array(z.enum(PRODUCT_IDS)).min(1, "Marque pelo menos um."),
 });
 
 type Values = z.infer<typeof formSchema>;
@@ -74,10 +78,15 @@ function CompanyForm({ account }: { account: Account }) {
   const segments = adminView || account.segment === DEVELOPER_SEGMENT ? SEGMENTS : PUBLIC_SEGMENTS;
   const form = useForm<Values>({
     resolver: zodResolver(formSchema),
-    defaultValues: { company: account.company, segment: account.segment, team: account.teamSize ?? "" },
+    defaultValues: {
+      company: account.company,
+      segment: account.segment,
+      team: account.teamSize ?? "",
+      products: account.products ?? DEFAULT_PRODUCTS,
+    },
   });
 
-  function onSubmit({ company, segment, team }: Values) {
+  function onSubmit({ company, segment, team, products }: Values) {
     if (account.presentation) return void toast.info("Na apresentação nada é salvo.");
     const values = {
       name: company,
@@ -86,7 +95,10 @@ function CompanyForm({ account }: { account: Account }) {
       teamSize: team || null,
     };
     run(
-      () => saveCompany(values),
+      async () => {
+        const saved = await saveCompany(values);
+        return saved.ok ? saveProducts(products) : saved;
+      },
       () => toast.success("Dados da empresa salvos."),
     );
   }
@@ -115,6 +127,22 @@ function CompanyForm({ account }: { account: Account }) {
             />
           </FieldGroup>
         </SettingsSection>
+
+        {/* O painel do desenvolvedor não é um produto: lá não há o que escolher. */}
+        {account.segment !== DEVELOPER_SEGMENT && (
+          <SettingsSection title="Produtos" description="O que a sua empresa usa no SIGRA. Nenhum cadastro é apagado.">
+            <Controller
+              control={form.control}
+              name="products"
+              render={({ field, fieldState }) => (
+                <Field className="gap-1.5" data-invalid={fieldState.invalid}>
+                  <ProductChoice values={field.value} onChange={field.onChange} />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+          </SettingsSection>
+        )}
 
         <SettingsSection title="Tipo de negócio" description="O segmento decide os módulos e os nomes do menu.">
           <FieldGroup>

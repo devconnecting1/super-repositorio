@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 
 import { z } from "zod";
 
+import { PRODUCT_IDS, type ProductId } from "@/data/products";
 import {
   DEVELOPER_SEGMENT,
   isSegmentFixed,
@@ -424,6 +425,23 @@ const companySchema = z.object({
   segment: z.enum(SEGMENTS.map((segment) => segment.id) as [SegmentId, ...SegmentId[]]),
   teamSize: z.enum(TEAM_SIZES.map((size) => size.id) as [string, ...string[]]).nullable(),
 });
+
+const productsSchema = z.array(z.enum(PRODUCT_IDS)).min(1).max(PRODUCT_IDS.length);
+
+/** CRM, Caixa de Entrada ou os dois. Muda o que aparece no menu; nenhum cadastro é apagado. */
+export async function saveProducts(products: ProductId[]): Promise<SaveResult> {
+  const write = async (data: ProductId[], { supabase, account }: Session) => {
+    if (account.role !== "owner") return { error: { message: ONLY_OWNER_COMPANY, show: true } };
+    return supabase.from("companies").update({ products: data }).eq("id", account.companyId);
+  };
+  const session = await getSession();
+  const result = await save(productsSchema, products, "/dashboard", write, { evenWhenOverdue: true });
+  if (result.ok && session) {
+    await mirrorCompany(session.account.companyId);
+    revalidatePath("/dashboard", "layout");
+  }
+  return result;
+}
 
 /** Segmento, equipe e nome da empresa, escolhidos nas boas-vindas, em Configurações ou nas telas de módulo. */
 export async function saveCompany(input: z.input<typeof companySchema>): Promise<SaveResult> {
