@@ -86,9 +86,10 @@ export function DevicesCard({ devices }: { devices: Device[] | null }) {
                   </ItemTitle>
                   <ItemDescription className="line-clamp-none">
                     Último acesso: {device.lastSeen}
-                    {device.ip && ` · IP ${device.ip}`}
                     <br />
                     Entrou em {device.since}
+                    {/* O IP fica na própria linha: um IPv6 é comprido e precisa poder quebrar. */}
+                    {device.ip && <span className="block break-all">IP {device.ip}</span>}
                   </ItemDescription>
                 </ItemContent>
                 {!device.current && (
