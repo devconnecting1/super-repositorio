@@ -18,7 +18,16 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { PRODUCTS, type ProductId } from "@/data/products";
 
 /** CRM, Caixa de Entrada ou os dois, com um "?" que explica cada um. */
-export function ProductChoice({ values, onChange }: { values: ProductId[]; onChange: (values: ProductId[]) => void }) {
+export function ProductChoice({
+  values,
+  onChange,
+  notice = true,
+}: {
+  values: ProductId[];
+  onChange: (values: ProductId[]) => void;
+  /** Aviso na própria tela. No cadastro fica desligado: lá o aviso aparece ao continuar. */
+  notice?: boolean;
+}) {
   return (
     <FieldSet>
       <FieldLegend className="sr-only">Produtos do SIGRA</FieldLegend>
@@ -67,11 +76,13 @@ export function ProductChoice({ values, onChange }: { values: ProductId[]; onCha
         ))}
       </div>
       {/* Só avisa: a escolha continua sendo da pessoa. */}
-      <p role="status" className="bg-muted/50 rounded-lg border p-3 text-sm empty:hidden">
-        {values.length === 1 && values[0] === "caixa"
-          ? "A Caixa de Entrada ainda não funciona. Marque também o CRM para já usar o SIGRA."
-          : ""}
-      </p>
+      {notice && (
+        <p role="status" className="bg-muted/50 rounded-lg border p-3 text-sm empty:hidden">
+          {values.length === 1 && values[0] === "caixa"
+            ? "A Caixa de Entrada ainda não funciona. Marque também o CRM para já usar o SIGRA."
+            : ""}
+        </p>
+      )}
     </FieldSet>
   );
 }

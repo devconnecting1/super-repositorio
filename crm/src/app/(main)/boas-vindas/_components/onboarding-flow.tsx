@@ -30,6 +30,7 @@ import { addClient, saveCompany, saveProducts } from "@/server/data-actions";
 
 import { MultiChoice, SingleChoice } from "./choice-cards";
 import { type Contact, FirstSteps } from "./first-steps";
+import { InboxWarning } from "./inbox-warning";
 import { PanelPreview } from "./panel-preview";
 import { SegmentModules } from "./segment-modules";
 
@@ -74,6 +75,7 @@ export function OnboardingFlow() {
   });
   // Conta nova vem com o CRM marcado, que já funciona; quem já passou por aqui vê o que tinha escolhido.
   const [products, setProducts] = useState<ProductId[]>(account?.products ?? DEFAULT_PRODUCTS);
+  const [warning, setWarning] = useState(false);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const { saving, run } = useSave();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -92,10 +94,12 @@ export function OnboardingFlow() {
   const steps = STEPS.filter((item) => item.id !== "priority" || products.length === 0 || products.includes("crm"));
   const current = steps[step];
   const advance = () => setStep((value) => Math.min(value + 1, steps.length - 1));
+  const chooseProducts = () => run(() => saveProducts(products), advance);
   // O produto, o segmento e o tamanho da equipe ficam salvos na empresa assim que são respondidos.
   const next = () => {
     if (current.id === "products") {
-      return run(() => saveProducts(products), advance);
+      // A Caixa de Entrada ainda não funciona: com ela marcada, avisa antes de seguir.
+      return products.includes("caixa") ? setWarning(true) : chooseProducts();
     }
     if (current.id !== "segment" || !answers.segment) return advance();
     const choice = { segment: answers.segment, teamSize: answers.teamSize };
@@ -152,7 +156,7 @@ export function OnboardingFlow() {
 
         {current.id === "products" && (
           <div className="flex flex-col gap-3">
-            <ProductChoice values={products} onChange={setProducts} />
+            <ProductChoice values={products} onChange={setProducts} notice={false} />
             <p className="text-muted-foreground text-xs">Dá para mudar depois em Configurações, na parte Empresa.</p>
           </div>
         )}
@@ -270,6 +274,13 @@ export function OnboardingFlow() {
           Precisa de ajuda? Fale pelo WhatsApp
         </a>
       </footer>
+
+      <InboxWarning
+        open={warning}
+        onOpenChange={setWarning}
+        withCrm={products.includes("crm")}
+        onContinue={chooseProducts}
+      />
     </main>
   );
 }
