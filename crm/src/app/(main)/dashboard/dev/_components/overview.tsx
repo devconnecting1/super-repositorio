@@ -71,7 +71,11 @@ function Overview({ data }: { data: DevOverview }) {
         <StatCard label="Entraram em 7 dias" value={numberText(data.signed_in_7d)} href="/dashboard/dev/contas" />
         <StatCard label="Erros em aberto" value={numberText(data.open_errors)} href="/dashboard/admin/erros" />
         <StatCard label="Feedback em aberto" value={numberText(data.open_feedback)} href="/dashboard/admin/feedback" />
-        <StatCard label="Faturas atrasadas" value={numberText(data.late_invoices)} href="/dashboard/admin/assinaturas" />
+        <StatCard
+          label="Faturas atrasadas"
+          value={numberText(data.late_invoices)}
+          href="/dashboard/admin/assinaturas"
+        />
       </Stats>
 
       <div className="grid gap-4 lg:grid-cols-2">
