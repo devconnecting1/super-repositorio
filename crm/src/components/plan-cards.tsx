@@ -2,9 +2,11 @@
 
 import { type ReactNode, useState } from "react";
 
+import { cn } from "cn";
 import { ArrowUp, Building2, Check, Minus, Plus, User, Users, UsersRound } from "lucide-react";
 
 import { PlanTable } from "@/components/plan-table";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -12,7 +14,7 @@ import { APP_CONFIG } from "@/config/app-config";
 import type { SegmentId } from "@/data/segments";
 import { MAX_FILE_BYTES } from "@/lib/files";
 import type { PlanSegment } from "@/lib/plan-segments";
-import { type AnyPlanId, CUSTOM_PLAN, PLAN_ADDS, PLANS, type Plan, seatsLabel } from "@/lib/plans";
+import { type AnyPlanId, CUSTOM_PLAN, PLAN_ADDS, PLANS, type Plan, type PlanId, seatsLabel } from "@/lib/plans";
 import { sizeText } from "@/lib/storage";
 import { formatCurrency } from "@/lib/utils";
 
@@ -25,17 +27,13 @@ const whatsappAbout = (plan: string) =>
 interface ItemProps {
   children: ReactNode;
   icon?: typeof Check;
-  detail?: string;
 }
 
-function Item({ children, icon: Icon = Check, detail }: ItemProps) {
+function Item({ children, icon: Icon = Check }: ItemProps) {
   return (
     <li className={Icon === Minus ? "text-muted-foreground flex gap-2.5 text-sm" : "flex gap-2.5 text-sm"}>
       <Icon aria-hidden className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-      <span className="flex flex-col gap-0.5">
-        <span className={detail ? "font-medium" : undefined}>{children}</span>
-        {detail && <span className="text-muted-foreground text-xs leading-5">{detail}</span>}
-      </span>
+      <span>{children}</span>
     </li>
   );
 }
@@ -44,30 +42,10 @@ interface Line {
   text: string;
   /** O valor do plano anterior, quando este é maior. */
   before?: string;
-  detail?: string;
   icon: typeof Check;
 }
 
 type Raised = "storageGb" | "photos" | "downloadGb";
-
-/** O que cada limite maior muda no dia a dia, para quem sobe de plano. */
-const DETAILS: Partial<Record<AnyPlanId, Partial<Record<Raised, string>>>> = {
-  profissional: {
-    storageGb: "O dobro de espaço para fotos, contratos e documentos.",
-    photos: "Dá para mostrar cada cômodo do imóvel.",
-    downloadGb: "Para mais gente abrindo fotos e baixando arquivos.",
-  },
-  avancado: {
-    storageGb: "Para uma carteira maior, com mais anos de contratos e documentos.",
-    photos: "Dá para mostrar uma casa grande inteira, com área de lazer e fachada.",
-    downloadGb: "Para um mês com muito mais visitas às fotos e aos arquivos.",
-  },
-  empresarial: {
-    storageGb: "O espaço é combinado pelo volume de fotos e documentos da empresa.",
-    photos: "Para quem precisa mostrar mais do que os planos mostram.",
-    downloadGb: "Para equipes e clientes que abrem muitas fotos e arquivos.",
-  },
-};
 
 /** Os limites que este plano tem de diferente do anterior. No primeiro, todos; o que se repete fica de fora. */
 function limits(index: number, segment: PlanSegment): Line[] {
@@ -82,13 +60,10 @@ function limits(index: number, segment: PlanSegment): Line[] {
     return {
       text: value === null ? custom : text(value),
       before: value !== null && old ? `antes ${old}${unit}` : undefined,
-      detail: DETAILS[CARDS[index].id]?.[key],
       icon: before ? ArrowUp : Check,
     };
   };
-  const video = plan.video
-    ? { text: "1 vídeo por imóvel", detail: "Cole o link do YouTube. O vídeo não ocupa o seu espaço.", icon: ArrowUp }
-    : { text: "Sem vídeo", icon: Minus };
+  const video = plan.video ? { text: "1 vídeo por imóvel", icon: ArrowUp } : { text: "Sem vídeo", icon: Minus };
 
   return [
     uploads && line("storageGb", (value) => `${value} GB para fotos e arquivos`, "Fotos e arquivos sob medida", " GB"),
@@ -100,7 +75,7 @@ function limits(index: number, segment: PlanSegment): Line[] {
   ].filter((item) => typeof item === "object");
 }
 
-/** A lista do cartão: os limites que mudam, o que é novo e, no primeiro, as telas do segmento. */
+/** A lista do cartão: só os limites que mudam e o que é novo. As telas do ramo ficam no bloco "Em todos os planos". */
 function Items({ index, segment }: { index: number; segment: PlanSegment }) {
   const plan = CARDS[index];
   const previous = CARDS[index - 1];
@@ -113,47 +88,56 @@ function Items({ index, segment }: { index: number; segment: PlanSegment }) {
         {previous ? `Tudo do ${previous.name}, e mais:` : "Neste plano:"}
       </p>
       <ul className="flex flex-col gap-2.5">
+        {previous ? null : <Item>Todas as telas do seu ramo</Item>}
         {limits(index, segment).map((line) => (
-          <Item key={line.text} icon={line.icon} detail={line.detail}>
+          <Item key={line.text} icon={line.icon}>
             {line.text}
             {line.before && <span className="text-muted-foreground"> ({line.before})</span>}
           </Item>
         ))}
-        {previous ? null : segment.included.map((item) => <Item key={item}>{item}</Item>)}
         {adds.items.map((item) => (
-          <Item key={item.text} detail={item.detail}>
-            {item.text}
-          </Item>
+          <Item key={item}>{item}</Item>
         ))}
-        {segment.charges &&
-          adds.charges.map((item) => (
-            <Item key={item.text} detail={item.detail}>
-              {item.text}
-            </Item>
-          ))}
-        {!segment.charges && adds.without && (
-          <Item icon={Minus}>
-            Sem {adds.without} em {segment.name}
-          </Item>
-        )}
+        {segment.charges && adds.charges.map((item) => <Item key={item}>{item}</Item>)}
       </ul>
     </div>
   );
 }
 
-function PlanCard({ index, segment, action }: { index: number; segment: PlanSegment; action?: ReactNode }) {
+/** A letra pequena do pé. Sem a tela Cobranças, o que o plano não traz é dito aqui, e não na lista do que ele soma. */
+function footnote(id: AnyPlanId, segment: PlanSegment) {
+  const adds = PLAN_ADDS[id];
+  if (segment.charges) return adds.chargesNote ?? adds.note;
+  return adds.without ? `Em ${segment.name} não há ${adds.without}.` : adds.note;
+}
+
+interface PlanCardProps {
+  index: number;
+  segment: PlanSegment;
+  action?: ReactNode;
+  recommended: boolean;
+}
+
+function PlanCard({ index, segment, action, recommended }: PlanCardProps) {
   const plan = CARDS[index];
-  const adds = PLAN_ADDS[plan.id];
   const Icon = ICONS[plan.id];
   const price = "price" in plan ? plan.price : null;
 
   return (
     // As cinco faixas ficam alinhadas entre os cartões vizinhos.
-    <li className="bg-card row-span-5 grid grid-rows-subgrid gap-y-5 rounded-xl border p-5">
+    <li
+      className={cn(
+        "bg-card row-span-5 grid grid-rows-subgrid gap-y-5 rounded-xl border p-5",
+        recommended && "border-primary ring-primary ring-1",
+      )}
+    >
       <div className="from-muted -mx-5 -mt-5 flex flex-col gap-3 rounded-t-xl bg-linear-to-b to-transparent px-5 pt-5">
-        <span className="bg-background flex size-9 items-center justify-center rounded-lg border">
-          <Icon aria-hidden className="size-4" />
-        </span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="bg-background flex size-9 items-center justify-center rounded-lg border">
+            <Icon aria-hidden className="size-4" />
+          </span>
+          {recommended && <Badge>Recomendado</Badge>}
+        </div>
         <div className="flex flex-col gap-1">
           <h3 className="text-xl font-medium tracking-tight">{plan.name}</h3>
           <p className="text-muted-foreground text-sm">{plan.summary}</p>
@@ -178,9 +162,7 @@ function PlanCard({ index, segment, action }: { index: number; segment: PlanSegm
         )}
       </div>
       <Items index={index} segment={segment} />
-      <p className="text-muted-foreground self-end text-xs">
-        {segment.charges ? (adds.chargesNote ?? adds.note) : adds.note}
-      </p>
+      <p className="text-muted-foreground self-end text-xs">{footnote(plan.id, segment)}</p>
     </li>
   );
 }
@@ -193,11 +175,14 @@ export function PlanCards({
   segments,
   initial,
   actions = {},
+  recommended,
 }: {
   segments: PlanSegment[];
   initial?: SegmentId;
   /** O botão de cada cartão. Sem um, vai o do WhatsApp. */
   actions?: Partial<Record<AnyPlanId, ReactNode>>;
+  /** O plano em destaque, para quem ainda está escolhendo. */
+  recommended?: PlanId;
 }) {
   const [chosen, setChosen] = useState(initial);
   const segment = segments.find((item) => item.id === chosen) ?? segments[0];
@@ -224,9 +209,25 @@ export function PlanCards({
       )}
       <ul className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-4">
         {CARDS.map((plan, index) => (
-          <PlanCard key={plan.id} index={index} segment={segment} action={actions[plan.id]} />
+          <PlanCard
+            key={plan.id}
+            index={index}
+            segment={segment}
+            action={actions[plan.id]}
+            recommended={plan.id === recommended}
+          />
         ))}
       </ul>
+      <section aria-labelledby="todos-os-planos" className="bg-card flex flex-col gap-4 rounded-xl border p-5">
+        <h3 id="todos-os-planos" className="text-sm font-medium">
+          Em todos os planos
+        </h3>
+        <ul className="grid gap-2.5 @xl:grid-cols-2 @4xl:grid-cols-3">
+          {segment.included.map((item) => (
+            <Item key={item}>{item}</Item>
+          ))}
+        </ul>
+      </section>
       <PlanTable segment={segment} />
     </div>
   );

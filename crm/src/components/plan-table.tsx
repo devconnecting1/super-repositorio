@@ -59,13 +59,9 @@ function groups(segment: PlanSegment): Group[] {
     segment.charges && {
       title: "Cobranças",
       rows: [
-        ...profissional.charges.map(({ text }) => ({ label: text, cells: from(1) })),
-        ...avancado.charges.map(({ text }) => ({ label: text, cells: from(2) })),
+        ...profissional.charges.map((label) => ({ label, cells: from(1) })),
+        ...avancado.charges.map((label) => ({ label, cells: from(2) })),
       ],
-    },
-    {
-      title: "Em todos os planos",
-      rows: segment.included.map((label) => ({ label, cells: from(0) })),
     },
   ].filter((group) => typeof group === "object");
 }
@@ -81,7 +77,7 @@ function Value({ cell }: { cell: Cell }): ReactNode {
   );
 }
 
-/** A comparação dos planos, linha a linha, para o segmento escolhido nos cartões. */
+/** O que muda de um plano para outro, linha a linha. O que todos têm fica no bloco acima da tabela. */
 export function PlanTable({ segment }: { segment: PlanSegment }) {
   return (
     <section id="comparar" aria-labelledby="comparar-titulo" className="flex scroll-mt-4 flex-col gap-3 pt-4">
