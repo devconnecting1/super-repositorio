@@ -21,7 +21,7 @@ from motor.quadro import (
 from motor.render import Cena
 
 # Quantos pixels da imagem valem um pixel de CSS (capturas em 2x).
-ESCALAS = {"inicio": 2, "clientes": 2, "ficha": 2, "funil": 2, "lembretes": 2, "cobrancas": 2}
+ESCALAS = {"inicio": 2, "clientes": 2, "ficha": 2, "funil": 2, "cobrancas": 2}
 
 TELA = (250, 214, 1420, 799)  # posição padrão da janela do produto
 INTEIRA = (0, 0, 1425, 802)
@@ -326,7 +326,7 @@ def cena_funil(q, t, d):
         q.cursor(cx, cy, clique, T.janela_de_tempo(t, 3.2, 7.4, 0.3, 0.3))
 
     q.etiqueta("Um clique e o negócio avança", 960, 975, t, 7.0, 8.9)
-    metrica = mapa_ret(vista, TELA, (1051, 154, 365, 84))
+    metrica = mapa_ret(vista, TELA, (862, 154, 271, 84))
     q.anel(*metrica, t, 8.9, 11.4, 22, VERDE)
     q.etiqueta("Veja quanto já virou contrato", metrica[0] + metrica[2] / 2, metrica[1] + metrica[3] + 56, t, 9.0, 11.3,
                fundo=VERDE)
@@ -356,10 +356,10 @@ def _mover_cartao(q, t, escolhe):
     aberto = T.janela_de_tempo(t, 4.55, escolhe + 0.2, 0.2, 0.15)
     if aberto > 0:
         with q.grupo(aberto, escala=0.94 + 0.06 * aberto, centro=(431, 405)):
-            q.sombra(318, 406, 227, 146, 10, 0.22, 10, 8)
-            q.retangulo(318, 406, 227, 146, 10)
-            q.contorno(318, 406, 227, 146, 10, BORDA, 1)
-            for i, nome in enumerate(["Interesse", "Visita", "Proposta", "Contrato"]):
+            q.sombra(318, 406, 227, 180, 10, 0.22, 10, 8)
+            q.retangulo(318, 406, 227, 180, 10)
+            q.contorno(318, 406, 227, 180, 10, BORDA, 1)
+            for i, nome in enumerate(["Interesse", "Visita", "Proposta", "Contrato", "Não fechou…"]):
                 yy = 410 + i * 34
                 if nome == "Visita" and t >= 5.45:
                     q.retangulo(322, yy, 219, 34, 6, "#F1F1F4")
@@ -425,10 +425,10 @@ def _telefone_conversa(q, t, x, y, w, h):
 
 
 LEMBRETES = [
-    ("Larissa Nogueira", "sexta, 25/12 às 10:00 · Sala comercial"),
-    ("Diego Farias", "sábado, 26/12 às 08:30 · Apto de 2 quartos"),
-    ("Patrícia Lemos", "sábado, 26/12 às 16:00 · Casa com quintal"),
-    ("Rafael Moreira", "segunda, 28/12 às 11:00 · Sala comercial"),
+    ("Larissa Nogueira", "segunda, 28/12 às 10:00 · Sala comercial"),
+    ("Diego Farias", "terça, 29/12 às 08:30 · Apto de 2 quartos"),
+    ("Patrícia Lemos", "terça, 29/12 às 16:00 · Casa com quintal"),
+    ("Rafael Moreira", "quinta, 31/12 às 11:00 · Sala comercial"),
 ]
 
 

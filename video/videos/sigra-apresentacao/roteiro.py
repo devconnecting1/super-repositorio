@@ -47,10 +47,10 @@ MENUS = [
 
 LEMBRETE_VISITA = (
     "Oi, Larissa! Um lembrete de Imobiliária Ipê: visita (Sala comercial), "
-    "sexta-feira, 25/12, às 10:00. Você confirma?"
+    "segunda-feira, 28/12, às 10:00. Você confirma?"
 )
 RESPOSTA_VISITA = "Confirmado, obrigada!"
-LEMBRETE_COBRANCA = "Oi, Camila! Um lembrete de Clínica Jacarandá: Consulta, R$ 220,00, venceu em 18/12."
+LEMBRETE_COBRANCA = "Oi, Camila! Um lembrete de Clínica Jacarandá: Consulta, R$ 220,00, venceu em 20/12."
 
 
 def _planos_do_site():
