@@ -39,7 +39,7 @@ export interface RecordValues {
 
 /** Como um processo aparece na lista de escolha: o cliente e o número (ou o assunto). */
 function processLabel(process: RecordItem) {
-  return [process.name, process.caseNumber || process.detail].filter(Boolean).join(" · ");
+  return [process.name, [process.caseNumber, process.detail].find(Boolean)].filter(Boolean).join(" · ");
 }
 
 export function RecordDialog({

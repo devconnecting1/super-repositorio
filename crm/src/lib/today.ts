@@ -145,7 +145,7 @@ export function todayItems({
     items.push({
       kind: "deadline",
       key: `deadline-${deadline.id}`,
-      group: days < 0 ? "atrasado" : days === 0 ? "hoje" : "proximos",
+      group: deadlineGroup(days),
       name: deadline.name,
       about: deadline.detail,
       due,
@@ -156,6 +156,11 @@ export function todayItems({
   }
 
   return items.sort((a, b) => order(a).localeCompare(order(b)));
+}
+
+function deadlineGroup(days: number): TodayGroup {
+  if (days < 0) return "atrasado";
+  return days === 0 ? "hoje" : "proximos";
 }
 
 /**
