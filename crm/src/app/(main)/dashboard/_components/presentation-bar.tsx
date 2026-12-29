@@ -7,12 +7,15 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { PUBLIC_SEGMENTS, type SegmentId } from "@/data/segments";
 import { PRESENTATION_EXIT_PATH, PRESENTATION_PATH } from "@/lib/presentation";
 
-/** Aviso fixo do modo apresentação, com a troca de segmento e a saída num toque. */
+/**
+ * Aviso fixo do modo apresentação, com a troca de segmento e a saída num toque.
+ * Fica abaixo de janelas, painéis e menus: o fundo deles também cobre o aviso.
+ */
 export function PresentationBar({ segment }: { segment: SegmentId }) {
   const pathname = usePathname();
 
   return (
-    <div className="bg-primary text-primary-foreground sticky top-0 z-[60] flex h-10 shrink-0 items-center gap-2 px-4 text-sm lg:px-6">
+    <div className="bg-primary text-primary-foreground sticky top-0 z-40 flex h-10 shrink-0 items-center gap-2 px-4 text-sm lg:px-6">
       <p role="status" className="min-w-0 flex-1 truncate">
         <span className="font-medium">Apresentação</span>
         <span className="hidden sm:inline">: dados de exemplo, nada é salvo</span>
