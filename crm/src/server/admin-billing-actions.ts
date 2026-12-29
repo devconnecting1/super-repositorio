@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 
 import { z } from "zod";
 
-import { SEGMENTS, type SegmentId } from "@/data/segments";
+import { DEVELOPER_SEGMENT, SEGMENTS, type SegmentId } from "@/data/segments";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { CUSTOM_PLAN, PLANS } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -18,7 +18,7 @@ import { seatsRefusal } from "./billing/plan";
 import { changePrice } from "./billing/subscriptions";
 import { mirrorCompany } from "./client-project/mirror";
 import type { SaveResult } from "./data-actions";
-import { getPresentation } from "./session";
+import { getPresentation, getSession } from "./session";
 
 const schema = z.object({ companyId: z.uuid(), value: z.string().trim().max(20) });
 const FAILED = "Não consegui salvar. Tente de novo.";
@@ -166,6 +166,10 @@ export async function setCompanySegment(input: z.input<typeof segmentSchema>): P
   const admin = createAdminClient();
   if (!parsed.success || !admin) return { ok: false, error: FAILED };
   const { companyId, segment } = parsed.data;
+  // O painel do desenvolvedor só entra na própria conta, nunca na de um cliente.
+  if (segment === DEVELOPER_SEGMENT && (await getSession())?.account.companyId !== companyId) {
+    return { ok: false, error: "Este segmento é só da sua própria conta." };
+  }
   const saved = await admin.from("companies").update({ segment }).eq("id", companyId);
   if (saved.error) return { ok: false, error: FAILED };
 

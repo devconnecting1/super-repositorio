@@ -39,5 +39,13 @@ export const READY_SCREENS: ReadonlySet<string> = new Set(
     "finance",
     "file-manager",
     "analytics",
+    // Painel do desenvolvedor: só o segmento dele tem estas no menu, e cada uma confere no servidor.
+    "dev/contas",
+    "dev/empresas",
+    "dev/receita",
+    "dev/uso",
+    "dev/integracoes",
+    "dev/banco",
+    "dev/sistema",
   ].map((screen) => `/dashboard/${screen}`),
 );
