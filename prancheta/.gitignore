@@ -1,0 +1,4 @@
+dist/
+# gerados a cada build
+auto-imports.d.ts
+components.d.ts

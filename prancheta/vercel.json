@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
+      ]
+    }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "dependabot/**": false,
+      "sigra/**": false
+    }
+  },
+  "ignoreCommand": "p=$VERCEL_GIT_PREVIOUS_SHA; [ -n \"$p\" ] && [ \"$p\" != \"$VERCEL_GIT_COMMIT_SHA\" ] && { git cat-file -e \"$p\" 2>/dev/null || git fetch -q --depth=1 https://github.com/devconnecting1/super-repositorio \"$p\"; } && git diff --quiet \"$p\" HEAD -- . || exit 1"
+}

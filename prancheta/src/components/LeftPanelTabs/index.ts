@@ -1,0 +1,69 @@
+import LayersIcon from "@/components/Icons/Layers.vue";
+import AssetsTab from "@/components/LeftPanelTabs/AssetsTab.vue";
+import BlocksTab from "@/components/LeftPanelTabs/BlocksTab.vue";
+import LayersTab from "@/components/LeftPanelTabs/LayersTab.vue";
+import useBuilderStore from "@/stores/builderStore";
+import { createRegistry, type RegistryItem } from "@/utils/createRegistry";
+import type { KeyboardShortcutCombo } from "frappe-ui";
+import type { Component } from "vue";
+import { __ } from "@/translation";
+
+export type LeftPanelTab = RegistryItem & {
+	label: string;
+	icon: string | Component;
+	/** selecting a block keeps this tab open, where another tab gives way to the layers */
+	keepOpenOnSelection?: boolean;
+	component?: Component;
+	props?: () => Record<string, unknown>;
+	/** binding that opens the tab; the panel labels the button with it */
+	shortcut?: KeyboardShortcutCombo;
+	/** narrowest the panel may be while this tab shows, if wider than the panel's own minimum */
+	minWidth?: number;
+	/** mount on first open, then keep alive */
+	lazy?: boolean;
+	/** mount a lazy tab early, before the user opens it */
+	preload?: () => boolean;
+	/** clicking runs this instead of switching tab */
+	action?: () => void;
+	/** for action tabs that own their own active state */
+	isActive?: () => boolean;
+};
+
+export const leftPanelTabs = createRegistry<LeftPanelTab>();
+
+// the route chunk imports this after pinia is installed, so the lookup resolves
+const builderStore = useBuilderStore();
+
+leftPanelTabs.register({
+	name: "Blocks",
+	label: __("Insert"),
+	icon: "lucide-plus",
+	component: BlocksTab,
+	shortcut: "Mod+Shift+I",
+});
+
+leftPanelTabs.register({
+	name: "Layers",
+	label: __("Layers"),
+	icon: LayersIcon,
+	component: LayersTab,
+	shortcut: "Mod+Shift+L",
+});
+
+leftPanelTabs.register({
+	name: "Assets",
+	label: __("Components"),
+	icon: "lucide-box",
+	component: AssetsTab,
+	shortcut: "Mod+Shift+A",
+});
+
+// not a tab. It toggles a modal, so it declares an action and its own active state
+leftPanelTabs.register({
+	name: "tokens",
+	label: __("Design Tokens"),
+	icon: "lucide-aperture",
+	shortcut: "Mod+Shift+V",
+	action: () => (builderStore.showTokenManager = !builderStore.showTokenManager),
+	isActive: () => builderStore.showTokenManager,
+});

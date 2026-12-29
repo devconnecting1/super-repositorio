@@ -8,6 +8,7 @@ Os projetos de Matheus Moraes num lugar só, cada um na sua pasta.
 | [`blocos/`](blocos) | Blocos de interface para shadcn/ui | https://host-blocos.vercel.app |
 | [`crm/`](crm) | SIGRA, CRM em português | https://host-sigra.vercel.app |
 | [`semente/`](semente) | Semente, gerador de formas em SVG e PNG | https://host-semente.vercel.app |
+| [`prancheta/`](prancheta) | Prancheta, editor visual de páginas que roda no navegador | https://host-prancheta.vercel.app |
 | [`video/`](video) | Vídeos de apresentação, gerados em código | não vai para a Vercel |
 
 Cada pasta é independente: tem as próprias bibliotecas, o próprio arquivo de versões e a própria licença.
@@ -22,7 +23,7 @@ veio na cópia rasa da Vercel (que traz só os 10 últimos).
 
 Para publicar vários pull requests de uma vez, junte todos numa branch local, um commit de merge para cada,
 teste o conjunto e mande para a `main` num envio só: a Vercel publica uma vez só. Os projetos que não
-mudaram aparecem como cancelados, sem construir. As prévias de branch ficam desligadas nos quatro projetos.
+mudaram aparecem como cancelados, sem construir. As prévias de branch ficam desligadas nos cinco projetos.
 
 ## Conferências automáticas
 

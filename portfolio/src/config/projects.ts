@@ -24,4 +24,10 @@ export const projects: Project[] = [
     description: "Cada palavra vira um desenho: 45 famílias de formas abstratas para ajustar e baixar em SVG ou PNG.",
     href: "https://host-semente.vercel.app",
   },
+  {
+    title: "Prancheta",
+    description:
+      "Editor visual de páginas: arraste blocos, ajuste para computador e celular e baixe o HTML. Demonstração que salva no navegador.",
+    href: "https://host-prancheta.vercel.app",
+  },
 ];
