@@ -321,7 +321,7 @@ function Notes({ process, notes, demo, saving, run, setLocal }: SectionProps & {
                   <p className="text-sm break-words whitespace-pre-wrap">{note.body}</p>
                 </div>
                 <RowActions
-                  label={`o andamento de ${formatDay(note.day)}`}
+                  label={`andamento de ${formatDay(note.day)}`}
                   disabled={saving}
                   onDelete={() => {
                     if (demo) {
