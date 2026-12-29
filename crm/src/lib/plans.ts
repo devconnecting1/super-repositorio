@@ -14,7 +14,7 @@ export const PLANS = [
   {
     id: "essencial",
     name: "Essencial",
-    price: 549,
+    price: 579,
     summary: "Para quem trabalha sozinho.",
     seats: 1,
     photos: 5,
@@ -82,7 +82,7 @@ export interface Plan {
   storageGb: number | null;
   /** Downloads por mês. O SIGRA não barra: acompanha, porque a franquia é dividida com os outros clientes. */
   downloadGb: number | null;
-  /** O tamanho do servidor de cada cliente na Contabo: "Padrão" é o Cloud VPS 4, "Reforçado" é o VPS 6. */
+  /** Não aparece no site. Na Contabo, todos os planos usam o Cloud VPS 6, com até dois clientes por servidor. */
   performance: "Padrão" | "Reforçado" | "Sob medida";
   features: readonly Feature[];
 }
