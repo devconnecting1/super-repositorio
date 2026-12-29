@@ -102,7 +102,7 @@ function getClientItems(
     ...toItems(menu.extras, "Também inclui"),
     ...settingsItems
       .flatMap((group) => group.items)
-      .filter((item) => !item.needs || urls.has(item.needs))
+      .filter((item) => !item.needs || urls.has(item.needs) || !!segment.internal)
       .map(({ id, title, url, icon }) => ({ id, group: "Configurações", label: title, url, icon })),
   ];
 }

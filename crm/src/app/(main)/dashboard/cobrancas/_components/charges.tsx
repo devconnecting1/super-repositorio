@@ -4,7 +4,7 @@ import { type FormEvent, useState } from "react";
 
 import { cn } from "cn";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
-import { Check, ExternalLink, Link2, MessageCircle, Plus } from "lucide-react";
+import { Check, MessageCircle, Plus, QrCode } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -22,19 +22,20 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import type { Segment } from "@/data/segments";
 import { useAccount } from "@/lib/account-context.client";
+import { type PixAccount, SAMPLE_PIX } from "@/lib/pix";
 import { useSegment } from "@/lib/segment-choice.client";
 import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useQuickCreate } from "@/lib/use-quick-create.client";
 import { useSave } from "@/lib/use-save.client";
 import { formatCurrency, getInitials, parseAmount } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
-import type { Gateway } from "@/server/cobranca/page-data";
+import type { Receiving } from "@/server/cobranca/page-data";
 import { addCharge, payCharge } from "@/server/data-actions";
 
 import { ModuleHeader } from "../../_components/module-header";
 import { type Charge, type ChargeStatus, chargeStatus, dueLabel, reminderText, sampleCharges } from "./data";
-import { GatewayPanel } from "./gateway-panel";
-import { LinkDialog } from "./link-dialog";
+import { PixDialog } from "./pix-dialog";
+import { PixPanel } from "./pix-panel";
 
 const GROUPS: { status: ChargeStatus; title: string }[] = [
   { status: "Pendente", title: "A receber" },
@@ -52,11 +53,17 @@ interface NewChargeInput {
 
 interface Props {
   saved: Charge[] | null;
-  gateway: Gateway;
+  receiving: Receiving;
   clientNames: string[];
 }
 
-export function Charges({ saved, gateway, clientNames }: Props) {
+/** A chave que monta o PIX das cobranças, ou null quando não dá para cobrar assim. */
+function pixAccount(receiving: Receiving): PixAccount | null {
+  if (receiving.state === "demo") return SAMPLE_PIX;
+  return receiving.state === "ready" && !receiving.locked ? receiving.account : null;
+}
+
+export function Charges({ saved, receiving, clientNames }: Props) {
   const segment = useSegment();
   // Cada segmento chama a cobrança de um jeito.
   const title = segment.menu.find((name) => name === "Mensalidades" || name === "Honorários") ?? "Cobranças";
@@ -67,36 +74,36 @@ export function Charges({ saved, gateway, clientNames }: Props) {
         title={title}
         description={saved ? "Salvo na conta da sua empresa." : "Dados de exemplo: nada é salvo."}
       />
-      <GatewayPanel gateway={gateway} />
+      <PixPanel receiving={receiving} />
       <ChargeList
         key={segment.id}
         segment={segment}
         saved={saved}
-        connected={gateway.state === "on"}
+        account={pixAccount(receiving)}
         clientNames={clientNames}
       />
     </div>
   );
 }
 
-function newChargeHint(saved: boolean, connected: boolean) {
+function newChargeHint(saved: boolean, pix: boolean) {
   if (!saved) return "Fica na lista até você sair da tela. Nada é cobrado nem salvo.";
-  if (connected) return "Salve e depois toque em Gerar link de pagamento. Nada é cobrado sozinho.";
-  return "Fica salva na conta da sua empresa. Sem a Stripe ligada, o SIGRA não cobra ninguém.";
+  if (pix) return "Salve e depois toque em Cobrar por PIX. Nada é cobrado sozinho.";
+  return "Fica salva na conta da sua empresa. Cadastre a chave PIX para o SIGRA montar o QR.";
 }
 
 function ChargeList({
   segment,
   saved,
-  connected,
+  account,
   clientNames,
 }: {
   segment: Segment;
   saved: Charge[] | null;
-  connected: boolean;
+  account: PixAccount | null;
   clientNames: string[];
 }) {
-  const [linkFor, setLinkFor] = useState<Charge | null>(null);
+  const [pixFor, setPixFor] = useState<Charge | null>(null);
   const [samples, setSamples] = useState<Charge[]>(() => sampleCharges(segment.id));
   const charges = saved ?? samples;
   const { saving, run } = useSave();
@@ -135,7 +142,7 @@ function ChargeList({
         segment={segment}
         saved={saved !== null}
         saving={saving}
-        connected={connected}
+        pix={account !== null}
         clientNames={clientNames}
         onAdd={(charge, done) => {
           const finish = () => {
@@ -182,7 +189,7 @@ function ChargeList({
                     <span className="text-muted-foreground text-xs">{dueLabel(charge)}</span>
                   </div>
                   <p className="hidden text-right text-sm tabular-nums md:block">{formatCurrency(charge.value)}</p>
-                  <ChargeActions charge={charge} connected={connected} onLink={() => setLinkFor(charge)} />
+                  <ChargeActions charge={charge} onPix={account ? () => setPixFor(charge) : undefined} />
                 </div>
                 <Button
                   size="icon-sm"
@@ -203,50 +210,41 @@ function ChargeList({
         </ul>
       )}
       <p className="text-muted-foreground text-xs">
-        {connected
-          ? "Pagamento pelo link recebe baixa sozinho. Recebeu por fora? Toque no ✓."
-          : "Toque no ✓ quando o pagamento chegar."}
+        {account && saved ? "Quando o PIX cair na sua conta, toque no ✓." : "Toque no ✓ quando o pagamento chegar."}
       </p>
-      <LinkDialog charge={linkFor} onClose={() => setLinkFor(null)} />
+      {account && (
+        <PixDialog charge={pixFor} account={account} example={saved === null} onClose={() => setPixFor(null)} />
+      )}
     </>
   );
 }
 
-function ChargeActions({ charge, connected, onLink }: { charge: Charge; connected: boolean; onLink: () => void }) {
+function ChargeActions({ charge, onPix }: { charge: Charge; onPix?: () => void }) {
   const account = useAccount();
   const guard = useWhatsAppGuard();
 
+  if (charge.paid) return null;
   return (
     <div className="flex flex-wrap items-center gap-2 md:col-span-3">
-      {charge.paymentUrl && (
-        <Button asChild size="xs" variant="outline">
-          <a href={charge.paymentUrl} target="_blank" rel="noreferrer">
-            <ExternalLink aria-hidden data-icon="inline-start" />
-            Abrir pagamento
-          </a>
+      {onPix && (
+        <Button size="xs" variant="outline" onClick={onPix}>
+          <QrCode aria-hidden data-icon="inline-start" />
+          Cobrar por PIX
         </Button>
       )}
-      {!charge.paid && !charge.paymentUrl && connected && (
-        <Button size="xs" variant="outline" onClick={onLink}>
-          <Link2 aria-hidden data-icon="inline-start" />
-          Gerar link de pagamento
-        </Button>
-      )}
-      {!charge.paid && (
-        <Button asChild size="xs" variant="outline">
-          {/* O número só entra quando vem do cadastro da empresa; exemplo abre sem contato. */}
-          <a
-            href={whatsappLink(reminderText(charge, account?.company ?? null, new Date()), charge.phone)}
-            target="_blank"
-            rel="noreferrer"
-            onClick={guard}
-            suppressHydrationWarning
-          >
-            <MessageCircle aria-hidden data-icon="inline-start" />
-            Lembrar no WhatsApp
-          </a>
-        </Button>
-      )}
+      <Button asChild size="xs" variant="outline">
+        {/* O número só entra quando vem do cadastro da empresa; exemplo abre sem contato. */}
+        <a
+          href={whatsappLink(reminderText(charge, account?.company ?? null, new Date()), charge.phone)}
+          target="_blank"
+          rel="noreferrer"
+          onClick={guard}
+          suppressHydrationWarning
+        >
+          <MessageCircle aria-hidden data-icon="inline-start" />
+          Lembrar no WhatsApp
+        </a>
+      </Button>
     </div>
   );
 }
@@ -255,14 +253,14 @@ function NewCharge({
   segment,
   saved,
   saving,
-  connected,
+  pix,
   clientNames,
   onAdd,
 }: {
   segment: Segment;
   saved: boolean;
   saving: boolean;
-  connected: boolean;
+  pix: boolean;
   clientNames: string[];
   onAdd: (charge: NewChargeInput, done: () => void) => void;
 }) {
@@ -307,7 +305,7 @@ function NewCharge({
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Nova cobrança</DialogTitle>
-          <DialogDescription>{newChargeHint(saved, connected)}</DialogDescription>
+          <DialogDescription>{newChargeHint(saved, pix)}</DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">
           <FieldGroup className="gap-3">
@@ -320,7 +318,7 @@ function NewCharge({
                 list="charge-people"
                 aria-invalid={errors.person}
               />
-              {/* Escolher um cadastro liga a cobrança ao telefone e ao cadastro dele na Stripe. */}
+              {/* Escolher um cadastro liga a cobrança ao telefone dele. */}
               <datalist id="charge-people">
                 {[...new Set(clientNames)].map((name) => (
                   <option key={name} value={name} />

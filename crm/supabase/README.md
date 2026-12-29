@@ -76,27 +76,16 @@ numa pasta por empresa e outra por imóvel (tabela `record_photos`). Antes de en
 até 1600 px em JPEG, o que também tira os dados escondidos da câmera, como o lugar onde ela foi tirada. A primeira
 é a capa e os links para ver as fotos valem por uma hora. O espaço conta no mesmo 1 GB do plano grátis.
 
-## Cobrança dos clientes de cada empresa
+## SIGRA Pagamentos: PIX nas cobranças
 
-Cada empresa liga a própria conta da Stripe em Configurações, na parte Boleto e cartão, colando uma chave restrita.
-O SIGRA cria nela uma fatura por cobrança, e a página da fatura aceita o que a conta tiver ligado (cartão, boleto).
-A baixa chega em `/api/cobrancas/stripe/[empresa]`, um aviso por empresa, criado sozinho na ligação. Nada disso usa a
-conta nem as variáveis da mensalidade do SIGRA.
+Cada empresa cadastra a própria chave PIX em Configurações, na parte Recebimento por PIX (`pix_keys`). Com ela, o
+SIGRA monta o QR e o copia e cola de cada cobrança (`src/lib/pix.ts`, formato BR Code do Banco Central): o dinheiro
+vai direto para a conta da empresa, sem intermediário, e quem confere o pagamento e marca como paga é a própria
+empresa. Só o dono cadastra ou troca a chave (regra no banco), e a IA não a vê. O copia e cola leva a chave dentro:
+uma chave aleatória evita mostrar CPF, CNPJ, e-mail ou celular. Não há confirmação automática.
 
-- `payment_accounts` guarda a chave e o segredo do aviso cifrados com `SIGRA_COFRE_KEY`; só o servidor lê.
-- `gateway_customers` guarda o código do cliente na Stripe. O cartão, o CPF ou CNPJ e o endereço não ficam no SIGRA.
-
-Cada empresa precisa de:
-
-1. Conta da Stripe no Brasil com os dados completos e as cobranças liberadas.
-2. Boleto ligado nas formas de pagamento, se quiser receber por boleto. Pix por fatura não está disponível para
-   contas do Brasil.
-3. Chave restrita com escrita em Customers, Invoices e Webhook Endpoints. O resto fica sem acesso.
-
-A Stripe cobra da conta da empresa as taxas de cada pagamento e a da fatura (Stripe Invoicing).
-
-Para liberar, na Vercel, projeto `crm`, criar `SIGRA_COFRE_KEY` com um texto aleatório de 32 caracteres ou mais.
-Trocar esse texto depois obriga cada empresa a ligar a conta de novo.
+PIX Automático (débito recorrente) não existe no SIGRA: o Banco Central o reserva a empresas com CNPJ, com pelo menos
+6 meses de atividade, e a cobrança passa por um banco ou provedor com essa integração.
 
 ## Google Agenda e Gmail
 
@@ -128,8 +117,8 @@ segmento, em `src/lib/plan-segments.ts`), e a página pública é `/precos`.
 O plano e o número de pessoas contratados ficam em `subscriptions`; o banco recusa convite acima do limite.
 Cada conta usa um segmento: o dono escolhe uma vez, e a troca é feita em **Quem pagou**. No Empresarial não
 há preço na tela: o valor combinado é lançado em **Quem pagou** e fica em `agreed_prices`, que a empresa só
-lê. Para trocar o plano de quem já assinou, use a lista na mesma página: ela muda o valor na Stripe e o que a conta
-libera.
+lê. Para trocar o plano de quem já assinou, use a lista na mesma página: ela muda o valor das faturas em aberto e o
+que a conta libera.
 
 Teste grátis: com a cobrança ligada, a empresa criada dali em diante tem 14 dias sem cartão (`companies.
 trial_ends_at`, marcado pelo servidor no cadastro). Ao escolher o segmento, ela recebe cadastros de exemplo
@@ -137,27 +126,17 @@ trial_ends_at`, marcado pelo servidor no cadastro). Ao escolher o segmento, ela 
 assinatura, a conta fica só para leitura, como nos 7 dias de atraso, e nada é apagado. Contas anteriores não
 têm data e seguem com acesso livre.
 
-A assinatura é feita na página de pagamento da Stripe (Checkout), no cartão ou no boleto. No cartão a cobrança
-se repete sozinha; no boleto sai um boleto novo por mês. Assinatura por Pix não existe para contas do Brasil.
+A mensalidade é por PIX, sem intermediário. Em **Recebimento por PIX**, o dono da conta do desenvolvedor cadastra a
+chave que recebe; só então a assinatura abre (e o teste grátis passa a valer para contas novas). Sem a chave, nada é
+cobrado. Quem assina vê o QR e o copia e cola na tela Assinatura, e o pagamento só vale quando alguém confere no banco
+e toca em **Recebi o PIX** em **Quem pagou** (`confirm_pix_payment`, só o servidor). Cada confirmação cria a fatura do
+mês seguinte; **Encerrar** (`end_pix_subscription`) cancela a que ainda não venceu.
 
-Para ligar a cobrança:
-
-1. Ter a conta da [Stripe](https://dashboard.stripe.com) com as cobranças liberadas (nome e endereço confirmados) e o
-   boleto ligado nas formas de pagamento. Os e-mails da fatura para o cliente também são ligados lá.
-2. Criar uma chave restrita com escrita em Customers, Checkout Sessions, Subscriptions, Invoices e Products.
-3. Cadastrar o webhook para `https://host-sigra.vercel.app/api/stripe/webhook`, com os eventos
-   `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
-   `checkout.session.async_payment_failed`, `invoice.finalized`, `invoice.paid`, `invoice.payment_failed`,
-   `invoice.voided`, `invoice.marked_uncollectible`, `customer.subscription.updated` e
-   `customer.subscription.deleted`.
-4. Na Vercel, projeto `crm`: `STRIPE_SECRET_KEY` (a chave restrita) e `STRIPE_WEBHOOK_SECRET` (o segredo do
-   webhook), e publicar de novo.
-5. Ao trocar as chaves de teste pelas reais, apagar as assinaturas de teste:
-   `delete from public.invoices; delete from public.subscriptions;`
+As colunas e tabelas da Stripe continuam no banco, sem uso.
 
 ## Nota fiscal de serviço (NFS-e)
 
-A emissão de nota está escondida: ela saía pela conta Asaas de cada empresa, e a Stripe não emite NFS-e. As tabelas
+A emissão de nota está escondida: ela saía pela conta Asaas de cada empresa, que o SIGRA não usa mais. As tabelas
 `nfse_settings` e `nfse_notes` continuam no banco para quando houver outro emissor.
 
 ## Equipe
@@ -166,7 +145,7 @@ O dono convida em Perfil e empresa: o SIGRA cria um link que serve uma vez e val
 WhatsApp. Quem abre o link cria o próprio e-mail e senha e entra na empresa de quem convidou (tabela
 `invites` e gatilho em `auth.users`). Cada pessoa de Clientes tem um responsável (`clients.responsible_id`).
 
-Todos da equipe veem e mexem nos cadastros. Só o dono muda a empresa, a equipe, a assinatura e a Stripe.
+Todos da equipe veem e mexem nos cadastros. Só o dono muda a empresa, a equipe, a assinatura e a chave PIX.
 Remover alguém apaga a conta da pessoa e precisa de `SUPABASE_SECRET_KEY` na Vercel.
 
 ## Erros do sistema

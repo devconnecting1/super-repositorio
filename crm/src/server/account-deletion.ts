@@ -6,11 +6,7 @@ import { PHOTOS_BUCKET } from "@/lib/photos";
 import type { SupabaseAdmin } from "@/lib/supabase/admin";
 import { reportWarning } from "@/server/errors/watch";
 
-import { billingConfig } from "./billing/config";
-import { closeBilling } from "./billing/subscriptions";
-import { dataAdmin } from "./client-project/data";
 import { mirrorCompany } from "./client-project/mirror";
-import { getCompanyStripe, removeWebhooks } from "./cobranca/conta";
 import { type RevocableConnection, revokeIfUnused } from "./google/connections";
 import { managementApi } from "./provision/management";
 
@@ -33,32 +29,6 @@ async function emptyFolder(admin: SupabaseAdmin, bucket: string, folder: string)
       if (removed.error || removed.data.length === 0) throw new Error(`${bucket}: não consegui apagar os arquivos`);
     }
     if (data.length < PAGE) return;
-  }
-}
-
-/** Ninguém é cobrado depois de apagar a conta: se não der para encerrar a assinatura, nada é apagado. */
-async function endBilling(admin: SupabaseAdmin, companyId: string) {
-  const row = await admin
-    .from("subscriptions")
-    .select("stripe_customer_id, stripe_subscription_id")
-    .eq("company_id", companyId)
-    .maybeSingle();
-  if (row.error) throw new Error(row.error.message);
-  const refuse = () =>
-    new DeletionRefused("Não consegui encerrar a assinatura, então nada foi apagado. Fale pelo WhatsApp.");
-  const config = billingConfig();
-  if (!config) {
-    if (row.data?.stripe_subscription_id) throw refuse();
-    return;
-  }
-  const customerId = row.data?.stripe_customer_id;
-  if (!customerId) return;
-
-  try {
-    await closeBilling(config, customerId);
-  } catch (error) {
-    reportWarning("exclusão: não consegui encerrar a assinatura", error);
-    throw refuse();
   }
 }
 
@@ -97,9 +67,7 @@ export async function eraseAccount(admin: SupabaseAdmin, { userId, companyId, ro
   const owner = role === "owner";
   // Lido antes: apagar a empresa no central leva esta linha junto.
   const project = owner ? await ownProject(admin, companyId) : null;
-  const data = (await dataAdmin(companyId)) ?? admin;
   if (owner) {
-    await endBilling(admin, companyId);
     await emptyFolder(admin, FILES_BUCKET, companyId);
     await emptyFolder(admin, PHOTOS_BUCKET, companyId);
   }
@@ -109,7 +77,6 @@ export async function eraseAccount(admin: SupabaseAdmin, { userId, companyId, ro
     .from("google_connections")
     .select("user_id, service, google_sub, refresh_token_cipher")
     .eq(owner ? "company_id" : "user_id", owner ? companyId : userId);
-  const stripe = owner ? await getCompanyStripe(companyId, data).catch(() => null) : null;
   if (project) await eraseProject(admin, companyId, project);
 
   // Uma transação só: ou apaga tudo, ou nada muda (ver a migração *_excluir_conta.sql).
@@ -120,7 +87,6 @@ export async function eraseAccount(admin: SupabaseAdmin, { userId, companyId, ro
   // Fora do banco. A conta já foi apagada: uma falha aqui fica só no registro do servidor.
   try {
     for (const row of (google.data ?? []) as RevocableConnection[]) await revokeIfUnused(admin, row);
-    if (stripe) await removeWebhooks(stripe.client, companyId);
   } catch (error) {
     reportWarning("exclusão: sobrou um acesso externo", error);
   }

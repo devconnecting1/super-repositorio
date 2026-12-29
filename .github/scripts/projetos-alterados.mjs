@@ -28,7 +28,7 @@ const projetos = pastas
     const pacote = JSON.parse(readFileSync(`${pasta}/package.json`, "utf8"));
     const pnpm = existsSync(`${pasta}/pnpm-lock.yaml`);
     const travado = pnpm || existsSync(`${pasta}/package-lock.json`);
-    const scripts = ["lint", "format:check", "check", "typecheck", "build"].filter((nome) => pacote.scripts?.[nome]);
+    const scripts = ["lint", "format:check", "check", "typecheck", "test", "build"].filter((nome) => pacote.scripts?.[nome]);
 
     return {
       pasta,

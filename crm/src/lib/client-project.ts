@@ -80,6 +80,7 @@ export const DATA_TABLES = [
   { table: "record_photos", key: "id" },
   { table: "payment_accounts", key: "company_id" },
   { table: "gateway_customers", key: "client_id" },
+  { table: "pix_keys", key: "company_id" },
   { table: "nfse_settings", key: "company_id" },
   { table: "nfse_notes", key: "id" },
   { table: "sent_emails", key: "id" },
@@ -97,7 +98,7 @@ export const MIRRORED = [
   { table: "company_members", owner: "company_id", key: "user_id" },
   { table: "subscriptions", owner: "company_id", key: "company_id" },
   { table: "agreed_prices", owner: "company_id", key: "company_id" },
-  { table: "invoices", owner: "company_id", key: "stripe_invoice_id" },
+  { table: "invoices", owner: "company_id", key: "id" },
   { table: "ai_settings", owner: "company_id", key: "company_id" },
   { table: "ai_connections", owner: "company_id", key: "id" },
 ] as const;

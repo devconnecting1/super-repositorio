@@ -3,6 +3,7 @@
 import type { AiPermissions, AiStatus } from "@/lib/ai";
 import type { DevPanels } from "@/lib/developer";
 import type { FeedbackTopic } from "@/lib/feedback";
+import type { PixKeyKind } from "@/lib/pix";
 import type { AnyPlanId } from "@/lib/plans";
 
 /** As tabelas de nota fiscal continuam no banco, com a emissão escondida até haver outro emissor. */
@@ -108,6 +109,16 @@ type PaymentAccountRow = {
   connected_at: string;
 };
 
+/** A chave PIX da empresa, que vai no QR das cobranças. */
+type PixKeyRow = {
+  company_id: string;
+  kind: PixKeyKind;
+  key: string;
+  holder: string;
+  city: string;
+  updated_at: string;
+};
+
 type GatewayCustomerRow = {
   company_id: string;
   client_id: string;
@@ -182,6 +193,9 @@ type SubscriptionRow = {
   company_id: string;
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
+  /** Desde o primeiro PIX conferido. Nulo é pedido à espera do pagamento, ou assinatura encerrada. */
+  active_since: string | null;
+  ended_at: string | null;
   value: number;
   contact_phone: string;
   created_at: string;
@@ -208,7 +222,7 @@ type ClientProjectRow = {
 };
 
 type InvoiceRow = {
-  stripe_invoice_id: string;
+  id: string;
   company_id: string;
   value: number;
   due_date: string;
@@ -386,7 +400,7 @@ export type Database = {
       record_photos: Table<PhotoRow, "company_id" | "record_id" | "path">;
       record_notes: Table<RecordNoteRow, "company_id" | "record_id" | "body">;
       subscriptions: Table<SubscriptionRow, "company_id" | "value">;
-      invoices: Table<InvoiceRow, "stripe_invoice_id" | "company_id" | "value" | "due_date" | "status">;
+      invoices: Table<InvoiceRow, "company_id" | "value" | "due_date" | "status">;
       agreed_prices: Table<AgreedPriceRow, "company_id" | "value">;
       admin_attempts: Table<AdminAttemptRow, "ip", false>;
       payment_accounts: Table<
@@ -394,6 +408,7 @@ export type Database = {
         "company_id" | "environment" | "api_key_cipher" | "webhook_secret_cipher"
       >;
       gateway_customers: Table<GatewayCustomerRow, "company_id" | "client_id" | "stripe_customer_id">;
+      pix_keys: Table<PixKeyRow, "company_id" | "kind" | "key" | "holder" | "city">;
       nfse_settings: Table<NfseSettingsRow, "company_id" | "service_name">;
       nfse_notes: Table<NfseNoteRow, "company_id" | "person" | "description" | "value" | "issue_date">;
       google_connections: Table<
@@ -414,6 +429,9 @@ export type Database = {
     Views: { [name: string]: never };
     Functions: {
       delete_account: { Args: { target: string }; Returns: undefined };
+      // Mensalidade por PIX: só o servidor. Sem `invoice`, é o primeiro pagamento.
+      confirm_pix_payment: { Args: { target: string; invoice?: string | null }; Returns: undefined };
+      end_pix_subscription: { Args: { target: string }; Returns: undefined };
       // Painel do desenvolvedor: só o servidor, com a chave secreta. Cada uma devolve um JSON (lib/developer.ts).
       dev_overview: { Args: Record<string, never>; Returns: DevPanels["dev_overview"] };
       dev_accounts: { Args: Record<string, never>; Returns: DevPanels["dev_accounts"] };

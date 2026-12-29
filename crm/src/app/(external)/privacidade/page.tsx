@@ -51,16 +51,16 @@ export default function Page() {
             arquivos que você enviar, para o sistema funcionar.
           </li>
           <li>
-            <Term>Assinatura:</Term> nome da empresa, e-mail e WhatsApp (opcional). O nome e o e-mail vão para a Stripe,
-            com o WhatsApp, se informado. O cartão e, no boleto, o CPF ou CNPJ e o endereço são digitados na página da
-            Stripe, e o SIGRA não recebe nem guarda. No SIGRA ficam o valor, os vencimentos, a situação das faturas, o
-            código do cliente na Stripe e o WhatsApp.
+            <Term>Assinatura:</Term> nome da empresa, e-mail e WhatsApp (opcional). O pagamento é por PIX, no app do seu
+            banco: o SIGRA não pede nem guarda cartão, senha ou dados da sua conta bancária. No SIGRA ficam o plano, o
+            valor, os vencimentos, a situação das faturas e o WhatsApp. Como em qualquer PIX, o nome de quem paga
+            aparece no extrato de quem recebe.
           </li>
           <li>
-            <Term>Boleto e cartão para os seus clientes:</Term> se a sua empresa ligar a conta dela na Stripe, o SIGRA
-            guarda a chave dessa conta cifrada. O nome de quem paga e, se informado, o e-mail vão para a Stripe da sua
-            empresa. O cartão, o CPF ou CNPJ e o endereço são digitados na página da Stripe. O SIGRA guarda o código do
-            cliente na Stripe, o link de pagamento e se ele foi pago.
+            <Term>PIX para os seus clientes:</Term> se a sua empresa cadastrar a chave PIX dela, o SIGRA guarda a chave,
+            o nome e a cidade, e monta o QR e o copia e cola de cada cobrança. O código leva a chave dentro, então quem
+            o recebe pode vê-la. O dinheiro vai direto para a conta da sua empresa, e o SIGRA não vê dados do banco de
+            quem paga.
           </li>
           <li>
             <Term>Feedback:</Term> se você enviar um pelo painel, as opções marcadas, o texto e, só se pedir para ser
@@ -172,10 +172,6 @@ export default function Page() {
             <Term>Gmail (Google):</Term> envia o link para criar uma senha nova, então o seu e-mail passa por ele.
           </li>
           <li>
-            <Term>Stripe:</Term> cobrança da mensalidade e, se a sua empresa ligar a conta dela, o boleto e o cartão dos
-            clientes dela. Os dados do cartão são digitados na página da Stripe, e o SIGRA não os recebe.
-          </li>
-          <li>
             <Term>WhatsApp:</Term> quando você abre uma conversa por um link, inclusive os lembretes que a sua empresa
             envia do próprio aparelho, ou recebe um lembrete de vencimento no número informado.
           </li>
@@ -199,8 +195,8 @@ export default function Page() {
           </li>
         </LegalList>
         <p>
-          Supabase, Vercel, Stripe, WhatsApp, Google, Anthropic, GitHub e OpenAI são de empresas de fora do Brasil,
-          então parte do tratamento pode acontecer em outros países.
+          Supabase, Vercel, WhatsApp, Google, Anthropic, GitHub e OpenAI são de empresas de fora do Brasil, então parte
+          do tratamento pode acontecer em outros países.
         </p>
       </LegalSection>
 
@@ -230,8 +226,8 @@ export default function Page() {
           Enquanto a conta existir. Mensalidade atrasada não apaga nada. O dono da conta apaga a conta e os dados da
           empresa em Configurações &gt; Segurança, e quem foi convidado apaga o próprio acesso no mesmo lugar. Não há
           como recuperar depois. Para comprovar o pedido, guardamos a data e um resumo embaralhado do e-mail, que não
-          mostra o endereço. O que a lei exigir, como registros de pagamento, pode ser guardado pelo prazo legal, no
-          SIGRA ou na Stripe. Em caso de dúvida, fale pelo <WhatsAppLink />.
+          mostra o endereço. O que a lei exigir, como registros de pagamento, pode ser guardado pelo prazo legal. Em
+          caso de dúvida, fale pelo <WhatsAppLink />.
         </p>
       </LegalSection>
 

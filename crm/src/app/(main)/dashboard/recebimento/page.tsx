@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { RECEIVING_PATH } from "@/lib/settings";
 
 export const metadata: Metadata = {
-  title: "Boleto e cartão",
-  description: "Ligue a conta da Stripe da empresa para receber por boleto e cartão.",
+  title: "Recebimento por PIX",
+  description: "Cadastre a chave PIX da empresa para cobrar os clientes com QR e copia e cola.",
   alternates: {
     canonical: RECEIVING_PATH,
   },

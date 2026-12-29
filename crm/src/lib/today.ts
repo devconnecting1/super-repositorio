@@ -98,7 +98,7 @@ export function todayItems({
   }
 
   for (const charge of charges) {
-    if (charge.paid || charge.paymentStatus === "estornada" || charge.dueInDays > 0) continue;
+    if (charge.paid || charge.dueInDays > 0) continue;
     const person = findByName(people, charge.person);
     items.push({
       kind: "charge",
