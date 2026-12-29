@@ -28,6 +28,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
   },
+  // Código do Search Console, para confirmar ao Google que o site é seu. Sem a variável, nada aparece.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   // No iPhone, o ícone da tela inicial abre sem a barra do Safari.
   appleWebApp: { capable: true, title: APP_CONFIG.name, statusBarStyle: "default" },
 };

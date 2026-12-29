@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { CalendarClock, Check, Mail } from "lucide-react";
 
 import {
@@ -42,7 +44,7 @@ export function GoogleCard({
   presentation: boolean;
   connection?: { email: string; since: string; broken: boolean };
 }) {
-  const { name, description, access } = GOOGLE_SERVICES[service];
+  const { name, description, access, keeps } = GOOGLE_SERVICES[service];
   const { saving, run } = useSave();
   const Icon = ICONS[service];
   const active = connection && !connection.broken;
@@ -81,6 +83,12 @@ export function GoogleCard({
               </li>
             ))}
           </ul>
+          <FieldDescription>
+            {keeps}{" "}
+            <Link href="/privacidade" target="_blank">
+              Política de Privacidade
+            </Link>
+          </FieldDescription>
           {!available && !presentation && (
             <FieldDescription>A conexão ainda não está disponível neste SIGRA.</FieldDescription>
           )}
