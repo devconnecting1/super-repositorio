@@ -6,11 +6,15 @@ import { isAdminScreen } from "@/lib/admin-menu";
 import { LOGIN_PATH, RETURN_PARAM } from "@/lib/auth-paths";
 import { PRESENTATION_COOKIE } from "@/lib/presentation";
 import { updateSession } from "@/lib/supabase/proxy";
+import { rememberDevice } from "@/server/remember-device";
 
 /** Deixa o painel só para quem entrou e bloqueia no servidor os módulos que não são do segmento. */
 export async function proxy(request: NextRequest) {
-  const { response, signedIn } = await updateSession(request);
+  const { response, signedIn, login } = await updateSession(request);
   const { pathname, searchParams } = request.nextUrl;
+
+  // Anota o navegador e o IP para a lista de aparelhos conectados, antes de qualquer redirecionamento.
+  if (login) await rememberDevice(request, response, login);
 
   // O código de administrador vale sem conta; aqui a passagem só renova a sessão de quem entrou.
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return response;

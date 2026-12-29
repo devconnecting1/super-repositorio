@@ -67,6 +67,21 @@ export async function signOutOthers(): Promise<SaveResult> {
   return error ? { ok: false, error: FAILED } : { ok: true };
 }
 
+/** Encerra um aparelho da lista. O banco só aceita sessão da própria pessoa, e nunca a que está em uso. */
+export async function endDevice(input: string): Promise<SaveResult> {
+  const parsed = z.uuid().safeParse(input);
+  if (!parsed.success) return { ok: false, error: INVALID };
+  const session = await getSession();
+  if (!session) return { ok: false, error: NO_SESSION };
+
+  const { data, error } = await session.supabase.rpc("end_my_session", { target: parsed.data });
+  if (error) {
+    reportWarning("aparelhos: não consegui encerrar", error);
+    return { ok: false, error: FAILED };
+  }
+  return data ? { ok: true } : { ok: false, error: "Este aparelho já não estava conectado." };
+}
+
 const deleteSchema = z.object({
   email: z.string().trim().max(320),
   password: currentPassword,
