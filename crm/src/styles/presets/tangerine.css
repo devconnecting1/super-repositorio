@@ -13,13 +13,13 @@ value: tangerine
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.97 0 264.54);
   --secondary-foreground: oklch(0.45 0.03 256.8);
-  --muted: oklch(0.98 0 247.84);
+  --muted: oklch(0.955 0 247.84);
   --muted-foreground: oklch(0.55 0.02 264.36);
   --accent: oklch(0.91 0.02 243.82);
   --accent-foreground: oklch(0.38 0.14 265.52);
   --destructive: oklch(0.64 0.21 25.33);
   --border: oklch(0.9 0.01 247.88);
-  --input: oklch(0.97 0 264.54);
+  --input: oklch(0.9 0.01 247.88);
   --ring: oklch(0.64 0.17 36.44);
   --chart-1: oklch(0.72 0.06 248.68);
   --chart-2: oklch(0.79 0.09 35.96);
@@ -57,7 +57,7 @@ value: tangerine
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.31 0.03 266.71);
   --secondary-foreground: oklch(0.92 0 0);
-  --muted: oklch(0.31 0.03 266.71);
+  --muted: oklch(0.37 0.03 266.71);
   --muted-foreground: oklch(0.72 0 0);
   --accent: oklch(0.34 0.06 267.59);
   --accent-foreground: oklch(0.88 0.06 254.13);

@@ -10,6 +10,7 @@ import { TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { isAdminScreen } from "@/lib/admin-menu";
 import { accessFor, BILLING_PATH, READ_ONLY_AFTER_DAYS, type Trial } from "@/lib/billing";
 import { SECURITY_PATH } from "@/lib/settings";
 import { useScreenPath } from "@/lib/use-screen-path.client";
@@ -35,6 +36,8 @@ export function BillingGate({
   const access = accessFor(overdueDays);
   // Pagar, trocar a senha e excluir a conta continuam possíveis com qualquer atraso.
   if (pathname === BILLING_PATH || pathname === SECURITY_PATH) return children;
+  // As telas do administrador não são da empresa: a mensalidade dela não as fecha.
+  if (isAdminScreen(pathname)) return children;
   if (access === "em-dia") {
     if (!trial || trial.daysLeft >= 0) return children;
     return (

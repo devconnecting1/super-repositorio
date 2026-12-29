@@ -1,5 +1,4 @@
 import { cookies } from "next/headers";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { format, parseISO } from "date-fns";
@@ -9,14 +8,16 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { APP_CONFIG } from "@/config/app-config";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
+import { ADMIN_PATH } from "@/lib/admin-menu";
 import { BILLING_PATH } from "@/lib/billing";
 import { daysBetween, todayInBrazil } from "@/lib/brazil-date";
 import { CUSTOM_PLAN, findPlan, planName } from "@/lib/plans";
 import { sizeText } from "@/lib/storage";
 import { formatCurrency } from "@/lib/utils";
 import { type CompanyBilling, listCompanyBilling } from "@/server/billing/admin-list";
-import { getPresentation } from "@/server/session";
+import { getPresentation, getSession } from "@/server/session";
 
+import { PageTitle } from "../../_components/stats";
 import { AgreedPriceForm } from "./_components/agreed-price-form";
 import { ContinueProjects } from "./_components/continue-projects";
 import { PlanSelect } from "./_components/plan-select";
@@ -93,7 +94,7 @@ function payingLabel({ value, agreed, plan: contracted }: CompanyBilling) {
   return `${plan ? `${plan} · ` : ""}${formatCurrency(value)} por mês`;
 }
 
-function Companies({ companies }: { companies: CompanyBilling[] | null }) {
+function Companies({ companies, ownId }: { companies: CompanyBilling[] | null; ownId: string | null }) {
   if (!companies) return <p className="text-sm">Falta a chave secreta do Supabase neste site.</p>;
   if (companies.length === 0) return <p className="text-sm">Nenhuma empresa criou conta ainda.</p>;
 
@@ -126,7 +127,12 @@ function Companies({ companies }: { companies: CompanyBilling[] | null }) {
                 </Button>
               )}
             </div>
-            <SegmentSelect companyId={company.id} name={company.name} segment={company.segment} />
+            <SegmentSelect
+              companyId={company.id}
+              name={company.name}
+              segment={company.segment}
+              own={company.id === ownId}
+            />
             {company.value !== null && <PlanSelect companyId={company.id} name={company.name} plan={company.plan} />}
             <AgreedPriceForm companyId={company.id} name={company.name} agreed={company.agreed} />
           </li>
@@ -138,17 +144,16 @@ function Companies({ companies }: { companies: CompanyBilling[] | null }) {
 
 export default async function Page() {
   // Lista de clientes de verdade: fica fechada durante uma apresentação.
-  if (await getPresentation()) redirect("/admin");
+  if (await getPresentation()) redirect(ADMIN_PATH);
 
   const cookieStore = await cookies();
-  if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) redirect("/admin");
-  const companies = await listCompanyBilling();
+  if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) redirect(ADMIN_PATH);
+  const [companies, session] = await Promise.all([listCompanyBilling(), getSession()]);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-10">
+    <div className="flex flex-col gap-6">
+      <PageTitle title="Quem pagou e quem deve" description="As mensalidades das empresas que usam o SIGRA." />
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-medium tracking-tight">Quem pagou e quem deve</h1>
-        <p className="text-muted-foreground text-sm">As mensalidades das empresas que usam o SIGRA.</p>
         <p className="text-muted-foreground text-sm">
           O valor combinado é o plano {CUSTOM_PLAN.name}. Em quem já assinou, vale para a fatura em aberto e as
           próximas. Salvar o campo vazio só apaga o registro: o que a empresa já paga não muda.
@@ -156,10 +161,7 @@ export default async function Page() {
         <p className="text-muted-foreground text-sm">Cada conta usa um segmento; a troca, a pedido dela, é aqui.</p>
       </div>
       <Projects companies={companies} />
-      <Companies companies={companies} />
-      <Link href="/dashboard/crm" prefetch={false} className="text-sm underline underline-offset-4">
-        Voltar ao painel
-      </Link>
-    </main>
+      <Companies companies={companies} ownId={session?.account.companyId ?? null} />
+    </div>
   );
 }
