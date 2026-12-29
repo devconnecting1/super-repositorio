@@ -26,7 +26,7 @@ export function BalcaoHeader() {
         prefetch={false}
       >
         <AppLogo className="size-5 shrink-0" />
-        <span>SIGRA Balcão</span>
+        <span className="whitespace-nowrap">SIGRA Balcão</span>
       </Link>
       <div className="flex items-center gap-2 sm:gap-4">
         <nav aria-label="Seções da página" className="hidden items-center gap-4 md:flex">
@@ -40,7 +40,8 @@ export function BalcaoHeader() {
         <Button asChild size="sm">
           <a href={NOTIFY_LINK} target="_blank" rel="noreferrer">
             <MessageCircle aria-hidden data-icon="inline-start" />
-            Quero ser avisado
+            <span className="sm:hidden">Me avise</span>
+            <span className="max-sm:hidden">Quero ser avisado</span>
           </a>
         </Button>
       </div>
