@@ -4,12 +4,6 @@
 
 export type Feature = "cobranca";
 
-/**
- * O espaço e os downloads de cada plano só aparecem nos cartões e na tabela quando cada cliente
- * tiver o próprio servidor. Até lá o site não promete esses números; o limite do banco continua valendo.
- */
-export const SPACE_ON_SITE = false;
-
 export const PLANS = [
   {
     id: "essencial",
@@ -82,7 +76,7 @@ export interface Plan {
   storageGb: number | null;
   /** Downloads por mês. O SIGRA não barra: acompanha, porque a franquia é dividida com os outros clientes. */
   downloadGb: number | null;
-  /** Não aparece no site. Na Contabo, todos os planos usam o Cloud VPS 6, com até dois clientes por servidor. */
+  /** Não aparece no site. Na Contabo, todos os clientes dividem o mesmo Supabase, e o servidor cresce com eles. */
   performance: "Padrão" | "Reforçado" | "Sob medida";
   features: readonly Feature[];
 }
