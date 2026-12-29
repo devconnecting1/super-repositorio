@@ -1,5 +1,6 @@
-// O resumo "Hoje" do Início: o que está atrasado, o que é para hoje e quem ficou sem retorno.
+// O resumo "Hoje" do Início: o que está atrasado, o que é para hoje, os prazos que vêm e quem ficou sem retorno.
 import type { AgendaKind, SavedEvent } from "@/app/(main)/dashboard/_components/module-agenda/data";
+import type { RecordItem } from "@/app/(main)/dashboard/_components/records/data";
 import type { Client } from "@/app/(main)/dashboard/clientes/_components/data";
 import type { Charge } from "@/app/(main)/dashboard/cobrancas/_components/data";
 import type { Task } from "@/app/(main)/dashboard/tasks/_components/company-data";
@@ -7,7 +8,10 @@ import { brazilDay } from "@/lib/brazil-date";
 import { situation } from "@/lib/follow-up";
 import { findByName } from "@/lib/people";
 
-export type TodayGroup = "atrasado" | "hoje" | "parado";
+export type TodayGroup = "atrasado" | "hoje" | "proximos" | "parado";
+
+/** Quantos dias à frente os prazos entram no resumo. */
+export const DEADLINE_WINDOW = 7;
 
 interface Base {
   key: string;
@@ -25,7 +29,9 @@ export type TodayItem =
   | (Base & { kind: "step"; title: string; due: string; taskId?: string })
   | (Base & { kind: "event"; subject: string; start: string; agenda: AgendaKind })
   | (Base & { kind: "charge"; charge: Charge })
-  | (Base & { kind: "stale"; days: number; stage: string });
+  | (Base & { kind: "stale"; days: number; stage: string })
+  /** Um prazo do escritório. `about` diz de quem e do que é; `days` é quanto falta (negativo: venceu). */
+  | (Base & { kind: "deadline"; about: string; due: string; days: number; recordId: string; processId?: string });
 
 export function todayItems({
   people,
@@ -35,6 +41,7 @@ export function todayItems({
   charges,
   finalStage,
   today,
+  deadlines = [],
 }: {
   /** Com o próximo passo e o último contato de cada um. */
   people: Client[];
@@ -45,6 +52,8 @@ export function todayItems({
   charges: Charge[];
   finalStage: string | undefined;
   today: string;
+  /** Só onde há a tela Prazos (advocacia). */
+  deadlines?: RecordItem[];
 }): TodayItem[] {
   const byId = new Map(people.map((person) => [person.id, person]));
   const items: TodayItem[] = [];
@@ -130,7 +139,28 @@ export function todayItems({
     }
   }
 
+  for (const deadline of deadlines) {
+    const { due, dueInDays: days } = deadline;
+    if (deadline.status === "Cumprido" || due === undefined || days === undefined || days > DEADLINE_WINDOW) continue;
+    items.push({
+      kind: "deadline",
+      key: `deadline-${deadline.id}`,
+      group: deadlineGroup(days),
+      name: deadline.name,
+      about: deadline.detail,
+      due,
+      days,
+      recordId: deadline.id,
+      processId: deadline.processId,
+    });
+  }
+
   return items.sort((a, b) => order(a).localeCompare(order(b)));
+}
+
+function deadlineGroup(days: number): TodayGroup {
+  if (days < 0) return "atrasado";
+  return days === 0 ? "hoje" : "proximos";
 }
 
 /**
@@ -143,6 +173,8 @@ export function isMine(item: TodayItem, me: string) {
 
 /** Dentro de cada grupo: o mais antigo primeiro, os compromissos pela hora e quem parou há mais tempo. */
 function order(item: TodayItem) {
+  // Prazo é o que mais pesa: vem antes de tudo no grupo.
+  if (item.kind === "deadline") return `0 0000 ${item.due}`;
   if (item.kind === "event") return `0 ${item.start}`;
   if (item.kind === "step") return `1 ${item.due}`;
   if (item.kind === "charge") return `1 ${item.charge.due ?? ""}`;

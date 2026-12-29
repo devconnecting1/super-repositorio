@@ -9,6 +9,7 @@ import type { Client } from "@/app/(main)/dashboard/clientes/_components/data";
 import { eventStep, type FichaData, type PersonEvent } from "@/app/(main)/dashboard/clientes/[id]/_components/data";
 import type { Charge } from "@/app/(main)/dashboard/cobrancas/_components/data";
 import type { CompanyFile } from "@/app/(main)/dashboard/file-manager/_components/company-data";
+import type { ProcessData } from "@/app/(main)/dashboard/processos/[id]/_components/data";
 import type { Task } from "@/app/(main)/dashboard/tasks/_components/company-data";
 import { brazilDay, daysBetween, sinceLabel, todayInBrazil } from "@/lib/brazil-date";
 import { FILES_BUCKET, fileName } from "@/lib/files";
@@ -275,7 +276,11 @@ export async function listRecords(kind: RecordKind): Promise<RecordItem[] | null
       .range(from, to),
   );
   const today = todayInBrazil();
-  return records.map((row) => ({
+  return records.map((row) => toRecord(row, today));
+}
+
+function toRecord(row: Tables["records"]["Row"], today: string): RecordItem {
+  return {
     id: row.id,
     name: row.name,
     detail: row.detail,
@@ -285,7 +290,37 @@ export async function listRecords(kind: RecordKind): Promise<RecordItem[] | null
     due: row.due_date ?? undefined,
     dueInDays: row.due_date ? daysBetween(today, row.due_date) : undefined,
     createdAt: row.created_at,
-  }));
+    // Antes da migração dos processos estas colunas não existem.
+    caseNumber: row.case_number ?? undefined,
+    court: row.court ?? undefined,
+    processId: row.process_id ?? undefined,
+  };
+}
+
+/** Um processo com os prazos e os andamentos dele, ou null se não existe. */
+export async function getProcess(id: string): Promise<ProcessData | null> {
+  const session = await getSession();
+  if (!session || !z.uuid().safeParse(id).success) return null;
+
+  const [found, deadlines, notes] = await Promise.all([
+    session.db.from("records").select("*").eq("id", id).eq("kind", "processos").maybeSingle(),
+    session.db.from("records").select("*").eq("kind", "prazos").eq("process_id", id),
+    session.db
+      .from("record_notes")
+      .select("*")
+      .eq("record_id", id)
+      .order("happened_on", { ascending: false })
+      .order("created_at", { ascending: false }),
+  ]);
+  if (found.error) throw new Error(found.error.message);
+  if (!found.data) return null;
+
+  const today = todayInBrazil();
+  return {
+    process: toRecord(found.data, today),
+    deadlines: rows(deadlines).map((row) => toRecord(row, today)),
+    notes: rows(notes).map((row) => ({ id: row.id, day: row.happened_on, body: row.body, createdAt: row.created_at })),
+  };
 }
 
 export async function listTasks(): Promise<Task[] | null> {

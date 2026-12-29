@@ -38,3 +38,5 @@ jobs:
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/checks/painel_do_desenvolvedor.sql
       - name: Conferir o SIGRA Pagamentos
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/checks/sigra_pagamentos.sql
+      - name: Conferir os processos da advocacia
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/checks/processos.sql

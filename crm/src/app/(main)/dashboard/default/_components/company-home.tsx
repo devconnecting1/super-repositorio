@@ -1,7 +1,8 @@
 import Link from "next/link";
 
-import { Circle, CircleCheck } from "lucide-react";
+import { Circle, CircleCheck, TriangleAlert } from "lucide-react";
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Account } from "@/lib/account-context.client";
@@ -14,6 +15,7 @@ import { companyData } from "@/server/company-data";
 import { listTeam } from "@/server/team";
 
 import type { BoardKind } from "../../_components/board/data";
+import type { RecordItem } from "../../_components/records/data";
 import { Bars, PageTitle, StatCard } from "../../_components/stats";
 import { TodayCard } from "./today-card";
 
@@ -36,11 +38,12 @@ export async function CompanyHome({ account }: { account: Account }) {
   const tasksOn = has("/dashboard/tasks");
   const funnelOn = has("/dashboard/crm");
   const calendarOn = has("/dashboard/calendar");
+  const deadlinesOn = has("/dashboard/prazos");
   const appointmentsOn = agendaOn && (calendarOn || has(`/dashboard/${agenda}`));
   const board = BOARDS.find((kind) => has(`/dashboard/${kind}`));
 
   const data = await companyData();
-  const [clients, events, tasks, homes, contracts, charges, tickets, team] = await Promise.all([
+  const [clients, events, tasks, homes, contracts, charges, tickets, team, deadlines] = await Promise.all([
     data.listPeople(),
     agendaOn ? data.listEvents(agenda) : null,
     data.listTasks(),
@@ -49,6 +52,7 @@ export async function CompanyHome({ account }: { account: Account }) {
     has("/dashboard/cobrancas") ? data.listCharges() : null,
     board ? data.listTickets(board) : null,
     listTeam(),
+    deadlinesOn ? data.listRecords("prazos") : null,
   ]);
 
   const today = todayInBrazil();
@@ -78,7 +82,9 @@ export async function CompanyHome({ account }: { account: Account }) {
     charges: charges ?? [],
     finalStage: last,
     today,
+    deadlines: deadlines ?? [],
   });
+  const openDeadlines = (deadlines ?? []).filter((item) => item.status !== "Cumprido");
 
   const startHere = [
     ...(homes
@@ -101,6 +107,8 @@ export async function CompanyHome({ account }: { account: Account }) {
         title={account.company}
         description={`Hoje é ${formatDay(today)}. ${account.presentation ? "Dados de exemplo." : "Tudo aqui vem dos seus cadastros."}`}
       />
+
+      <DeadlineAlert deadlines={openDeadlines} />
 
       {startHere.some((step) => !step.done) && (
         <Card>
@@ -186,11 +194,19 @@ export async function CompanyHome({ account }: { account: Account }) {
             href={`/dashboard/${board}`}
           />
         )}
+        {deadlinesOn && (
+          <StatCard
+            label="Prazos a cumprir"
+            value={String(openDeadlines.length)}
+            hint={lateText(openDeadlines.filter((item) => (item.dueInDays ?? 0) < 0).length, "vencido", "vencidos")}
+            href="/dashboard/prazos"
+          />
+        )}
         {tasksOn && (
           <StatCard
             label="Tarefas pendentes"
             value={String(openTasks.length)}
-            hint={`${openTasks.filter((task) => task.due && task.due < today).length} atrasadas`}
+            hint={lateText(openTasks.filter((task) => task.due && task.due < today).length, "atrasada", "atrasadas")}
             href="/dashboard/tasks"
           />
         )}
@@ -277,6 +293,38 @@ export async function CompanyHome({ account }: { account: Account }) {
       )}
     </div>
   );
+}
+
+/** O aviso no alto da tela quando há prazo vencido, vencendo hoje ou amanhã. */
+function DeadlineAlert({ deadlines }: { deadlines: RecordItem[] }) {
+  const count = (match: (days: number) => boolean) =>
+    deadlines.filter((item) => item.dueInDays !== undefined && match(item.dueInDays)).length;
+  const late = count((days) => days < 0);
+  const today = count((days) => days === 0);
+  const tomorrow = count((days) => days === 1);
+  const parts = [
+    late > 0 && `${late} ${late > 1 ? "prazos vencidos" : "prazo vencido"}`,
+    today > 0 && `${today} ${today > 1 ? "vencem" : "vence"} hoje`,
+    tomorrow > 0 && `${tomorrow} ${tomorrow > 1 ? "vencem" : "vence"} amanhã`,
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+
+  return (
+    <Alert variant={late > 0 || today > 0 ? "destructive" : "default"}>
+      <TriangleAlert aria-hidden />
+      <AlertTitle>Atenção aos prazos</AlertTitle>
+      <AlertDescription>
+        {parts.join(" · ")}.{" "}
+        <Link href="/dashboard/prazos" prefetch={false}>
+          Ver os prazos
+        </Link>
+      </AlertDescription>
+    </Alert>
+  );
+}
+
+function lateText(late: number, one: string, many: string) {
+  return `${late} ${late === 1 ? one : many}`;
 }
 
 function sum(items: { value?: number }[]) {

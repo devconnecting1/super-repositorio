@@ -46,6 +46,8 @@ export function CompanyFunnel({
   const clients = everyone.filter((client) => !client.lostOn);
   const lost = everyone.length - clients.length;
   const last = segment.stages.at(-1);
+  // Na advocacia a última etapa já se chama "Em andamento": sem repetir o "Em".
+  const lastLabel = last && /^em /i.test(last) ? last : `Em ${last}`;
   // Etapas de um segmento anterior ficam numa coluna à parte, para ninguém sumir.
   const others = clients.filter((client) => !segment.stages.includes(client.stage));
   const columns = [
@@ -72,7 +74,7 @@ export function CompanyFunnel({
     <div className="flex flex-col gap-4 md:gap-6">
       <PageTitle
         title={segment.funnel ?? "Funil de vendas"}
-        description={`Do primeiro contato até ${last?.toLowerCase()}.`}
+        description={`Do primeiro contato até ${last && /^em /i.test(last) ? "ficar " : ""}${last?.toLowerCase()}.`}
       >
         <Button asChild>
           <Link href="/dashboard/clientes?novo=1" prefetch={false}>
@@ -84,7 +86,7 @@ export function CompanyFunnel({
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="No funil" value={String(clients.length)} />
-        <StatCard label={`Em ${last}`} value={String(finished)} />
+        <StatCard label={lastLabel} value={String(finished)} />
         <StatCard label="Aproveitamento" value={`${conversion}%`} />
         <StatCard
           label="Não fecharam"
