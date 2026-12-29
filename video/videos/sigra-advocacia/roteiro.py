@@ -3,8 +3,9 @@
 Telefone, endereço, nome e preços vêm do vídeo geral (videos/sigra-apresentacao/roteiro.py), que lê os preços de
 crm/src/lib/plans.ts. Tudo o que o vídeo mostra usa nomes e dados de exemplo.
 
-O vídeo não promete o que o SIGRA não faz: não há aviso automático de prazo, número de processo nem andamento
-automático. O lembrete abre pronto no WhatsApp e quem envia é o escritório.
+O vídeo não promete o que o SIGRA não faz: o aviso de prazo é na tela (não há aviso por e-mail nem por WhatsApp)
+e os andamentos são anotados à mão (não há consulta automática ao tribunal). O lembrete abre pronto no WhatsApp e
+quem envia é o escritório.
 """
 
 import importlib.util
@@ -40,8 +41,8 @@ FRASE = "Um CRM em português para o seu escritório."
 # (ícone, módulo do menu de quem é de Advocacia, o que ele guarda, altura do item no menu lateral)
 MENU = [
     ("users", "Clientes", "área, origem e responsável", 184),
-    ("scale", "Processos", "em que pé está cada um", 216),
-    ("calendar-days", "Prazos", "quantos dias faltam", 248),
+    ("scale", "Processos", "número, vara e andamentos", 216),
+    ("calendar-days", "Prazos", "aviso no Início", 248),
     ("wallet", "Honorários", "o que vence e o que atrasou", 280),
 ]
 TAMBEM_INCLUI = "Também inclui funil de consultas, agenda, tarefas, finanças e arquivos."

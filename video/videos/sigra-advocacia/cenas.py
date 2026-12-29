@@ -24,8 +24,8 @@ avatar = geral.avatar
 
 # Todas as capturas são em 2x.
 ESCALAS = dict.fromkeys(
-    ["inicio", "inicio-escuro", "celular", "clientes", "ficha", "funil", "processos", "prazos", "agenda",
-     "cobrancas", "mensagens"],
+    ["inicio", "inicio-escuro", "celular", "clientes", "ficha", "funil", "processos", "processo", "prazos",
+     "agenda", "cobrancas", "mensagens"],
     2,
 )
 
@@ -126,6 +126,31 @@ def cena_menu(q, t, d):
 
     q.anel(*mapa_ret(MENU_VISTA, MENU_JANELA, (8, 344, 255, 160)), t, 4.6, d, 14)
     q.palavras(r.TAMBEM_INCLUI, 1220, 900, 34, t, 4.6, peso="regular", fundo=CINZA, atraso=0.05)
+
+
+# ---------------------------------------------------------------- o aviso de prazo no Início
+
+
+def cena_inicio(q, t, d):
+    titulo(q, [("Abriu o sistema, o prazo está ali.", 0.2), ("Vencido, de hoje e dos próximos dias.", 4.4)], t)
+    vista = camera(t, INTEIRA, [(1.2, 1.0, PAINEL), (4.4, 0.9, (272, 160, 1153, 649))])
+    with q.grupo(**entrada_da_janela(t)):
+        q.tela("inicio", vista, TELA)
+
+    aviso = mapa_ret(vista, TELA, (296, 154, 1105, 60))
+    q.anel(*aviso, t, 2.2, 4.3, 16, VERMELHO)
+    px, py = mapa(vista, TELA, 900, 185)
+    q.etiqueta("Aviso de prazo no topo", px, py, t, 2.4, 4.2, fundo=VERMELHO)
+
+    vencido = mapa_ret(vista, TELA, (306, 348, 360, 38))
+    q.anel(*vencido, t, 5.2, d, 14, VERMELHO)
+    q.etiqueta("O vencido aparece em vermelho", vencido[0] + vencido[2] + 30, vencido[1] + vencido[3] / 2, t, 5.4, 7.0,
+               ancora="esquerda", fundo=VERMELHO)
+    hoje = mapa_ret(vista, TELA, (306, 688, 360, 38))
+    q.anel(*hoje, t, 6.8, d, 14)
+    botao = mapa_ret(vista, TELA, (1290, 692, 98, 28))
+    q.anel(*botao, t, 7.1, d, 12, VERDE)
+    q.etiqueta("Cumpriu? Um clique.", botao[0] - 30, botao[1] + botao[3] / 2, t, 7.2, d, ancora="direita", fundo=VERDE)
 
 
 # ---------------------------------------------------------------- 4. o funil de consultas
@@ -234,21 +259,67 @@ def cena_ficha(q, t, d):
 
 
 def cena_processos(q, t, d):
-    titulo(q, [("Cada processo e em que pé está.", 0.2)], t)
+    titulo(q, [("Cada processo com número, vara e situação.", 0.2)], t, tamanho=60)
     vista = camera(t, PAINEL, [(1.0, 1.0, (284, 146, 1132, 637))])
     with q.grupo(**entrada_da_janela(t)):
         q.tela("processos", vista, TELA)
     for i, x in enumerate((296, 667, 1038)):
-        q.anel(*mapa_ret(vista, TELA, (x, 154, 362, 73)), t, 1.4 + i * 0.55, 2.4 + i * 0.55, 20)
+        q.anel(*mapa_ret(vista, TELA, (x, 154, 362, 73)), t, 1.2 + i * 0.4, 2.0 + i * 0.4, 20)
 
-    detalhe = mapa_ret(vista, TELA, (305, 385, 190, 35))
-    q.anel(*detalhe, t, 3.6, 5.2, 14)
-    q.etiqueta("Área e assunto de cada caso", detalhe[0] + detalhe[2] + 30, detalhe[1] + detalhe[3] / 2, t, 3.7, 5.1,
+    numero = mapa_ret(vista, TELA, (305, 343, 372, 34))
+    q.anel(*numero, t, 2.8, 4.7, 12)
+    q.etiqueta("Número, vara e área de cada caso", numero[0] + numero[2] + 30, numero[1] + numero[3] / 2, t, 2.9, 4.6,
                ancora="esquerda")
-    seletor = mapa_ret(vista, TELA, (1176, 386, 176, 28))
-    q.anel(*seletor, t, 5.3, d, 14)
-    q.etiqueta("Mudou? Você atualiza a situação", seletor[0] - 30, seletor[1] + seletor[3] / 2, t, 5.4, d,
-               ancora="direita")
+    prazo = mapa_ret(vista, TELA, (1054, 339, 113, 20))
+    q.anel(*prazo, t, 4.7, 6.6, 12)
+    q.etiqueta("O próximo prazo aparece aqui", prazo[0] - 30, prazo[1] + prazo[3] / 2, t, 4.8, 6.5, ancora="direita")
+    venceu = mapa_ret(vista, TELA, (1036, 582, 132, 20))
+    q.anel(*venceu, t, 5.3, 6.6, 12, VERMELHO)
+
+    nome = mapa(vista, TELA, 340, 328)
+    if 6.4 <= t:
+        cx, cy = caminho_do_cursor(t, [(6.5, 1500, 990), (7.5, *nome)])
+        q.cursor(cx, cy, T.passo(t, 7.6, 0.45), T.janela_de_tempo(t, 6.4, d, 0.3, 0.3))
+
+
+ANDAMENTO = "Cliente confirmou presença na audiência."
+
+
+def cena_processo(q, t, d):
+    titulo(q, [("Cada processo com os seus prazos.", 0.2), ("E os andamentos que você anota.", 4.2)], t)
+    vista = camera(t, PAINEL, [(3.8, 0.9, (620, 250, 805, 453))])
+    anotou = 7.2
+    with q.grupo(**entrada_da_janela(t)):
+        q.tela("processo", vista, TELA)
+        with q.dentro_da_tela(vista, TELA):
+            if 4.8 <= t < anotou:
+                letras = int(len(ANDAMENTO) * T.passo(t, 4.8, 1.6))
+                if letras:
+                    q.texto(ANDAMENTO[:letras], 887, 405, 14, "regular")
+            if t >= anotou:
+                p = T.aparece(t, anotou, 0.45)
+                q.retangulo(866, 509, 528, 182, 0, BRANCO)
+                q.recorte("processo", (873, 509, 512, 61 * 2), (873, 509 + 61 * p, 512, 61 * 2))
+                q.linha(873, 508.5 + 61 * p, 1385, 508.5 + 61 * p)
+                with q.grupo(p, dy=(1 - p) * -12):
+                    q.texto("29/12/2026", 873, 532, 12, "regular", CINZA)
+                    q.texto(ANDAMENTO, 873, 551, 14, "regular")
+                    for k in range(3):
+                        q.circulo(1371, 529 + k * 5.5, 1.7, PRETO)
+
+    cartao = mapa_ret(vista, TELA, (295, 233, 547, 176))
+    q.anel(*cartao, t, 1.4, 3.6, 22)
+    px, py = mapa(vista, TELA, 569, 452)
+    q.etiqueta("Prazos deste processo", px, py, t, 1.6, 3.5)
+
+    botao = mapa(vista, TELA, 906, 475)
+    if 5.8 <= t < 8.4:
+        cx, cy = caminho_do_cursor(t, [(5.9, 1600, 990), (6.9, *botao)])
+        q.cursor(cx, cy, T.passo(t, 7.05, 0.45), T.janela_de_tempo(t, 5.8, 8.4, 0.3, 0.3))
+    novo = mapa_ret(vista, TELA, (866, 512, 528, 54))
+    q.anel(*novo, t, 7.7, d, 10, VERDE)
+    q.etiqueta("Fica registrado, com a data", novo[0] - 26, novo[1] + novo[3] / 2, t, 7.8, d, ancora="direita",
+               fundo=VERDE)
 
 
 # ---------------------------------------------------------------- 7. os prazos
@@ -262,26 +333,30 @@ def cena_prazos(q, t, d):
         q.tela("prazos", vista, TELA)
         with q.dentro_da_tela(vista, TELA):
             if t >= escolhe + 0.2:
-                q.retangulo(1134, 326, 106, 26, 0, BRANCO)  # sai o aviso de dias
-                q.retangulo(1251, 329, 76, 20, 0, BRANCO)
-                q.texto("Cumprido", 1256, 344, 14, "regular")
-                for x_num, numero in ((309, "3"), (866, "2")):
+                q.retangulo(1150, 424, 90, 24, 0, BRANCO)  # sai o aviso de dias
+                q.retangulo(1252, 426, 72, 20, 0, BRANCO)
+                q.texto("Cumprido", 1256, 441, 14, "regular")
+                for x_num, numero in ((309, "4"), (866, "2")):
                     q.retangulo(x_num - 2, 185, 22, 27, 0, BRANCO)
                     q.texto(numero, x_num, 207, 25, "regular", tabular=True)
-            _lista_suspensa(q, t, 1232, 356, 130, ["A cumprir", "Cumprido"], "A cumprir", "Cumprido", abre,
+            _lista_suspensa(q, t, 1222, 452, 130, ["A cumprir", "Cumprido"], "A cumprir", "Cumprido", abre,
                             escolhe + 0.2, 7.2)
 
-    amanha = mapa_ret(vista, TELA, (1136, 329, 101, 20))
-    q.anel(*amanha, t, 2.1, 5.2, 14)
-    q.etiqueta("Quantos dias faltam em cada um", amanha[0] - 30, amanha[1] + amanha[3] / 2, t, 2.2, 5.1,
-               ancora="direita")
-    venceu = mapa_ret(vista, TELA, (1138, 512, 99, 20))
-    q.anel(*venceu, t, 3.3, 5.2, 14, VERMELHO)
-    q.etiqueta("O que passou fica em vermelho", venceu[0] - 30, venceu[1] + venceu[3] / 2, t, 3.4, 5.1,
+    venceu = mapa_ret(vista, TELA, (1138, 341, 99, 20))
+    q.anel(*venceu, t, 2.0, 5.2, 14, VERMELHO)
+    q.etiqueta("O que passou fica em vermelho", venceu[0] - 30, venceu[1] + venceu[3] / 2, t, 2.1, 3.5,
                ancora="direita", fundo=VERMELHO)
+    amanha = mapa_ret(vista, TELA, (1136, 511, 101, 20))
+    q.anel(*amanha, t, 3.2, 5.2, 14)
+    q.etiqueta("Quantos dias faltam em cada um", amanha[0] - 30, amanha[1] + amanha[3] / 2, t, 3.3, 4.4,
+               ancora="direita")
+    link = mapa_ret(vista, TELA, (308, 362, 244, 18))
+    q.anel(*link, t, 4.3, 5.3, 10)
+    q.etiqueta("Cada prazo leva ao seu processo", link[0] + link[2] + 30, link[1] + link[3] / 2, t, 4.4, 5.3,
+               ancora="esquerda")
 
-    seletor = mapa(vista, TELA, 1290, 339)
-    item = mapa(vista, TELA, 1270, 411)
+    seletor = mapa(vista, TELA, 1298, 436)
+    item = mapa(vista, TELA, 1280, 507)
     if 5.6 <= t < 8.8:
         cx, cy = caminho_do_cursor(t, [(5.7, 1600, 990), (6.35, *seletor), (6.7, *seletor), (7.25, *item),
                                        (7.8, *item), (8.6, item[0] - 500, item[1] + 300)])
@@ -295,6 +370,7 @@ def cena_prazos(q, t, d):
 # ---------------------------------------------------------------- 8. agenda e lembrete
 
 LEMBRAR = [
+    ("Juntar documentos", "Camila Rocha · trabalhista · vence hoje", "check", "Cumprido"),
     ("Camila Rocha", "09:00 · Consulta", "message-circle", "Lembrar"),
     ("Bruno Teixeira", "14:30 · Audiência", "message-circle", "Lembrar"),
     ("Preparar a contestação de Larissa Nogueira", "Tarefa para hoje", "check", "Feito"),
@@ -355,21 +431,24 @@ def _telefone_conversa(q, t, x, y, w, h):
     q.c.restore()
 
 
+LINHA_HOJE = 88
+
+
 def _lista_de_hoje(q, t):
     """O quadro Hoje do Início, em tamanho que dá para ler no celular."""
-    q.cartao(80, 280, 1180, 510, 30)
+    q.cartao(80, 280, 1180, 545, 30)
     q.texto("Hoje", 122, 344, 34, "semi")
-    q.texto("4 para hoje", 1218, 344, 26, "regular", CINZA, ancora="direita")
+    q.texto("5 para hoje", 1218, 344, 26, "regular", CINZA, ancora="direita")
     for i, (nome, sobre, icone, botao) in enumerate(LEMBRAR):
-        y = 372 + i * 100
+        y = 372 + i * LINHA_HOJE
         q.linha(122, y, 1218, y)
-        q.texto(nome, 122, y + 46, 30, "semi")
-        q.texto(sobre, 122, y + 82, 24, "regular", CINZA)
-        apertado = i == 1 and 8.15 <= t < 8.45
-        q.retangulo(1018, y + 22, 200, 58, 14, "#EDEDF0" if apertado else BRANCO)
-        q.contorno(1018, y + 22, 200, 58, 14)
-        q.icone(icone, 1046, y + 37, 28)
-        q.texto(botao, 1086, y + 60, 25, "medio")
+        q.texto(nome, 122, y + 40, 29, "semi")
+        q.texto(sobre, 122, y + 72, 23, "regular", CINZA)
+        apertado = i == 2 and 8.15 <= t < 8.45
+        q.retangulo(1018, y + 16, 200, 56, 14, "#EDEDF0" if apertado else BRANCO)
+        q.contorno(1018, y + 16, 200, 56, 14)
+        q.icone(icone, 1046, y + 30, 28)
+        q.texto(botao, 1086, y + 53, 25, "medio")
 
 
 def cena_agenda(q, t, d):
@@ -381,8 +460,8 @@ def cena_agenda(q, t, d):
         with q.grupo(**entrada_da_janela(t)):
             with q.grupo(1 - sai, dx=-260 * sai):
                 q.tela("agenda", vista, TELA)
-        for quando, ret, nome in ((2.1, (303, 366, 345, 34), "Audiência"), (2.7, (303, 464, 285, 34), "Prazo"),
-                                  (3.3, (303, 314, 325, 34), "Consulta")):
+        for quando, ret, nome in ((2.1, (303, 418, 300, 34), "Audiência"), (2.7, (303, 262, 310, 34), "Prazo"),
+                                  (3.3, (303, 366, 300, 34), "Consulta")):
             alvo = mapa_ret(vista, TELA, ret)
             q.anel(*alvo, t, quando, 5.2, 8)
             q.etiqueta(nome, alvo[0] + alvo[2] + 40, alvo[1] + alvo[3] / 2, t, quando + 0.1, 5.1, ancora="esquerda")
@@ -392,8 +471,8 @@ def cena_agenda(q, t, d):
     p = T.aparece(t, 5.6, 0.7)
     with q.grupo(p, dx=(1 - p) * 240):
         _lista_de_hoje(q, t)
-    botao = (1118, 523)
-    q.anel(1018, 494, 200, 58, t, 7.3, 9.4, 14, VERDE)
+    botao = (1118, 372 + 2 * LINHA_HOJE + 44)
+    q.anel(1018, botao[1] - 28, 200, 56, t, 7.3, 9.4, 14, VERDE)
     q.palavras("A mensagem abre pronta no seu WhatsApp.", 670, 885, 42, t, 9.1, peso="medio")
     q.palavras("É você quem envia.", 670, 948, 42, t, 9.8, fundo=VERDE)
 
@@ -661,6 +740,8 @@ CENAS = [
          deixas=[(0.0, "impacto", 1.0), (0.9, "varrida", 0.6), (5.9, "varrida", 0.9)]),
     Cena("menu", 7.5, cena_menu, "#F4F2FF",
          deixas=[(0.9 + i * 0.75, "estalo", 0.7) for i in range(4)] + [(4.6, "estalo", 0.5)]),
+    Cena("inicio", 9.0, cena_inicio, "#FDEFF3",
+         deixas=[(2.2, "aviso", 1.0), (5.2, "estalo", 0.8), (6.8, "estalo", 0.7), (7.1, "estalo", 0.6)]),
     Cena("funil", 10.0, cena_funil, "#FFF3EA",
          deixas=[(0.9 + i * 0.4, "estalo", 0.5) for i in range(4)]
          + [(3.8, "clique", 1.0), (4.9, "clique", 1.0), (5.15, "varrida", 0.6), (6.0, "estalo", 1.0),
@@ -668,10 +749,14 @@ CENAS = [
     Cena("ficha", 12.5, cena_ficha, "#EDF3FF",
          deixas=[(2.5, "estalo", 0.8), (3.6, "estalo", 0.8), (5.55, "clique", 1.0), (5.9, "varrida", 0.7),
                  (7.7, "estalo", 0.6), (9.3, "estalo", 0.6), (11.0, "estalo", 0.6)]),
-    Cena("processos", 7.5, cena_processos, "#F3F3F6",
-         deixas=[(1.4 + i * 0.55, "estalo", 0.6) for i in range(3)] + [(3.6, "estalo", 0.6), (5.3, "estalo", 0.6)]),
+    Cena("processos", 8.0, cena_processos, "#F3F3F6",
+         deixas=[(1.2 + i * 0.4, "estalo", 0.6) for i in range(3)]
+         + [(2.8, "estalo", 0.6), (4.7, "estalo", 0.6), (5.3, "estalo", 0.6), (7.6, "clique", 1.0),
+            (7.75, "varrida", 0.6)]),
+    Cena("processo", 10.0, cena_processo, "#EDF3FF",
+         deixas=[(1.4, "estalo", 0.6)] + _teclas(4.8, 6.4) + [(7.05, "clique", 1.0), (7.2, "aviso", 0.8)]),
     Cena("prazos", 10.0, cena_prazos, "#FDEFF3",
-         deixas=[(2.1, "estalo", 0.7), (3.3, "estalo", 0.8), (6.45, "clique", 1.0), (7.45, "clique", 1.0),
+         deixas=[(2.0, "estalo", 0.8), (3.2, "estalo", 0.7), (4.3, "estalo", 0.6), (6.45, "clique", 1.0), (7.45, "clique", 1.0),
                  (7.65, "aviso", 0.8)]),
     Cena("agenda", 15.0, cena_agenda, "#EAF7F0",
          deixas=[(2.1 + i * 0.6, "estalo", 0.6) for i in range(3)]
