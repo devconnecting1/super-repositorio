@@ -33,6 +33,17 @@ As telas usam dados de exemplo (modo de apresentação do SIGRA). Se o painel mu
 janela em 1425 x 810 e o dobro de resolução. Na captura das cobranças, a faixa sobre o recebimento e o botão de
 nota fiscal foram apagados, porque o recebimento ainda não foi testado com uma conta de verdade.
 
+## SIGRA para advocacia (2min13)
+
+`python3 gerar.py sigra-advocacia`. Os textos ficam em `videos/sigra-advocacia/roteiro.py`; telefone, endereço,
+nome e preços vêm do vídeo geral, e as cenas reaproveitam as peças dele. Mudou o `cenas.py` geral, confira os
+dois.
+
+As telas são do ramo Advocacia, com dados de exemplo. Nas imagens, as datas dos campos foram passadas para
+dd/mm/aaaa (o navegador da captura estava em inglês) e o rótulo "Em Em andamento" do funil virou "Em
+andamento". O vídeo não fala em aviso automático de prazo, número de processo nem andamento, porque o painel
+não tem isso.
+
 ## Um vídeo novo
 
 Crie `videos/<nome>/` com `cenas.py` (as listas `CENAS` e `TRILHA` e o dicionário `ESCALAS`) e a pasta
