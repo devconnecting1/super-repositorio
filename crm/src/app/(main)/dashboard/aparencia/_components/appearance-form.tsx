@@ -3,7 +3,7 @@
 import { useShallow } from "zustand/react/shallow";
 
 import { Button } from "@/components/ui/button";
-import { Field, FieldGroup, FieldLabel, FieldTitle } from "@/components/ui/field";
+import { Field, FieldDescription, FieldGroup, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -65,7 +65,7 @@ export function AppearanceForm() {
     if (font) setPreference("font", font);
   };
 
-  const toggle = (key: keyof typeof TOGGLES & PreferenceKey, label: string) => (
+  const toggle = (key: keyof typeof TOGGLES & PreferenceKey, label: string, hint?: string) => (
     <Field className="gap-1.5">
       <FieldTitle id={`appearance-${key}`}>{label}</FieldTitle>
       <ToggleGroup
@@ -87,6 +87,7 @@ export function AppearanceForm() {
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
+      {hint && <FieldDescription>{hint}</FieldDescription>}
     </Field>
   );
 
@@ -143,7 +144,7 @@ export function AppearanceForm() {
       <SettingsSection title="Página" description="Como o conteúdo ocupa a tela.">
         <FieldGroup>
           <div className="grid gap-4 @md/field-group:grid-cols-2">
-            {toggle("content_layout", "Layout da página")}
+            {toggle("content_layout", "Layout da página", "Só muda em telas largas, como a de um monitor grande.")}
             {toggle("navbar_style", "Barra superior")}
           </div>
         </FieldGroup>
