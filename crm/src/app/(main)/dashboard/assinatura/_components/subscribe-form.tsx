@@ -87,6 +87,10 @@ export function SubscribeForm({
   const subscribeLabel = agreed === null ? `Assinar o ${chosen.name}` : "Assinar";
   const label = pending ? "Atualizar o pedido" : subscribeLabel;
   const planTitle = agreed === null ? "Plano" : "Mensalidade";
+  const whenPix = pending ? "Ao atualizar, o PIX no alto passa para o novo valor." : "O PIX aparece depois do pedido.";
+  const whenNext = secondDue
+    ? `A segunda cobrança vence em ${secondDue}, depois do teste.`
+    : "Depois, uma cobrança por mês.";
 
   function onSubmit(values: Values) {
     run(
@@ -144,9 +148,7 @@ export function SubscribeForm({
 
         <SettingsActions>
           <p className="text-muted-foreground mr-auto text-sm">
-            {secondDue
-              ? `O PIX aparece depois do pedido. A segunda cobrança vence em ${secondDue}, depois do teste.`
-              : "O PIX aparece depois do pedido. Depois, uma cobrança por mês."}
+            {whenPix} {whenNext}
           </p>
           <Button type="submit" disabled={saving}>
             {saving ? "Enviando..." : label}
