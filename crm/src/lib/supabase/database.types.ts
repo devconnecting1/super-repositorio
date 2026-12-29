@@ -1,6 +1,7 @@
 // Formato das tabelas do Supabase (ver supabase/migrations). Só o servidor usa.
 
 import type { AiPermissions, AiStatus } from "@/lib/ai";
+import type { DevPanels } from "@/lib/developer";
 import type { FeedbackTopic } from "@/lib/feedback";
 import type { AnyPlanId } from "@/lib/plans";
 
@@ -403,6 +404,15 @@ export type Database = {
     Views: { [name: string]: never };
     Functions: {
       delete_account: { Args: { target: string }; Returns: undefined };
+      // Painel do desenvolvedor: só o servidor, com a chave secreta. Cada uma devolve um JSON (lib/developer.ts).
+      dev_overview: { Args: Record<string, never>; Returns: DevPanels["dev_overview"] };
+      dev_accounts: { Args: Record<string, never>; Returns: DevPanels["dev_accounts"] };
+      dev_companies: { Args: Record<string, never>; Returns: DevPanels["dev_companies"] };
+      dev_revenue: { Args: Record<string, never>; Returns: DevPanels["dev_revenue"] };
+      dev_usage: { Args: Record<string, never>; Returns: DevPanels["dev_usage"] };
+      dev_integrations: { Args: Record<string, never>; Returns: DevPanels["dev_integrations"] };
+      dev_database: { Args: Record<string, never>; Returns: DevPanels["dev_database"] };
+      dev_security: { Args: Record<string, never>; Returns: DevPanels["dev_security"] };
       storage_usage: { Args: Record<string, never>; Returns: { used: number; total: number | null }[] };
       media_limits: { Args: Record<string, never>; Returns: { photos: number | null; video: boolean }[] };
       plan_usage: {

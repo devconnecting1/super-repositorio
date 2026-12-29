@@ -11,7 +11,15 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { DEFAULT_PRODUCTS, PRODUCT_IDS } from "@/data/products";
-import { isSegmentFixed, SEGMENT_FIXED, SEGMENTS, type SegmentId, TEAM_SIZES } from "@/data/segments";
+import {
+  DEVELOPER_SEGMENT,
+  isSegmentFixed,
+  PUBLIC_SEGMENTS,
+  SEGMENT_FIXED,
+  SEGMENTS,
+  type SegmentId,
+  TEAM_SIZES,
+} from "@/data/segments";
 import { type Account, useAccount, useAdminView } from "@/lib/account-context.client";
 import { useSave } from "@/lib/use-save.client";
 import { saveCompany, saveProducts } from "@/server/data-actions";
@@ -66,6 +74,8 @@ function CompanyForm({ account }: { account: Account }) {
   const { saving, run } = useSave();
   const adminView = useAdminView();
   const fixed = isSegmentFixed(account.segment) && !adminView;
+  // Na visão de administrador dá para voltar ao segmento do desenvolvedor.
+  const segments = adminView || account.segment === DEVELOPER_SEGMENT ? SEGMENTS : PUBLIC_SEGMENTS;
   const form = useForm<Values>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -118,18 +128,21 @@ function CompanyForm({ account }: { account: Account }) {
           </FieldGroup>
         </SettingsSection>
 
-        <SettingsSection title="Produtos" description="O que a sua empresa usa no SIGRA. Nenhum cadastro é apagado.">
-          <Controller
-            control={form.control}
-            name="products"
-            render={({ field, fieldState }) => (
-              <Field className="gap-1.5" data-invalid={fieldState.invalid}>
-                <ProductChoice values={field.value} onChange={field.onChange} />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
-            )}
-          />
-        </SettingsSection>
+        {/* O painel do desenvolvedor não é um produto: lá não há o que escolher. */}
+        {account.segment !== DEVELOPER_SEGMENT && (
+          <SettingsSection title="Produtos" description="O que a sua empresa usa no SIGRA. Nenhum cadastro é apagado.">
+            <Controller
+              control={form.control}
+              name="products"
+              render={({ field, fieldState }) => (
+                <Field className="gap-1.5" data-invalid={fieldState.invalid}>
+                  <ProductChoice values={field.value} onChange={field.onChange} />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+          </SettingsSection>
+        )}
 
         <SettingsSection title="Tipo de negócio" description="O segmento decide os módulos e os nomes do menu.">
           <FieldGroup>
@@ -141,7 +154,7 @@ function CompanyForm({ account }: { account: Account }) {
                   <Field className="gap-1.5">
                     <FieldLabel htmlFor="company-segment">Segmento</FieldLabel>
                     <NativeSelect {...field} id="company-segment" className="w-full" disabled={fixed}>
-                      {SEGMENTS.map((item) => (
+                      {segments.map((item) => (
                         <NativeSelectOption key={item.id} value={item.id}>
                           {item.name}
                         </NativeSelectOption>

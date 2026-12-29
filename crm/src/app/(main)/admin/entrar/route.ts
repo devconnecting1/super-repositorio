@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   }
 
   // Sem conta, o painel pediria o login, e entrar apaga esta visão: fica nesta página.
-  const response = goTo((await isSignedIn()) ? "/dashboard/crm" : "/admin");
+  const response = goTo((await isSignedIn()) ? "/dashboard/default" : "/admin");
   grantAdminView(response, token);
   return response;
 }

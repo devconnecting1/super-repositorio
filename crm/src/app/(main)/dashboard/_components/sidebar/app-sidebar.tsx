@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/sidebar";
 import { APP_CONFIG } from "@/config/app-config";
 import { MODULES } from "@/data/modules";
+import type { Segment } from "@/data/segments";
 import { clientMenu, segmentMenu } from "@/lib/access";
 import { useAccount } from "@/lib/account-context.client";
 import { useMe } from "@/lib/profile-choice.client";
@@ -42,6 +43,22 @@ function toNavItem(name: string) {
   };
 }
 
+function segmentLabel(segment: Segment) {
+  if (segment.internal) return segment.name;
+  return segment.id === "outro" ? "Seu negócio" : `Seu segmento: ${segment.name}`;
+}
+
+/** O menu completo do administrador. No segmento do desenvolvedor, as telas de administrador sobem e não repetem. */
+function adminGroups(segment: Segment, menu: { core: string[]; extras: string[] }): NavGroup[] {
+  if (!segment.internal) return sidebarItems;
+  const shown = new Set([...menu.core, ...menu.extras].map((name) => MODULES[name]?.url));
+  const rest = sidebarItems.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => item.subItems !== undefined || !shown.has(item.url)),
+  }));
+  return [{ id: 5, label: "Atender", items: menu.extras.map(toNavItem) }, ...rest];
+}
+
 export function AppSidebar({
   isAdmin,
   ...props
@@ -65,11 +82,12 @@ export function AppSidebar({
   const menu = isAdmin ? segmentMenu(segment, teamSize) : clientMenu(segment, teamSize, hidden, products);
   const segmentGroup: NavGroup = {
     id: 0,
-    label: segment.id === "outro" ? "Seu negócio" : `Seu segmento: ${segment.name}`,
-    items: (isAdmin ? menu.core.slice(1) : menu.core).map(toNavItem),
+    label: segmentLabel(segment),
+    // O "Padrão" do menu completo já é o Início; no segmento do desenvolvedor, o Início fica no topo.
+    items: (isAdmin && !segment.internal ? menu.core.slice(1) : menu.core).map(toNavItem),
   };
   const groups: NavGroup[] = isAdmin
-    ? [segmentGroup, ...sidebarItems]
+    ? [segmentGroup, ...adminGroups(segment, menu)]
     : [
         segmentGroup,
         { id: 1, label: "Também inclui", items: menu.extras.map(toNavItem) },

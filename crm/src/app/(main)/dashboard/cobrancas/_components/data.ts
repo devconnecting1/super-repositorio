@@ -1,7 +1,7 @@
 import { addDays, format, parseISO } from "date-fns";
 
 import { SAMPLE_NAMES } from "@/data/sample-names";
-import type { SegmentId } from "@/data/segments";
+import { type SegmentId, withDeveloper } from "@/data/segments";
 import { formatCurrency } from "@/lib/utils";
 import { firstName } from "@/lib/whatsapp";
 
@@ -27,7 +27,7 @@ export interface Charge {
 export type ChargeStatus = "Pendente" | "Atrasada" | "Paga";
 
 /** O que cada segmento costuma cobrar, com um valor de exemplo. */
-const ITEMS: Record<SegmentId, [description: string, value: number][]> = {
+const ITEMS: Record<SegmentId, [description: string, value: number][]> = withDeveloper({
   loja: [
     ["Compra parcelada, 1 de 3", 120],
     ["Compra parcelada, 2 de 3", 120],
@@ -83,7 +83,7 @@ const ITEMS: Record<SegmentId, [description: string, value: number][]> = {
     ["Instalação", 350],
     ["Manutenção mensal", 290],
   ],
-};
+});
 
 // Vencimento em dias a partir de hoje e se já foi paga, para os exemplos fazerem sentido em qualquer data.
 const SCHEDULE: [dueInDays: number, paid: boolean][] = [

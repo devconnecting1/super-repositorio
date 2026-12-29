@@ -24,6 +24,8 @@ const NEEDS: Record<string, string[]> = {
 
 /** Tudo o que o segmento tem, com as telas que ainda são só exemplo. */
 export function segmentMenu(segment: Segment, teamSize: string | null) {
+  if (segment.internal) return { core: segment.menu, extras: segment.extras };
+
   const used = new Set(segment.menu.map((name) => MODULES[name]?.url));
   const wanted = [segment.funnel ?? "Funil de vendas", ...COMMON, ...segment.extras, ...teamModules(teamSize)];
 
@@ -56,16 +58,18 @@ export function clientMenu(
 ) {
   const { core, extras } = segmentMenu(segment, teamSize);
   const urls = new Set([...core, ...extras].map((name) => MODULES[name]?.url));
+  // O painel do desenvolvedor não é um produto: a escolha de produtos não mexe nele.
+  const chosen = segment.internal ? DEFAULT_PRODUCTS : products;
 
   const works = (name: string) => {
     const url = MODULES[name]?.url;
     if (!url || !READY_SCREENS.has(url)) return false;
-    if (!products.includes("crm") && !WITHOUT_CRM.has(url)) return false;
+    if (!chosen.includes("crm") && !WITHOUT_CRM.has(url)) return false;
     if (hidden.includes(url) && !ALWAYS_ON.has(url)) return false;
     return NEEDS[url]?.some((needed) => urls.has(needed)) ?? true;
   };
 
-  const inbox = products.includes("caixa") && !hidden.includes(INBOX.path) ? [INBOX.name] : [];
+  const inbox = chosen.includes("caixa") && !hidden.includes(INBOX.path) ? [INBOX.name] : [];
   return { core: [...core.filter(works), ...inbox], extras: extras.filter(works) };
 }
 

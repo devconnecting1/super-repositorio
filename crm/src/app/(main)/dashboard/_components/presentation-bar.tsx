@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { SEGMENTS, type SegmentId } from "@/data/segments";
+import { PUBLIC_SEGMENTS, type SegmentId } from "@/data/segments";
 import { PRESENTATION_EXIT_PATH, PRESENTATION_PATH } from "@/lib/presentation";
 
 /** Aviso fixo do modo apresentação, com a troca de segmento e a saída num toque. */
@@ -29,7 +29,7 @@ export function PresentationBar({ segment }: { segment: SegmentId }) {
           className="bg-background text-foreground"
           onChange={(event) => event.currentTarget.form?.requestSubmit()}
         >
-          {SEGMENTS.map((item) => (
+          {PUBLIC_SEGMENTS.map((item) => (
             <NativeSelectOption key={item.id} value={item.id}>
               {item.name}
             </NativeSelectOption>
