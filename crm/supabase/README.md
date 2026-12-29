@@ -188,6 +188,18 @@ novo. O token tem validade: quando vencer, `/admin/erros` avisa que ele não foi
 Limites: 20 envios do navegador a cada 10 minutos por aparelho, 40 problemas novos por hora, 1000 guardados, e 5
 Issues novos por hora (20 por dia). Itens resolvidos há 90 dias são apagados.
 
+## Painel do desenvolvedor
+
+A empresa de quem cuida do SIGRA usa o segmento `desenvolvedor`, que nenhuma tela pública oferece. O banco não deixa
+o dono escolhê-lo: só o servidor grava. As telas (`/dashboard/default` e `/dashboard/dev/*`) abrem quando valem as
+três coisas juntas: o segmento, ser o dono e o código de administrador digitado neste navegador.
+
+Os números saem das funções `public.dev_*`, que só a chave secreta chama. Elas devolvem totais e dados de conta
+(nome, e-mail, datas), nunca o conteúdo dos cadastros, senhas ou chaves. Se a conta for recriada, entre com o código
+em `/admin`, abra **Quem pagou** e escolha o segmento Desenvolvedor na linha da sua própria empresa.
+
+O CI sobe um banco vazio com todas as migrações e roda `checks/painel_do_desenvolvedor.sql`.
+
 ## Assistentes de IA (MCP)
 
 Cada empresa liga o Claude, o ChatGPT ou outro app de IA em Configurações > Assistentes de IA e escolhe,

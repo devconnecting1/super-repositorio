@@ -1,0 +1,38 @@
+# Sobe um banco vazio do Supabase com todas as migrações do SIGRA e confere as regras em crm/supabase/checks.
+# Não usa o banco de produção nem chave nenhuma.
+name: Banco do SIGRA
+
+on:
+  pull_request:
+    paths:
+      - "crm/supabase/**"
+      - ".github/workflows/sigra-banco.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sigra-banco-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  conferir:
+    name: Migrações e regras
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: crm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Subir o banco com todas as migrações
+        run: npx --yes supabase@3.8.0 db start
+      - name: Conferir o painel do desenvolvedor
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/checks/painel_do_desenvolvedor.sql

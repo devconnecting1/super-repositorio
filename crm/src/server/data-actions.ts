@@ -5,7 +5,14 @@ import { cookies } from "next/headers";
 
 import { z } from "zod";
 
-import { isSegmentFixed, SEGMENT_FIXED, SEGMENTS, type SegmentId, TEAM_SIZES } from "@/data/segments";
+import {
+  DEVELOPER_SEGMENT,
+  isSegmentFixed,
+  SEGMENT_FIXED,
+  SEGMENTS,
+  type SegmentId,
+  TEAM_SIZES,
+} from "@/data/segments";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { READ_ONLY_AFTER_DAYS } from "@/lib/billing";
 import { todayInBrazil } from "@/lib/brazil-date";
@@ -423,7 +430,9 @@ export async function saveCompany(input: z.input<typeof companySchema>): Promise
   const write = async (data: z.infer<typeof companySchema>, { supabase, account }: Session) => {
     // O banco já recusa quem não é dono, mas sem avisar: a tela diria que salvou.
     if (account.role !== "owner") return { error: { message: ONLY_OWNER_COMPANY, show: true } };
-    if (data.segment !== account.segment && isSegmentFixed(account.segment)) {
+    // Segmento já escolhido, ou o do desenvolvedor: só o administrador troca.
+    const locked = isSegmentFixed(account.segment) || data.segment === DEVELOPER_SEGMENT;
+    if (data.segment !== account.segment && locked) {
       const cookieStore = await cookies();
       const admin = isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value) ? createAdminClient() : null;
       if (!admin) return { error: { message: SEGMENT_FIXED, show: true } };

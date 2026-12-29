@@ -15,7 +15,7 @@ import { CUSTOM_PLAN, findPlan, planName } from "@/lib/plans";
 import { sizeText } from "@/lib/storage";
 import { formatCurrency } from "@/lib/utils";
 import { type CompanyBilling, listCompanyBilling } from "@/server/billing/admin-list";
-import { getPresentation } from "@/server/session";
+import { getPresentation, getSession } from "@/server/session";
 
 import { AgreedPriceForm } from "./_components/agreed-price-form";
 import { ContinueProjects } from "./_components/continue-projects";
@@ -93,7 +93,7 @@ function payingLabel({ value, agreed, plan: contracted }: CompanyBilling) {
   return `${plan ? `${plan} · ` : ""}${formatCurrency(value)} por mês`;
 }
 
-function Companies({ companies }: { companies: CompanyBilling[] | null }) {
+function Companies({ companies, ownId }: { companies: CompanyBilling[] | null; ownId: string | null }) {
   if (!companies) return <p className="text-sm">Falta a chave secreta do Supabase neste site.</p>;
   if (companies.length === 0) return <p className="text-sm">Nenhuma empresa criou conta ainda.</p>;
 
@@ -126,7 +126,12 @@ function Companies({ companies }: { companies: CompanyBilling[] | null }) {
                 </Button>
               )}
             </div>
-            <SegmentSelect companyId={company.id} name={company.name} segment={company.segment} />
+            <SegmentSelect
+              companyId={company.id}
+              name={company.name}
+              segment={company.segment}
+              own={company.id === ownId}
+            />
             {company.value !== null && <PlanSelect companyId={company.id} name={company.name} plan={company.plan} />}
             <AgreedPriceForm companyId={company.id} name={company.name} agreed={company.agreed} />
           </li>
@@ -142,7 +147,7 @@ export default async function Page() {
 
   const cookieStore = await cookies();
   if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) redirect("/admin");
-  const companies = await listCompanyBilling();
+  const [companies, session] = await Promise.all([listCompanyBilling(), getSession()]);
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-10">
@@ -156,8 +161,8 @@ export default async function Page() {
         <p className="text-muted-foreground text-sm">Cada conta usa um segmento; a troca, a pedido dela, é aqui.</p>
       </div>
       <Projects companies={companies} />
-      <Companies companies={companies} />
-      <Link href="/dashboard/crm" prefetch={false} className="text-sm underline underline-offset-4">
+      <Companies companies={companies} ownId={session?.account.companyId ?? null} />
+      <Link href="/dashboard/default" prefetch={false} className="text-sm underline underline-offset-4">
         Voltar ao painel
       </Link>
     </main>

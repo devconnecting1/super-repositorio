@@ -16,6 +16,7 @@ import {
   findSegment,
   isSegmentFixed,
   type PriorityId,
+  PUBLIC_SEGMENTS,
   SEGMENT_FIXED,
   SEGMENTS,
   type SegmentId,
@@ -135,7 +136,7 @@ export function OnboardingFlow() {
                 name="segment"
                 legend="Qual é o segmento?"
                 description="Cada conta usa um. Confira antes de continuar: depois, a troca é pelo WhatsApp."
-                options={SEGMENTS}
+                options={PUBLIC_SEGMENTS}
                 value={answers.segment}
                 onChange={(value) => update({ segment: value as SegmentId })}
                 compact

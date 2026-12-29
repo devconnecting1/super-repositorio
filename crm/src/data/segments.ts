@@ -9,6 +9,7 @@ import {
   Scissors,
   Stethoscope,
   Store,
+  Terminal,
   UtensilsCrossed,
   Wrench,
 } from "lucide-react";
@@ -24,7 +25,9 @@ export type SegmentId =
   | "academia"
   | "oficina"
   | "assistencia"
-  | "outro";
+  | "outro"
+  /** Só a conta de quem cuida do SIGRA: o servidor grava, nenhuma tela pública mostra. */
+  | "desenvolvedor";
 export type PriorityId = "vender" | "atender" | "agendar" | "cobrar";
 
 export interface Priority {
@@ -72,6 +75,8 @@ export interface Segment {
   channels: Channel[];
   /** Só o que muda em relação às prioridades comuns. */
   priorities?: Partial<Record<PriorityId, Partial<Omit<Priority, "id">>>>;
+  /** Fora das telas públicas e sem os módulos comuns (agenda, tarefas, finanças). */
+  internal?: boolean;
 }
 
 /**
@@ -265,7 +270,31 @@ export const SEGMENTS: Segment[] = [
     stages: ["Novo", "Em conversa", "Proposta", "Fechado"],
     channels: channels({ id: "balcao", name: "Balcão ou loja física" }),
   },
+  {
+    id: "desenvolvedor",
+    name: "Desenvolvedor",
+    hint: "O SIGRA por dentro",
+    icon: Terminal,
+    contact: "cliente",
+    internal: true,
+    menu: ["Início", "Contas", "Empresas", "Receita", "Uso do SIGRA", "Integrações e IA", "Banco", "Sistema"],
+    extras: ["Erros", "Feedback", "Quem pagou", "Lucro"],
+    stages: ["Novo", "Em conversa", "Proposta", "Fechado"],
+    channels: channels({ id: "balcao", name: "Balcão ou loja física" }),
+  },
 ];
+
+/** O que aparece nas telas de cadastro, preços e apresentação. */
+export const PUBLIC_SEGMENTS = SEGMENTS.filter((segment) => !segment.internal);
+
+export const DEVELOPER_SEGMENT: SegmentId = "desenvolvedor";
+
+export type BusinessSegmentId = Exclude<SegmentId, "desenvolvedor">;
+
+/** O segmento do desenvolvedor não tem exemplos próprios: onde um exemplo é pedido, valem os de "Outro". */
+export function withDeveloper<T>(map: Record<BusinessSegmentId, T>): Record<SegmentId, T> {
+  return { ...map, desenvolvedor: map.outro };
+}
 
 export const TEAM_SIZES = [
   { id: "so-eu", name: "Só eu" },
@@ -297,5 +326,5 @@ export function segmentPriorities(segment: Segment): Priority[] {
 }
 
 export function findSegment(id: SegmentId | null): Segment {
-  return SEGMENTS.find((segment) => segment.id === id) ?? SEGMENTS[SEGMENTS.length - 1];
+  return SEGMENTS.find((segment) => segment.id === id) ?? PUBLIC_SEGMENTS[PUBLIC_SEGMENTS.length - 1];
 }

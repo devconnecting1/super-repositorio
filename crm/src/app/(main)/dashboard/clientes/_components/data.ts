@@ -1,7 +1,7 @@
 import { addDays, format, parseISO } from "date-fns";
 
 import { SAMPLE_NAMES } from "@/data/sample-names";
-import type { Segment, SegmentId } from "@/data/segments";
+import { type Segment, type SegmentId, withDeveloper } from "@/data/segments";
 import { todayInBrazil } from "@/lib/brazil-date";
 import type { NextStep } from "@/lib/follow-up";
 import { SAMPLE_TEAM } from "@/lib/team";
@@ -30,7 +30,7 @@ export interface Client {
 }
 
 /** O que mais importa saber de cada pessoa, conforme o segmento. */
-export const DETAILS: Record<SegmentId, { label: string; values: string[] }> = {
+export const DETAILS: Record<SegmentId, { label: string; values: string[] }> = withDeveloper({
   loja: { label: "Última compra", values: ["Tênis de corrida", "Mochila", "Jaqueta", "Relógio"] },
   escola: { label: "Curso", values: ["Inglês", "Informática", "Reforço escolar", "Música"] },
   advocacia: { label: "Área", values: ["Trabalhista", "Família", "Consumidor", "Previdenciário"] },
@@ -42,7 +42,7 @@ export const DETAILS: Record<SegmentId, { label: string; values: string[] }> = {
   oficina: { label: "Veículo", values: ["Hatch 2018", "Sedã 2020", "Moto 160", "Picape 2016"] },
   assistencia: { label: "Aparelho", values: ["Notebook", "Celular", "Impressora", "Computador"] },
   outro: { label: "Interesse", values: ["Consultoria", "Instalação", "Manutenção", "Treinamento"] },
-};
+});
 
 const LAST_CONTACT = ["Hoje", "Ontem", "Há 3 dias", "Há 1 semana", "Há 2 semanas"];
 const LAST_CONTACT_DAYS = [0, 1, 3, 7, 14];

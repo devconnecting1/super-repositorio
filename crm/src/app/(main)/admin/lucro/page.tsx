@@ -68,7 +68,7 @@ export default async function Page() {
         </details>
       )}
       <SheetViewer sheets={sheets} />
-      <Link href="/dashboard/crm" prefetch={false} className="text-sm underline underline-offset-4">
+      <Link href="/dashboard/default" prefetch={false} className="text-sm underline underline-offset-4">
         Voltar ao painel
       </Link>
     </main>

@@ -49,6 +49,8 @@ export function QuickCreate() {
   // Só o que o segmento usa, na ordem do menu.
   const urls = [...menu.core, ...menu.extras].map((item) => MODULES[item]?.url ?? "");
   const options = urls.filter((url) => url in labels);
+  // O segmento do desenvolvedor só mostra números: não há o que criar.
+  if (options.length === 0) return null;
 
   function create(url: string) {
     setOpenMobile(false);
