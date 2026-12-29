@@ -2,12 +2,12 @@ import { cn } from "cn";
 import {
   Camera,
   Clock,
+  type LucideIcon,
   Mail,
   MessageCircle,
   SendHorizontal,
   ShoppingBag,
   StickyNote,
-  type LucideIcon,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";

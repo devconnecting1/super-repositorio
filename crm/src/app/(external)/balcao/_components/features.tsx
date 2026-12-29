@@ -1,4 +1,4 @@
-import { BellRing, ContactRound, Clock, Inbox, UserCheck, Zap } from "lucide-react";
+import { BellRing, Clock, ContactRound, Inbox, UserCheck, Zap } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 

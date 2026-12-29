@@ -1,6 +1,7 @@
 import {
   Camera,
   Globe,
+  type LucideIcon,
   Mail,
   MessageCircle,
   MessagesSquare,
@@ -8,7 +9,6 @@ import {
   Send,
   ShoppingBag,
   Store,
-  type LucideIcon,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
