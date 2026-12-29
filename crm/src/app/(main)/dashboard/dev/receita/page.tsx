@@ -52,10 +52,10 @@ function Revenue({ data }: { data: DevRevenue }) {
         )}
       </Section>
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-        <Link href="/admin/assinaturas" prefetch={false} className="underline underline-offset-4">
+        <Link href="/dashboard/admin/assinaturas" prefetch={false} className="underline underline-offset-4">
           Quem pagou e quem deve
         </Link>
-        <Link href="/admin/lucro" prefetch={false} className="underline underline-offset-4">
+        <Link href="/dashboard/admin/lucro" prefetch={false} className="underline underline-offset-4">
           Lucro por cenário
         </Link>
       </div>

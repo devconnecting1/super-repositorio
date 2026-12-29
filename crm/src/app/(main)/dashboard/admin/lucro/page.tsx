@@ -1,15 +1,16 @@
 import { cookies } from "next/headers";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import type { Metadata } from "next";
 
 import bundled from "@/data/profit-sheet.json";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
+import { ADMIN_PATH } from "@/lib/admin-menu";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Sheet } from "@/lib/xlsx";
 import { getPresentation } from "@/server/session";
 
+import { PageTitle } from "../../_components/stats";
 import { SheetViewer } from "./_components/sheet-viewer";
 import { UploadForm } from "./_components/upload-form";
 
@@ -39,24 +40,24 @@ async function loadSheet() {
 
 export default async function Page() {
   // Custos e lucros: ficam fechados durante uma apresentação.
-  if (await getPresentation()) redirect("/admin");
+  if (await getPresentation()) redirect(ADMIN_PATH);
 
   const cookieStore = await cookies();
-  if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) redirect("/admin");
+  if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) redirect(ADMIN_PATH);
   const { problem, saved } = await loadSheet();
   // Sem uma planilha enviada pela tela, vale a que está guardada no código (src/data/profit-sheet.json).
   const sheets = (saved?.sheets ?? bundled) as Sheet[];
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col gap-6 px-4 py-10">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-medium tracking-tight">Lucro</h1>
-        <p className="text-muted-foreground text-sm">
-          {saved
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageTitle
+        title="Lucro"
+        description={
+          saved
             ? `${saved.file_name}, enviada em ${savedAt.format(new Date(saved.updated_at))}. Só o administrador vê.`
-            : "Lucro por mês em cada cenário de clientes. Só o administrador vê."}
-        </p>
-      </div>
+            : "Lucro por mês em cada cenário de clientes. Só o administrador vê."
+        }
+      />
       {problem ? (
         <p className="text-sm">{problem}</p>
       ) : (
@@ -68,9 +69,6 @@ export default async function Page() {
         </details>
       )}
       <SheetViewer sheets={sheets} />
-      <Link href="/dashboard/default" prefetch={false} className="text-sm underline underline-offset-4">
-        Voltar ao painel
-      </Link>
-    </main>
+    </div>
   );
 }

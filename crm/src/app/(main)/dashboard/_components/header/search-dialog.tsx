@@ -22,12 +22,12 @@ import { MODULES } from "@/data/modules";
 import type { Segment } from "@/data/segments";
 import { clientMenu, clientUrls } from "@/lib/access";
 import { useAccount } from "@/lib/account-context.client";
+import type { AdminMenu } from "@/lib/admin-menu";
 import { matchesPerson } from "@/lib/people";
 import { useSegment, useTeamSize } from "@/lib/segment-choice.client";
 import { searchable } from "@/lib/utils";
 import { settingsItems } from "@/navigation/sidebar/settings-items";
-import type { NavMainItem } from "@/navigation/sidebar/sidebar-items";
-import { sidebarItems } from "@/navigation/sidebar/sidebar-items";
+import { chosenGroups, type NavGroup, type NavMainItem, sidebarItems } from "@/navigation/sidebar/sidebar-items";
 import { findPeople } from "@/server/search-actions";
 
 /** Quantas pessoas aparecem de uma vez; para as outras é só digitar mais. */
@@ -51,32 +51,34 @@ function getSubItemGroup(groupLabel: string | undefined, itemTitle: string) {
   return sidebarGroupLabels.has(itemTitle) ? (groupLabel ?? "Outros") : itemTitle;
 }
 
-const searchItems: SearchItem[] = sidebarItems.flatMap((group) =>
-  group.items.flatMap((item) => {
-    if (item.subItems) {
-      return item.subItems.map((sub) => ({
-        id: sub.id,
-        group: getSubItemGroup(group.label, item.title),
-        label: sub.title,
-        url: sub.url,
-        icon: item.icon,
-        disabled: sub.disabled,
-        newTab: sub.newTab,
-      }));
-    }
-    return [
-      {
-        id: item.id,
-        group: group.label ?? "Outros",
-        label: item.title,
-        url: item.url,
-        icon: item.icon,
-        disabled: item.disabled,
-        newTab: item.newTab,
-      },
-    ];
-  }),
-);
+function toSearchItems(groups: NavGroup[]): SearchItem[] {
+  return groups.flatMap((group) =>
+    group.items.flatMap((item) => {
+      if (item.subItems) {
+        return item.subItems.map((sub) => ({
+          id: sub.id,
+          group: getSubItemGroup(group.label, item.title),
+          label: sub.title,
+          url: sub.url,
+          icon: item.icon,
+          disabled: sub.disabled,
+          newTab: sub.newTab,
+        }));
+      }
+      return [
+        {
+          id: item.id,
+          group: group.label ?? "Outros",
+          label: item.title,
+          url: item.url,
+          icon: item.icon,
+          disabled: item.disabled,
+          newTab: item.newTab,
+        },
+      ];
+    }),
+  );
+}
 
 function getAvailableItems(items: SearchItem[]) {
   return items.filter((item) => !item.disabled && !item.url.includes("coming-soon"));
@@ -99,8 +101,9 @@ function getClientItems(segment: Segment, teamSize: string | null, hidden?: stri
   ];
 }
 
-/** Na visão de administrador, o menu completo; o segmento do desenvolvedor entra na frente. */
-function getAdminItems(segment: Segment): SearchItem[] {
+/** Na visão de administrador, o menu completo sem o que foi escondido; o segmento do desenvolvedor entra na frente. */
+function getAdminItems(segment: Segment, choice: AdminMenu): SearchItem[] {
+  const searchItems = toSearchItems(chosenGroups(choice));
   if (!segment.internal) return searchItems;
   const own = [...segment.menu, ...segment.extras].map((name) => ({
     id: name,
@@ -147,11 +150,11 @@ function groupBy(items: SearchItem[]) {
   }));
 }
 
-export function SearchDialog({ isAdmin }: { readonly isAdmin: boolean }) {
+export function SearchDialog({ isAdmin, adminMenu }: { readonly isAdmin: boolean; readonly adminMenu: AdminMenu }) {
   const segment = useSegment();
   const teamSize = useTeamSize();
   const hidden = useAccount()?.hiddenModules;
-  const items = isAdmin ? getAdminItems(segment) : getClientItems(segment, teamSize, hidden);
+  const items = isAdmin ? getAdminItems(segment, adminMenu) : getClientItems(segment, teamSize, hidden);
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const router = useRouter();

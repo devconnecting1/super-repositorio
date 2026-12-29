@@ -8,6 +8,7 @@ import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Progress } from "@/components/ui/progress";
+import { ADMIN_PATH } from "@/lib/admin-menu";
 import { sizeText } from "@/lib/storage";
 import type { Panel } from "@/server/developer";
 
@@ -56,7 +57,7 @@ function CodeGate() {
       </EmptyHeader>
       <EmptyContent>
         <Button asChild>
-          <Link href="/admin" prefetch={false}>
+          <Link href={ADMIN_PATH} prefetch={false}>
             Digitar o código
           </Link>
         </Button>

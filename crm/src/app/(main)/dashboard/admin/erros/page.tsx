@@ -1,16 +1,17 @@
 import { cookies } from "next/headers";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import type { Metadata } from "next";
 
 import { Badge } from "@/components/ui/badge";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
+import { ADMIN_PATH } from "@/lib/admin-menu";
 import type { ErrorRow } from "@/lib/supabase/database.types";
 import { issuesStatus } from "@/server/errors/issues";
 import { listErrors } from "@/server/errors/list";
 import { getPresentation } from "@/server/session";
 
+import { PageTitle } from "../../_components/stats";
 import { ResolveButton, TestButton } from "./_components/error-buttons";
 
 export const metadata: Metadata = {
@@ -115,30 +116,24 @@ function Errors({ items }: { readonly items: Awaited<ReturnType<typeof listError
 
 export default async function Page() {
   // Coisa de quem cuida do sistema: fica fechada durante uma apresentação.
-  if (await getPresentation()) redirect("/admin");
+  if (await getPresentation()) redirect(ADMIN_PATH);
 
   const cookieStore = await cookies();
-  if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) redirect("/admin");
+  if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) redirect(ADMIN_PATH);
 
   const [items, issues] = await Promise.all([listErrors(), issuesStatus()]);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-10">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-medium tracking-tight">Erros do sistema</h1>
-        <p className="text-muted-foreground text-sm">
-          O que quebrou no SIGRA, um item por problema. Nomes, telefones, e-mails e documentos são tirados antes de
-          guardar.
-        </p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageTitle
+        title="Erros do sistema"
+        description="O que quebrou no SIGRA, um item por problema. Nomes, telefones, e-mails e documentos são tirados antes de guardar."
+      />
       <section aria-label="Envio para os Issues" className="flex flex-col items-start gap-3 rounded-lg border p-3">
         <p className="text-sm">{ISSUES[issues]}</p>
         <TestButton />
       </section>
       <Errors items={items} />
-      <Link href="/admin" prefetch={false} className="text-sm underline underline-offset-4">
-        Voltar ao administrador
-      </Link>
-    </main>
+    </div>
   );
 }

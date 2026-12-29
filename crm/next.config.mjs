@@ -15,7 +15,7 @@ const nextConfig = {
   // O SIGRA lê as migrações para montar o banco do projeto de cada cliente novo.
   outputFileTracingIncludes: {
     "/api/stripe/webhook": ["./supabase/migrations/**"],
-    "/admin/assinaturas": ["./supabase/migrations/**"],
+    "/dashboard/admin/assinaturas": ["./supabase/migrations/**"],
   },
   compiler: {
     removeConsole: process.env.NODE_ENV === "production",
@@ -30,6 +30,12 @@ const nextConfig = {
       {
         source: "/dashboard",
         destination: "/dashboard/default",
+        permanent: false,
+      },
+      // As telas do administrador passaram para dentro do painel: os endereços antigos continuam valendo.
+      {
+        source: "/admin/:screen(erros|feedback|assinaturas|lucro)",
+        destination: "/dashboard/admin/:screen",
         permanent: false,
       },
     ];

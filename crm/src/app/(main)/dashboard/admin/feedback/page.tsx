@@ -1,5 +1,4 @@
 import { cookies } from "next/headers";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import type { Metadata } from "next";
@@ -7,11 +6,13 @@ import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
+import { ADMIN_PATH } from "@/lib/admin-menu";
 import { feedbackTopicLabel } from "@/lib/feedback";
 import { firstName, whatsappLink } from "@/lib/whatsapp";
 import { type FeedbackItem, listFeedback } from "@/server/feedback-list";
 import { getPresentation } from "@/server/session";
 
+import { PageTitle } from "../../_components/stats";
 import { DoneButton } from "./_components/done-button";
 
 export const metadata: Metadata = {
@@ -96,23 +97,18 @@ function Feedback({ items }: { readonly items: FeedbackItem[] | null }) {
 
 export default async function Page() {
   // Mensagens de clientes de verdade: ficam fechadas durante uma apresentação.
-  if (await getPresentation()) redirect("/admin");
+  if (await getPresentation()) redirect(ADMIN_PATH);
 
   const cookieStore = await cookies();
-  if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) redirect("/admin");
+  if (!isAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) redirect(ADMIN_PATH);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-10">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-medium tracking-tight">Feedback dos clientes</h1>
-        <p className="text-muted-foreground text-sm">
-          O que mandaram pelo botão Feedback do painel, do mais novo para o mais antigo.
-        </p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageTitle
+        title="Feedback dos clientes"
+        description="O que mandaram pelo botão Feedback do painel, do mais novo para o mais antigo."
+      />
       <Feedback items={await listFeedback()} />
-      <Link href="/admin" prefetch={false} className="text-sm underline underline-offset-4">
-        Voltar ao administrador
-      </Link>
-    </main>
+    </div>
   );
 }

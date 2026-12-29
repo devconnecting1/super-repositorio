@@ -15,10 +15,10 @@ export const metadata: Metadata = {
 };
 
 const SHORTCUTS = [
-  { href: "/admin/erros", label: "Erros do sistema" },
-  { href: "/admin/feedback", label: "Feedback dos clientes" },
-  { href: "/admin/assinaturas", label: "Quem pagou" },
-  { href: "/admin/lucro", label: "Lucro" },
+  { href: "/dashboard/admin/erros", label: "Erros do sistema" },
+  { href: "/dashboard/admin/feedback", label: "Feedback dos clientes" },
+  { href: "/dashboard/admin/assinaturas", label: "Quem pagou" },
+  { href: "/dashboard/admin/lucro", label: "Lucro" },
 ];
 
 function System({ data }: { data: DevSecurity }) {

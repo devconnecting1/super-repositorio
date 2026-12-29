@@ -126,8 +126,8 @@ próprios dados e, com 30, só a tela de pagamento. Nada é apagado.
 Os planos, preços e o que cada um soma ficam em `src/lib/plans.ts` (o que o primeiro já traz sai do menu do
 segmento, em `src/lib/plan-segments.ts`), e a página pública é `/precos`.
 O plano e o número de pessoas contratados ficam em `subscriptions`; o banco recusa convite acima do limite.
-Cada conta usa um segmento: o dono escolhe uma vez, e a troca é feita em `/admin/assinaturas`. No Empresarial não
-há preço na tela: o valor combinado é lançado em `/admin/assinaturas` e fica em `agreed_prices`, que a empresa só
+Cada conta usa um segmento: o dono escolhe uma vez, e a troca é feita em **Quem pagou**. No Empresarial não
+há preço na tela: o valor combinado é lançado em **Quem pagou** e fica em `agreed_prices`, que a empresa só
 lê. Para trocar o plano de quem já assinou, use a lista na mesma página: ela muda o valor na Stripe e o que a conta
 libera.
 
@@ -174,7 +174,7 @@ Remover alguém apaga a conta da pessoa e precisa de `SUPABASE_SECRET_KEY` na Ve
 O que quebra no navegador e no servidor vai para `app_errors`, um item por problema, pela função
 `record_app_error`. Entram também os avisos: recusas do banco e do armazenamento e falhas de serviços de fora que
 a tela contornou. Antes de gravar, `src/lib/errors.ts` tira e-mails, telefones, documentos, chaves e códigos.
-A leitura é em `/admin/erros`.
+A leitura é na tela **Erros** (`/dashboard/admin/erros`).
 
 Com `SIGRA_ERROS_TOKEN` na Vercel, cada problema novo vira um Issue deste repositório (rótulos `sigra-erro` e
 `sigra-aviso`), atualizado quando o problema volta. O repositório pode ser público, então o Issue leva só tipo,
@@ -183,7 +183,7 @@ visitante pode forjar um erro. Fechar o Issue como "not planned" faz o SIGRA nã
 
 Para criar o token: no GitHub, Settings > Developer settings > Fine-grained tokens; repositório: só este;
 permissão: Issues em "Read and write". Colar na Vercel, projeto `crm`, como `SIGRA_ERROS_TOKEN`, e publicar de
-novo. O token tem validade: quando vencer, `/admin/erros` avisa que ele não foi aceito.
+novo. O token tem validade: quando vencer, a tela **Erros** avisa que ele não foi aceito.
 
 Limites: 20 envios do navegador a cada 10 minutos por aparelho, 40 problemas novos por hora, 1000 guardados, e 5
 Issues novos por hora (20 por dia). Itens resolvidos há 90 dias são apagados.
@@ -192,7 +192,8 @@ Issues novos por hora (20 por dia). Itens resolvidos há 90 dias são apagados.
 
 A empresa de quem cuida do SIGRA usa o segmento `desenvolvedor`, que nenhuma tela pública oferece. O banco não deixa
 o dono escolhê-lo: só o servidor grava. As telas (`/dashboard/default` e `/dashboard/dev/*`) abrem quando valem as
-três coisas juntas: o segmento, ser o dono e o código de administrador digitado neste navegador.
+três coisas juntas: o segmento, ser o dono e o código de administrador digitado neste navegador. A conta dele não é
+cliente: a empresa se chama SIGRA e fica fora das listas e dos totais.
 
 Os números saem das funções `public.dev_*`, que só a chave secreta chama. Elas devolvem totais e dados de conta
 (nome, e-mail, datas), nunca o conteúdo dos cadastros, senhas ou chaves. Se a conta for recriada, entre com o código

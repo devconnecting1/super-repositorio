@@ -13,7 +13,7 @@ values
 
 insert into public.clients (company_id, name, stage)
 select company_id, 'Cadastro que não pode aparecer', 'Novo' from public.company_members
-where user_id = '00000000-0000-0000-0000-0000000000a1';
+where user_id in ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000b2');
 
 -- 1. O dono não vira desenvolvedor por conta própria, mas continua escolhendo um segmento comum uma vez.
 set local role authenticated;
@@ -81,15 +81,19 @@ declare
   usage jsonb := public.dev_usage();
   data jsonb := public.dev_database();
 begin
-  assert (overview ->> 'accounts')::int = 2, 'contas';
-  assert (overview ->> 'companies')::int = 2, 'empresas';
+  -- A conta do desenvolvedor (Estúdio Ipê, aqui) não é cliente: fica fora das listas e dos totais.
+  assert (overview ->> 'accounts')::int = 1, 'contas';
+  assert (overview ->> 'companies')::int = 1, 'empresas';
   assert jsonb_array_length(overview -> 'weeks') = 8, 'semanas';
-  assert (overview -> 'weeks' -> 7 ->> 'total')::int = 2, 'contas da semana';
-  assert jsonb_array_length(accounts) = 2, 'lista de contas';
-  assert accounts::text like '%marina@sigra.example%', 'e-mail na lista';
-  assert jsonb_array_length(companies) = 2, 'lista de empresas';
+  assert (overview -> 'weeks' -> 7 ->> 'total')::int = 1, 'contas da semana';
+  assert jsonb_array_length(accounts) = 1, 'lista de contas';
+  assert accounts::text like '%joao@sigra.example%', 'e-mail na lista';
+  assert accounts::text not like '%marina@sigra.example%', 'conta do desenvolvedor na lista';
+  assert jsonb_array_length(companies) = 1, 'lista de empresas';
+  assert companies::text not like '%Estúdio Ipê%', 'empresa do desenvolvedor na lista';
   assert companies::text like '%"items": 1%', 'total de cadastros';
   assert usage -> 'modules' -> 0 ->> 'module' = 'clientes', 'uso por módulo';
+  assert (usage -> 'modules' -> 0 ->> 'total')::int = 1, 'cadastros do desenvolvedor fora do uso';
   assert jsonb_array_length(data -> 'tables') > 10, 'tabelas';
   assert jsonb_array_length(data -> 'migrations') > 10, 'migrações';
   -- O painel conta os cadastros, mas não os lê.
