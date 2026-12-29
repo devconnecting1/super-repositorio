@@ -5,8 +5,8 @@ alter table public.records
   add column court text check (char_length(court) <= 160),
   add column process_id uuid;
 
--- O prazo e o andamento só apontam para um processo da mesma empresa: a chave vai com a empresa junto.
-alter table public.records add constraint records_id_company unique (id, company_id);
+-- O prazo e o andamento só apontam para um processo da mesma empresa: a chave vai com a empresa junto
+-- (records_id_company já existe, da migração das fotos do imóvel).
 alter table public.records add constraint records_process foreign key (process_id, company_id)
   references public.records (id, company_id) on delete set null (process_id);
 alter table public.records add constraint records_process_kind check (process_id is null or kind = 'prazos');
