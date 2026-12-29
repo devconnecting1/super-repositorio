@@ -119,7 +119,7 @@ export function DevicesCard({ devices }: { devices: Device[] | null }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Encerrar este acesso?</AlertDialogTitle>
             <AlertDialogDescription>
-              {ending?.label || UNKNOWN}, último acesso em {ending?.lastSeen}. Para voltar, será preciso entrar de novo
+              {ending && (ending.label || UNKNOWN)}, último acesso em {ending?.lastSeen}. Para voltar, será preciso entrar de novo
               com a senha.
             </AlertDialogDescription>
           </AlertDialogHeader>
