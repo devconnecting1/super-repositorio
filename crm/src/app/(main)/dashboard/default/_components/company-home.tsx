@@ -198,7 +198,7 @@ export async function CompanyHome({ account }: { account: Account }) {
           <StatCard
             label="Prazos a cumprir"
             value={String(openDeadlines.length)}
-            hint={lateText(openDeadlines.filter((item) => (item.dueInDays ?? 0) < 0).length)}
+            hint={lateText(openDeadlines.filter((item) => (item.dueInDays ?? 0) < 0).length, "vencido", "vencidos")}
             href="/dashboard/prazos"
           />
         )}
@@ -206,7 +206,7 @@ export async function CompanyHome({ account }: { account: Account }) {
           <StatCard
             label="Tarefas pendentes"
             value={String(openTasks.length)}
-            hint={`${openTasks.filter((task) => task.due && task.due < today).length} atrasadas`}
+            hint={lateText(openTasks.filter((task) => task.due && task.due < today).length, "atrasada", "atrasadas")}
             href="/dashboard/tasks"
           />
         )}
@@ -323,8 +323,8 @@ function DeadlineAlert({ deadlines }: { deadlines: RecordItem[] }) {
   );
 }
 
-function lateText(late: number) {
-  return late === 1 ? "1 vencido" : `${late} vencidos`;
+function lateText(late: number, one: string, many: string) {
+  return `${late} ${late === 1 ? one : many}`;
 }
 
 function sum(items: { value?: number }[]) {
