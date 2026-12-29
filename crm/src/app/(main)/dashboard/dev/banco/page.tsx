@@ -1,10 +1,12 @@
+import Link from "next/link";
+
 import type { Metadata } from "next";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { type DevDatabase, FREE_DATABASE_BYTES, FREE_STORAGE_BYTES } from "@/lib/developer";
+import type { DevDatabase, ServerLimits } from "@/lib/developer";
 import { sizeText } from "@/lib/storage";
-import { readPanel } from "@/server/developer";
+import { readPanel, readServerLimits } from "@/server/developer";
 
 import { EmptyList } from "../../_components/stats";
 import { counted, DevPage, Meter, Row, Rows, Section } from "../_components/panel";
@@ -16,17 +18,21 @@ export const metadata: Metadata = {
 
 const SHOWN_MIGRATIONS = 8;
 
-function Database({ data }: { data: DevDatabase }) {
+function Database({ data, server }: { data: DevDatabase; server: ServerLimits }) {
   const files = data.buckets.reduce((total, bucket) => total + bucket.bytes, 0);
   const tables = [...data.tables].sort((a, b) => b.bytes - a.bytes);
   return (
     <>
       <Card>
         <CardContent className="grid gap-5 md:grid-cols-2">
-          <Meter label="Banco de dados" used={data.database_bytes} total={FREE_DATABASE_BYTES} />
-          <Meter label="Fotos e arquivos" used={files} total={FREE_STORAGE_BYTES} />
+          <Meter label="Banco de dados" used={data.database_bytes} total={server.database_mb * 1024 ** 2} />
+          <Meter label="Fotos e arquivos" used={files} total={server.storage_gb * 1024 ** 3} />
           <p className="text-muted-foreground text-sm md:col-span-2">
-            Os limites são os do plano grátis do Supabase. Postgres {data.version}.
+            Os limites são os do servidor “{server.name}”, trocados em{" "}
+            <Link href="/dashboard/dev/limites" prefetch={false} className="underline underline-offset-4">
+              Limites
+            </Link>
+            . Postgres {data.version}.
           </p>
         </CardContent>
       </Card>
@@ -76,9 +82,11 @@ function Database({ data }: { data: DevDatabase }) {
 }
 
 export default async function Page() {
+  const panel = await readPanel("dev_database");
+  const server = await readServerLimits();
   return (
-    <DevPage title="Banco" description="O que está no Supabase do SIGRA." panel={await readPanel("dev_database")}>
-      {(data) => <Database data={data} />}
+    <DevPage title="Banco" description="O que está no Supabase do SIGRA." panel={panel}>
+      {(data) => <Database data={data} server={server} />}
     </DevPage>
   );
 }

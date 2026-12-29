@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Progress } from "@/components/ui/progress";
 import { ADMIN_PATH } from "@/lib/admin-menu";
+import { NEAR_FULL, percentOf } from "@/lib/limits";
 import { sizeText } from "@/lib/storage";
 import type { Panel } from "@/server/developer";
 
@@ -132,21 +133,31 @@ export function Row({ title, detail, children }: { title: string; detail?: strin
   );
 }
 
+interface MeterProps {
+  label: string;
+  used: number;
+  total: number;
+  /** Como o número aparece; sem ele, em MB ou GB. */
+  format?: (value: number) => string;
+  /** Sem vermelho perto do limite, para o que é normal estar cheio. */
+  quiet?: boolean;
+}
+
 /** Quanto do limite já foi. Fica vermelha a partir de 80%. */
-export function Meter({ label, used, total }: { label: string; used: number; total: number }) {
-  const percent = Math.min(100, Math.round((used / total) * 100));
+export function Meter({ label, used, total, format = sizeText, quiet = false }: MeterProps) {
+  const percent = percentOf(used, total);
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
         <span>{label}</span>
         <span className="text-muted-foreground tabular-nums">
-          {sizeText(used)} de {sizeText(total)} ({percent}%)
+          {format(used)} de {format(total)} ({numberText(percent)}%)
         </span>
       </div>
       <Progress
-        value={percent}
+        value={Math.min(100, percent)}
         aria-label={label}
-        className={percent >= 80 ? "**:data-[slot=progress-indicator]:bg-destructive" : undefined}
+        className={!quiet && percent >= NEAR_FULL ? "**:data-[slot=progress-indicator]:bg-destructive" : undefined}
       />
     </div>
   );

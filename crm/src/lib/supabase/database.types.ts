@@ -375,6 +375,16 @@ type AiLogRow = {
   created_at: string;
 };
 
+/** O que o servidor do SIGRA aguenta. Uma linha só (id 1), trocada no painel do desenvolvedor. */
+type ServerLimitsRow = {
+  id: number;
+  name: string;
+  database_mb: number;
+  storage_gb: number;
+  egress_gb: number;
+  updated_at: string;
+};
+
 /** A planilha que o administrador envia na tela Lucro. Uma linha só (id 1). */
 type ProfitSheetRow = {
   id: number;
@@ -425,6 +435,7 @@ export type Database = {
       app_errors: Table<ErrorRow, "fingerprint" | "level" | "source", false>;
       profit_sheets: Table<ProfitSheetRow, "file_name" | "sheets", false>;
       client_projects: Table<ClientProjectRow, "company_id">;
+      server_limits: Table<ServerLimitsRow, "name" | "database_mb" | "storage_gb" | "egress_gb", false>;
     };
     Views: { [name: string]: never };
     Functions: {
@@ -441,6 +452,7 @@ export type Database = {
       dev_integrations: { Args: Record<string, never>; Returns: DevPanels["dev_integrations"] };
       dev_database: { Args: Record<string, never>; Returns: DevPanels["dev_database"] };
       dev_security: { Args: Record<string, never>; Returns: DevPanels["dev_security"] };
+      dev_limits: { Args: Record<string, never>; Returns: DevPanels["dev_limits"] };
       storage_usage: { Args: Record<string, never>; Returns: { used: number; total: number | null }[] };
       media_limits: { Args: Record<string, never>; Returns: { photos: number | null; video: boolean }[] };
       plan_usage: {

@@ -8,7 +8,7 @@ import { notFound } from "next/navigation";
 
 import { DEVELOPER_SEGMENT } from "@/data/segments";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
-import type { DevPanels } from "@/lib/developer";
+import { DEFAULT_SERVER_LIMITS, type DevPanels, type ServerLimits } from "@/lib/developer";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { reportWarning } from "@/server/errors/watch";
 
@@ -41,6 +41,21 @@ export async function readPanel<Name extends keyof DevPanels>(name: Name): Promi
     return { state: "erro" };
   }
   return { state: "ok", data: data as unknown as DevPanels[Name] };
+}
+
+/** O que o servidor aguenta, como está no banco. Só as telas do painel chamam, depois de conferir o acesso. */
+export async function readServerLimits(): Promise<ServerLimits> {
+  const admin = createAdminClient();
+  if (!admin) return DEFAULT_SERVER_LIMITS;
+  const { data, error } = await admin
+    .from("server_limits")
+    .select("name, database_mb, storage_gb, egress_gb")
+    .maybeSingle();
+  // PGRST205 e 42P01: a tabela ainda não existe neste banco.
+  if (error && error.code !== "PGRST205" && error.code !== "42P01") {
+    reportWarning("painel do desenvolvedor: não consegui ler os limites do servidor", error);
+  }
+  return data ?? DEFAULT_SERVER_LIMITS;
 }
 
 /** Só diz se cada chave existe. O valor nunca sai daqui. */

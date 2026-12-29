@@ -180,6 +180,16 @@ em `/admin`, abra **Quem pagou** e escolha o segmento Desenvolvedor na linha da 
 
 O CI sobe um banco vazio com todas as migrações e roda `checks/painel_do_desenvolvedor.sql`.
 
+## Uso e limites
+
+Cada empresa vê em **Configurações > Uso do plano** quanto usou de cada limite; o Início avisa a partir de 80% do
+espaço. No painel do desenvolvedor, **Limites** mostra o total do servidor, o que os planos prometem contra o que
+ele aguenta e o uso de cada empresa. O que o servidor aguenta fica em `server_limits` e é trocado nessa tela: ao
+mudar para o servidor próprio, não precisa mexer no código. Downloads não são medidos pelo SIGRA.
+
+O banco trava pessoas, espaço, fotos por imóvel e vídeo; downloads não são travados. O CI roda
+`checks/uso_e_limites.sql`, que confere que uma empresa não lê o uso da outra.
+
 ## Assistentes de IA (MCP)
 
 Cada empresa liga o Claude, o ChatGPT ou outro app de IA em Configurações > Assistentes de IA e escolhe,

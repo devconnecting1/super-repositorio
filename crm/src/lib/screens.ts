@@ -43,6 +43,7 @@ export const READY_SCREENS: ReadonlySet<string> = new Set(
     "dev/contas",
     "dev/empresas",
     "dev/receita",
+    "dev/limites",
     "dev/uso",
     "dev/integracoes",
     "dev/banco",

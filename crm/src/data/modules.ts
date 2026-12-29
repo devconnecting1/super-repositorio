@@ -109,6 +109,7 @@ export const MODULES: Record<string, Module> = {
   Contas: { icon: UserRound, url: "/dashboard/dev/contas" },
   Empresas: { icon: Building2, url: "/dashboard/dev/empresas" },
   Receita: { icon: CircleDollarSign, url: "/dashboard/dev/receita" },
+  Limites: { icon: Gauge, url: "/dashboard/dev/limites" },
   "Uso do SIGRA": { icon: ChartColumn, url: "/dashboard/dev/uso" },
   "Integrações e IA": { icon: Plug, url: "/dashboard/dev/integracoes" },
   Banco: { icon: Database, url: "/dashboard/dev/banco" },

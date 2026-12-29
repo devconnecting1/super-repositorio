@@ -105,6 +105,47 @@ export interface DevSecurity {
   open_invites: number;
 }
 
+/** Cada empresa cliente com o que usa de cada limite do plano (migração uso_e_limites). */
+export interface DevLimitCompany {
+  id: string;
+  name: string;
+  created_at: string;
+  trial_ends_at: string | null;
+  subscribed: boolean;
+  plan: string | null;
+  own_project: boolean;
+  people: number;
+  seats: number | null;
+  storage_used: number;
+  storage_total: number | null;
+  most_photos: number;
+  photo_limit: number | null;
+  videos: number;
+  video_allowed: boolean;
+}
+
+export interface DevLimits {
+  database_bytes: number;
+  storage_bytes: number;
+  companies: DevLimitCompany[];
+}
+
+/** O que o servidor do SIGRA aguenta. Fica no banco (server_limits) e é trocado em Limites. */
+export interface ServerLimits {
+  name: string;
+  database_mb: number;
+  storage_gb: number;
+  egress_gb: number;
+}
+
+/** O plano grátis do Supabase: vale enquanto o banco não tiver a tabela. */
+export const DEFAULT_SERVER_LIMITS: ServerLimits = {
+  name: "Supabase grátis",
+  database_mb: 500,
+  storage_gb: 1,
+  egress_gb: 5,
+};
+
 export interface DevPanels {
   dev_overview: DevOverview;
   dev_accounts: DevAccount[];
@@ -114,11 +155,8 @@ export interface DevPanels {
   dev_integrations: DevIntegrations;
   dev_database: DevDatabase;
   dev_security: DevSecurity;
+  dev_limits: DevLimits;
 }
-
-/** Os limites do plano grátis do Supabase, o que o projeto usa hoje. */
-export const FREE_DATABASE_BYTES = 500 * 1024 ** 2;
-export const FREE_STORAGE_BYTES = 1024 ** 3;
 
 export const MODULE_NAMES: Record<string, string> = {
   clientes: "Clientes, alunos e pacientes",

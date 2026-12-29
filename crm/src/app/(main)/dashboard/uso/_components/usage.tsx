@@ -1,5 +1,10 @@
+import Link from "next/link";
+
 import { Progress } from "@/components/ui/progress";
 import { APP_CONFIG } from "@/config/app-config";
+import { BILLING_PATH } from "@/lib/billing";
+import { MAX_FILE_BYTES } from "@/lib/files";
+import { nearFull, percentOf } from "@/lib/limits";
 import { sizeText } from "@/lib/storage";
 import type { PlanUsage } from "@/server/usage";
 
@@ -15,10 +20,12 @@ interface MeterProps {
   text: (value: number) => string;
   /** O que acontece quando enche. */
   full: string;
+  /** Sem vermelho nem "Quase cheio", para o que é normal estar cheio. */
+  quiet?: boolean;
 }
 
 /** Uma barra por limite. Avisa a partir de 80% e quando enche. */
-function Meter({ title, description, used, total, text, full }: MeterProps) {
+function Meter({ title, description, used, total, text, full, quiet = false }: MeterProps) {
   if (total === null) {
     return (
       <SettingsSection title={title} description={description}>
@@ -27,10 +34,11 @@ function Meter({ title, description, used, total, text, full }: MeterProps) {
     );
   }
 
-  const percent = total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 100;
+  const percent = Math.min(100, percentOf(used, total));
   let warning: string | null = null;
-  if (percent >= 80) warning = "Quase cheio.";
+  if (!quiet && nearFull(used, total)) warning = "Quase cheio.";
   if (used >= total) warning = full;
+  const alarm = warning !== null && !quiet;
 
   return (
     <SettingsSection title={title} description={description}>
@@ -41,10 +49,10 @@ function Meter({ title, description, used, total, text, full }: MeterProps) {
         <Progress
           value={percent}
           aria-label={title}
-          className={warning ? "**:data-[slot=progress-indicator]:bg-destructive" : undefined}
+          className={alarm ? "**:data-[slot=progress-indicator]:bg-destructive" : undefined}
         />
         {warning && (
-          <p className="text-destructive text-sm">
+          <p className={alarm ? "text-destructive text-sm" : "text-muted-foreground text-sm"}>
             {warning}{" "}
             <a href={APP_CONFIG.whatsapp} target="_blank" rel="noreferrer" className="underline underline-offset-4">
               Mudar de plano pelo WhatsApp
@@ -59,7 +67,15 @@ function Meter({ title, description, used, total, text, full }: MeterProps) {
 const people = (count: number) => (count === 1 ? "1 pessoa" : `${count} pessoas`);
 const photosText = (count: number) => (count === 1 ? "1 foto" : `${count} fotos`);
 
-export function Usage({ usage, photos }: { usage: PlanUsage | null; photos: boolean }) {
+interface UsageProps {
+  usage: PlanUsage | null;
+  /** "Plano Profissional", "Teste grátis até..."; null quando não deu para saber. */
+  plan: string | null;
+  files: boolean;
+  photos: boolean;
+}
+
+export function Usage({ usage, plan, files, photos }: UsageProps) {
   if (!usage) {
     return <p className="text-muted-foreground py-5 text-sm">Não consegui medir agora. Tente de novo em instantes.</p>;
   }
@@ -67,13 +83,24 @@ export function Usage({ usage, photos }: { usage: PlanUsage | null; photos: bool
   return (
     <div className="flex flex-col divide-y">
       <AutoRefresh />
+      {plan && (
+        <SettingsSection title="De onde vêm os limites" description="O que vale para a sua empresa agora.">
+          <p className="text-sm">
+            {plan} ·{" "}
+            <Link href={BILLING_PATH} prefetch={false} className="underline underline-offset-4">
+              Ver a assinatura
+            </Link>
+          </p>
+        </SettingsSection>
+      )}
       <Meter
         title="Pessoas"
         description="Contando os convites abertos."
         used={usage.people}
         total={usage.seats}
         text={people}
-        full="Não cabe mais ninguém."
+        full="Todas as vagas estão em uso."
+        quiet
       />
       <Meter
         title="Fotos e arquivos"
@@ -83,6 +110,11 @@ export function Usage({ usage, photos }: { usage: PlanUsage | null; photos: bool
         text={sizeText}
         full="Cheio: novos envios ficam bloqueados."
       />
+      {files && (
+        <SettingsSection title="Cada arquivo" description="O tamanho máximo de um envio.">
+          <p className="text-sm">Até {sizeText(MAX_FILE_BYTES)}.</p>
+        </SettingsSection>
+      )}
       {photos && (
         <>
           <Meter

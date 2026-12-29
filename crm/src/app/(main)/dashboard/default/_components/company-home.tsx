@@ -1,18 +1,23 @@
 import Link from "next/link";
 
-import { Circle, CircleCheck, TriangleAlert } from "lucide-react";
+import { Circle, CircleCheck, HardDrive, TriangleAlert } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Account } from "@/lib/account-context.client";
 import { brazilDay, formatDay, formatWhen, todayInBrazil } from "@/lib/brazil-date";
+import { nearFull } from "@/lib/limits";
 import { modulesOf } from "@/lib/modules-of";
 import { companySegment, stageBars } from "@/lib/pipeline";
+import { USAGE_PATH } from "@/lib/settings";
+import { sizeText } from "@/lib/storage";
 import { todayItems } from "@/lib/today";
 import { formatCurrency } from "@/lib/utils";
 import { companyData } from "@/server/company-data";
+import { getSession } from "@/server/session";
 import { listTeam } from "@/server/team";
+import { getPlanUsage, type PlanUsage } from "@/server/usage";
 
 import type { BoardKind } from "../../_components/board/data";
 import type { RecordItem } from "../../_components/records/data";
@@ -42,8 +47,8 @@ export async function CompanyHome({ account }: { account: Account }) {
   const appointmentsOn = agendaOn && (calendarOn || has(`/dashboard/${agenda}`));
   const board = BOARDS.find((kind) => has(`/dashboard/${kind}`));
 
-  const data = await companyData();
-  const [clients, events, tasks, homes, contracts, charges, tickets, team, deadlines] = await Promise.all([
+  const [data, session] = await Promise.all([companyData(), getSession()]);
+  const [clients, events, tasks, homes, contracts, charges, tickets, team, deadlines, usage] = await Promise.all([
     data.listPeople(),
     agendaOn ? data.listEvents(agenda) : null,
     data.listTasks(),
@@ -53,6 +58,7 @@ export async function CompanyHome({ account }: { account: Account }) {
     board ? data.listTickets(board) : null,
     listTeam(),
     deadlinesOn ? data.listRecords("prazos") : null,
+    session ? getPlanUsage(session) : null,
   ]);
 
   const today = todayInBrazil();
@@ -109,6 +115,8 @@ export async function CompanyHome({ account }: { account: Account }) {
       />
 
       <DeadlineAlert deadlines={openDeadlines} />
+
+      <StorageAlert usage={usage} />
 
       {startHere.some((step) => !step.done) && (
         <Card>
@@ -317,6 +325,26 @@ function DeadlineAlert({ deadlines }: { deadlines: RecordItem[] }) {
         {parts.join(" · ")}.{" "}
         <Link href="/dashboard/prazos" prefetch={false}>
           Ver os prazos
+        </Link>
+      </AlertDescription>
+    </Alert>
+  );
+}
+
+/** Aparece a partir de 80% do espaço do plano; antes disso, o número fica só em Uso do plano. */
+function StorageAlert({ usage }: { usage: PlanUsage | null }) {
+  if (!usage || usage.storage_total === null || !nearFull(usage.storage_used, usage.storage_total)) return null;
+  const full = usage.storage_used >= usage.storage_total;
+
+  return (
+    <Alert variant={full ? "destructive" : "default"}>
+      <HardDrive aria-hidden />
+      <AlertTitle>{full ? "O espaço do seu plano encheu" : "O espaço do seu plano está quase cheio"}</AlertTitle>
+      <AlertDescription>
+        {sizeText(usage.storage_used)} de {sizeText(usage.storage_total)} em fotos e arquivos
+        {full ? ", e novos envios ficam bloqueados" : ""}.{" "}
+        <Link href={USAGE_PATH} prefetch={false}>
+          Ver o uso do plano
         </Link>
       </AlertDescription>
     </Alert>

@@ -40,3 +40,5 @@ jobs:
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/checks/sigra_pagamentos.sql
       - name: Conferir os processos da advocacia
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/checks/processos.sql
+      - name: Conferir o uso e os limites
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/checks/uso_e_limites.sql
