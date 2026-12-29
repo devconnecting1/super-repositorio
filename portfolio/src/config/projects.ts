@@ -19,4 +19,9 @@ export const projects: Project[] = [
       "CRM em português com funil de vendas, finanças, agenda e caixa, feito com Next.js e shadcn/ui. Demonstração com dados de exemplo.",
     href: "https://host-sigra.vercel.app",
   },
+  {
+    title: "Semente",
+    description: "Cada palavra vira um desenho: 45 famílias de formas abstratas para ajustar e baixar em SVG ou PNG.",
+    href: "https://host-semente.vercel.app",
+  },
 ];

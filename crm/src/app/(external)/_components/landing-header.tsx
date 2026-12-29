@@ -21,6 +21,13 @@ export function LandingHeader() {
         <Link href="/precos" prefetch={false} className="text-muted-foreground hover:text-foreground py-1 text-sm">
           Planos
         </Link>
+        <Link
+          href="/auth/v2/login"
+          prefetch={false}
+          className="text-muted-foreground hover:text-foreground py-1 text-sm"
+        >
+          Entrar
+        </Link>
         <LandingThemeSwitcher />
       </div>
     </header>

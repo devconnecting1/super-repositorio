@@ -7,7 +7,7 @@
       "name": "matematica-de-maquina",
       "type": "registry:ui",
       "title": "Matemática de Máquina",
-      "description": "Três problemas que um modelo da OpenAI diz ter resolvido, em palavras simples.",
+      "description": "Frações egípcias: um problema que um modelo da OpenAI diz ter resolvido, em palavras simples.",
       "files": [
         {
           "path": "src/components/ui/matematica-de-maquina.tsx",
@@ -16,13 +16,13 @@
       ]
     },
     {
-      "name": "onda-de-pixels",
+      "name": "da-equacao-ao-desenho",
       "type": "registry:ui",
-      "title": "Onda de Pixels",
-      "description": "Uma onda animada em pixel art, em tons de cinza.",
+      "title": "Da Equação ao Desenho",
+      "description": "Curvas em SVG desenhadas a partir de uma conta, que abrem na Semente.",
       "files": [
         {
-          "path": "src/components/ui/onda-de-pixels.tsx",
+          "path": "src/components/ui/da-equacao-ao-desenho.tsx",
           "type": "registry:ui"
         }
       ]

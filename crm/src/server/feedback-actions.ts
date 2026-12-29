@@ -60,6 +60,6 @@ export async function setFeedbackDone(input: z.input<typeof doneSchema>): Promis
     .eq("id", id);
   if (saved.error) return { ok: false, error: "Não consegui salvar. Tente de novo." };
 
-  revalidatePath("/admin/feedback");
+  revalidatePath("/dashboard/admin/feedback");
   return { ok: true };
 }

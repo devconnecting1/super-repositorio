@@ -132,6 +132,9 @@ export async function decideConsent(authorizationId: string, approve: boolean): 
     }
   }
 
+  // Empresa com projeto próprio: a conexão nova precisa chegar lá, senão a IA não enxerga nada.
+  await mirrorCompany(account.companyId);
+
   const approved = await oauth.approveAuthorization(authorizationId, { skipBrowserRedirect: true });
   if (approved.error || !approved.data) backToConsent(authorizationId, "expirou");
   redirect(approved.data.redirect_url);

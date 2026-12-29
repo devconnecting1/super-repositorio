@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
-import { SEGMENTS } from "@/data/segments";
+import { PUBLIC_SEGMENTS } from "@/data/segments";
 import { isClientPath } from "@/lib/access";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
 import { LOGIN_PATH } from "@/lib/auth-paths";
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   if (!(await isSignedIn())) return goTo(LOGIN_PATH);
 
   const form = await request.formData();
-  const segment = SEGMENTS.find((item) => item.id === form.get("segmento"));
+  const segment = PUBLIC_SEGMENTS.find((item) => item.id === form.get("segmento"));
   if (!segment) return goTo("/admin");
 
   // Volta para a tela em que estava, se o segmento novo também a tiver.

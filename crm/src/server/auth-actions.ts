@@ -12,7 +12,7 @@ import { PRESENTATION_COOKIE } from "@/lib/presentation";
 import { SHORT_SESSION_COOKIE } from "@/lib/supabase/config";
 import { createClient, type SupabaseServer } from "@/lib/supabase/server";
 
-import { clearAdminView, clearCompanyCookies, setCompanyCookies } from "./company-cookies";
+import { clearAdminView, clearCompanyCookies, restoreAdminView, setCompanyCookies } from "./company-cookies";
 import { startTrial } from "./trial";
 import { createHash } from "node:crypto";
 
@@ -86,6 +86,7 @@ export async function signUp(input: z.input<typeof signUpSchema>): Promise<AuthR
   cookieStore.delete(SHORT_SESSION_COOKIE);
   cookieStore.delete(PRESENTATION_COOKIE);
   await clearAdminView();
+  await restoreAdminView(data.user?.email);
   await rememberCompany(supabase);
   return { ok: true, next: "boas-vindas" };
 }
@@ -106,6 +107,7 @@ export async function signIn(input: z.input<typeof signInSchema>): Promise<AuthR
   else cookieStore.set(SHORT_SESSION_COOKIE, "1", { path: "/", sameSite: "lax", httpOnly: true });
   cookieStore.delete(PRESENTATION_COOKIE);
   await clearAdminView();
+  await restoreAdminView(email);
   await rememberCompany(supabase);
   return { ok: true, next: "painel" };
 }

@@ -1,6 +1,7 @@
 import {
   Banknote,
   Bitcoin,
+  Bug,
   Calendar,
   ChartBar,
   ChartLine,
@@ -21,6 +22,7 @@ import {
   type LucideIcon,
   Mail,
   MessageSquare,
+  MessageSquareHeart,
   Package,
   Plug,
   ReceiptText,
@@ -74,6 +76,16 @@ export interface NavGroup {
 }
 
 export const sidebarItems: NavGroup[] = [
+  {
+    id: 3,
+    label: "Atender",
+    items: [
+      { id: "errors-admin", title: "Erros", url: "/dashboard/admin/erros", icon: Bug },
+      { id: "feedback-admin", title: "Feedback", url: "/dashboard/admin/feedback", icon: MessageSquareHeart },
+      { id: "billing-admin", title: "Quem pagou", url: "/dashboard/admin/assinaturas", icon: Wallet },
+      { id: "profit-admin", title: "Lucro", url: "/dashboard/admin/lucro", icon: ChartLine },
+    ],
+  },
   {
     id: 1,
     label: "Painéis",
@@ -254,18 +266,6 @@ export const sidebarItems: NavGroup[] = [
         icon: Plug,
       },
       {
-        id: "billing-admin",
-        title: "Quem pagou",
-        url: "/admin/assinaturas",
-        icon: Wallet,
-      },
-      {
-        id: "profit-admin",
-        title: "Lucro",
-        url: "/admin/lucro",
-        icon: ChartLine,
-      },
-      {
         id: "users",
         title: "Usuários",
         url: "/dashboard/users",
@@ -305,3 +305,12 @@ export const sidebarItems: NavGroup[] = [
     ],
   },
 ];
+
+/** O menu completo sem os grupos de modelos que o administrador escondeu. "Diversos" (4) sai junto com "Páginas" (2). */
+export function chosenGroups({ panels, pages }: { panels: boolean; pages: boolean }) {
+  return sidebarItems.filter((group) => {
+    if (group.id === 1) return panels;
+    if (group.id === 2 || group.id === 4) return pages;
+    return true;
+  });
+}

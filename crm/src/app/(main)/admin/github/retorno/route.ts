@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   if (!token) return finish("/admin?erro=github");
 
   // Sem conta no SIGRA, o painel pediria o login, e entrar apaga esta visão: fica na página do administrador.
-  const response = finish((await isSignedIn()) ? "/dashboard/crm" : "/admin");
+  const response = finish((await isSignedIn()) ? "/dashboard/default" : "/admin");
   grantAdminView(response, token);
   return response;
 }

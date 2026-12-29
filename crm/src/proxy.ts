@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { isClientPath, SEGMENT_COOKIE, TEAM_COOKIE } from "@/lib/access";
 import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
+import { isAdminScreen } from "@/lib/admin-menu";
 import { LOGIN_PATH, RETURN_PARAM } from "@/lib/auth-paths";
 import { PRESENTATION_COOKIE } from "@/lib/presentation";
 import { updateSession } from "@/lib/supabase/proxy";
@@ -23,6 +24,9 @@ export async function proxy(request: NextRequest) {
     login.searchParams.set(RETURN_PARAM, query.size > 0 ? `${pathname}?${query}` : pathname);
     return redirectTo(login, response);
   }
+
+  // As telas do administrador conferem o cookie nelas mesmas, e a do código tem que abrir antes dele.
+  if (isAdminScreen(pathname)) return response;
 
   // Autorizar um app de IA vale para qualquer segmento.
   if (pathname.startsWith("/oauth/")) return response;

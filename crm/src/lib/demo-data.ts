@@ -14,7 +14,7 @@ import { type Charge, sampleCharges } from "@/app/(main)/dashboard/cobrancas/_co
 import type { CompanyFile } from "@/app/(main)/dashboard/file-manager/_components/company-data";
 import type { Task } from "@/app/(main)/dashboard/tasks/_components/company-data";
 import { SAMPLE_NAMES } from "@/data/sample-names";
-import { findSegment, type SegmentId } from "@/data/segments";
+import { findSegment, type SegmentId, withDeveloper } from "@/data/segments";
 
 const DAY = 86_400_000;
 const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString();
@@ -34,7 +34,7 @@ const SUBJECTS: Partial<Record<SegmentId, string[]>> = {
 };
 
 /** Quatro a fazer (a primeira atrasada) e a última já concluída. */
-const TASKS: Record<SegmentId, [string, string, string, string, string]> = {
+const TASKS: Record<SegmentId, [string, string, string, string, string]> = withDeveloper({
   loja: [
     "Repor o estoque das mochilas",
     "Ligar para Camila Rocha sobre o pedido",
@@ -112,9 +112,9 @@ const TASKS: Record<SegmentId, [string, string, string, string, string]> = {
     "Revisar os contratos de manutenção",
     "Emitir a nota do mês",
   ],
-};
+});
 
-const FILES: Record<SegmentId, string[]> = {
+const FILES: Record<SegmentId, string[]> = withDeveloper({
   loja: ["Catálogo de verão.pdf", "Pedido do fornecedor.pdf", "Fotos da vitrine.zip"],
   escola: ["Calendário letivo.pdf", "Ficha de matrícula.pdf", "Fotos da formatura.zip"],
   advocacia: ["Procuração - Camila Rocha.pdf", "Contrato de honorários.pdf", "Documentos - Diego Farias.pdf"],
@@ -131,7 +131,7 @@ const FILES: Record<SegmentId, string[]> = {
   oficina: ["Orçamento - picape.pdf", "Fotos da entrada.zip", "Garantia das peças.pdf"],
   assistencia: ["Laudo - notebook.pdf", "Ordem de serviço.pdf", "Fotos do aparelho.zip"],
   outro: ["Proposta comercial.pdf", "Contrato de serviço.pdf", "Portfólio.pdf"],
-};
+});
 
 const TASK_DUE = [-1, 0, 2, 5, -3];
 const FILE_SIZES = [248_000, 3_400_000, 96_000, 1_800_000];

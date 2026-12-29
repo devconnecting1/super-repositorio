@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 import { Separator } from "@/components/ui/separator";
 import { APP_CONFIG } from "@/config/app-config";
 
+import { Closing } from "./_components/closing";
 import { Footer } from "./_components/footer";
+import { HowItWorks } from "./_components/how-it-works";
 import { Intro } from "./_components/intro";
 import { LandingHeader } from "./_components/landing-header";
-import { Overview } from "./_components/overview";
 import { PhonePanel } from "./_components/phone-panel";
 import { Showcase } from "./_components/showcase";
 import styles from "./landing.module.css";
@@ -72,7 +73,9 @@ export default function Home() {
         <Intro />
         <Showcase phonePanel={<PhonePanel />} />
         <Separator />
-        <Overview />
+        <HowItWorks />
+        <Separator />
+        <Closing />
         <Separator />
         <Footer />
       </div>
