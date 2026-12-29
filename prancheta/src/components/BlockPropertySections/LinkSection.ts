@@ -5,7 +5,6 @@ import { linkablePages } from "@/data/allWebPages";
 import useCanvasStore from "@/stores/canvasStore";
 import { BuilderPage } from "@/types/doctypes";
 import blockController from "@/utils/blockController";
-import { Switch } from "frappe-ui";
 import { computed } from "vue";
 import { __ } from "@/translation";
 
@@ -169,21 +168,6 @@ const linkSectionProperties = [
 		},
 		searchKeyWords: "Link, Target, Opens in, OpensIn, Opens In, New Tab",
 		condition: hasHref,
-	},
-	{
-		component: Switch,
-		getProps: () => {
-			return {
-				label: __("Track Clicks"),
-				size: "sm",
-				class: "[&_label]:text-xs [&_label]:text-ink-gray-6 [&_label]:font-normal",
-				modelValue: blockController.isClickTrackingEnabled(),
-			};
-		},
-		searchKeyWords: "Track, Clicks, Tracking, Analytics, CTR, Click Tracking",
-		events: {
-			"update:modelValue": (val: boolean) => blockController.toggleClickTracking(val),
-		},
 	},
 ];
 

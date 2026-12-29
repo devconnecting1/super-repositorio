@@ -94,7 +94,7 @@
 
 		<div class="mt-auto">
 			<div class="p-2">
-				<SidebarCollapseToggle />
+				<SidebarToggle />
 			</div>
 		</div>
 	</Sidebar>
@@ -118,7 +118,6 @@ import {
 	ScrollArea,
 	Sidebar,
 	SidebarHeader,
-	SidebarCollapseToggle,
 	SidebarHeaderProps,
 	SidebarItem,
 	SidebarLabel,

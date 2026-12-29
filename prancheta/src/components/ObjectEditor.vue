@@ -129,6 +129,15 @@ const deleteObjectKey = (key: string) => {
 
 const objectEditor = ref<HTMLElement | null>(null);
 
+// aceita um objeto em JSON ou escrito como JavaScript simples, sem executar o que foi colado
+const parseObject = (source: string) =>
+	JSON.parse(
+		source
+			.replace(/'([^'\\]*)'/g, (_, value: string) => JSON.stringify(value))
+			.replace(/([{,]\s*)([A-Za-z_$][\w$-]*)\s*:/g, '$1"$2":')
+			.replace(/,\s*}/g, "}"),
+	);
+
 const pasteObj = (e: ClipboardEvent) => {
 	const text = e.clipboardData?.getData("text/plain");
 	if (text) {
@@ -138,7 +147,7 @@ const pasteObj = (e: ClipboardEvent) => {
 		try {
 			const objString = text.match(/{[^{}]+}/)?.[0];
 			if (!objString) throw new Error("Invalid object");
-			const obj = new Function("return " + objString)();
+			const obj = parseObject(objString);
 			if (typeof obj === "object") {
 				for (const [key, value] of Object.entries(obj)) {
 					map.set(key, value as string);

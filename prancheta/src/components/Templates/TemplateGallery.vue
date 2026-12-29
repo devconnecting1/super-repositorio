@@ -21,7 +21,7 @@
 					<div class="flex items-center justify-between">
 						<h2 class="text-xl-semibold leading-none text-ink-gray-9">{{ heading }}</h2>
 						<Button
-							v-if="activeGroup"
+							v-if="activeGroup && activeGroup.pages.length > 1"
 							variant="subtle"
 							:loading="importingAll"
 							icon-left="lucide-copy-plus"

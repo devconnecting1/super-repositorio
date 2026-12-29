@@ -5,6 +5,7 @@
 			v-if="html"
 			:srcdoc="html"
 			sandbox=""
+			scrolling="no"
 			loading="lazy"
 			tabindex="-1"
 			aria-hidden="true"

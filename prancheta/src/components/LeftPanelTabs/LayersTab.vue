@@ -10,7 +10,7 @@
 					'size-3',
 				]"
 				aria-hidden="true" />
-			{{ canvasStore.activeCanvas?.activeBreakpoint }}
+			{{ breakpointName(canvasStore.activeCanvas?.activeBreakpoint) }}
 		</span>
 		<BlockLayers
 			class="block-layers w-fit min-w-full pr-3"
@@ -32,6 +32,7 @@
 	</div>
 </template>
 <script setup lang="ts">
+import { __ } from "@/translation";
 import type Block from "@/block";
 import BlockLayers from "@/components/BlockLayers.vue";
 import PagesSection from "@/components/LeftPanelTabs/PagesSection.vue";
@@ -45,6 +46,9 @@ const builderStore = useBuilderStore();
 const canvasStore = useCanvasStore();
 // unfiled pages have no folder to list, so they show only the layers
 const pageStore = usePageStore();
+
+const breakpointName = (name?: string) =>
+	__(name === "mobile" ? "Mobile" : name === "tablet" ? "Tablet" : "Desktop");
 
 const pageLayers = ref<InstanceType<typeof BlockLayers> | null>(null);
 const componentLayers = ref<InstanceType<typeof BlockLayers> | null>(null);

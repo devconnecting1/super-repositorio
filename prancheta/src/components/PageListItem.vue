@@ -21,7 +21,7 @@
 								</p>
 							</div>
 						</div>
-						<UseTimeAgo v-slot="{ timeAgo }" :time="timestamp">
+						<UseTimeAgo v-slot="{ timeAgo }" :time="timestamp" :messages="timeAgoMessages">
 							<PageStatusLine
 								:time="sortedByCreation ? __('Created {0}', [timeAgo]) : __('Edited {0}', [timeAgo])" />
 						</UseTimeAgo>
@@ -49,6 +49,7 @@ import PageStatusLine from "@/components/PageStatusLine.vue";
 import PageThumb from "@/components/PageThumb.vue";
 import { pageHtml } from "@/local/files";
 import { BuilderPage } from "@/types/doctypes";
+import { timeAgoMessages } from "@/utils/timeAgo";
 import { UseTimeAgo } from "@vueuse/components";
 import { computed } from "vue";
 

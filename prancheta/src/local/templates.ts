@@ -104,7 +104,7 @@ function bio(): RenderBlock {
 function studio(): RenderBlock {
 	const { text, box, button, body } = builder("est");
 	const service = (title: string, description: string) =>
-		box("serviço", { background: "#ffffff", borderRadius: "14px", gap: "8px", paddingTop: "24px", paddingBottom: "24px", paddingLeft: "22px", paddingRight: "22px", width: "100%" }, [
+		box("serviço", { flexShrink: 1, minWidth: 0, background: "#ffffff", borderRadius: "14px", gap: "8px", paddingTop: "24px", paddingBottom: "24px", paddingLeft: "22px", paddingRight: "22px", width: "100%" }, [
 			text("h3", title, { color: "#171717", fontSize: "19px", fontWeight: "600" }),
 			text("p", description, { color: "#525252", fontSize: "15px" }),
 		]);
@@ -164,7 +164,7 @@ function menu(): RenderBlock {
 function services(): RenderBlock {
 	const { text, box, button, body } = builder("ofi");
 	const step = (number: string, title: string, description: string) =>
-		box("passo", { borderColor: "#dbe4ee", borderStyle: "solid", borderWidth: "1px", borderRadius: "14px", gap: "8px", width: "100%", paddingTop: "22px", paddingBottom: "22px", paddingLeft: "20px", paddingRight: "20px" }, [
+		box("passo", { flexShrink: 1, minWidth: 0, borderColor: "#dbe4ee", borderStyle: "solid", borderWidth: "1px", borderRadius: "14px", gap: "8px", width: "100%", paddingTop: "22px", paddingBottom: "22px", paddingLeft: "20px", paddingRight: "20px" }, [
 			text("p", number, { color: "#1d4ed8", fontSize: "14px", fontWeight: "700" }),
 			text("h3", title, { color: "#0f172a", fontSize: "18px", fontWeight: "600" }),
 			text("p", description, { color: "#475569", fontSize: "15px" }),

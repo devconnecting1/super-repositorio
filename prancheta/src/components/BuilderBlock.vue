@@ -291,7 +291,11 @@ const styles = computed(() => {
 
 	// escape space in font family
 	if (styleMap.fontFamily && typeof styleMap.fontFamily === "string") {
-		styleMap.fontFamily = (styleMap.fontFamily as string).replace(/ /g, "\\ ");
+		// desfaz o que já veio escapado antes de escapar, para a barra não passar solta para o CSS
+		styleMap.fontFamily = (styleMap.fontFamily as string)
+			.replace(/\\ /g, " ")
+			.replace(/\\/g, "\\\\")
+			.replace(/ /g, "\\ ");
 	}
 
 	Object.keys(styleMap).forEach((key) => {

@@ -2,7 +2,6 @@
 import { createApi, type Api } from "./api";
 import { indexedDbPersistence, LocalDatabase, memoryPersistence } from "./db";
 import { seed } from "./seed";
-import { installLocalServer } from "./server";
 
 export let database: LocalDatabase;
 /** falso quando o navegador não deixa guardar nada: tudo some ao fechar a aba */
@@ -24,5 +23,3 @@ async function start(): Promise<Api> {
 }
 
 export const ready = start();
-
-installLocalServer(ready);

@@ -11,7 +11,7 @@
 					<p class="text-base-medium truncate text-ink-gray-7 group-hover:text-ink-gray-9">
 						{{ page.page_title || page.page_name }}
 					</p>
-					<UseTimeAgo v-slot="{ timeAgo }" :time="timestamp">
+					<UseTimeAgo v-slot="{ timeAgo }" :time="timestamp" :messages="timeAgoMessages">
 						<PageStatusLine
 							class="mt-1"
 							:time="sortedByCreation ? __('Created {0}', [timeAgo]) : __('Edited {0}', [timeAgo])" />
@@ -40,6 +40,7 @@ import PageStatusLine from "@/components/PageStatusLine.vue";
 import PageThumb from "@/components/PageThumb.vue";
 import { pageHtml } from "@/local/files";
 import { BuilderPage } from "@/types/doctypes";
+import { timeAgoMessages } from "@/utils/timeAgo";
 import { UseTimeAgo } from "@vueuse/components";
 import { computed } from "vue";
 
