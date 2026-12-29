@@ -5,7 +5,7 @@ import { Check, Minus } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MAX_FILE_BYTES } from "@/lib/files";
 import type { PlanSegment } from "@/lib/plan-segments";
-import { CUSTOM_PLAN, PLAN_ADDS, PLANS, type Plan } from "@/lib/plans";
+import { CUSTOM_PLAN, PLAN_ADDS, PLANS, type Plan, SPACE_ON_SITE } from "@/lib/plans";
 import { sizeText } from "@/lib/storage";
 import { formatCurrency } from "@/lib/utils";
 
@@ -44,15 +44,15 @@ function groups(segment: PlanSegment): Group[] {
       ],
     },
     uploads && {
-      title: "Espaço",
+      title: SPACE_ON_SITE ? "Espaço" : "Fotos e arquivos",
       rows: [
-        { label: "Fotos e arquivos", cells: each((plan) => amount(plan.storageGb, " GB")) },
+        SPACE_ON_SITE && { label: "Fotos e arquivos", cells: each((plan) => amount(plan.storageGb, " GB")) },
         segment.photos && { label: "Fotos por imóvel", cells: each((plan) => amount(plan.photos)) },
         segment.photos && {
           label: "Vídeo por imóvel, pelo YouTube",
           cells: each((plan) => (plan.video ? "1" : false)),
         },
-        { label: "Downloads por mês", cells: each((plan) => amount(plan.downloadGb, " GB")) },
+        SPACE_ON_SITE && { label: "Downloads por mês", cells: each((plan) => amount(plan.downloadGb, " GB")) },
         segment.files && { label: "Tamanho de cada arquivo", cells: each(() => `Até ${sizeText(MAX_FILE_BYTES)}`) },
       ].filter((row) => typeof row === "object"),
     },

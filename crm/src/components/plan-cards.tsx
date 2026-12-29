@@ -14,7 +14,16 @@ import { APP_CONFIG } from "@/config/app-config";
 import type { SegmentId } from "@/data/segments";
 import { MAX_FILE_BYTES } from "@/lib/files";
 import type { PlanSegment } from "@/lib/plan-segments";
-import { type AnyPlanId, CUSTOM_PLAN, PLAN_ADDS, PLANS, type Plan, type PlanId, seatsLabel } from "@/lib/plans";
+import {
+  type AnyPlanId,
+  CUSTOM_PLAN,
+  PLAN_ADDS,
+  PLANS,
+  type Plan,
+  type PlanId,
+  SPACE_ON_SITE,
+  seatsLabel,
+} from "@/lib/plans";
 import { sizeText } from "@/lib/storage";
 import { formatCurrency } from "@/lib/utils";
 
@@ -66,11 +75,15 @@ function limits(index: number, segment: PlanSegment): Line[] {
   const video = plan.video ? { text: "1 vídeo por imóvel", icon: ArrowUp } : { text: "Sem vídeo", icon: Minus };
 
   return [
-    uploads && line("storageGb", (value) => `${value} GB para fotos e arquivos`, "Fotos e arquivos sob medida", " GB"),
+    SPACE_ON_SITE &&
+      uploads &&
+      line("storageGb", (value) => `${value} GB para fotos e arquivos`, "Fotos e arquivos sob medida", " GB"),
     segment.photos && line("photos", (value) => `${value} fotos por imóvel`, "Fotos por imóvel sob medida"),
     // O vídeo aparece onde muda: falta no primeiro, entra no segundo e não se repete depois.
     segment.photos && plan.video !== before?.video && video,
-    uploads && line("downloadGb", (value) => `${value} GB de downloads por mês`, "Downloads sob medida", " GB"),
+    SPACE_ON_SITE &&
+      uploads &&
+      line("downloadGb", (value) => `${value} GB de downloads por mês`, "Downloads sob medida", " GB"),
     !before && segment.files && { text: `Arquivos de até ${sizeText(MAX_FILE_BYTES)} cada`, icon: Check },
   ].filter((item) => typeof item === "object");
 }

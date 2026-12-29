@@ -4,11 +4,17 @@
 
 export type Feature = "cobranca";
 
+/**
+ * O espaço e os downloads de cada plano só aparecem nos cartões e na tabela quando cada cliente
+ * tiver o próprio servidor. Até lá o site não promete esses números; o limite do banco continua valendo.
+ */
+export const SPACE_ON_SITE = false;
+
 export const PLANS = [
   {
     id: "essencial",
     name: "Essencial",
-    price: 429.9,
+    price: 299.9,
     summary: "Para quem trabalha sozinho.",
     seats: 1,
     photos: 5,
@@ -21,7 +27,7 @@ export const PLANS = [
   {
     id: "profissional",
     name: "Profissional",
-    price: 599.9,
+    price: 449.9,
     summary: "Para uma equipe pequena.",
     seats: 3,
     photos: 10,
@@ -34,7 +40,7 @@ export const PLANS = [
   {
     id: "avancado",
     name: "Avançado",
-    price: 899.9,
+    price: 649.9,
     summary: "Para uma equipe que está crescendo.",
     seats: 5,
     photos: 25,
@@ -76,7 +82,7 @@ export interface Plan {
   storageGb: number | null;
   /** Downloads por mês. O SIGRA não barra: acompanha, porque a franquia é dividida com os outros clientes. */
   downloadGb: number | null;
-  /** O tamanho do servidor de cada cliente: "Padrão" é o Micro do Supabase, "Reforçado" é o Small. */
+  /** O tamanho do servidor de cada cliente na Contabo: "Padrão" é o Cloud VPS 4, "Reforçado" é o VPS 6. */
   performance: "Padrão" | "Reforçado" | "Sob medida";
   features: readonly Feature[];
 }
