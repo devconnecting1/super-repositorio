@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { APP_CONFIG } from "@/config/app-config";
 import { PUBLIC_SEGMENTS, type Segment } from "@/data/segments";
 import { clientMenu } from "@/lib/access";
@@ -46,8 +48,13 @@ export function HowItWorks() {
         </ol>
         {process.env.SIGRA_GOOGLE && (
           <p className="text-muted-foreground text-sm leading-6">
-            Quem quiser liga a própria conta Google: os compromissos vão para a Google Agenda e os e-mails escritos no
-            SIGRA saem pelo Gmail.
+            Quem quiser liga a própria conta Google. Com a Google Agenda, os compromissos do SIGRA vão para a sua agenda
+            e os eventos dela aparecem no SIGRA. Com o Gmail, os e-mails que você escreve no SIGRA saem pelo seu
+            endereço, e o SIGRA não lê a sua caixa de entrada.{" "}
+            <Link href="/privacidade" className="underline underline-offset-4">
+              Veja como o SIGRA usa esses dados
+            </Link>
+            .
           </p>
         )}
       </section>

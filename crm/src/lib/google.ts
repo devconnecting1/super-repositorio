@@ -17,6 +17,8 @@ interface GoogleServiceInfo {
   description: string;
   /** Os acessos em palavras simples, como aparecem na tela. */
   access: string[];
+  /** O que o SIGRA guarda do que passa pelo Google, dito na tela antes de a pessoa conectar. */
+  keeps: string;
 }
 
 export const GOOGLE_SERVICES: Record<GoogleService, GoogleServiceInfo> = {
@@ -29,6 +31,7 @@ export const GOOGLE_SERVICES: Record<GoogleService, GoogleServiceInfo> = {
       "Ver o endereço de e-mail da conta, para mostrar qual está conectada.",
       "Ver, criar, alterar e excluir eventos das suas agendas. O SIGRA só altera e exclui os compromissos que ele mesmo criou.",
     ],
+    keeps: "Os eventos da sua agenda são lidos na hora, aparecem só para você e não são guardados.",
   },
   gmail: {
     name: "Gmail",
@@ -38,6 +41,7 @@ export const GOOGLE_SERVICES: Record<GoogleService, GoogleServiceInfo> = {
       "Ver o endereço de e-mail da conta, para mostrar qual está conectada.",
       "Enviar e-mails em seu nome. O SIGRA não lê, não apaga e não vê a sua caixa de entrada.",
     ],
+    keeps: "O destinatário, o assunto, o texto e a data do que sai pelo SIGRA ficam no registro da sua empresa.",
   },
 };
 
