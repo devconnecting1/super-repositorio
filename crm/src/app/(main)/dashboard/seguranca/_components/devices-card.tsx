@@ -29,14 +29,11 @@ import { SettingsSection } from "../../_components/settings/settings-form";
 
 const UNKNOWN = "Aparelho ainda não identificado";
 
+/** O começo do rótulo diz o tipo de aparelho ("Celular · Chrome · Android"). */
+const ICONS = { Celular: Smartphone, Tablet, Computador: Monitor };
+
 function DeviceIcon({ label }: { label: string }) {
-  const Icon = label.startsWith("Celular")
-    ? Smartphone
-    : label.startsWith("Tablet")
-      ? Tablet
-      : label.startsWith("Computador")
-        ? Monitor
-        : MonitorSmartphone;
+  const Icon = ICONS[label.split(" ")[0] as keyof typeof ICONS] ?? MonitorSmartphone;
   return <Icon aria-hidden />;
 }
 
@@ -119,8 +116,8 @@ export function DevicesCard({ devices }: { devices: Device[] | null }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Encerrar este acesso?</AlertDialogTitle>
             <AlertDialogDescription>
-              {ending && (ending.label || UNKNOWN)}, último acesso em {ending?.lastSeen}. Para voltar, será preciso entrar de novo
-              com a senha.
+              {ending && (ending.label || UNKNOWN)}, último acesso em {ending?.lastSeen}. Para voltar, será preciso
+              entrar de novo com a senha.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

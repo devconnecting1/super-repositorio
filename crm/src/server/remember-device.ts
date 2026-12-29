@@ -1,10 +1,10 @@
-import { createHash } from "node:crypto";
-
 import type { NextRequest, NextResponse } from "next/server";
 
 import { requestDevice } from "@/lib/request-device";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Login } from "@/lib/supabase/proxy";
+
+import { createHash } from "node:crypto";
 
 /** Marca o que já foi anotado, para não gravar a cada página. */
 const DEVICE_COOKIE = "sigra-aparelho";
