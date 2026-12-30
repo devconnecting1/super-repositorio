@@ -17,6 +17,13 @@ export default defineConfig({
 	build: {
 		chunkSizeWarningLimit: 3000,
 		target: "es2022",
+		rolldownOptions: {
+			// p.html mostra as páginas publicadas, sem carregar o editor
+			input: {
+				main: path.resolve(import.meta.dirname, "index.html"),
+				publicado: path.resolve(import.meta.dirname, "p.html"),
+			},
+		},
 	},
 	resolve: {
 		dedupe: ["prosemirror-model", "prosemirror-view", "prosemirror-state", "prosemirror-transform"],

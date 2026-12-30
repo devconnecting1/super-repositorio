@@ -1,3 +1,4 @@
+import { inertBody } from "@/utils/safeHtml";
 import Block from "@/block";
 import useCanvasStore from "@/stores/canvasStore";
 import { __ } from "@/translation";
@@ -59,11 +60,7 @@ function getTextContent(html: string | null) {
 	if (!html || !isHTMLString(html)) {
 		return html || "";
 	}
-	const tmp = document.createElement("div");
-	tmp.innerHTML = html || "";
-	const textContent = tmp.textContent || tmp.innerText || "";
-	tmp.remove();
-	return textContent;
+	return inertBody(html).textContent || "";
 }
 
 function isHTMLString(str: string) {

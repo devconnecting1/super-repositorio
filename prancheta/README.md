@@ -1,7 +1,8 @@
 # Prancheta
 
 Monte páginas arrastando blocos, veja como ficam no computador, no tablet e no celular e baixe o HTML pronto.
-Funciona inteiro no navegador: não tem servidor, cadastro nem banco de dados.
+O editor funciona inteiro no navegador, sem cadastro. Quem tem uma conta liberada também publica a página
+em um endereço, com formulários, usando o [Supabase](supabase/README.md).
 
 ## O que funciona
 
@@ -10,16 +11,17 @@ Funciona inteiro no navegador: não tem servidor, cadastro nem banco de dados.
 - Várias páginas, organizadas em pastas.
 - Baixar a página em um arquivo HTML que funciona em qualquer hospedagem.
 - Exportar e importar uma cópia de tudo.
+- Publicar a página em `/p/<endereço>`, com as respostas dos formulários guardadas (só contas liberadas).
 
-## O que não funciona sem servidor
+## O que ainda não faz
 
-- Publicar em um endereço próprio, domínio, redirecionamentos e estatísticas.
-- Dados dinâmicos, envio de formulários e scripts de servidor.
-- Login, várias pessoas na mesma conta e histórico de versões.
+- Domínio próprio, redirecionamentos e estatísticas.
+- Dados dinâmicos e scripts de servidor.
+- Cadastro aberto, várias pessoas na mesma conta e histórico de versões.
 - Assistente de inteligência artificial e plugins.
 
 As páginas ficam salvas só no navegador de quem usa (IndexedDB). Limpar os dados do site apaga tudo, então
-vale exportar uma cópia de vez em quando.
+vale exportar uma cópia de vez em quando. Para o Supabase só vai o que for publicado.
 
 ## Rodar
 

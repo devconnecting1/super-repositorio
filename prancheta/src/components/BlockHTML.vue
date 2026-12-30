@@ -10,6 +10,7 @@
 <script setup lang="ts">
 import type Block from "@/block";
 import { BlockValueResolver } from "@/utils/blockValueResolver";
+import { canvasHtml } from "@/utils/safeHtml";
 import { scopeStyles } from "@/utils/scopeStyles";
 import { computed, ref, useId } from "vue";
 
@@ -37,7 +38,7 @@ const html = computed(() => {
 	}
 	return `
 		<div class="absolute top-0 bottom-0 right-0 left-0"></div>
-		${scopeStyles(content || "", `[data-html-scope="${scopeId}"]`)}
+		${scopeStyles(canvasHtml(content || ""), `[data-html-scope="${scopeId}"]`)}
 	`;
 });
 

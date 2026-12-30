@@ -42,6 +42,7 @@
 	</teleport>
 </template>
 <script setup lang="ts">
+import { canvasAttributes } from "@/utils/safeHtml";
 import type Block from "@/block";
 import { builderSettings } from "@/data/builderSettings";
 import useBuilderStore from "@/stores/builderStore";
@@ -245,7 +246,9 @@ const attributes = computed(() => {
 		attribs.readonly = true;
 	}
 
-	return attribs;
+	// os atributos do bloco podem ter vindo de fora; os ouvintes passados pelo próprio editor continuam
+	const listeners = Object.fromEntries(Object.entries(attrs).filter(([name]) => name.startsWith("on")));
+	return { ...canvasAttributes(attribs), ...listeners };
 });
 
 const canvasProps = !props.preview ? (inject("canvasProps") as CanvasProps) : null;
