@@ -33,6 +33,8 @@ export interface AiStatus {
   /** As etapas e origens que o dono escreveu; null vale as do segmento. */
   stages?: unknown;
   origins?: unknown;
+  /** As mensagens de WhatsApp do dono, quando a IA vê os clientes. */
+  ready_messages?: unknown;
   role: string;
   name: string;
   email: string;
@@ -77,14 +79,18 @@ const NO_DELETE = ["ver", "criar", "alterar"] as const;
 const screen = (name: string) => `/dashboard/${name}`;
 
 export const AI_MODULES: Record<AiModuleKey, AiModuleInfo> = {
-  clientes: { url: screen("clientes"), ops: ALL, change: "editar o cadastro e registrar contato" },
+  clientes: {
+    url: screen("clientes"),
+    ops: ALL,
+    change: "editar o cadastro, registrar contato e marcar quem não fechou",
+  },
   imoveis: { url: screen("imoveis"), ops: ALL, change: "editar o cadastro e a situação" },
   visitas: { url: screen("visitas"), ops: ALL, change: "remarcar" },
   atendimentos: { url: screen("atendimentos"), ops: ALL, change: "remarcar" },
   contratos: { url: screen("contratos"), ops: ALL, change: "editar o cadastro e a situação" },
   matriculas: { url: screen("matriculas"), ops: ALL, change: "editar o cadastro e a situação" },
   turmas: { url: screen("turmas"), ops: ALL, change: "editar o cadastro e a situação" },
-  processos: { url: screen("processos"), ops: ALL, change: "editar o cadastro e a situação" },
+  processos: { url: screen("processos"), ops: ALL, change: "editar o processo e anotar andamentos" },
   prazos: { url: screen("prazos"), ops: ALL, change: "editar o prazo e a situação" },
   pedidos: { url: screen("pedidos"), ops: NO_DELETE, change: "mudar a etapa" },
   orcamentos: { url: screen("orcamentos"), ops: NO_DELETE, change: "mudar a etapa" },
@@ -130,9 +136,15 @@ export function cleanPermissions(input: AiPermissions): AiPermissions {
   );
 }
 
+/** As mesmas operações em todos os módulos; o que um módulo não faz fica de fora. */
+export function presetPermissions(modules: Pick<CompanyModule, "key">[], ops: readonly AiOp[]): AiPermissions {
+  const chosen = Object.fromEntries(ops.map((op) => [op, true]));
+  return cleanPermissions(Object.fromEntries(modules.map(({ key }) => [key, chosen])));
+}
+
 /** O ponto de partida de quem liga a IA: ver tudo o que a empresa tem, sem mudar nada. */
 export function readOnlyPermissions(modules: Pick<CompanyModule, "key">[]): AiPermissions {
-  return cleanPermissions(Object.fromEntries(modules.map(({ key }) => [key, { ver: true }])));
+  return presetPermissions(modules, ["ver"]);
 }
 
 /** Só o que vale mesmo: módulo da empresa, operação existente, IA ligada. */

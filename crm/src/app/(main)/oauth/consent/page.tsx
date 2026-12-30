@@ -166,7 +166,8 @@ export default async function Page({
               )}
             </div>
             <p className="text-muted-foreground text-sm">
-              O que ele ler vai para a empresa do app e segue as regras dela. Volta para{" "}
+              Este é o máximo: um endereço só de leitura, ou só de algumas partes, recebe menos. O que ele ler vai para
+              a empresa do app e segue as regras dela. Volta para{" "}
               <strong className="text-foreground">{app.host}</strong>. Só permita se foi você que começou esta conexão
               agora.
             </p>

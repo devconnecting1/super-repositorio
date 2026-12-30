@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Copy, Unplug } from "lucide-react";
+import { Unplug } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -18,7 +18,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useAccount } from "@/lib/account-context.client";
@@ -31,6 +30,7 @@ import {
   type CompanyModule,
   cleanPermissions,
   companyModules,
+  presetPermissions,
   readOnlyPermissions,
 } from "@/lib/ai";
 import { formatWhen } from "@/lib/brazil-date";
@@ -39,6 +39,14 @@ import type { AiConnectionView, AiLogView, AiPageData } from "@/server/ai/page-d
 import { disconnectAi, saveAiSettings } from "@/server/ai-actions";
 
 import { SettingsActions, SettingsPanel, SettingsSection } from "../../_components/settings/settings-form";
+import { ConnectApp } from "./connect-app";
+
+/** Preenche a tabela de uma vez; só vale depois de salvar. */
+const PRESETS: { name: string; ops: readonly AiOp[] }[] = [
+  { name: "Só ver", ops: ["ver"] },
+  { name: "Criar e alterar (recomendado)", ops: ["ver", "criar", "alterar"] },
+  { name: "Tudo, com excluir", ops: AI_OPS },
+];
 
 const DID: Record<AiLogView["op"], string> = { criar: "Criou", alterar: "Alterou", excluir: "Excluiu" };
 
@@ -54,7 +62,13 @@ export function AiSettings({ data, address }: { data: AiPageData; address: strin
   return (
     <SettingsPanel>
       <Permissions data={data} modules={modules} isOwner={isOwner} presentation={account.presentation === true} />
-      <HowToConnect address={address} enabled={data.enabled} />
+      <ConnectApp
+        account={account}
+        address={address}
+        enabled={data.enabled}
+        permissions={data.permissions}
+        modules={modules}
+      />
       <Connections connections={data.connections} isOwner={isOwner} />
       <History log={data.log} isOwner={isOwner} />
     </SettingsPanel>
@@ -109,7 +123,7 @@ function Permissions({
     <>
       <SettingsSection
         title="Usar IA no SIGRA"
-        description="Você usa o Claude ou o ChatGPT da sua própria conta. O SIGRA não cobra a mais por isso."
+        description="Você usa a IA da sua própria conta, como o Claude ou o ChatGPT. O SIGRA não cobra a mais por isso."
       >
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-4 rounded-lg border p-3">
@@ -117,7 +131,8 @@ function Permissions({
             <Switch id="ai-enabled" checked={enabled} disabled={locked} onCheckedChange={switchAi} />
           </div>
           <p className="text-muted-foreground text-sm">
-            O que a IA ler é enviado à empresa do app (Anthropic, no Claude; OpenAI, no ChatGPT) e segue as regras dela.
+            O que a IA ler é enviado à empresa do app (Anthropic, no Claude; OpenAI, no ChatGPT; Google, no Gemini) e
+            segue as regras dela.
           </p>
           {!isOwner && <p className="text-muted-foreground text-sm">Só o dono da conta muda o que a IA pode fazer.</p>}
         </div>
@@ -173,14 +188,27 @@ function Permissions({
             </table>
           </div>
           {isOwner && (
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap gap-2">
+                {PRESETS.map((preset) => (
+                  <Button
+                    key={preset.name}
+                    variant="outline"
+                    size="sm"
+                    disabled={locked || !enabled}
+                    onClick={() => setChosen(presetPermissions(modules, preset.ops))}
+                  >
+                    {preset.name}
+                  </Button>
+                ))}
+              </div>
+              <p className="text-muted-foreground text-sm">
+                Para a IA cuidar do dia a dia, use “Criar e alterar” e salve. Excluir não dá para desfazer.
+              </p>
+            </div>
+          )}
+          {isOwner && (
             <SettingsActions>
-              <Button
-                variant="outline"
-                disabled={locked || !enabled}
-                onClick={() => setChosen(readOnlyPermissions(modules))}
-              >
-                Só ver
-              </Button>
               <Button
                 disabled={locked || !enabled}
                 onClick={() => save({ enabled, permissions: chosen }, "Permissões salvas.")}
@@ -192,55 +220,6 @@ function Permissions({
         </div>
       </SettingsSection>
     </>
-  );
-}
-
-function HowToConnect({ address, enabled }: { address: string; enabled: boolean }) {
-  function copy() {
-    navigator.clipboard.writeText(address).then(
-      () => toast.success("Endereço copiado."),
-      () => toast.error("Não consegui copiar. Selecione e copie."),
-    );
-  }
-
-  return (
-    <SettingsSection title="Como conectar" description="Cada pessoa conecta o app de IA dela, com o próprio login.">
-      <div className="flex flex-col gap-4">
-        <div className="flex gap-2">
-          <Input readOnly value={address} aria-label="Endereço para o app de IA" onFocus={(e) => e.target.select()} />
-          <Button variant="outline" onClick={copy}>
-            <Copy aria-hidden data-icon="inline-start" />
-            Copiar
-          </Button>
-        </div>
-        {!enabled && <p className="text-muted-foreground text-sm">Ligue a IA acima antes de conectar.</p>}
-        <div className="flex flex-col gap-1 text-sm">
-          <p className="font-medium">Claude</p>
-          <ol className="text-muted-foreground list-decimal pl-5">
-            <li className="break-words">Abra claude.ai/customize/connectors.</li>
-            <li>Toque em “+ Add”, depois em “Add custom connector”, e cole o endereço.</li>
-            <li>Continue com o login OAuth, adicione, entre no SIGRA e permita.</li>
-          </ol>
-          <p className="text-muted-foreground">
-            Vale em todos os planos; o grátis aceita um conector. Em plano de equipe, o dono da organização adiciona
-            primeiro e cada pessoa só toca em Connect.
-          </p>
-        </div>
-        <div className="flex flex-col gap-1 text-sm">
-          <p className="font-medium">ChatGPT, pelo navegador</p>
-          <ol className="text-muted-foreground list-decimal pl-5">
-            <li>Abra chatgpt.com/plugins.</li>
-            <li>Toque no botão de mais e em “Add custom MCP server”.</li>
-            <li>Dê um nome, cole o endereço em “Server URL” e escolha OAuth.</li>
-            <li>Aceite o aviso, crie, entre no SIGRA e permita.</li>
-          </ol>
-          <p className="text-muted-foreground">
-            No ChatGPT, criar e alterar depende do plano: Business, Enterprise e Edu liberam; no Plus e no Pro pode
-            ficar só para consulta.
-          </p>
-        </div>
-      </div>
-    </SettingsSection>
   );
 }
 
