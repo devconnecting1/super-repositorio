@@ -67,7 +67,7 @@ begin
 exception when foreign_key_violation then null;
 end $$;
 
--- 4. Um app de IA não vê nem grava andamentos.
+-- 4. Um app de IA sem conexão liberada não vê nem grava andamentos.
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","client_id":"30000000-0000-0000-0000-0000000000c1"}',
   true);
@@ -75,7 +75,7 @@ select set_config('request.jwt.claims',
 do $$
 begin
   if (select count(*) from public.record_notes) <> 0 then
-    raise exception 'FALHOU: o app de IA viu os andamentos';
+    raise exception 'FALHOU: o app de IA sem permissão viu os andamentos';
   end if;
 end $$;
 
@@ -84,9 +84,60 @@ begin
   insert into public.record_notes (company_id, record_id, body)
   select company_id, '10000000-0000-0000-0000-0000000000a1', 'Anotado por um app'
   from public.company_members where user_id = '00000000-0000-0000-0000-0000000000a1';
-  raise exception 'FALHOU: o app de IA gravou um andamento';
+  raise exception 'FALHOU: o app de IA sem permissão gravou um andamento';
 exception when insufficient_privilege then null;
 end $$;
+
+-- 4b. Com Processos liberado para ver e alterar, o app vê, anota (só em processo) e não apaga.
+reset role;
+insert into public.ai_settings (company_id, enabled, permissions)
+select company_id, true, '{"processos":{"ver":true,"criar":false,"alterar":true,"excluir":false}}'::jsonb
+from public.company_members where user_id = '00000000-0000-0000-0000-0000000000a1';
+insert into public.ai_connections (company_id, user_id, client_id, client_name)
+select company_id, user_id, '30000000-0000-0000-0000-0000000000c1', 'App de teste'
+from public.company_members where user_id = '00000000-0000-0000-0000-0000000000a1';
+set local role authenticated;
+
+do $$
+begin
+  if (select count(*) from public.record_notes) <> 1 then
+    raise exception 'FALHOU: o app de IA com permissão não viu o andamento';
+  end if;
+  if public.ai_status() -> 'ready_messages' is null then
+    raise exception 'FALHOU: o estado da IA não traz o campo das mensagens';
+  end if;
+end $$;
+
+insert into public.record_notes (company_id, record_id, body)
+select company_id, '10000000-0000-0000-0000-0000000000a1', 'Petição protocolada.'
+from public.company_members where user_id = '00000000-0000-0000-0000-0000000000a1';
+
+do $$
+begin
+  insert into public.record_notes (company_id, record_id, body)
+  select company_id, '20000000-0000-0000-0000-0000000000a1', 'Anotado num prazo'
+  from public.company_members where user_id = '00000000-0000-0000-0000-0000000000a1';
+  raise exception 'FALHOU: o app de IA anotou andamento fora de um processo';
+exception when insufficient_privilege then null;
+end $$;
+
+delete from public.record_notes;
+
+do $$
+begin
+  if (select count(*) from public.record_notes) <> 2 then
+    raise exception 'FALHOU: o app de IA apagou andamentos';
+  end if;
+end $$;
+
+reset role;
+do $$
+begin
+  if (select count(*) from public.ai_log where module = 'processos' and op = 'alterar') <> 1 then
+    raise exception 'FALHOU: o andamento do app não entrou no histórico';
+  end if;
+end $$;
+set local role authenticated;
 
 -- 5. Excluir o processo mantém o prazo, solto, e leva os andamentos junto.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
