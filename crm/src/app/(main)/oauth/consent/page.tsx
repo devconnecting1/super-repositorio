@@ -25,6 +25,7 @@ const ERRORS: Record<string, string> = {
   sessao: "A sua sessão terminou. Entre de novo e conecte pelo app de IA.",
   desconhecido: "O SIGRA não reconhece o endereço deste app, então não dá para autorizar.",
   desligada: "A IA está desligada nesta empresa.",
+  codigo: "Nesta conta, digite antes o código do administrador no SIGRA e conecte de novo pelo app de IA.",
   erro: "Não consegui autorizar. Tente de novo.",
 };
 

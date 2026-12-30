@@ -14,6 +14,7 @@ import { planRefusal } from "./billing/plan";
 import { getOverdueDays, readOnlyMessage } from "./billing/state";
 import type { SaveResult } from "./data-actions";
 import { getSession, type Session } from "./session";
+import { unlockSettings } from "./settings-lock";
 
 const NO_SESSION = "Sua sessão terminou. Entre de novo.";
 const ONLY_OWNER = "Só o dono da conta pode mexer na chave PIX.";
@@ -27,6 +28,9 @@ async function ownerContext(): Promise<Context> {
   if (!session) return { error: NO_SESSION };
   if (!(await isOwner(session))) return { error: ONLY_OWNER };
   if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { error: await readOnlyMessage() };
+  // A chave do desenvolvedor recebe as mensalidades: na conta dele, trocar ou apagar pede o código.
+  const locked = await unlockSettings();
+  if (locked) return { error: locked };
   return { session };
 }
 

@@ -191,6 +191,12 @@ em `/admin`, abra **Quem pagou** e escolha o segmento Desenvolvedor na linha da 
 
 O CI sobe um banco vazio com todas as migrações e roda `checks/painel_do_desenvolvedor.sql`.
 
+As Configurações dessa conta também pedem o código. As telas conferem antes de ler e cada gravação antes de gravar
+(`src/server/settings-lock.ts`). O banco recusa o que as Configurações gravam com o login da pessoa (empresa, chave
+PIX, convites e IA) enquanto o servidor não libera aquele login, por um minuto (`unlock_developer_settings`, só com a
+chave secreta). Tela nova em `@configuracoes`, gravação nova ou tabela nova gravada por ali precisa entrar nessa
+conferência. As contas de clientes não mudam. O CI roda `checks/codigo_nas_configuracoes.sql`.
+
 ## Uso e limites
 
 Cada empresa vê em **Configurações > Uso do plano** quanto usou de cada limite; o Início avisa a partir de 80% do

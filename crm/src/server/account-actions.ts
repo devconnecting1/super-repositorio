@@ -15,6 +15,7 @@ import { DeletionRefused, eraseAccount } from "./account-deletion";
 import { clearAdminView, clearCompanyCookies, keepAdminForNewAccount } from "./company-cookies";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
+import { isSettingsLocked, SETTINGS_LOCKED } from "./settings-lock";
 
 const NO_SESSION = "Sua sessão terminou. Entre de novo.";
 const INVALID = "Confira os campos e tente de novo.";
@@ -41,6 +42,7 @@ export async function changePassword(input: z.input<typeof changeSchema>): Promi
   const session = await getSession();
   const supabase = await createClient();
   if (!session || !supabase) return { ok: false, error: NO_SESSION };
+  if (await isSettingsLocked()) return { ok: false, error: SETTINGS_LOCKED };
 
   const { current, password } = parsed.data;
   const refused = await confirmPassword(supabase, session.account.email, current);
@@ -63,6 +65,7 @@ export async function changePassword(input: z.input<typeof changeSchema>): Promi
 export async function signOutOthers(): Promise<SaveResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: NO_SESSION };
+  if (await isSettingsLocked()) return { ok: false, error: SETTINGS_LOCKED };
   const { error } = await session.supabase.auth.signOut({ scope: "others" });
   return error ? { ok: false, error: FAILED } : { ok: true };
 }
@@ -73,6 +76,7 @@ export async function endDevice(input: string): Promise<SaveResult> {
   if (!parsed.success) return { ok: false, error: INVALID };
   const session = await getSession();
   if (!session) return { ok: false, error: NO_SESSION };
+  if (await isSettingsLocked()) return { ok: false, error: SETTINGS_LOCKED };
 
   const { data, error } = await session.supabase.rpc("end_my_session", { target: parsed.data });
   if (error) {
@@ -96,6 +100,7 @@ export async function deleteAccount(input: z.input<typeof deleteSchema>): Promis
   const session = await getSession();
   const supabase = await createClient();
   if (!session || !supabase) return { ok: false, error: NO_SESSION };
+  if (await isSettingsLocked()) return { ok: false, error: SETTINGS_LOCKED };
 
   const { email, password } = parsed.data;
   if (email.toLowerCase() !== session.account.email.toLowerCase()) {

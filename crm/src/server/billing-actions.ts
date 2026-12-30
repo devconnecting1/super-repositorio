@@ -15,6 +15,7 @@ import { seatsRefusal } from "./billing/plan";
 import { mirrorCompany } from "./client-project/mirror";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
+import { isSettingsLocked, SETTINGS_LOCKED } from "./settings-lock";
 
 const NO_SESSION = "Sua sessão terminou. Entre de novo.";
 const CLOSED = "A assinatura ainda não está aberta. Nada foi cobrado.";
@@ -38,6 +39,7 @@ export async function subscribe(input: z.input<typeof subscribeSchema>): Promise
 
   const session = await getSession();
   if (!session) return { ok: false, error: NO_SESSION };
+  if (await isSettingsLocked()) return { ok: false, error: SETTINGS_LOCKED };
   const admin = createAdminClient();
   if (!admin || !(await sigraPix())) return { ok: false, error: CLOSED };
   if (!(await isOwner(session))) return { ok: false, error: "Só o dono da conta pode assinar." };

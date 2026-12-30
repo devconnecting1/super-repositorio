@@ -6,6 +6,7 @@ import { GOOGLE_SERVICES, GOOGLE_STATE_COOKIE, INTEGRATIONS_PATH, isGoogleServic
 import { isGoogleReady } from "@/server/google/config";
 import { authorizationUrl } from "@/server/google/oauth";
 import { getPresentation, getSession } from "@/server/session";
+import { isSettingsLocked } from "@/server/settings-lock";
 
 import { createHash, randomBytes } from "node:crypto";
 
@@ -18,6 +19,8 @@ export async function GET(request: NextRequest) {
   if (await getPresentation()) return back("apresentacao");
   const session = await getSession();
   if (!session) return NextResponse.redirect(new URL(LOGIN_PATH, request.url));
+  // Sem o código, a volta para Integrações mostra o aviso de confirmação.
+  if (await isSettingsLocked()) return back("erro");
   if (!isGoogleReady()) return back("indisponivel");
 
   // O estado e a chave de uso único garantem que a volta é deste pedido e desta pessoa.

@@ -7,6 +7,7 @@ import { messagesSchema, type ReadyMessage } from "@/lib/messages";
 import { mirrorCompany } from "./client-project/mirror";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
+import { unlockSettings } from "./settings-lock";
 
 const inputSchema = messagesSchema.nullable();
 
@@ -19,6 +20,8 @@ export async function saveReadyMessages(messages: ReadyMessage[] | null): Promis
   if (!session) return { ok: false, error: "Sua sessão terminou. Entre de novo." };
   // O banco também barra, mas sem avisar: a tela diria que salvou.
   if (session.account.role !== "owner") return { ok: false, error: "Só o dono da conta muda as mensagens." };
+  const locked = await unlockSettings();
+  if (locked) return { ok: false, error: locked };
 
   const { error } = await session.supabase
     .from("companies")

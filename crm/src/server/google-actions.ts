@@ -16,6 +16,7 @@ import { isGoogleReady } from "./google/config";
 import { accessTokenFor, removeConnection, storedConnections } from "./google/connections";
 import { sendGmail } from "./google/gmail";
 import { getSession } from "./session";
+import { isSettingsLocked, SETTINGS_LOCKED } from "./settings-lock";
 
 const NO_SESSION = "Sua sessão terminou. Entre de novo.";
 const FAILED = "Não consegui concluir. Tente de novo.";
@@ -28,6 +29,7 @@ const NOT_SENT = "O Gmail não aceitou o envio. Confira o endereço e tente de n
 export async function disconnectGoogle(service: GoogleService): Promise<SaveResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: NO_SESSION };
+  if (await isSettingsLocked()) return { ok: false, error: SETTINGS_LOCKED };
   const admin = createAdminClient();
   if (!admin || !isGoogleService(service)) return { ok: false, error: FAILED };
   if (!(await removeConnection(admin, session.account.userId, service))) return { ok: false, error: FAILED };

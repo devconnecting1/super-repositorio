@@ -27,6 +27,7 @@ import { setCompanyCookies } from "./company-cookies";
 import { syncAgenda } from "./google/agenda";
 import { prepareSamples } from "./samples";
 import { getSession, type Session } from "./session";
+import { unlockSettings } from "./settings-lock";
 
 /** `warning`: salvou, mas algo em volta não deu certo e a pessoa precisa saber. */
 export type SaveResult = { ok: true; warning?: string } | { ok: false; error: string };
@@ -472,6 +473,8 @@ const productsSchema = z.array(z.enum(PRODUCT_IDS)).min(1).max(PRODUCT_IDS.lengt
 export async function saveProducts(products: ProductId[]): Promise<SaveResult> {
   const write = async (data: ProductId[], { supabase, account }: Session) => {
     if (account.role !== "owner") return { error: { message: ONLY_OWNER_COMPANY, show: true } };
+    const locked = await unlockSettings();
+    if (locked) return { error: { message: locked, show: true } };
     return supabase.from("companies").update({ products: data }).eq("id", account.companyId);
   };
   const session = await getSession();
@@ -488,6 +491,8 @@ export async function saveCompany(input: z.input<typeof companySchema>): Promise
   const write = async (data: z.infer<typeof companySchema>, { supabase, account }: Session) => {
     // O banco já recusa quem não é dono, mas sem avisar: a tela diria que salvou.
     if (account.role !== "owner") return { error: { message: ONLY_OWNER_COMPANY, show: true } };
+    const refusal = await unlockSettings();
+    if (refusal) return { error: { message: refusal, show: true } };
     // Segmento já escolhido, ou o do desenvolvedor: só o administrador troca.
     const locked = isSegmentFixed(account.segment) || data.segment === DEVELOPER_SEGMENT;
     if (data.segment !== account.segment && locked) {
@@ -519,6 +524,8 @@ const profileSchema = z.string().trim().min(1).max(60);
 
 export async function saveDisplayName(value: string): Promise<SaveResult> {
   const write = async (data: string, { supabase, account }: Session) => {
+    const locked = await unlockSettings();
+    if (locked) return { error: { message: locked, show: true } };
     const { error } = await supabase.auth.updateUser({ data: { name: data } });
     // O nome aparece na equipe, que o projeto do cliente espelha.
     if (!error) await mirrorCompany(account.companyId);
