@@ -31,19 +31,17 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { SegmentId } from "@/data/segments";
 import { useAccount } from "@/lib/account-context.client";
-import { brazilClock, formatDay, todayInBrazil } from "@/lib/brazil-date";
+import { brazilClock, todayInBrazil } from "@/lib/brazil-date";
 import { shortResponsibleName, type TeamMember } from "@/lib/team";
-import { isMine, type TodayGroup, type TodayItem } from "@/lib/today";
+import { isMine, type TodayGroup, type TodayItem, todayDetail, todayHref } from "@/lib/today";
 import { useWhatsAppGuard } from "@/lib/use-presentation.client";
 import { useSave } from "@/lib/use-save.client";
-import { formatCurrency } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
 import { addNote, setRecordStatus, setTaskDone } from "@/server/data-actions";
 
 import { agendaEvent, reminderText as eventReminder } from "../../_components/module-agenda/data";
-import { dueText } from "../../_components/records/data";
 import { WhatsAppMenu } from "../../_components/whatsapp-menu";
-import { reminderText as chargeReminder, dueLabel } from "../../cobrancas/_components/data";
+import { reminderText as chargeReminder } from "../../cobrancas/_components/data";
 
 const GROUPS: { id: TodayGroup; title: string; summary: (count: number) => string }[] = [
   { id: "atrasado", title: "Atrasado", summary: (count) => `${count} atrasado${count > 1 ? "s" : ""}` },
@@ -68,8 +66,6 @@ const ICONS: Record<TodayItem["kind"], LucideIcon> = {
   stale: Clock,
   deadline: CalendarClock,
 };
-
-const hour = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
 
 /** A lista de quem precisa de atenção hoje, com o que dá para resolver ali mesmo. */
 export function TodayCard({
@@ -207,7 +203,7 @@ function Row({
   const router = useRouter();
   const { saving, run } = useSave();
   const Icon = ICONS[item.kind];
-  const href = item.personId ? `/dashboard/clientes/${item.personId}` : fallbackPath(item, agendaPath);
+  const href = todayHref(item, agendaPath);
 
   function fulfill() {
     if (demo || item.kind !== "deadline") return onDone();
@@ -265,7 +261,7 @@ function Row({
             item.group === "atrasado" ? "text-destructive text-xs" : "text-muted-foreground text-xs break-words"
           }
         >
-          {detail(item)}
+          {todayDetail(item)}
           {who && <span className="text-muted-foreground"> · {who}</span>}
         </p>
       </div>
@@ -321,26 +317,6 @@ function Row({
       </div>
     </li>
   );
-}
-
-function fallbackPath(item: TodayItem, agendaPath: string) {
-  if (item.kind === "deadline") return item.processId ? `/dashboard/processos/${item.processId}` : "/dashboard/prazos";
-  if (item.kind === "event") return agendaPath;
-  if (item.kind === "charge") return "/dashboard/cobrancas";
-  return "/dashboard/tasks";
-}
-
-/** A linha de baixo de cada item: o que é e para quando. */
-function detail(item: TodayItem) {
-  if (item.kind === "deadline") {
-    return [item.about, `${dueText(item.days).toLowerCase()}, ${formatDay(item.due)}`].filter(Boolean).join(" · ");
-  }
-  if (item.kind === "event") return `${hour.format(new Date(item.start))} · ${item.subject}`;
-  if (item.kind === "charge") return `${formatCurrency(item.charge.value)} · ${dueLabel(item.charge)}`;
-  if (item.kind === "stale") return `Parado há ${item.days} dias · ${item.stage}`;
-  const when = item.due === todayInBrazil() ? "para hoje" : `era para ${formatDay(item.due)}`;
-  // Tarefa sem pessoa já tem o título em cima.
-  return item.name === item.title ? `Tarefa ${when}` : `${item.title} · ${when}`;
 }
 
 /** O lembrete que já vai escrito. */

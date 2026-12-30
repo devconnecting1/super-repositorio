@@ -5,7 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 
 import { cn } from "cn";
-import { Bell, Check, CreditCard, Download, LogIn, LogOut, Settings } from "lucide-react";
+import { Check, CreditCard, Download, LogIn, LogOut, Settings } from "lucide-react";
 
 import { InstallHelp, useInstallApp } from "@/components/install-app";
 import { SignOutDialog } from "@/components/sign-out-dialog";
@@ -19,7 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { rootUser } from "@/data/users";
-import { useAccount, useAdminView } from "@/lib/account-context.client";
+import { useAccount } from "@/lib/account-context.client";
 import { BILLING_PATH } from "@/lib/billing";
 import { useMe } from "@/lib/profile-choice.client";
 import { PROFILE_PATH } from "@/lib/settings";
@@ -40,7 +40,6 @@ export function AccountSwitcher({
 }) {
   const me = useMe();
   const account = useAccount();
-  const adminView = useAdminView();
   const app = useInstallApp();
   const [leaving, setLeaving] = useState(false);
   const [activeId, setActiveId] = useState(users[0]?.id);
@@ -117,12 +116,6 @@ export function AccountSwitcher({
               <DropdownMenuItem onSelect={app.install}>
                 <Download />
                 Instalar o app
-              </DropdownMenuItem>
-            )}
-            {adminView && (
-              <DropdownMenuItem>
-                <Bell />
-                Notificações
               </DropdownMenuItem>
             )}
           </DropdownMenuGroup>

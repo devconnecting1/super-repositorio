@@ -233,7 +233,7 @@ export function SearchDialog({ isAdmin, adminMenu }: { readonly isAdmin: boolean
       >
         <Search data-icon="inline-start" />
         Buscar
-        <kbd className="bg-muted inline-flex h-5 items-center gap-1 rounded border px-1.5 text-[10px] font-medium select-none">
+        <kbd className="bg-muted inline-flex h-5 items-center gap-1 rounded border px-1.5 text-[10px] font-medium select-none max-sm:hidden">
           <span className="text-xs">⌘</span>J
         </kbd>
       </Button>

@@ -43,6 +43,9 @@ export async function readPanel<Name extends keyof DevPanels>(name: Name): Promi
   return { state: "ok", data: data as unknown as DevPanels[Name] };
 }
 
+/** Os números da Visão geral, lidos uma vez por pedido. */
+export const readOverview = cache(() => readPanel("dev_overview"));
+
 /** O que o servidor aguenta, como está no banco. Só as telas do painel chamam, depois de conferir o acesso. */
 export async function readServerLimits(): Promise<ServerLimits> {
   const admin = createAdminClient();
