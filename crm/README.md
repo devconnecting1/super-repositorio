@@ -1,6 +1,6 @@
 # SIGRA
 
-SIGRA (Sistema Integrado de Gestão de Relacionamento e Atendimento) é um CRM em português do Brasil, feito com Next.js 16, TypeScript, Tailwind CSS v4 e shadcn/ui.
+SIGRA (Sinergia entre Inteligência e Gente, com Resultados e Automação) é um CRM em português do Brasil, feito com Next.js 16, TypeScript, Tailwind CSS v4 e shadcn/ui.
 
 Sem conta, o site é uma demonstração: nomes, empresas, valores e contatos são fictícios, e o que você muda se perde ao
 recarregar. Com conta, cada empresa tem os próprios clientes, cobranças e módulos do segmento, salvos no Supabase.

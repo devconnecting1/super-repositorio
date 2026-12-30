@@ -5,7 +5,7 @@ export function Intro() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3">
         <p className="text-muted-foreground text-xs font-medium">
-          Sistema Integrado de Gestão de Relacionamento e Atendimento
+          Sinergia entre Inteligência e Gente, com Resultados e Automação
         </p>
         <h1 className="text-2xl leading-snug font-medium tracking-tight text-balance sm:text-3xl" id="hero-title">
           Saiba todo dia quem precisa do seu retorno.
