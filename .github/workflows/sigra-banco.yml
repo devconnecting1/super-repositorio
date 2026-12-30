@@ -44,3 +44,5 @@ jobs:
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/checks/uso_e_limites.sql
       - name: Conferir os aparelhos conectados
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/checks/aparelhos.sql
+      - name: Conferir o código nas Configurações
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/checks/codigo_nas_configuracoes.sql

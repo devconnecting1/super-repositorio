@@ -22,6 +22,7 @@ import { mirrorCompany } from "./client-project/mirror";
 import { clearAdminView, clearCompanyCookies, restoreAdminView, setCompanyCookies } from "./company-cookies";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
+import { isSettingsLocked, SETTINGS_LOCKED, unlockSettings } from "./settings-lock";
 import { inviteHash, listInvites, listTeam } from "./team";
 import { randomBytes } from "node:crypto";
 
@@ -43,6 +44,8 @@ export async function createInvite(name: string): Promise<InviteResult> {
   if (!session) return { ok: false, error: NO_SESSION };
   if (session.account.role !== "owner") return { ok: false, error: ONLY_OWNER };
   if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: await readOnlyMessage() };
+  const locked = await unlockSettings();
+  if (locked) return { ok: false, error: locked };
   const plan = await getPlan();
   if (plan?.seats) {
     const [members, invites] = await Promise.all([listTeam(), listInvites()]);
@@ -71,6 +74,8 @@ export async function cancelInvite(inviteId: string): Promise<SaveResult> {
   if (session.account.role !== "owner" || !z.uuid().safeParse(inviteId).success) {
     return { ok: false, error: ONLY_OWNER };
   }
+  const locked = await unlockSettings();
+  if (locked) return { ok: false, error: locked };
   const { error } = await session.supabase.from("invites").delete().eq("id", inviteId);
   if (error) return { ok: false, error: FAILED };
   revalidatePath(TEAM_PATH);
@@ -84,6 +89,7 @@ export async function removeMember(userId: string): Promise<SaveResult> {
   if (session.account.role !== "owner") return { ok: false, error: ONLY_OWNER };
   if (!z.uuid().safeParse(userId).success) return { ok: false, error: FAILED };
   if ((await getOverdueDays()) >= READ_ONLY_AFTER_DAYS) return { ok: false, error: await readOnlyMessage() };
+  if (await isSettingsLocked()) return { ok: false, error: SETTINGS_LOCKED };
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "Remover ainda não está liberado neste SIGRA. Fale pelo WhatsApp." };
 

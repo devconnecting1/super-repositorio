@@ -11,6 +11,7 @@ import { AI_PATH } from "@/lib/settings";
 import { mirrorCompany } from "./client-project/mirror";
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
+import { unlockSettings } from "./settings-lock";
 
 const NO_SESSION = "Sua sessão terminou. Entre de novo.";
 const INVALID = "Confira os campos e tente de novo.";
@@ -30,6 +31,8 @@ export async function saveAiSettings(input: { enabled: boolean; permissions: AiP
   if (!session) return { ok: false, error: NO_SESSION };
   const { account, supabase } = session;
   if (account.role !== "owner") return { ok: false, error: ONLY_OWNER };
+  const locked = await unlockSettings();
+  if (locked) return { ok: false, error: locked };
 
   // Vale só o que a empresa tem: o resto fica desligado.
   const mine = new Set<string>(
@@ -58,6 +61,8 @@ export async function disconnectAi(connectionId: string): Promise<SaveResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: NO_SESSION };
   const { account, supabase } = session;
+  const locked = await unlockSettings();
+  if (locked) return { ok: false, error: locked };
 
   const revoked = await supabase
     .from("ai_connections")
@@ -104,6 +109,8 @@ export async function decideConsent(authorizationId: string, approve: boolean): 
 
   const app = knownApp(details.data.redirect_uri);
   if (!app) backToConsent(authorizationId, "desconhecido");
+  // Na conta do desenvolvedor, dar acesso a um app também pede o código.
+  if (await unlockSettings()) backToConsent(authorizationId, "codigo");
 
   const settings = await supabase.from("ai_settings").select("enabled").eq("company_id", account.companyId);
   if (!settings.data?.[0]?.enabled) backToConsent(authorizationId, "desligada");

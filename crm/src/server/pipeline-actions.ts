@@ -9,6 +9,7 @@ import { type NameRow, ORIGIN_LIMITS, planNames, rowsSchema, STAGE_LIMITS } from
 
 import type { SaveResult } from "./data-actions";
 import { getSession } from "./session";
+import { unlockSettings } from "./settings-lock";
 
 const inputSchema = z.object({ stages: rowsSchema(STAGE_LIMITS), origins: rowsSchema(ORIGIN_LIMITS) });
 
@@ -21,6 +22,8 @@ export async function savePipeline(input: { stages: NameRow[]; origins: NameRow[
   if (!session) return { ok: false, error: "Sua sessão terminou. Entre de novo." };
   // O banco também barra.
   if (session.account.role !== "owner") return { ok: false, error: "Só o dono da conta muda as etapas." };
+  const locked = await unlockSettings();
+  if (locked) return { ok: false, error: locked };
 
   const { account } = session;
   const segment = findSegment(account.segment);

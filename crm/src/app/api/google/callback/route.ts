@@ -10,6 +10,7 @@ import { isGoogleReady } from "@/server/google/config";
 import { saveConnection } from "@/server/google/connections";
 import { exchangeCode } from "@/server/google/oauth";
 import { getSession } from "@/server/session";
+import { isSettingsLocked } from "@/server/settings-lock";
 
 /** A volta do Google: troca o código pelo acesso e guarda cifrado. */
 export async function GET(request: NextRequest) {
@@ -28,6 +29,7 @@ export async function GET(request: NextRequest) {
   if (!isGoogleService(service) || !state || !verifier || params.get("state") !== state) return back("expirou");
   const session = await getSession();
   if (!session || session.account.userId !== userId) return NextResponse.redirect(new URL(LOGIN_PATH, request.url));
+  if (await isSettingsLocked()) return back("erro");
   if (params.get("error")) return back(params.get("error") === "access_denied" ? "negado" : "erro");
 
   const code = params.get("code");

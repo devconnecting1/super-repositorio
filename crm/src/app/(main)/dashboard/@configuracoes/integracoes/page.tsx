@@ -3,8 +3,10 @@ import Link from "next/link";
 import { isGoogleReady } from "@/server/google/config";
 import { listConnections } from "@/server/google/connections";
 import { getSession, requireAccount } from "@/server/session";
+import { isSettingsLocked } from "@/server/settings-lock";
 
 import { SettingsPanel } from "../../_components/settings/settings-form";
+import { SettingsLock } from "../../_components/settings/settings-lock";
 import { GoogleCard } from "../../integracoes/_components/google-card";
 
 /** O que dizer na volta da tela do Google. */
@@ -23,6 +25,8 @@ const connectedOn = (value: string) =>
   new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" }).format(new Date(value));
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ google?: string | string[] }> }) {
+  if (await isSettingsLocked()) return <SettingsLock />;
+
   const account = await requireAccount();
   const { google } = await searchParams;
   const result = typeof google === "string" && Object.hasOwn(RESULTS, google) ? RESULTS[google] : undefined;

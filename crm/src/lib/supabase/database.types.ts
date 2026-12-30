@@ -457,6 +457,8 @@ export type Database = {
         }[];
       };
       end_my_session: { Args: { target: string }; Returns: boolean };
+      // Configurações da conta do desenvolvedor: só o servidor libera um login, depois de conferir o código.
+      unlock_developer_settings: { Args: { target_session: string }; Returns: undefined };
       // Mensalidade por PIX: só o servidor. Sem `invoice`, é o primeiro pagamento.
       confirm_pix_payment: { Args: { target: string; invoice?: string | null }; Returns: undefined };
       end_pix_subscription: { Args: { target: string }; Returns: undefined };
