@@ -12,6 +12,6 @@ export const APP_CONFIG = {
   copyright: `© ${currentYear}, SIGRA.`,
   meta: {
     title: "SIGRA: clientes e vendas",
-    description: "SIGRA, Sistema Integrado de Gestão de Relacionamento e Atendimento, de Matheus Moraes.",
+    description: "SIGRA, Sinergia entre Inteligência e Gente, com Resultados e Automação, de Matheus Moraes.",
   },
 };

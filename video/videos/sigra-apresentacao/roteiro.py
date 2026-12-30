@@ -19,7 +19,7 @@ PROBLEMAS = ["Clientes no WhatsApp.", "Cobranças no caderno.", "Visitas na cabe
 FECHO_PROBLEMA = "E alguma coisa sempre escapa."
 
 NOME = "SIGRA"
-NOME_COMPLETO = "Sistema Integrado de Gestão de Relacionamento e Atendimento"
+NOME_COMPLETO = "Sinergia entre Inteligência e Gente, com Resultados e Automação"
 FRASE = "Um CRM em português para o seu negócio."
 
 # Ramos na ordem em que o cadastro mostra (ícones do Lucide).
