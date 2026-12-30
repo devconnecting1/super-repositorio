@@ -10,7 +10,6 @@ import {
   EllipsisVertical,
   LogIn,
   LogOut,
-  MessageSquareDot,
   Presentation,
   Settings,
   ShieldOff,
@@ -109,12 +108,6 @@ export function NavUser({
                 <DropdownMenuItem onSelect={app.install}>
                   <Download />
                   Instalar o app
-                </DropdownMenuItem>
-              )}
-              {isAdmin && (
-                <DropdownMenuItem>
-                  <MessageSquareDot />
-                  Notificações
                 </DropdownMenuItem>
               )}
             </DropdownMenuGroup>

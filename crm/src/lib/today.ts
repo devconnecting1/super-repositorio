@@ -1,12 +1,13 @@
 // O resumo "Hoje" do Início: o que está atrasado, o que é para hoje, os prazos que vêm e quem ficou sem retorno.
 import type { AgendaKind, SavedEvent } from "@/app/(main)/dashboard/_components/module-agenda/data";
-import type { RecordItem } from "@/app/(main)/dashboard/_components/records/data";
+import { dueText, type RecordItem } from "@/app/(main)/dashboard/_components/records/data";
 import type { Client } from "@/app/(main)/dashboard/clientes/_components/data";
-import type { Charge } from "@/app/(main)/dashboard/cobrancas/_components/data";
+import { type Charge, dueLabel } from "@/app/(main)/dashboard/cobrancas/_components/data";
 import type { Task } from "@/app/(main)/dashboard/tasks/_components/company-data";
-import { brazilDay } from "@/lib/brazil-date";
+import { brazilDay, formatDay, todayInBrazil } from "@/lib/brazil-date";
 import { situation } from "@/lib/follow-up";
 import { findByName } from "@/lib/people";
+import { formatCurrency } from "@/lib/utils";
 
 export type TodayGroup = "atrasado" | "hoje" | "proximos" | "parado";
 
@@ -169,6 +170,30 @@ function deadlineGroup(days: number): TodayGroup {
  */
 export function isMine(item: TodayItem, me: string) {
   return item.personId ? item.responsibleId === me : true;
+}
+
+/** Para onde o item leva: a ficha da pessoa ou, sem pessoa, a tela onde se resolve. */
+export function todayHref(item: TodayItem, agendaPath: string) {
+  if (item.personId) return `/dashboard/clientes/${item.personId}`;
+  if (item.kind === "deadline") return item.processId ? `/dashboard/processos/${item.processId}` : "/dashboard/prazos";
+  if (item.kind === "event") return agendaPath;
+  if (item.kind === "charge") return "/dashboard/cobrancas";
+  return "/dashboard/tasks";
+}
+
+const hour = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+
+/** A linha de baixo de cada item: o que é e para quando. */
+export function todayDetail(item: TodayItem) {
+  if (item.kind === "deadline") {
+    return [item.about, `${dueText(item.days).toLowerCase()}, ${formatDay(item.due)}`].filter(Boolean).join(" · ");
+  }
+  if (item.kind === "event") return `${hour.format(new Date(item.start))} · ${item.subject}`;
+  if (item.kind === "charge") return `${formatCurrency(item.charge.value)} · ${dueLabel(item.charge)}`;
+  if (item.kind === "stale") return `Parado há ${item.days} dias · ${item.stage}`;
+  const when = item.due === todayInBrazil() ? "para hoje" : `era para ${formatDay(item.due)}`;
+  // Tarefa sem pessoa já tem o título em cima.
+  return item.name === item.title ? `Tarefa ${when}` : `${item.title} · ${when}`;
 }
 
 /** Dentro de cada grupo: o mais antigo primeiro, os compromissos pela hora e quem parou há mais tempo. */
