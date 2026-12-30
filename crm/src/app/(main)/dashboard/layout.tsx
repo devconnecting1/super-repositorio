@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 
 import { cookies } from "next/headers";
 
@@ -20,6 +20,8 @@ import { AdminBar } from "./_components/admin-bar";
 import { BillingGate } from "./_components/billing-gate";
 import { AccountSwitcher } from "./_components/header/account-switcher";
 import { ContactMenu } from "./_components/header/contact-menu";
+import { NotificationBellLoading } from "./_components/header/notification-bell";
+import { Notifications } from "./_components/header/notifications";
 import { SearchDialog } from "./_components/header/search-dialog";
 import { ThemeSwitcher } from "./_components/header/theme-switcher";
 import { ModuleGate } from "./_components/module-gate";
@@ -96,6 +98,9 @@ export default async function Layout({
               </div>
               <div className="flex items-center gap-2">
                 <ThemeSwitcher />
+                <Suspense fallback={<NotificationBellLoading />}>
+                  <Notifications />
+                </Suspense>
                 <ContactMenu />
                 <AccountSwitcher users={users} />
               </div>

@@ -6,17 +6,16 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Account } from "@/lib/account-context.client";
-import { brazilDay, formatDay, formatWhen, todayInBrazil } from "@/lib/brazil-date";
+import { brazilDay, formatDay, formatWhen } from "@/lib/brazil-date";
 import { nearFull } from "@/lib/limits";
-import { modulesOf } from "@/lib/modules-of";
-import { companySegment, stageBars } from "@/lib/pipeline";
+import { stageBars } from "@/lib/pipeline";
 import { USAGE_PATH } from "@/lib/settings";
 import { sizeText } from "@/lib/storage";
-import { todayItems } from "@/lib/today";
 import { formatCurrency } from "@/lib/utils";
 import { companyData } from "@/server/company-data";
 import { getSession } from "@/server/session";
 import { listTeam } from "@/server/team";
+import { loadDay } from "@/server/today";
 import { getPlanUsage, type PlanUsage } from "@/server/usage";
 
 import type { BoardKind } from "../../_components/board/data";
@@ -34,12 +33,8 @@ const BOARD_NAMES: Record<BoardKind, string> = {
 
 /** O resumo do dia com o que a empresa cadastrou. */
 export async function CompanyHome({ account }: { account: Account }) {
-  const segment = companySegment(account.segment, account);
-  // inSegment é o que o ramo tem; has, o que a empresa deixou ligado. Módulo desligado não aparece aqui.
-  const inSegment = modulesOf(account.segment, account.teamSize);
-  const has = modulesOf(account.segment, account.teamSize, account.hiddenModules, account.products);
-  const agenda = inSegment("/dashboard/visitas") ? "visitas" : "atendimentos";
-  const agendaOn = !inSegment(`/dashboard/${agenda}`) || has(`/dashboard/${agenda}`);
+  const [day, session] = await Promise.all([loadDay(), getSession()]);
+  const { segment, has, agenda, agendaOn, agendaPath, today, people, events, tasks, charges, deadlines, todo } = day;
   const tasksOn = has("/dashboard/tasks");
   const funnelOn = has("/dashboard/crm");
   const calendarOn = has("/dashboard/calendar");
@@ -47,23 +42,16 @@ export async function CompanyHome({ account }: { account: Account }) {
   const appointmentsOn = agendaOn && (calendarOn || has(`/dashboard/${agenda}`));
   const board = BOARDS.find((kind) => has(`/dashboard/${kind}`));
 
-  const [data, session] = await Promise.all([companyData(), getSession()]);
-  const [clients, events, tasks, homes, contracts, charges, tickets, team, deadlines, usage] = await Promise.all([
-    data.listPeople(),
-    agendaOn ? data.listEvents(agenda) : null,
-    data.listTasks(),
+  const data = await companyData();
+  const [homes, contracts, tickets, team, usage] = await Promise.all([
     has("/dashboard/imoveis") ? data.listRecords("imoveis") : null,
     has("/dashboard/contratos") ? data.listRecords("contratos") : null,
-    has("/dashboard/cobrancas") ? data.listCharges() : null,
     board ? data.listTickets(board) : null,
     listTeam(),
-    deadlinesOn ? data.listRecords("prazos") : null,
     session ? getPlanUsage(session) : null,
   ]);
 
-  const today = todayInBrazil();
   const now = Date.now();
-  const people = clients ?? [];
   const upcoming = (events ?? [])
     .filter((event) => new Date(event.start).getTime() >= now)
     .sort((a, b) => a.start.localeCompare(b.start));
@@ -78,18 +66,6 @@ export async function CompanyHome({ account }: { account: Account }) {
   const active = people.filter((person) => !person.lostOn);
   const firstStage = segment.stages[0];
   const last = segment.stages.at(-1);
-  const agendaPath = has(`/dashboard/${agenda}`) ? `/dashboard/${agenda}` : "/dashboard/calendar";
-  const todo = todayItems({
-    people,
-    // Sem o módulo Tarefas, fica só o próximo passo de cada pessoa, que é da ficha dela.
-    tasks: (tasks ?? []).filter((task) => tasksOn || task.clientId),
-    events: events ?? [],
-    agenda,
-    charges: charges ?? [],
-    finalStage: last,
-    today,
-    deadlines: deadlines ?? [],
-  });
   const openDeadlines = (deadlines ?? []).filter((item) => item.status !== "Cumprido");
 
   const startHere = [
