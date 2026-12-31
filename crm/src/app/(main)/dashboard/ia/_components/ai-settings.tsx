@@ -46,6 +46,7 @@ const PRESETS: { name: string; ops: readonly AiOp[] }[] = [
   { name: "Só ver", ops: ["ver"] },
   { name: "Criar e alterar (recomendado)", ops: ["ver", "criar", "alterar"] },
   { name: "Tudo, com excluir", ops: AI_OPS },
+  { name: "Desmarcar tudo", ops: [] },
 ];
 
 const DID: Record<AiLogView["op"], string> = { criar: "Criou", alterar: "Alterou", excluir: "Excluiu" };
@@ -91,7 +92,11 @@ function Permissions({
   const [chosen, setChosen] = useState<AiPermissions>(() =>
     Object.keys(data.permissions).length > 0 ? cleanPermissions(data.permissions) : readOnlyPermissions(modules),
   );
+  // O que está gravado, para dizer se o que está marcado já vale.
+  const [stored, setStored] = useState(() => JSON.stringify(cleanPermissions(data.permissions)));
   const locked = !isOwner || saving;
+  const changed = JSON.stringify(cleanPermissions(chosen)) !== stored;
+  const nothing = !Object.values(chosen).some((row) => row?.ver);
 
   function save(next: { enabled: boolean; permissions: AiPermissions }, done: string, undo?: () => void) {
     if (presentation) return void toast.info("Na apresentação nada é salvo.");
@@ -101,7 +106,10 @@ function Permissions({
         if (!result.ok) undo?.();
         return result;
       },
-      () => toast.success(done),
+      () => {
+        setStored(JSON.stringify(cleanPermissions(next.permissions)));
+        toast.success(done);
+      },
     );
   }
 
@@ -143,74 +151,88 @@ function Permissions({
         description="Vale para todos os apps conectados. A IA nunca faz mais do que a pessoa que a conectou já faz."
       >
         <div className="flex flex-col gap-3">
-          <div className="overflow-hidden rounded-lg border">
-            <table className="w-full table-fixed text-sm">
-              <thead className="bg-muted/50">
-                <tr>
-                  <th scope="col" className="px-3 py-2 text-left font-medium">
-                    Módulo
-                  </th>
-                  {AI_OPS.map((op) => (
-                    <th key={op} scope="col" className="w-13 px-0 py-2 text-center text-xs font-medium sm:w-16">
-                      {AI_OP_NAMES[op]}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {modules.map((module) => (
-                  <tr key={module.key}>
-                    <th scope="row" className="px-3 py-2 text-left font-normal">
-                      <span className="block font-medium break-words">{module.label}</span>
-                      <span className="text-muted-foreground block text-xs">Alterar: {module.change}</span>
-                    </th>
-                    {AI_OPS.map((op) => (
-                      <td key={op} className="px-0 py-2 text-center">
-                        {module.ops.includes(op) ? (
-                          <Checkbox
-                            className="mx-auto"
-                            aria-label={`${AI_OP_NAMES[op]} ${module.label}`}
-                            checked={chosen[module.key]?.[op] === true}
-                            disabled={locked || !enabled}
-                            onCheckedChange={(value) => toggle(module.key, op, value === true)}
-                          />
-                        ) : (
-                          <span className="text-muted-foreground" title="A tela também não faz isso">
-                            <span aria-hidden>–</span>
-                            <span className="sr-only">Não existe</span>
-                          </span>
-                        )}
-                      </td>
+          {modules.length === 0 ? (
+            <p className="text-muted-foreground rounded-lg border p-3 text-sm">
+              Esta conta não tem nenhum módulo para liberar à IA. Confira em Configurações, Módulos.
+            </p>
+          ) : (
+            <>
+              {isOwner && (
+                <div className="flex flex-col gap-2">
+                  <p className="text-muted-foreground text-sm">
+                    Comece por um atalho e ajuste linha por linha. Quem cria, altera ou exclui também precisa ver.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {PRESETS.map((preset) => (
+                      <Button
+                        key={preset.name}
+                        variant="outline"
+                        size="sm"
+                        disabled={locked || !enabled}
+                        onClick={() => setChosen(presetPermissions(modules, preset.ops))}
+                      >
+                        {preset.name}
+                      </Button>
                     ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {isOwner && (
-            <div className="flex flex-col gap-2">
-              <div className="flex flex-wrap gap-2">
-                {PRESETS.map((preset) => (
-                  <Button
-                    key={preset.name}
-                    variant="outline"
-                    size="sm"
-                    disabled={locked || !enabled}
-                    onClick={() => setChosen(presetPermissions(modules, preset.ops))}
-                  >
-                    {preset.name}
-                  </Button>
-                ))}
+                  </div>
+                  {!enabled && <p className="text-sm">Ligue “Permitir apps de IA” acima para escolher.</p>}
+                </div>
+              )}
+              <div className="overflow-hidden rounded-lg border">
+                <table className="w-full table-fixed text-sm">
+                  <thead className="bg-muted/50">
+                    <tr>
+                      <th scope="col" className="px-3 py-2 text-left font-medium">
+                        Módulo
+                      </th>
+                      {AI_OPS.map((op) => (
+                        <th key={op} scope="col" className="w-13 px-0 py-2 text-center text-xs font-medium sm:w-16">
+                          {AI_OP_NAMES[op]}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {modules.map((module) => (
+                      <tr key={module.key}>
+                        <th scope="row" className="px-3 py-2 text-left font-normal">
+                          <span className="block font-medium break-words">{module.label}</span>
+                          <span className="text-muted-foreground block text-xs">Alterar: {module.change}</span>
+                        </th>
+                        {AI_OPS.map((op) => (
+                          <td key={op} className="px-0 py-2 text-center">
+                            {module.ops.includes(op) ? (
+                              <Checkbox
+                                className="mx-auto"
+                                aria-label={`${AI_OP_NAMES[op]} ${module.label}`}
+                                checked={chosen[module.key]?.[op] === true}
+                                disabled={locked || !enabled}
+                                onCheckedChange={(value) => toggle(module.key, op, value === true)}
+                              />
+                            ) : (
+                              <span className="text-muted-foreground" title="A tela também não faz isso">
+                                <span aria-hidden>–</span>
+                                <span className="sr-only">Não existe</span>
+                              </span>
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <p className="text-muted-foreground text-sm">
-                Para a IA cuidar do dia a dia, use “Criar e alterar” e salve. Excluir não dá para desfazer.
+              <p className="text-muted-foreground text-sm" aria-live="polite">
+                {nothing && "Nada marcado: a IA não vê nem muda nada. "}
+                {changed ? "Você ainda não salvou o que marcou." : "O que está marcado já vale."} Excluir não dá para
+                desfazer.
               </p>
-            </div>
+            </>
           )}
           {isOwner && (
             <SettingsActions>
               <Button
-                disabled={locked || !enabled}
+                disabled={locked || !enabled || modules.length === 0}
                 onClick={() => save({ enabled, permissions: chosen }, "Permissões salvas.")}
               >
                 {saving ? "Salvando..." : "Salvar permissões"}

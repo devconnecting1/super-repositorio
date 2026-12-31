@@ -88,12 +88,12 @@ function fakeDatabase() {
 
 const ALL = presetPermissions(companyModules("advocacia", null), AI_OPS);
 
-function connection({ scope = FULL_SCOPE, permissions = ALL, enabled = true } = {}) {
+function connection({ scope = FULL_SCOPE, permissions = ALL, enabled = true, segment = "advocacia" } = {}) {
   const database = fakeDatabase();
   const status = {
     company_id: COMPANY,
     company: "Duarte Advocacia",
-    segment: "advocacia",
+    segment,
     team_size: null,
     hidden_modules: [],
     role: "owner",
@@ -207,4 +207,29 @@ test("os pedidos prontos aparecem para o app", async () => {
   const { call } = connection();
   const names = (await call("prompts/list")).prompts.map((prompt) => prompt.name);
   assert.deepEqual(names, ["resumo_do_dia", "quem_retornar", "cobrar_atrasados"]);
+});
+
+test("a conta do desenvolvedor recebe todos os módulos e os atalhos marcam cada um", () => {
+  const modules = companyModules("desenvolvedor", "so-eu");
+  assert.ok(modules.length >= 15);
+  assert.ok(modules.some(({ key, label }) => key === "clientes" && label === "Clientes"));
+  assert.equal(new Set(modules.map(({ key }) => key)).size, modules.length);
+  const all = presetPermissions(modules, AI_OPS);
+  assert.ok(modules.every(({ key }) => all[key].ver === true));
+  const none = presetPermissions(modules, []);
+  assert.ok(modules.every(({ key }) => all[key] && !Object.values(none[key]).includes(true)));
+});
+
+test("o cliente continua só com os módulos do segmento dele", () => {
+  const keys = companyModules("advocacia", "so-eu").map(({ key }) => key);
+  assert.ok(keys.includes("processos"));
+  assert.ok(!keys.includes("cardapio"));
+});
+
+test("com tudo liberado, a conta do desenvolvedor sobe as ferramentas de todos os módulos", async () => {
+  const permissions = presetPermissions(companyModules("desenvolvedor", null), AI_OPS);
+  const names = await connection({ segment: "desenvolvedor", permissions }).names();
+  for (const name of ["listar_clientes", "criar_cobranca", "criar_prazo", "criar_item_cardapio", "mover_chamado"]) {
+    assert.ok(names.includes(name), name);
+  }
 });
