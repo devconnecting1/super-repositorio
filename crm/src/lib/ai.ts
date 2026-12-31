@@ -115,7 +115,16 @@ export function companyModules(
   teamSize: string | null,
   hidden: readonly string[] = [],
 ): CompanyModule[] {
-  const menu = clientMenu(findSegment(segmentId as SegmentId), teamSize, hidden);
+  const segment = findSegment(segmentId as SegmentId);
+  // A conta do desenvolvedor não tem menu de cliente (só o painel dele). A IA dela alcança todos os módulos, para
+  // ele usar e testar o SIGRA inteiro: sem isto a tabela de permissões ficava vazia e nada podia ser liberado.
+  if (segment.internal) {
+    return AI_MODULE_KEYS.map((key) => {
+      const label = Object.keys(MODULES).find((name) => MODULES[name].url === AI_MODULES[key].url) ?? key;
+      return { key, label, ...AI_MODULES[key] };
+    });
+  }
+  const menu = clientMenu(segment, teamSize, hidden);
   return [...menu.core, ...menu.extras].flatMap((name) => {
     const url = MODULES[name]?.url;
     const key = AI_MODULE_KEYS.find((id) => AI_MODULES[id].url === url);

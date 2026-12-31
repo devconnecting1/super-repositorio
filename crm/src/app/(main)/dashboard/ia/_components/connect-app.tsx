@@ -128,6 +128,8 @@ export function ConnectApp({
       ops: [...allowedOps(narrowed, module)].map((op) => AI_OP_NAMES[op].toLowerCase()),
     })),
     readOnly,
+    app,
+    address: url,
   });
 
   return (
@@ -266,7 +268,8 @@ export function ConnectApp({
 
           <Step number={2} title="Mande o prompt pronto">
             <p className={hint}>
-              Cole numa conversa nova. Ele leva os dados da sua conta e o que está liberado, sem senha nenhuma.
+              Cole numa conversa nova. Ele leva os dados da sua conta e o que está liberado, sem senha nenhuma. Se o
+              SIGRA ainda não estiver ligado, {app === "code" ? "o próprio Claude Code instala" : "a IA guia você"}.
             </p>
             <Textarea readOnly value={prompt} aria-label="Prompt pronto" className="max-h-64 text-sm md:text-sm" />
             <Button variant="outline" className="w-fit" onClick={() => copy(prompt, "Prompt copiado.")}>

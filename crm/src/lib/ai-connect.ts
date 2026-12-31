@@ -77,6 +77,27 @@ export interface PromptInput {
   /** Só o que a conexão recebe de verdade: liberado pelo dono e dentro do endereço. */
   modules: readonly PromptModule[];
   readOnly: boolean;
+  /** Onde o prompt vai ser colado, para ele instalar ou guiar a instalação. */
+  app: PromptApp;
+  address: string;
+}
+
+export type PromptApp = "claude" | "chatgpt" | "gemini" | "code";
+
+/** O que fazer se o app ainda não tem o SIGRA. Só o que roda no terminal instala sozinho. */
+function setupSteps(app: PromptApp, address: string) {
+  const signIn = "o login é na página do SIGRA e você nunca deve pedir minha senha aqui.";
+  if (app === "code") {
+    return `rode você mesmo no terminal: ${claudeCodeCommand(address)}. Depois me peça para digitar /mcp, escolher sigra, entrar e permitir (se o SIGRA não aparecer, reiniciar o Claude Code). Lembre: ${signIn}`;
+  }
+  if (app === "gemini") {
+    return `se você roda no terminal (Gemini CLI), rode: ${geminiCommand(address)}. Depois me peça para digitar /mcp auth sigra e entrar. Se você é o app do Gemini, ele ainda não aceita o SIGRA no Brasil: diga para eu usar o Claude ou o ChatGPT. Lembre: ${signIn}`;
+  }
+  const steps =
+    app === "claude"
+      ? `me guie, um passo por vez, para abrir ${claudeInstallLink(address)} , adicionar o conector, entrar no SIGRA e permitir`
+      : `me guie, um passo por vez: abrir https://chatgpt.com/plugins, tocar no botão de mais, “Add custom MCP server”, colar ${address} em “Server URL”, escolher OAuth, entrar no SIGRA e permitir`;
+  return `você não consegue adicionar sozinho: ${steps}. Lembre: ${signIn}`;
 }
 
 const BOARD_KEYS = ["pedidos", "orcamentos", "ordens", "chamados"];
@@ -119,7 +140,10 @@ export function connectPrompt(input: PromptInput) {
     "Responda em português, curto e direto.",
   ];
   return [
-    "Você vai cuidar comigo do SIGRA, o CRM da minha empresa, pelo conector SIGRA ligado neste app.",
+    "Você vai cuidar comigo do SIGRA, o CRM da minha empresa, pelo conector (MCP) SIGRA.",
+    "",
+    "Antes de tudo",
+    `Veja se você já tem as ferramentas do SIGRA, como minhas_permissoes. Se não tiver, ${setupSteps(input.app, input.address)}`,
     "",
     "Minha conta",
     `- Empresa: ${input.company} (${input.segment})`,

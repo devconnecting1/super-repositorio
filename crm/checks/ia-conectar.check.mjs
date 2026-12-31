@@ -109,7 +109,21 @@ const INPUT = {
     { key: "cobrancas", label: "Cobranças", ops: ["ver"] },
   ],
   readOnly: false,
+  app: "claude",
+  address: "https://sigra.example/api/mcp",
 };
+
+test("o prompt instala no terminal e, nos outros apps, guia a pessoa", () => {
+  const code = connectPrompt({ ...INPUT, app: "code" });
+  assert.ok(code.includes("rode você mesmo no terminal: claude mcp add --transport http sigra"));
+  assert.ok(connectPrompt({ ...INPUT, app: "gemini" }).includes("gemini mcp add"));
+  for (const app of ["claude", "chatgpt"]) {
+    const prompt = connectPrompt({ ...INPUT, app });
+    assert.ok(prompt.includes("você não consegue adicionar sozinho"), app);
+    assert.ok(!prompt.includes("mcp add"), app);
+    assert.ok(prompt.includes("nunca deve pedir minha senha"), app);
+  }
+});
 
 test("o prompt leva os dados da conta e o que está liberado", () => {
   const prompt = connectPrompt(INPUT);
